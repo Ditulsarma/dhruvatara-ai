@@ -187,11 +187,133 @@ def show_traceback():
     except Exception as e:
         return f"<pre>ERROR: {e}\n\n{traceback.format_exc()}</pre>", 500
 
-# ─── Favicon handler (prevents 404 for Logo.png) ───
+# ─── Favicon, Logo & PWA Manifest / Service Worker Routes ───
 @app.route("/favicon.ico")
-@app.route("/Logo.png")
 def favicon():
+    icon_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "icons", "favicon-64.png")
+    if os.path.exists(icon_path):
+        return send_file(icon_path, mimetype="image/png")
     return "", 204
+
+@app.route("/logo.png")
+@app.route("/Logo.png")
+def app_logo():
+    icon_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "icons", "icon-192.png")
+    if os.path.exists(icon_path):
+        return send_file(icon_path, mimetype="image/png")
+    return "", 204
+
+@app.route("/manifest.json")
+@app.route("/manifest.webmanifest")
+def pwa_manifest():
+    proto = request.headers.get("X-Forwarded-Proto", request.scheme)
+    manifest_url = f"{proto}://{request.host}/manifest.json"
+    manifest_data = {
+        "id": "/",
+        "name": "ধ্ৰুৱতৰা AI — Dhrubatara AI Vedic Astrology",
+        "short_name": "ধ্ৰুৱতৰা AI",
+        "description": "AI-powered Assamese, Bengali, Hindi & English Vedic Astrology, Kundli, Panchanga & KP Horoscope Platform",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "orientation": "any",
+        "background_color": "#FFF8F0",
+        "theme_color": "#FF6600",
+        "prefer_related_applications": False,
+        "related_applications": [
+            {"platform": "webapp", "url": manifest_url}
+        ],
+        "icons": [
+            {"src": "/static/icons/icon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": "/static/icons/icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "/static/icons/icon-maskable-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+    }
+    resp = Response(
+        json.dumps(manifest_data, ensure_ascii=False),
+        mimetype="application/manifest+json",
+    )
+    resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return resp
+
+@app.route("/sw.js")
+def pwa_service_worker():
+    sw_js = """
+const CACHE_NAME = 'dhrubatara-ai-v3';
+const ICON_ASSETS = [
+    '/static/icons/icon-192.png?v=3',
+    '/static/icons/icon-512.png?v=3',
+    '/static/icons/apple-touch-icon.png?v=3',
+    '/static/icons/favicon-64.png?v=3',
+    '/manifest.json'
+];
+
+self.addEventListener('install', (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME)
+            .then((cache) => Promise.allSettled(ICON_ASSETS.map((url) => cache.add(url))))
+            .then(() => self.skipWaiting())
+    );
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        caches.keys()
+            .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+            .then(() => self.clients.claim())
+    );
+});
+
+self.addEventListener('fetch', (event) => {
+    const req = event.request;
+    if (req.method !== 'GET') return;
+    const url = new URL(req.url);
+    if (url.origin !== self.location.origin) return;
+
+    if (url.pathname.startsWith('/static/icons/') || url.pathname === '/manifest.json') {
+        event.respondWith(
+            caches.match(req).then((cached) => cached || fetch(req))
+        );
+        return;
+    }
+});
+""".strip()
+    resp = Response(sw_js, mimetype="application/javascript")
+    resp.headers["Service-Worker-Allowed"] = "/"
+    resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return resp
+
+@app.after_request
+def inject_pwa_assets(response):
+    """Inject PWA head tags and Install App popup into full user-facing HTML pages."""
+    try:
+        if (
+            response.status_code != 200
+            or response.mimetype != "text/html"
+            or response.direct_passthrough
+            or request.path.startswith("/admin")
+            or request.path.startswith("/api/")
+        ):
+            return response
+        html = response.get_data(as_text=True)
+        if "</head>" not in html or "</body>" not in html:
+            return response
+        changed = False
+        if "/manifest.json" not in html:
+            head_snippet = render_template("pwa_head.html")
+            html = html.replace("</head>", f"{head_snippet}\n</head>", 1)
+            changed = True
+        if 'id="pwaInstallOverlay"' not in html:
+            popup_snippet = render_template("pwa_install_popup.html")
+            parts = html.rsplit("</body>", 1)
+            if len(parts) == 2:
+                html = f"{parts[0]}\n{popup_snippet}\n</body>{parts[1]}"
+                changed = True
+        if changed:
+            response.set_data(html)
+    except Exception as e:
+        logger.warning(f"PWA injection skipped: {e}")
+    return response
 
 # ─── Image Upload Configuration ───
 UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'uploads')
@@ -992,18 +1114,67 @@ def get_full_dasa_hierarchy(moon_sidereal_lon, birth_date):
 def get_locations():
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    cursor.execute("SELECT place_name, latitude, longitude FROM locations ORDER BY place_name")
-    places = [{"name": row[0], "lat": row[1], "lon": row[2]} for row in cursor.fetchall()]
+    cursor.execute("""
+        SELECT place_name, latitude, longitude,
+               COALESCE(state, ''), COALESCE(country, 'India'),
+               COALESCE(timezone, 'Asia/Kolkata'), COALESCE(utc_offset, 5.5)
+        FROM locations
+        ORDER BY place_name
+    """)
+    places = [
+        {
+            "name": row[0],
+            "lat": row[1],
+            "lon": row[2],
+            "state": row[3],
+            "country": row[4],
+            "ianaTimezone": row[5],
+            "timezone": row[6],
+            "utcOffset": row[6],
+        }
+        for row in cursor.fetchall()
+    ]
     conn.close()
     return places
 
 def get_coordinates(place_name):
+    if not place_name:
+        return None
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute("SELECT latitude, longitude FROM locations WHERE place_name = ?", (place_name,))
     result = cursor.fetchone()
+    if not result:
+        cursor.execute("SELECT latitude, longitude FROM locations WHERE LOWER(place_name) = LOWER(?)", (place_name.strip(),))
+        result = cursor.fetchone()
+    if not result:
+        cursor.execute(
+            "SELECT latitude, longitude FROM locations WHERE LOWER(place_name) LIKE LOWER(?) ORDER BY LENGTH(place_name) LIMIT 1",
+            (f"{place_name.strip()},%",)
+        )
+        result = cursor.fetchone()
     conn.close()
     return result
+
+def get_location_details(place_name):
+    """Return (lat, lon, utc_offset, iana_timezone) for a place name if found."""
+    if not place_name:
+        return None
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cleaned = place_name.strip()
+    for sql, param in (
+        ("SELECT latitude, longitude, COALESCE(utc_offset, 5.5), COALESCE(timezone, 'Asia/Kolkata') FROM locations WHERE place_name = ?", (cleaned,)),
+        ("SELECT latitude, longitude, COALESCE(utc_offset, 5.5), COALESCE(timezone, 'Asia/Kolkata') FROM locations WHERE LOWER(place_name) = LOWER(?)", (cleaned,)),
+        ("SELECT latitude, longitude, COALESCE(utc_offset, 5.5), COALESCE(timezone, 'Asia/Kolkata') FROM locations WHERE LOWER(place_name) LIKE LOWER(?) ORDER BY LENGTH(place_name) LIMIT 1", (f"{cleaned},%",)),
+    ):
+        cursor.execute(sql, param)
+        result = cursor.fetchone()
+        if result:
+            conn.close()
+            return result
+    conn.close()
+    return None
 
 def get_all_timezones():
     """Return list of common world timezones with UTC offsets."""
@@ -1091,17 +1262,77 @@ def home():
 
 @app.route("/api/search-places")
 def api_search_places():
-    """Search places by name fragment."""
+    """Search places by name, state, country, or timezone (with optional utc_offset filter)."""
     q = request.args.get("q", "").strip()
-    if len(q) < 2:
+    tz_param = request.args.get("tz", "").strip()
+
+    tz_filter = None
+    if tz_param != "":
+        try:
+            tz_filter = float(tz_param)
+        except (ValueError, TypeError):
+            tz_filter = None
+
+    if tz_filter is None and len(q) < 2:
         return jsonify([])
+
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
+    params = []
+    where_clauses = []
+
+    if q:
+        like_q = f"%{q}%"
+        where_clauses.append("(place_name LIKE ? OR state LIKE ? OR country LIKE ? OR timezone LIKE ?)")
+        params.extend([like_q, like_q, like_q, like_q])
+    if tz_filter is not None:
+        where_clauses.append("ABS(COALESCE(utc_offset, 5.5) - ?) < 0.01")
+        params.append(tz_filter)
+
+    where_sql = " AND ".join(where_clauses) if where_clauses else "1=1"
+
+    if q:
+        order_sql = """
+            CASE
+                WHEN LOWER(place_name) = LOWER(?) THEN 0
+                WHEN LOWER(place_name) LIKE LOWER(?) THEN 1
+                WHEN LOWER(place_name) LIKE LOWER(?) THEN 2
+                WHEN LOWER(country) = LOWER(?) OR LOWER(state) = LOWER(?) THEN 3
+                WHEN LOWER(place_name) LIKE LOWER(?) THEN 4
+                ELSE 5
+            END,
+            LENGTH(place_name),
+            place_name
+        """
+        params.extend([q, f"{q},%", f"{q}%", q, q, f"%{q}%"])
+    else:
+        order_sql = "place_name"
+
     cursor.execute(
-        "SELECT place_name, latitude, longitude FROM locations WHERE place_name LIKE ? ORDER BY place_name LIMIT 15",
-        (f"%{q}%",)
+        f"""
+        SELECT place_name, latitude, longitude,
+               COALESCE(state, ''), COALESCE(country, 'India'),
+               COALESCE(timezone, 'Asia/Kolkata'), COALESCE(utc_offset, 5.5)
+        FROM locations
+        WHERE {where_sql}
+        ORDER BY {order_sql}
+        LIMIT 25
+        """,
+        params
     )
-    results = [{"name": row[0], "lat": row[1], "lon": row[2]} for row in cursor.fetchall()]
+    results = [
+        {
+            "name": row[0],
+            "lat": row[1],
+            "lon": row[2],
+            "state": row[3],
+            "country": row[4],
+            "ianaTimezone": row[5],
+            "timezone": row[6],
+            "utcOffset": row[6],
+        }
+        for row in cursor.fetchall()
+    ]
     conn.close()
     return jsonify(results)
 
@@ -3342,15 +3573,23 @@ def api_panchanga_widget():
 
 @app.route("/api/locations", methods=["GET"])
 def api_locations():
-    """Return all locations from locations.json for panchanga widget."""
+    """Return all deduplicated, timezone-aware locations for widgets and selectors."""
     try:
-        loc_path = os.path.join(os.path.dirname(__file__), "locations.json")
-        with open(loc_path, "r", encoding="utf-8") as f:
-            locations = json.load(f)
-        # Return simplified list with name, lat, lon
-        result = [{"name": loc["name"], "lat": loc["lat"], "lon": loc["lon"]} for loc in locations]
-        return jsonify(result)
-    except Exception as e:
+        places = get_locations()
+        if places:
+            return jsonify(places)
+        # Fallback if locations table has not been populated yet
+        from setup_db import _load_clean_locations
+        rows = _load_clean_locations(os.path.dirname(__file__))
+        return jsonify([
+            {
+                "name": r[0], "lat": r[1], "lon": r[2],
+                "state": r[3], "country": r[4],
+                "ianaTimezone": r[5], "timezone": r[6], "utcOffset": r[6]
+            }
+            for r in rows
+        ])
+    except Exception:
         return jsonify([])
 
 
@@ -3490,11 +3729,16 @@ def login_page():
     """User login/register page."""
     if 'user_id' in session:
         return redirect(url_for('user_dashboard'))
-    # Compute today's panchanga for Guwahati (default)
+    # Compute today's panchanga for Dispur, Guwahati, Assam (default)
     from panchanga_data import get_panchanga_with_times
     lang = get_current_language()
-    panchanga = get_panchanga_with_times(datetime.now(), 26.1445, 91.7362, 5.5, lang=lang)
-    return render_template("login.html", panchanga=panchanga)
+    default_place = "Dispur, Guwahati, Assam"
+    loc_info = get_location_details(default_place)
+    default_lat, default_lon, default_tz = (loc_info[0], loc_info[1], loc_info[2]) if loc_info else (26.14, 91.79, 5.5)
+    panchanga = get_panchanga_with_times(datetime.now(), default_lat, default_lon, default_tz, lang=lang)
+    return render_template("login.html", panchanga=panchanga,
+                           lat=default_lat, lon=default_lon, tz=default_tz,
+                           default_place=default_place)
 
 
 @app.route("/login", methods=["POST"])
@@ -3766,25 +4010,25 @@ def kundli_page():
     if not check_feature_access(session['user_id'], 'kundli_calculate'):
         return render_template('feature_locked.html', feature='kundli_calculate'), 403
 
-    conn = sqlite3.connect(DB_PATH)
-    places = []
-    cursor = conn.cursor()
-    cursor.execute("SELECT place_name, latitude, longitude FROM locations ORDER BY place_name")
-    places = [{"name": row[0], "lat": row[1], "lon": row[2]} for row in cursor.fetchall()]
-    conn.close()
+    places = get_locations()
 
     timezones = get_all_timezones()
     user_features = get_user_features(session['user_id'])
     feature_defs = get_all_feature_definitions()
 
-    # Compute today's panchanga for Guwahati (default)
+    # Compute today's panchanga for Dispur, Guwahati, Assam (default)
     from panchanga_data import get_panchanga_with_times
     lang = get_current_language()
-    panchanga = get_panchanga_with_times(datetime.now(), 26.1445, 91.7362, 5.5, lang=lang)
+    default_place = "Dispur, Guwahati, Assam"
+    loc_info = get_location_details(default_place)
+    default_lat, default_lon, default_tz = (loc_info[0], loc_info[1], loc_info[2]) if loc_info else (26.14, 91.79, 5.5)
+    panchanga = get_panchanga_with_times(datetime.now(), default_lat, default_lon, default_tz, lang=lang)
 
     return render_template("index.html", places=places, timezones=timezones,
                            user_features=user_features, feature_defs=feature_defs,
                            panchanga=panchanga,
+                           lat=default_lat, lon=default_lon, tz=default_tz,
+                           default_place=default_place,
                            user_sub_info=get_user_sub_info(session['user_id']))
 
 
@@ -6311,12 +6555,7 @@ def kp_event_timing():
 @login_required
 def lal_kitab_page():
     """Lal Kitab input form page."""
-    conn = sqlite3.connect(DB_PATH)
-    places = []
-    cursor = conn.cursor()
-    cursor.execute("SELECT place_name, latitude, longitude FROM locations ORDER BY place_name")
-    places = [{"name": row[0], "lat": row[1], "lon": row[2]} for row in cursor.fetchall()]
-    conn.close()
+    places = get_locations()
 
     timezones = get_all_timezones()
     user_features = get_user_features(session['user_id'])
@@ -6352,12 +6591,7 @@ def lal_kitab_calculate():
         # Validate required fields
         if not all([name, dob, tob, place, lat, lon]):
             error_msg = get_lk_text('lk_birth_details_required', lang)
-            conn = sqlite3.connect(DB_PATH)
-            places = []
-            cursor = conn.cursor()
-            cursor.execute("SELECT place_name, latitude, longitude FROM locations ORDER BY place_name")
-            places = [{"name": row[0], "lat": row[1], "lon": row[2]} for row in cursor.fetchall()]
-            conn.close()
+            places = get_locations()
             return render_template("lal_kitab_input.html",
                                    places=places, timezones=get_all_timezones(),
                                    error=error_msg,
@@ -6462,12 +6696,7 @@ def lal_kitab_calculate():
         logger.error(f"Lal Kitab calculation error: {e}")
         logger.error(traceback.format_exc())
         error_msg = f"Error: {str(e)}"
-        conn = sqlite3.connect(DB_PATH)
-        places = []
-        cursor = conn.cursor()
-        cursor.execute("SELECT place_name, latitude, longitude FROM locations ORDER BY place_name")
-        places = [{"name": row[0], "lat": row[1], "lon": row[2]} for row in cursor.fetchall()]
-        conn.close()
+        places = get_locations()
         return render_template("lal_kitab_input.html",
                                places=places, timezones=get_all_timezones(),
                                error=error_msg,

@@ -390,12 +390,18 @@ function setupPlaceSearch(prefix) {
                     if (data.length === 0) {
                         dropdown.innerHTML = '<div class="no-result">🔍 কোনো স্থান পোৱা নগল</div>';
                     } else {
-                        dropdown.innerHTML = data.map(p =>
-                            `<div class="place-item" onclick="selectPlace('${prefix}', '${p.name.replace(/'/g, "\\'")}', ${p.lat}, ${p.lon})">
+                        dropdown.innerHTML = data.map(p => {
+                            const tzVal = (p.utcOffset !== undefined && p.utcOffset !== null)
+                                ? Number(p.utcOffset)
+                                : ((p.timezone !== undefined && p.timezone !== null) ? Number(p.timezone) : 5.5);
+                            const sign = tzVal >= 0 ? '+' : '-';
+                            const absMin = Math.round(Math.abs(tzVal) * 60);
+                            const tzTxt = `UTC${sign}${String(Math.floor(absMin / 60)).padStart(2, '0')}:${String(absMin % 60).padStart(2, '0')}`;
+                            return `<div class="place-item" onclick="selectPlace('${prefix}', '${p.name.replace(/'/g, "\\'")}', ${p.lat}, ${p.lon}, ${tzVal})">
                                 <span>📍 ${p.name}</span>
-                                <span class="place-coords">${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}</span>
-                            </div>`
-                        ).join('');
+                                <span class="place-coords">${tzTxt} • ${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}</span>
+                            </div>`;
+                        }).join('');
                     }
                     dropdown.style.display = 'block';
                 });
@@ -408,14 +414,18 @@ function setupPlaceSearch(prefix) {
     searchInput._lonInput = lonInput;
 }
 
-function selectPlace(prefix, name, lat, lon) {
+function selectPlace(prefix, name, lat, lon, tzOffset) {
     const searchInput = document.getElementById(prefix + 'PlaceSearch');
     const dropdown = document.getElementById(prefix + 'PlaceDropdown');
     const latInput = document.getElementById(prefix + 'Lat');
     const lonInput = document.getElementById(prefix + 'Lon');
+    const tzInput = document.getElementById(prefix + 'Timezone');
     searchInput.value = name;
     latInput.value = lat;
     lonInput.value = lon;
+    if (tzInput) {
+        tzInput.value = (tzOffset !== undefined && tzOffset !== null && !Number.isNaN(Number(tzOffset))) ? Number(tzOffset) : 5.5;
+    }
     dropdown.style.display = 'none';
     // Trigger auto-calc after place selection
     checkAutoCalc(prefix);

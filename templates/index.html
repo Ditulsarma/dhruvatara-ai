@@ -173,24 +173,64 @@
         }
         .form-group input::placeholder { color: #bbb; }
 
+        .place-search-group {
+            position: relative;
+        }
         .place-dropdown {
-            position: absolute; z-index: 1000;
+            position: absolute; left: 0; right: 0; z-index: 1000;
             background: white; border: 2px solid var(--orange);
-            border-radius: var(--radius-sm); max-height: 220px;
-            overflow-y: auto; width: calc(100% - 40px);
+            border-radius: var(--radius-sm); max-height: 260px;
+            overflow-y: auto; width: 100%;
             box-shadow: 0 8px 24px rgba(0,0,0,0.15);
             margin-top: 2px;
         }
         .place-dropdown .place-item {
             padding: 10px 14px; cursor: pointer;
+            min-height: 44px;
             font-size: 0.88rem; border-bottom: 1px solid #f0f0f0;
             transition: var(--transition);
             display: flex; justify-content: space-between; align-items: center;
+            gap: 8px;
         }
-        .place-dropdown .place-item:hover { background: #FFF3E0; }
+        .place-dropdown .place-item:hover,
+        .place-dropdown .place-item.is-active { background: #FFF3E0; }
         .place-dropdown .place-item:last-child { border-bottom: none; }
+        .place-item-main {
+            display: flex; flex-direction: column; min-width: 0; flex: 1;
+        }
+        .place-item-name {
+            font-weight: 600; color: var(--text); word-break: break-word;
+        }
+        .place-item-sub {
+            font-size: 0.72rem; color: var(--text-light);
+        }
+        .place-item-meta {
+            display: flex; flex-direction: column; align-items: flex-end;
+            flex-shrink: 0; gap: 2px;
+        }
+        .place-tz-pill {
+            display: inline-block; padding: 2px 7px; border-radius: 999px;
+            font-size: 0.68rem; font-weight: 700;
+            background: #EEF2FF; color: #1a237e; border: 1px solid #C7D2FE;
+            white-space: nowrap;
+        }
         .place-dropdown .place-coords {
-            font-size: 0.7rem; color: var(--text-light);
+            font-size: 0.68rem; color: var(--text-light); white-space: nowrap;
+        }
+        .tz-filter-chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            margin-top: 6px; font-size: 0.76rem; color: var(--text-light);
+            cursor: pointer; user-select: none;
+        }
+        .tz-filter-chip input {
+            width: 15px !important; height: 15px; padding: 0 !important;
+            accent-color: var(--orange); cursor: pointer;
+        }
+        .tz-auto-badge {
+            margin-top: 6px; padding: 6px 10px; border-radius: 8px;
+            background: #F0FDF4; border: 1px solid #BBF7D0; color: #166534;
+            font-size: 0.76rem; font-weight: 600;
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
         }
         .place-dropdown .no-result {
             padding: 12px 14px; font-size: 0.85rem;
@@ -413,30 +453,35 @@
                 <input type="time" name="tob" id="tobInput" required>
             </div>
 
-            <div class="form-group">
-                <label><span class="icon">📍</span> {{ _('birth_place') }}</label>
+            <div class="form-group place-search-group">
+                <label for="placeSearch"><span class="icon">📍</span> {{ _('birth_place') }}</label>
                 <input type="text" id="placeSearch" name="place" autocomplete="off" required placeholder="{{ _('place_placeholder') }}">
                 <div id="placeDropdown" class="place-dropdown" style="display:none;"></div>
+                <label class="tz-filter-chip" for="filterByTzCheckbox">
+                    <input type="checkbox" id="filterByTzCheckbox">
+                    <span>🕐 {{ {'as': 'নিৰ্বাচিত Time Zone অনুসৰি স্থান ফিল্টাৰ কৰক', 'bn': 'নির্বাচিত Time Zone অনুযায়ী স্থান ফিল্টার করুন', 'hi': 'चुने गए Time Zone के अनुसार स्थान फ़िल्टर करें'}.get(lang, 'Filter places by selected timezone') }}</span>
+                </label>
             </div>
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                 <div class="form-group">
-                    <label><span class="icon">🌐</span> Latitude</label>
+                    <label for="latInput"><span class="icon">🌐</span> Latitude</label>
                     <input type="number" step="any" id="latInput" name="lat" value="26.1445" required placeholder="যেনে: 26.1445">
                 </div>
                 <div class="form-group">
-                    <label><span class="icon">🌐</span> Longitude</label>
+                    <label for="lonInput"><span class="icon">🌐</span> Longitude</label>
                     <input type="number" step="any" id="lonInput" name="lon" value="91.7362" required placeholder="যেনে: 91.7362">
                 </div>
             </div>
 
             <div class="form-group">
-                <label><span class="icon">🕐</span> {{ _('timezone_label') }}</label>
+                <label for="timezoneSelect"><span class="icon">🕐</span> {{ _('timezone_label') }}</label>
                 <select name="timezone" id="timezoneSelect" required>
                     {% for tz in timezones %}
                     <option value="{{ tz.offset }}" {% if tz.offset == 5.5 %}selected{% endif %}>{{ tz.name }}</option>
                     {% endfor %}
                 </select>
+                <div id="tzAutoBadge" class="tz-auto-badge" style="display:none;"></div>
             </div>
 
             <button type="submit" class="btn btn-primary btn-sparkle">
@@ -527,44 +572,256 @@
     const placeDropdown = document.getElementById('placeDropdown');
     const latInput = document.getElementById('latInput');
     const lonInput = document.getElementById('lonInput');
+    const filterByTzCheckbox = document.getElementById('filterByTzCheckbox');
+    const tzAutoBadge = document.getElementById('tzAutoBadge');
     let searchTimeout;
+    let lastPlaceResults = [];
+    let activePlaceIdx = -1;
+    let selectedPlaceMeta = null;
+    let userEditedTimezone = false;
 
-    placeSearch.addEventListener('input', function() {
-        clearTimeout(searchTimeout);
-        const q = this.value.trim();
-        if (q.length < 2) {
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function formatUtcOffsetLabel(offsetHours) {
+        const val = Number(offsetHours);
+        if (Number.isNaN(val)) return 'UTC+05:30';
+        const sign = val >= 0 ? '+' : '-';
+        const absMin = Math.round(Math.abs(val) * 60);
+        const h = String(Math.floor(absMin / 60)).padStart(2, '0');
+        const m = String(absMin % 60).padStart(2, '0');
+        return `UTC${sign}${h}:${m}`;
+    }
+
+    function computeHistoricalOffsetHours(ianaTz, dobStr, tobStr, fallbackOffset) {
+        const base = (fallbackOffset !== undefined && fallbackOffset !== null && !Number.isNaN(Number(fallbackOffset)))
+            ? Number(fallbackOffset) : 5.5;
+        if (!ianaTz || !dobStr || typeof Intl === 'undefined' || !Intl.DateTimeFormat) {
+            return { offset: base, isDstAdjusted: false };
+        }
+        try {
+            const parts = dobStr.split('-').map(Number);
+            if (parts.length !== 3 || parts.some(Number.isNaN)) {
+                return { offset: base, isDstAdjusted: false };
+            }
+            const tParts = (tobStr || '12:00').split(':').map(Number);
+            const hh = !Number.isNaN(tParts[0]) ? tParts[0] : 12;
+            const mm = !Number.isNaN(tParts[1]) ? tParts[1] : 0;
+            // Approximate UTC instant from entered local time and base offset
+            const approxUtcMs = Date.UTC(parts[0], parts[1] - 1, parts[2], hh, mm) - Math.round(base * 3600 * 1000);
+            const fmt = new Intl.DateTimeFormat('en-US', {
+                timeZone: ianaTz,
+                timeZoneName: 'longOffset'
+            });
+            const formattedParts = fmt.formatToParts(new Date(approxUtcMs));
+            const tzPart = formattedParts.find(pt => pt.type === 'timeZoneName');
+            if (!tzPart) return { offset: base, isDstAdjusted: false };
+            const match = tzPart.value.match(/^GMT(?:([+-])(\d{1,2}):(\d{2}))?$/);
+            if (!match) return { offset: base, isDstAdjusted: false };
+            if (!match[1]) {
+                return { offset: 0, isDstAdjusted: Math.abs(0 - base) > 0.01 };
+            }
+            const sign = match[1] === '-' ? -1 : 1;
+            const resolved = sign * (parseInt(match[2], 10) + parseInt(match[3], 10) / 60);
+            return { offset: resolved, isDstAdjusted: Math.abs(resolved - base) > 0.01 };
+        } catch (err) {
+            return { offset: base, isDstAdjusted: false };
+        }
+    }
+
+    function applyTimezoneOffsetToSelect(offsetHours) {
+        const tzSel = document.getElementById('timezoneSelect');
+        if (!tzSel) return;
+        const val = Number(offsetHours);
+        if (Number.isNaN(val)) return;
+
+        // Clear prior temporary dynamic option unless re-used
+        const oldDynamic = tzSel.querySelector('option.js-dynamic-tz');
+        if (oldDynamic) oldDynamic.remove();
+
+        let matched = false;
+        for (let opt of tzSel.options) {
+            if (Math.abs(parseFloat(opt.value) - val) < 0.01) {
+                opt.selected = true;
+                matched = true;
+                break;
+            }
+        }
+        if (!matched) {
+            const dynOpt = document.createElement('option');
+            dynOpt.value = String(val);
+            dynOpt.textContent = `${formatUtcOffsetLabel(val)} (Auto DST)`;
+            dynOpt.className = 'js-dynamic-tz';
+            dynOpt.selected = true;
+            tzSel.appendChild(dynOpt);
+        }
+    }
+
+    function hideTzAutoBadge() {
+        if (tzAutoBadge) {
+            tzAutoBadge.style.display = 'none';
+            tzAutoBadge.textContent = '';
+        }
+    }
+
+    function syncSelectedPlaceTimezone(forceApply) {
+        if (!selectedPlaceMeta) return;
+        if (userEditedTimezone && !forceApply) return;
+
+        const dobVal = document.getElementById('dobInput') ? document.getElementById('dobInput').value : '';
+        const tobVal = document.getElementById('tobInput') ? document.getElementById('tobInput').value : '';
+        const resolved = computeHistoricalOffsetHours(
+            selectedPlaceMeta.ianaTimezone,
+            dobVal,
+            tobVal,
+            selectedPlaceMeta.utcOffset
+        );
+        applyTimezoneOffsetToSelect(resolved.offset);
+
+        if (tzAutoBadge) {
+            const tzName = selectedPlaceMeta.ianaTimezone || 'Asia/Kolkata';
+            const offsetLabel = formatUtcOffsetLabel(resolved.offset);
+            const dstNote = resolved.isDstAdjusted && dobVal ? ` • DST active on ${escapeHtml(dobVal)}` : '';
+            tzAutoBadge.innerHTML = `✅ <span><strong>${escapeHtml(tzName)}</strong> (${offsetLabel}${dstNote})</span>`;
+            tzAutoBadge.style.display = 'flex';
+        }
+    }
+
+    function renderPlaceDropdown(data) {
+        lastPlaceResults = data || [];
+        activePlaceIdx = -1;
+        if (!lastPlaceResults.length) {
+            placeDropdown.innerHTML = '<div class="no-result">{{ _("no_place_found") }}</div>';
+        } else {
+            placeDropdown.innerHTML = lastPlaceResults.map((p, idx) => {
+                const utcVal = (p.utcOffset !== undefined && p.utcOffset !== null)
+                    ? p.utcOffset
+                    : ((p.timezone !== undefined && p.timezone !== null) ? p.timezone : 5.5);
+                const tzBadge = formatUtcOffsetLabel(utcVal);
+                const ianaShort = p.ianaTimezone ? p.ianaTimezone.replace(/_/g, ' ') : '';
+                const regionText = [p.state, p.country].filter(Boolean).join(', ');
+                return `<div class="place-item" data-idx="${idx}" role="option">
+                    <div class="place-item-main">
+                        <span class="place-item-name">📍 ${escapeHtml(p.name)}</span>
+                        ${regionText ? `<span class="place-item-sub">${escapeHtml(regionText)}${ianaShort ? ' • ' + escapeHtml(ianaShort) : ''}</span>` : ''}
+                    </div>
+                    <div class="place-item-meta">
+                        <span class="place-tz-pill">${escapeHtml(tzBadge)}</span>
+                        <span class="place-coords">${Number(p.lat).toFixed(4)}, ${Number(p.lon).toFixed(4)}</span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        placeDropdown.style.display = 'block';
+    }
+
+    function fetchPlaceSuggestions(allowEmptyWithTz) {
+        const q = placeSearch.value.trim();
+        const tzSel = document.getElementById('timezoneSelect');
+        const filterByTz = filterByTzCheckbox && filterByTzCheckbox.checked && tzSel && tzSel.value !== '';
+        if (!filterByTz && q.length < 2) {
             placeDropdown.style.display = 'none';
             return;
         }
-        searchTimeout = setTimeout(() => {
-            fetch('/api/search-places?q=' + encodeURIComponent(q))
-                .then(r => r.json())
-                .then(data => {
-                    if (data.length === 0) {
-                        placeDropdown.innerHTML = '<div class="no-result">{{ _("no_place_found") }}</div>';
-                    } else {
-                        placeDropdown.innerHTML = data.map(p =>
-                            `<div class="place-item" onclick="selectPlace('${p.name.replace(/'/g, "\\'")}', ${p.lat}, ${p.lon})">
-                                <span>📍 ${p.name}</span>
-                                <span class="place-coords">${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}</span>
-                            </div>`
-                        ).join('');
-                    }
-                    placeDropdown.style.display = 'block';
-                });
-        }, 200);
+        if (filterByTz && !allowEmptyWithTz && q.length < 1) {
+            // Allow browsing all top places in the chosen timezone
+        }
+        let url = '/api/search-places?q=' + encodeURIComponent(q);
+        if (filterByTz) {
+            url += '&tz=' + encodeURIComponent(tzSel.value);
+        }
+        fetch(url)
+            .then(r => r.json())
+            .then(renderPlaceDropdown);
+    }
+
+    function selectPlaceItem(p) {
+        if (!p) return;
+        const utcVal = (p.utcOffset !== undefined && p.utcOffset !== null)
+            ? Number(p.utcOffset)
+            : ((p.timezone !== undefined && p.timezone !== null) ? Number(p.timezone) : 5.5);
+        placeSearch.value = p.name;
+        latInput.value = p.lat;
+        lonInput.value = p.lon;
+        selectedPlaceMeta = {
+            name: p.name,
+            ianaTimezone: p.ianaTimezone || 'Asia/Kolkata',
+            utcOffset: utcVal
+        };
+        userEditedTimezone = false;
+        syncSelectedPlaceTimezone(true);
+        placeDropdown.style.display = 'none';
+    }
+
+    function selectPlace(name, lat, lon, utcOffset, ianaTimezone) {
+        selectPlaceItem({ name, lat, lon, utcOffset, ianaTimezone });
+    }
+
+    placeSearch.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        selectedPlaceMeta = null;
+        hideTzAutoBadge();
+        searchTimeout = setTimeout(() => fetchPlaceSuggestions(true), 200);
     });
 
-    function selectPlace(name, lat, lon) {
-        placeSearch.value = name;
-        latInput.value = lat;
-        lonInput.value = lon;
-        placeDropdown.style.display = 'none';
+    placeSearch.addEventListener('focus', function() {
+        if (filterByTzCheckbox && filterByTzCheckbox.checked) {
+            fetchPlaceSuggestions(true);
+        }
+    });
+
+    placeSearch.addEventListener('keydown', function(e) {
+        if (placeDropdown.style.display === 'none' || !lastPlaceResults.length) return;
+        const items = placeDropdown.querySelectorAll('.place-item');
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activePlaceIdx = (activePlaceIdx + 1) % items.length;
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activePlaceIdx = activePlaceIdx <= 0 ? items.length - 1 : activePlaceIdx - 1;
+        } else if (e.key === 'Enter' && activePlaceIdx >= 0) {
+            e.preventDefault();
+            selectPlaceItem(lastPlaceResults[activePlaceIdx]);
+            return;
+        } else if (e.key === 'Escape') {
+            placeDropdown.style.display = 'none';
+            return;
+        } else {
+            return;
+        }
+        items.forEach((el, i) => el.classList.toggle('is-active', i === activePlaceIdx));
+        if (items[activePlaceIdx]) items[activePlaceIdx].scrollIntoView({ block: 'nearest' });
+    });
+
+    placeDropdown.addEventListener('click', function(e) {
+        const itemEl = e.target.closest('.place-item[data-idx]');
+        if (!itemEl) return;
+        const idx = parseInt(itemEl.dataset.idx, 10);
+        selectPlaceItem(lastPlaceResults[idx]);
+    });
+
+    if (filterByTzCheckbox) {
+        filterByTzCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                fetchPlaceSuggestions(true);
+                placeSearch.focus();
+            } else if (placeSearch.value.trim().length < 2) {
+                placeDropdown.style.display = 'none';
+            } else {
+                fetchPlaceSuggestions(false);
+            }
+        });
     }
 
     // Hide dropdown when clicking outside
     document.addEventListener('click', function(e) {
-        if (!placeSearch.contains(e.target) && !placeDropdown.contains(e.target)) {
+        if (!placeSearch.contains(e.target) && !placeDropdown.contains(e.target) && !(filterByTzCheckbox && filterByTzCheckbox.contains(e.target))) {
             placeDropdown.style.display = 'none';
         }
     });
@@ -578,6 +835,22 @@
     const tobInput = document.getElementById('tobInput');
     const timezoneSelect = document.getElementById('timezoneSelect');
     let kundliSearchTimeout;
+
+    if (dobInput) {
+        dobInput.addEventListener('change', () => syncSelectedPlaceTimezone(false));
+    }
+    if (tobInput) {
+        tobInput.addEventListener('change', () => syncSelectedPlaceTimezone(false));
+    }
+    if (timezoneSelect) {
+        timezoneSelect.addEventListener('change', () => {
+            userEditedTimezone = true;
+            hideTzAutoBadge();
+            if (filterByTzCheckbox && filterByTzCheckbox.checked) {
+                fetchPlaceSuggestions(true);
+            }
+        });
+    }
 
     if (kundliSearch) {
         kundliSearch.addEventListener('input', function() {
@@ -632,13 +905,11 @@
                 latInput.value = data.lat;
                 lonInput.value = data.lon;
                 // Set timezone
-                if (timezoneSelect) {
-                    for (let opt of timezoneSelect.options) {
-                        if (parseFloat(opt.value) === data.timezone) {
-                            opt.selected = true;
-                            break;
-                        }
-                    }
+                selectedPlaceMeta = null;
+                userEditedTimezone = false;
+                hideTzAutoBadge();
+                if (timezoneSelect && data.timezone !== undefined && data.timezone !== null) {
+                    applyTimezoneOffsetToSelect(parseFloat(data.timezone));
                 }
                 kundliDropdown.style.display = 'none';
                 kundliSearch.value = '';

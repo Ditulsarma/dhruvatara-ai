@@ -1166,12 +1166,13 @@ Used in login page, kundli page, and as standalone widget
 <script>
     // ─── Global state ───
     let allLocations = [];
-    let currentLat = {{ lat|default(26.1445) }};
-    let currentLon = {{ lon|default(91.7362) }};
+    let currentLat = {{ lat|default(26.14) }};
+    let currentLon = {{ lon|default(91.79) }};
     let currentTz = {{ tz|default(5.5) }};
+    let defaultPlaceName = {{ (default_place|default('Dispur, Guwahati, Assam'))|tojson }};
     let currentDate = '';
 
-    // ─── Load locations from locations.json ───
+    // ─── Load locations from API ───
     async function loadLocations() {
         try {
             const resp = await fetch('/api/locations');
@@ -1192,14 +1193,38 @@ Used in login page, kundli page, and as standalone widget
 
     function populateLocationSelect() {
         const select = document.getElementById('pwLocationSelect');
+        const searchInput = document.getElementById('pwLocationSearch');
         if (!select || !allLocations.length) return;
         select.innerHTML = '';
-        allLocations.forEach(function(loc) {
+
+        let matchedIdx = -1;
+        if (defaultPlaceName) {
+            const targetLower = defaultPlaceName.trim().toLowerCase();
+            matchedIdx = allLocations.findIndex(function(loc) {
+                return (loc.name || '').trim().toLowerCase() === targetLower;
+            });
+        }
+        if (matchedIdx === -1) {
+            matchedIdx = allLocations.findIndex(function(loc) {
+                return Math.abs(loc.lat - currentLat) < 0.001 && Math.abs(loc.lon - currentLon) < 0.001;
+            });
+        }
+
+        allLocations.forEach(function(loc, idx) {
             const opt = document.createElement('option');
-            opt.value = loc.lat + ',' + loc.lon + ',5.5';
+            const tzVal = (loc.utcOffset !== undefined && loc.utcOffset !== null)
+                ? Number(loc.utcOffset)
+                : ((loc.timezone !== undefined && loc.timezone !== null && !isNaN(Number(loc.timezone))) ? Number(loc.timezone) : 5.5);
+            opt.value = loc.lat + ',' + loc.lon + ',' + tzVal;
             opt.textContent = loc.name;
-            if (Math.abs(loc.lat - currentLat) < 0.001 && Math.abs(loc.lon - currentLon) < 0.001) {
+            if (idx === matchedIdx) {
                 opt.selected = true;
+                currentLat = loc.lat;
+                currentLon = loc.lon;
+                currentTz = tzVal;
+                if (searchInput) {
+                    searchInput.value = loc.name;
+                }
             }
             select.appendChild(opt);
         });
@@ -1214,6 +1239,9 @@ Used in login page, kundli page, and as standalone widget
         const dropdown = document.getElementById('pwLocationDropdown');
 
         if (searchInput) {
+            searchInput.addEventListener('focus', function() {
+                this.select();
+            });
             searchInput.addEventListener('input', function() {
                 clearTimeout(locSearchTimeout);
                 const q = this.value.trim().toLowerCase();
@@ -1230,7 +1258,10 @@ Used in login page, kundli page, and as standalone widget
                             dropdown.innerHTML = '<div class="pw-loc-no-result">🔍 কোনো স্থান পোৱা নগল</div>';
                         } else {
                             dropdown.innerHTML = filtered.map(function(l) {
-                                return '<div class="pw-loc-item" onclick="selectPWLocation(\'' + l.name.replace(/'/g, "\\'") + '\', ' + l.lat + ', ' + l.lon + ')">📍 ' + l.name + '</div>';
+                                const tzVal = (l.utcOffset !== undefined && l.utcOffset !== null)
+                                    ? Number(l.utcOffset)
+                                    : ((l.timezone !== undefined && l.timezone !== null && !isNaN(Number(l.timezone))) ? Number(l.timezone) : 5.5);
+                                return '<div class="pw-loc-item" onclick="selectPWLocation(\'' + l.name.replace(/'/g, "\\'") + '\', ' + l.lat + ', ' + l.lon + ', ' + tzVal + ')">📍 ' + l.name + '</div>';
                             }).join('');
                         }
                         dropdown.style.display = 'block';
@@ -1256,9 +1287,10 @@ Used in login page, kundli page, and as standalone widget
         }
     });
 
-    function selectPWLocation(name, lat, lon) {
+    function selectPWLocation(name, lat, lon, tz) {
         currentLat = lat;
         currentLon = lon;
+        currentTz = (tz !== undefined && tz !== null && !isNaN(Number(tz))) ? Number(tz) : 5.5;
         const searchInput = document.getElementById('pwLocationSearch');
         const dropdown = document.getElementById('pwLocationDropdown');
         const select = document.getElementById('pwLocationSelect');
@@ -1266,16 +1298,28 @@ Used in login page, kundli page, and as standalone widget
         if (searchInput) searchInput.value = name;
         if (dropdown) dropdown.style.display = 'none';
 
-        // Update select to match
+        // Update select to match (prefer exact place name, fallback to coordinates)
         if (select) {
+            let foundIdx = -1;
             for (let i = 0; i < select.options.length; i++) {
-                const parts = select.options[i].value.split(',');
-                const olat = parseFloat(parts[0]);
-                const olon = parseFloat(parts[1]);
-                if (Math.abs(olat - lat) < 0.001 && Math.abs(olon - lon) < 0.001) {
-                    select.selectedIndex = i;
+                if (select.options[i].textContent.trim().toLowerCase() === String(name || '').trim().toLowerCase()) {
+                    foundIdx = i;
                     break;
                 }
+            }
+            if (foundIdx === -1) {
+                for (let i = 0; i < select.options.length; i++) {
+                    const parts = select.options[i].value.split(',');
+                    const olat = parseFloat(parts[0]);
+                    const olon = parseFloat(parts[1]);
+                    if (Math.abs(olat - lat) < 0.001 && Math.abs(olon - lon) < 0.001) {
+                        foundIdx = i;
+                        break;
+                    }
+                }
+            }
+            if (foundIdx !== -1) {
+                select.selectedIndex = foundIdx;
             }
         }
 
@@ -1288,7 +1332,8 @@ Used in login page, kundli page, and as standalone widget
         const parts = select.value.split(',');
         currentLat = parseFloat(parts[0]);
         currentLon = parseFloat(parts[1]);
-        currentTz = parseFloat(parts[2]) || 5.5;
+        const parsedTz = parseFloat(parts[2]);
+        currentTz = isNaN(parsedTz) ? 5.5 : parsedTz;
         // Update search input
         const searchInput = document.getElementById('pwLocationSearch');
         if (searchInput && select.selectedIndex >= 0) {

@@ -510,6 +510,7 @@
     var placeDropdown = document.getElementById('kpPlaceDropdown');
     var latInput = document.getElementById('kpLatInput');
     var lonInput = document.getElementById('kpLonInput');
+    var tzSelect = document.querySelector('#kpForm select[name="timezone"]') || document.querySelector('select[name="timezone"]');
     var searchTimeout;
 
     if (placeSearch) {
@@ -525,10 +526,13 @@
                             placeDropdown.innerHTML = '<div class="no-result">No place found</div>';
                         } else {
                             placeDropdown.innerHTML = data.map(function(p) {
+                                var tzVal = (p.utcOffset !== undefined && p.utcOffset !== null)
+                                    ? Number(p.utcOffset)
+                                    : ((p.timezone !== undefined && p.timezone !== null) ? Number(p.timezone) : 5.5);
                                 return '<div class="place-item" onclick="kpSelectPlace(\'' +
-                                    p.name.replace(/'/g, "\\'") + '\', ' + p.lat + ', ' + p.lon + ')">' +
+                                    p.name.replace(/'/g, "\\'") + '\', ' + p.lat + ', ' + p.lon + ', ' + tzVal + ')">' +
                                     '<span>📍 ' + p.name + '</span>' +
-                                    '<span class="place-coords">' + p.lat.toFixed(4) + ', ' + p.lon.toFixed(4) + '</span></div>';
+                                    '<span class="place-coords">UTC' + (tzVal >= 0 ? '+' : '') + tzVal + ' • ' + p.lat.toFixed(4) + ', ' + p.lon.toFixed(4) + '</span></div>';
                             }).join('');
                         }
                         placeDropdown.style.display = 'block';
@@ -543,10 +547,19 @@
         });
     }
 
-    window.kpSelectPlace = function(name, lat, lon) {
+    window.kpSelectPlace = function(name, lat, lon, tzOffset) {
         if (placeSearch) placeSearch.value = name;
         if (latInput) latInput.value = lat;
         if (lonInput) lonInput.value = lon;
+        if (tzSelect && tzOffset !== undefined && tzOffset !== null && !isNaN(Number(tzOffset))) {
+            var targetTz = Number(tzOffset);
+            for (var i = 0; i < tzSelect.options.length; i++) {
+                if (Math.abs(parseFloat(tzSelect.options[i].value) - targetTz) < 0.01) {
+                    tzSelect.options[i].selected = true;
+                    break;
+                }
+            }
+        }
         if (placeDropdown) placeDropdown.style.display = 'none';
         saveToSession();  // save after place selection
     };

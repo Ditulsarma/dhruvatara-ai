@@ -18,9 +18,28 @@ def setup_database():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             place_name TEXT UNIQUE NOT NULL,
             latitude REAL NOT NULL,
-            longitude REAL NOT NULL
+            longitude REAL NOT NULL,
+            state TEXT DEFAULT '',
+            country TEXT DEFAULT 'India',
+            timezone TEXT DEFAULT 'Asia/Kolkata',
+            utc_offset REAL DEFAULT 5.5
         )
     ''')
+
+    # Idempotent migration for existing DBs created before timezone/state/country columns existed
+    cursor.execute("PRAGMA table_info(locations)")
+    existing_loc_cols = {row[1] for row in cursor.fetchall()}
+    for col_name, col_def in (
+        ("state", "TEXT DEFAULT ''"),
+        ("country", "TEXT DEFAULT 'India'"),
+        ("timezone", "TEXT DEFAULT 'Asia/Kolkata'"),
+        ("utc_offset", "REAL DEFAULT 5.5"),
+    ):
+        if col_name not in existing_loc_cols:
+            cursor.execute(f"ALTER TABLE locations ADD COLUMN {col_name} {col_def}")
+
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_locations_place_name ON locations(place_name)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_locations_region ON locations(country, state)")
 
     # ─── Admin table ───
     cursor.execute('''
@@ -418,20 +437,24 @@ def setup_database():
                 VALUES (?, ?, ?)
             ''', (sub_id, feat_key, enabled))
 
-    # ─── Insert geo data from locations.json ───
-    import json, os
-    json_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'locations.json')
-    try:
-        with open(json_path, 'r', encoding='utf-8') as f:
-            locations = json.load(f)
-        for loc in locations:
-            cursor.execute('''
-                INSERT OR IGNORE INTO locations (place_name, latitude, longitude)
-                VALUES (?, ?, ?)
-            ''', (loc['name'], loc['lat'], loc['lon']))
-        location_count = len(locations)
-    except FileNotFoundError:
-        print("⚠️  locations.json পোৱা নগ'ল। কোনো স্থান যোগ কৰা নহ'ল।")
+    # ─── Insert geo data from Location_birthplaces.json (with locations.json fallback) ───
+    import os
+    rows_to_upsert = _load_clean_locations(os.path.dirname(os.path.abspath(__file__)))
+    if rows_to_upsert:
+        cursor.executemany('''
+            INSERT INTO locations (place_name, latitude, longitude, state, country, timezone, utc_offset)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(place_name) DO UPDATE SET
+                latitude = excluded.latitude,
+                longitude = excluded.longitude,
+                state = excluded.state,
+                country = excluded.country,
+                timezone = excluded.timezone,
+                utc_offset = excluded.utc_offset
+        ''', rows_to_upsert)
+        location_count = len(rows_to_upsert)
+    else:
+        print("⚠️  Location_birthplaces.json / locations.json পোৱা নগ'ল। কোনো স্থান যোগ কৰা নহ'ল।")
         location_count = 0
 
     conn.commit()
@@ -444,7 +467,168 @@ def setup_database():
     print(f"   Admin: DitulSarma")
     print(f"   4 Subscription plans created")
     print(f"   15 Feature definitions created")
-    print(f"   {location_count} Locations added")
+    print(f"   {location_count} Locations synced (with timezones)")
+
+
+# Indian post-bifurcation / corrected state names ranked above older parent states on duplicate entries
+_MODERN_STATES = {
+    "Telangana", "Chhattisgarh", "Jharkhand", "Uttarakhand", "Ladakh",
+    "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu",
+    "Puducherry", "Arunachal Pradesh",
+}
+
+_STATE_SPLIT_PAIRS = {
+    frozenset(("Andhra Pradesh", "Telangana")),
+    frozenset(("Madhya Pradesh", "Chhattisgarh")),
+    frozenset(("Bihar", "Jharkhand")),
+    frozenset(("Uttar Pradesh", "Uttarakhand")),
+    frozenset(("Jammu and Kashmir", "Ladakh")),
+    frozenset(("Punjab", "Chandigarh")),
+    frozenset(("Gujarat", "Dadra and Nagar Haveli and Daman and Diu")),
+    frozenset(("Kerala", "Puducherry")),
+    frozenset(("Andhra Pradesh", "Arunachal Pradesh")),
+}
+
+
+def _coord_precision_score(lat, lon, idx, state):
+    """Rank accurate decimal coordinates and modern state names ahead of legacy duplicates."""
+    def _dp(val):
+        s = f"{float(val)}"
+        return len(s.split(".")[1].rstrip("0")) if "." in s else 0
+
+    dec_digits = _dp(lat) + _dp(lon)
+    has_high_prec = 1 if (_dp(lat) >= 3 or _dp(lon) >= 3) else 0
+    is_modern_idx = 1 if idx >= 768 else 0
+    is_modern_state = 1 if state in _MODERN_STATES else 0
+    return (has_high_prec, is_modern_idx, is_modern_state, dec_digits, idx)
+
+
+def _format_place_name(raw_name, state, country):
+    """Build an unambiguous searchable display name preserving comma-formatted Assam names."""
+    if "," in raw_name:
+        return raw_name
+    parts = [raw_name]
+    if state and state.lower() != raw_name.lower():
+        parts.append(state)
+    if country and country.lower() not in ("india", raw_name.lower(), state.lower()):
+        parts.append(country)
+    elif country and country.lower() == "india" and len(parts) == 1:
+        parts.append("India")
+    return ", ".join(parts)
+
+
+def _load_clean_locations(base_dir):
+    """Load, merge, and deduplicate Location_birthplaces.json + extra legacy locations.json rows."""
+    import json
+    import os
+    import re
+    from collections import defaultdict
+
+    primary_path = os.path.join(base_dir, "Location_birthplaces.json")
+    legacy_path = os.path.join(base_dir, "locations.json")
+
+    entries = []
+    if os.path.exists(primary_path):
+        with open(primary_path, "r", encoding="utf-8-sig") as f:
+            raw_items = json.load(f)
+        for idx, item in enumerate(raw_items):
+            raw_name = re.sub(r"\s+", " ", (item.get("name") or "").strip())
+            if not raw_name or item.get("latitude") is None or item.get("longitude") is None:
+                continue
+            state = re.sub(r"\s+", " ", (item.get("state") or "").strip())
+            country = re.sub(r"\s+", " ", (item.get("country") or "India").strip())
+            lat = float(item["latitude"])
+            lon = float(item["longitude"])
+            tz_iana = (item.get("timezone") or "Asia/Kolkata").strip()
+            utc_off = float(item["utcOffset"]) if item.get("utcOffset") is not None else 5.5
+            entries.append({
+                "raw_name": raw_name,
+                "base_city": raw_name.split(",")[0].strip().lower(),
+                "state": state,
+                "country": country,
+                "lat": lat,
+                "lon": lon,
+                "timezone": tz_iana,
+                "utc_offset": utc_off,
+                "score": _coord_precision_score(lat, lon, idx, state),
+                "has_comma": ("," in raw_name),
+            })
+
+    # Keep any extra local places from locations.json not already present in Location_birthplaces.json
+    if os.path.exists(legacy_path):
+        seen_names = {e["raw_name"].lower() for e in entries}
+        with open(legacy_path, "r", encoding="utf-8-sig") as f:
+            legacy_items = json.load(f)
+        for o_idx, item in enumerate(legacy_items):
+            raw_name = re.sub(r"\s+", " ", (item.get("name") or "").strip())
+            if not raw_name or raw_name.lower() in seen_names:
+                continue
+            parts = [p.strip() for p in raw_name.split(",")]
+            state = parts[-1] if len(parts) > 1 else "Assam"
+            entries.append({
+                "raw_name": raw_name,
+                "base_city": parts[0].lower(),
+                "state": state,
+                "country": "India",
+                "lat": float(item["lat"]),
+                "lon": float(item["lon"]),
+                "timezone": "Asia/Kolkata",
+                "utc_offset": 5.5,
+                "score": (-1, -1, 0, 0, o_idx),
+                "has_comma": ("," in raw_name),
+            })
+
+    if not entries:
+        return []
+
+    # 1. Deduplicate plain "City" and "City, State" when (base_city, state, country) match
+    simple_groups = defaultdict(list)
+    multi_part_entries = {}
+    for e in entries:
+        parts = [p.strip() for p in e["raw_name"].split(",")]
+        if len(parts) <= 2 and (len(parts) == 1 or parts[1].lower() == e["state"].lower()):
+            simple_groups[(e["base_city"], e["state"].lower(), e["country"].lower())].append(e)
+        else:
+            mk = (e["raw_name"].lower(), e["state"].lower(), e["country"].lower())
+            if mk not in multi_part_entries or e["score"] > multi_part_entries[mk]["score"]:
+                multi_part_entries[mk] = e
+
+    deduped = list(multi_part_entries.values())
+    by_city_country = defaultdict(list)
+    for grp in simple_groups.values():
+        best = max(grp, key=lambda x: (x["score"][0], x["score"][1], x["score"][2], x["score"][3], 1 if x["has_comma"] else 0, x["score"][4]))
+        by_city_country[(best["base_city"], best["country"].lower())].append(best)
+
+    # 2. Collapse known state-reorganization duplicates within < 1.0 deg while keeping genuine multi-state cities
+    for grp in by_city_country.values():
+        if len(grp) == 1:
+            deduped.append(grp[0])
+            continue
+        grp_sorted = sorted(grp, key=lambda x: x["score"], reverse=True)
+        kept = []
+        for cand in grp_sorted:
+            same_city_reorg = any(
+                frozenset((cand["state"], k["state"])) in _STATE_SPLIT_PAIRS
+                and abs(cand["lat"] - k["lat"]) < 1.0
+                and abs(cand["lon"] - k["lon"]) < 1.0
+                for k in kept
+            )
+            if not same_city_reorg:
+                kept.append(cand)
+        deduped.extend(kept)
+
+    # Ensure globally unique place_name preserving highest-scored entry on rare exact formatting collision
+    by_place_name = {}
+    for e in deduped:
+        pname = _format_place_name(e["raw_name"], e["state"], e["country"])
+        key = pname.lower()
+        if key not in by_place_name or e["score"] > by_place_name[key]["score"]:
+            by_place_name[key] = {**e, "place_name": pname}
+
+    return [
+        (e["place_name"], e["lat"], e["lon"], e["state"], e["country"], e["timezone"], e["utc_offset"])
+        for e in sorted(by_place_name.values(), key=lambda x: x["place_name"])
+    ]
 
 
 def _cleanup_free_user_rashifal():

@@ -289,9 +289,13 @@
                             suggestionsDiv.style.display = 'none';
                             return;
                         }
-                        suggestionsDiv.innerHTML = data.map(p =>
-                            `<div class="suggestion-item" data-lat="${p.lat}" data-lon="${p.lon}" data-tz="${p.timezone || 5.5}">📍 ${p.name}</div>`
-                        ).join('');
+                        suggestionsDiv.innerHTML = data.map(p => {
+                            const tzVal = (p.utcOffset !== undefined && p.utcOffset !== null)
+                                ? p.utcOffset
+                                : ((p.timezone !== undefined && p.timezone !== null) ? p.timezone : 5.5);
+                            const safeName = String(p.name || '').replace(/"/g, '&quot;');
+                            return `<div class="suggestion-item" data-name="${safeName}" data-lat="${p.lat}" data-lon="${p.lon}" data-tz="${tzVal}">📍 ${p.name} <span style="opacity:0.65;font-size:0.8em;">(UTC${tzVal >= 0 ? '+' : ''}${tzVal})</span></div>`;
+                        }).join('');
                         suggestionsDiv.style.display = 'block';
                     });
             }, 300);
@@ -300,10 +304,11 @@
         suggestionsDiv.addEventListener('click', function(e) {
             const item = e.target.closest('.suggestion-item');
             if (!item) return;
-            placeInput.value = item.textContent.trim().replace('📍 ', '');
+            placeInput.value = item.dataset.name || item.textContent.trim();
             latInput.value = item.dataset.lat;
             lonInput.value = item.dataset.lon;
-            const tz = parseFloat(item.dataset.tz) || 5.5;
+            const parsedTz = parseFloat(item.dataset.tz);
+            const tz = Number.isNaN(parsedTz) ? 5.5 : parsedTz;
             timezoneInput.value = tz;
             timezoneSelect.value = tz;
             suggestionsDiv.style.display = 'none';

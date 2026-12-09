@@ -1,0 +1,514 @@
+{% set pwa_i18n = {
+    'as': {
+        'badge': 'অফিচিয়েল এপ্প',
+        'title': 'ধ্ৰুৱতৰা AI এপ্প ইনষ্টল কৰক',
+        'subtitle': 'দ্রুত এক্সেছ, পুৰা স্ক্ৰীণৰ অভিজ্ঞতা আৰু সহায়ক কুণ্ডলী সুবিধাৰ বাবে মোবাইল বা কম্পিউটাৰত ইনষ্টল কৰক।',
+        'feat1': '⚡ দ্রুত খোলে',
+        'feat2': '📱 মোবাইল ও ডেস্কটপ',
+        'feat3': '🔮 হোম স্ক্ৰীণ এক্সেছ',
+        'install_btn': '📲 এপ্প ইনষ্টল কৰক',
+        'later_btn': 'পাছত',
+        'ios_title': 'iPhone / iPad-ত ইনষ্টল কেনেকৈ কৰিব:',
+        'ios_step1': '১. তলৰ বা ওপৰৰ <strong>Share (⬆️)</strong> আইকনত টিপক।',
+        'ios_step2': '২. তালিকাৰ পৰা <strong>"Add to Home Screen" (+)</strong> বাছক।',
+        'ios_step3': '৩. সোঁফালে ওপৰৰ <strong>"Add"</strong>-ত টিপি সম্পূৰ্ণ কৰক।',
+        'desktop_title': 'ব্ৰাউজাৰৰ পৰা ইনষ্টল কৰক:',
+        'desktop_hint': 'আপোনাৰ ব্ৰাউজাৰৰ ঠিকনা বাৰৰ সোঁফালে থকা <strong>Install (⊕ / 💻)</strong> আইকনত বা Menu (⋮) → <strong>"Install ধ্ৰুৱতৰা AI"</strong>-ত ক্লিক কৰক।',
+        'got_it': 'ঠিক আছে',
+        'installed_msg': '✅ ধ্ৰুৱতৰা AI এপ্প সফলতাৰে ইনষ্টল হ\'ল!'
+    },
+    'bn': {
+        'badge': 'অফিশিয়াল অ্যাপ',
+        'title': 'ধ্রুবতারা AI অ্যাপ ইনস্টল করুন',
+        'subtitle': 'দ্রুত ওপেন, ফুল-স্ক্রিন অভিজ্ঞতা এবং সহজ কুণ্ডলী অ্যাক্সেসের জন্য মোবাইল বা ডেস্কটপে ইনস্টল করুন।',
+        'feat1': '⚡ দ্রুত ওপেন',
+        'feat2': '📱 মোবাইল ও ডেস্কটপ',
+        'feat3': '🔮 হোম স্ক্রিন অ্যাক্সেস',
+        'install_btn': '📲 অ্যাপ ইনস্টল করুন',
+        'later_btn': 'পরে',
+        'ios_title': 'iPhone / iPad-এ ইনস্টল করার নিয়ম:',
+        'ios_step1': '১. নিচের বা উপরের <strong>Share (⬆️)</strong> আইকনে ট্যাপ করুন।',
+        'ios_step2': '২. তালিকা থেকে <strong>"Add to Home Screen" (+)</strong> সিলেক্ট করুন।',
+        'ios_step3': '৩. ডানদিকে উপরে <strong>"Add"</strong>-এ ট্যাপ করুন।',
+        'desktop_title': 'ব্রাউজার থেকে ইনস্টল করুন:',
+        'desktop_hint': 'আপনার ব্রাউজারের অ্যাড্রেস বারে থাকা <strong>Install (⊕ / 💻)</strong> আইকন অথবা Menu (⋮) → <strong>"Install ধ্ৰুৱতৰা AI"</strong>-এ ক্লিক করুন।',
+        'got_it': 'বুঝেছি',
+        'installed_msg': '✅ ধ্রুবতারা AI অ্যাপ সফলভাবে ইনস্টল হয়েছে!'
+    },
+    'hi': {
+        'badge': 'आधिकारिक ऐप',
+        'title': 'ध्रुवतारा AI ऐप इंस्टॉल करें',
+        'subtitle': 'तेज़ लोडिंग, फुल-स्क्रीन अनुभव और एक-टैप कुंडली व पंचांग एक्सेस के लिए अपने मोबाइल या डेस्कटॉप पर ऐप इंस्टॉल करें।',
+        'feat1': '⚡ तेज़ लॉन्च',
+        'feat2': '📱 मोबाइल व डेस्कटॉप',
+        'feat3': '🔮 होम स्क्रीन ऐप',
+        'install_btn': '📲 ऐप इंस्टॉल करें',
+        'later_btn': 'बाद में',
+        'ios_title': 'iPhone / iPad पर इंस्टॉल कैसे करें:',
+        'ios_step1': '1. Safari में नीचे या ऊपर <strong>Share (⬆️)</strong> बटन पर टैप करें।',
+        'ios_step2': '2. सूची में से <strong>"Add to Home Screen" (+)</strong> चुनें।',
+        'ios_step3': '3. ऊपर दाईं ओर <strong>"Add"</strong> पर टैप करें।',
+        'desktop_title': 'ब्राउज़र से इंस्टॉल करें:',
+        'desktop_hint': 'एड्रेस बार के दाईं ओर <strong>Install (⊕ / 💻)</strong> आइकन या Menu (⋮) → <strong>"Install ধ্ৰুৱতৰা AI"</strong> पर क्लिक करें।',
+        'got_it': 'ठीक है',
+        'installed_msg': '✅ ध्रुवतारा AI ऐप सफलतापूर्वक इंस्टॉल हो गया!'
+    },
+    'en': {
+        'badge': 'Official App',
+        'title': 'Install Dhrubatara AI App',
+        'subtitle': 'Install on your mobile phone or desktop for instant launch, full-screen experience, and quick Kundli & Panchanga access.',
+        'feat1': '⚡ Fast Launch',
+        'feat2': '📱 Mobile & Desktop',
+        'feat3': '🔮 Home Screen App',
+        'install_btn': '📲 Install App',
+        'later_btn': 'Not Now',
+        'ios_title': 'How to Install on iPhone / iPad:',
+        'ios_step1': '1. Tap the <strong>Share (⬆️)</strong> icon in Safari.',
+        'ios_step2': '2. Scroll and tap <strong>"Add to Home Screen" (+)</strong>.',
+        'ios_step3': '3. Tap <strong>"Add"</strong> in the top-right corner.',
+        'desktop_title': 'Install from Browser:',
+        'desktop_hint': 'Click the <strong>Install (⊕ / 💻)</strong> icon in your address bar or open Browser Menu (⋮) → <strong>"Install ধ্ৰুৱতৰা AI"</strong>.',
+        'got_it': 'Got It',
+        'installed_msg': '✅ Dhrubatara AI app installed successfully!'
+    }
+} %}
+{% set pwa = pwa_i18n['en'] %}
+
+<style>
+    .pwa-install-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9998;
+        background: rgba(12, 18, 56, 0.56);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 16px 14px max(16px, env(safe-area-inset-bottom));
+        opacity: 0;
+        transition: opacity 0.25s ease;
+    }
+    .pwa-install-overlay.is-visible {
+        display: flex;
+        opacity: 1;
+    }
+    @media (min-width: 640px) {
+        .pwa-install-overlay {
+            align-items: center;
+            padding: 24px;
+        }
+    }
+
+    .pwa-install-card {
+        position: relative;
+        width: 100%;
+        max-width: 420px;
+        background: linear-gradient(165deg, #FFFFFF 0%, #FFF8EE 100%);
+        border: 1.5px solid #f0d7b8;
+        border-radius: 22px;
+        box-shadow: 0 24px 60px rgba(14, 21, 68, 0.34);
+        overflow: hidden;
+        transform: translateY(18px) scale(0.98);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        font-family: 'Noto Sans Bengali', 'Arial', sans-serif;
+    }
+    .pwa-install-overlay.is-visible .pwa-install-card {
+        transform: translateY(0) scale(1);
+    }
+
+    .pwa-hero-banner {
+        background: linear-gradient(135deg, #3A0709 0%, #5B0C11 55%, #7A151B 100%);
+        padding: 22px 20px 18px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        position: relative;
+        color: #FFFFFF;
+    }
+    .pwa-hero-banner::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 22% 50%, rgba(245, 176, 65, 0.24), transparent 64%);
+        pointer-events: none;
+    }
+
+    .pwa-logo-frame {
+        position: relative;
+        z-index: 1;
+        width: 78px;
+        height: 78px;
+        border-radius: 18px;
+        padding: 2.5px;
+        background: linear-gradient(135deg, #F5B041, #FF6600);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+        flex-shrink: 0;
+    }
+    .pwa-logo-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 15px;
+        display: block;
+    }
+
+    .pwa-hero-copy {
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+        flex: 1;
+        padding-right: 26px;
+    }
+    .pwa-official-pill {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: rgba(255, 102, 0, 0.24);
+        border: 1px solid rgba(255, 183, 77, 0.55);
+        color: #FFE082;
+        font-size: 0.7rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    .pwa-hero-title {
+        font-size: 1.08rem;
+        font-weight: 800;
+        line-height: 1.25;
+        color: #FFFFFF;
+        margin: 0;
+    }
+
+    .pwa-close-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 2;
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.14);
+        color: #FFFFFF;
+        font-size: 1.25rem;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .pwa-close-btn:hover {
+        background: rgba(255, 255, 255, 0.26);
+    }
+    .pwa-close-btn:active {
+        transform: scale(0.92);
+    }
+
+    .pwa-install-body {
+        padding: 16px 20px 18px;
+    }
+    .pwa-install-sub {
+        font-size: 0.86rem;
+        line-height: 1.5;
+        color: #475569;
+        margin: 0 0 12px;
+    }
+    .pwa-feature-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 16px;
+    }
+    .pwa-feature-pill {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #1A237E;
+        background: #FFF3E0;
+        border: 1px solid #FAD7A0;
+        border-radius: 999px;
+        padding: 4px 10px;
+        white-space: nowrap;
+    }
+
+    .pwa-guide-box {
+        display: none;
+        background: #F8FAFC;
+        border: 1.5px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        font-size: 0.82rem;
+        line-height: 1.55;
+        color: #1E293B;
+    }
+    .pwa-guide-box.is-open {
+        display: block;
+    }
+    .pwa-guide-title {
+        font-weight: 800;
+        color: #1A237E;
+        margin-bottom: 6px;
+    }
+
+    .pwa-actions-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .pwa-btn-install {
+        flex: 1;
+        min-height: 46px;
+        padding: 11px 16px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #FF6600, #E55D00);
+        color: #FFFFFF;
+        font-family: inherit;
+        font-size: 0.94rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(255, 102, 0, 0.34);
+        transition: transform 0.15s ease, box-shadow 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+    .pwa-btn-install:active {
+        transform: scale(0.97);
+    }
+    .pwa-btn-later {
+        min-height: 46px;
+        padding: 11px 16px;
+        border-radius: 12px;
+        border: 1.5px solid #CBD5E1;
+        background: #FFFFFF;
+        color: #475569;
+        font-family: inherit;
+        font-size: 0.88rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .pwa-btn-later:active {
+        transform: scale(0.97);
+    }
+
+    .pwa-install-toast {
+        position: fixed;
+        bottom: max(20px, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        z-index: 9999;
+        background: #1B5E20;
+        color: #FFFFFF;
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        font-family: 'Noto Sans Bengali', 'Arial', sans-serif;
+        white-space: nowrap;
+    }
+    .pwa-install-toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+</style>
+
+<div id="pwaInstallOverlay" class="pwa-install-overlay" role="dialog" aria-modal="true" aria-labelledby="pwaInstallTitle" aria-hidden="true">
+    <div class="pwa-install-card">
+        <button type="button" id="pwaCloseBtn" class="pwa-close-btn" aria-label="Close">&times;</button>
+        <div class="pwa-hero-banner">
+            <div class="pwa-logo-frame">
+                <img src="/static/icons/icon-192.png?v=3" alt="Dhrubatara AI Logo" width="78" height="78">
+            </div>
+            <div class="pwa-hero-copy">
+                <span class="pwa-official-pill">✨ {{ pwa.badge }}</span>
+                <h2 class="pwa-hero-title" id="pwaInstallTitle">{{ pwa.title }}</h2>
+            </div>
+        </div>
+        <div class="pwa-install-body">
+            <p class="pwa-install-sub">{{ pwa.subtitle }}</p>
+            <div class="pwa-feature-pills">
+                <span class="pwa-feature-pill">{{ pwa.feat1 }}</span>
+                <span class="pwa-feature-pill">{{ pwa.feat2 }}</span>
+                <span class="pwa-feature-pill">{{ pwa.feat3 }}</span>
+            </div>
+            <div id="pwaGuideBox" class="pwa-guide-box"></div>
+            <div class="pwa-actions-row">
+                <button type="button" id="pwaInstallBtn" class="pwa-btn-install">{{ pwa.install_btn }}</button>
+                <button type="button" id="pwaLaterBtn" class="pwa-btn-later">{{ pwa.later_btn }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="pwaInstallToast" class="pwa-install-toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+    var STORAGE_INSTALLED_KEY = 'dhrubatara_pwa_installed';
+    var overlay = document.getElementById('pwaInstallOverlay');
+    var installBtn = document.getElementById('pwaInstallBtn');
+    var laterBtn = document.getElementById('pwaLaterBtn');
+    var closeBtn = document.getElementById('pwaCloseBtn');
+    var guideBox = document.getElementById('pwaGuideBox');
+    var toastEl = document.getElementById('pwaInstallToast');
+
+    if (!overlay || !installBtn) return;
+
+    var deferredPrompt = null;
+    var dismissedThisPage = false;
+
+    var COPY = {
+        iosTitle: {{ pwa.ios_title|tojson }},
+        iosSteps: [{{ pwa.ios_step1|tojson }}, {{ pwa.ios_step2|tojson }}, {{ pwa.ios_step3|tojson }}],
+        desktopTitle: {{ pwa.desktop_title|tojson }},
+        desktopHint: {{ pwa.desktop_hint|tojson }},
+        gotIt: {{ pwa.got_it|tojson }},
+        installedMsg: {{ pwa.installed_msg|tojson }}
+    };
+
+    function isStandaloneRunning() {
+        return (
+            (window.matchMedia && (
+                window.matchMedia('(display-mode: standalone)').matches ||
+                window.matchMedia('(display-mode: minimal-ui)').matches ||
+                window.matchMedia('(display-mode: window-controls-overlay)').matches
+            )) ||
+            window.navigator.standalone === true ||
+            (document.referrer && document.referrer.indexOf('android-app://') === 0)
+        );
+    }
+
+    function isIosDevice() {
+        var ua = window.navigator.userAgent || '';
+        return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        setTimeout(function() { toastEl.classList.remove('show'); }, 3500);
+    }
+
+    function openPopup() {
+        if (dismissedThisPage) return;
+        overlay.classList.add('is-visible');
+        overlay.setAttribute('aria-hidden', 'false');
+    }
+
+    function closePopup() {
+        dismissedThisPage = true;
+        overlay.classList.remove('is-visible');
+        overlay.setAttribute('aria-hidden', 'true');
+    }
+
+    async function checkIfAlreadyInstalled() {
+        if (isStandaloneRunning()) return true;
+
+        // Clear stale localStorage flag ONLY when Chromium reports zero related installed apps
+        if (navigator.getInstalledRelatedApps) {
+            try {
+                var apps = await navigator.getInstalledRelatedApps();
+                if (apps && apps.length > 0) {
+                    try { localStorage.setItem(STORAGE_INSTALLED_KEY, '1'); } catch (e) {}
+                    return true;
+                }
+            } catch (e) {}
+        }
+
+        try {
+            if (localStorage.getItem(STORAGE_INSTALLED_KEY) === '1' && !deferredPrompt) {
+                return true;
+            }
+        } catch (e) {}
+
+        return false;
+    }
+
+    // Register root-scoped Service Worker for full PWA installability
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function() {});
+        });
+    }
+
+    // Chromium fires beforeinstallprompt ONLY when the app is NOT currently installed
+    window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        try { localStorage.removeItem(STORAGE_INSTALLED_KEY); } catch (err) {}
+        if (!isStandaloneRunning() && !dismissedThisPage) {
+            openPopup();
+        }
+    });
+
+    window.addEventListener('appinstalled', function() {
+        deferredPrompt = null;
+        try { localStorage.setItem(STORAGE_INSTALLED_KEY, '1'); } catch (err) {}
+        closePopup();
+        showToast(COPY.installedMsg);
+    });
+
+    installBtn.addEventListener('click', async function() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            try {
+                var choice = await deferredPrompt.userChoice;
+                if (choice && choice.outcome === 'accepted') {
+                    try { localStorage.setItem(STORAGE_INSTALLED_KEY, '1'); } catch (err) {}
+                    closePopup();
+                    showToast(COPY.installedMsg);
+                }
+            } catch (err) {}
+            deferredPrompt = null;
+            return;
+        }
+
+        // iOS Safari or browser without native prompt ready: show crisp install steps right inside the modal
+        if (guideBox) {
+            if (isIosDevice()) {
+                guideBox.innerHTML =
+                    '<div class="pwa-guide-title">' + COPY.iosTitle + '</div>' +
+                    '<div>' + COPY.iosSteps.join('<br>') + '</div>';
+            } else {
+                guideBox.innerHTML =
+                    '<div class="pwa-guide-title">' + COPY.desktopTitle + '</div>' +
+                    '<div>' + COPY.desktopHint + '</div>';
+            }
+            guideBox.classList.add('is-open');
+        }
+    });
+
+    if (laterBtn) laterBtn.addEventListener('click', closePopup);
+    if (closeBtn) closeBtn.addEventListener('click', closePopup);
+
+    overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) closePopup();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && overlay.classList.contains('is-visible')) {
+            closePopup();
+        }
+    });
+
+    // If not installed, always show the Install App popup shortly after load
+    window.addEventListener('load', function() {
+        setTimeout(async function() {
+            var installed = await checkIfAlreadyInstalled();
+            if (!installed && !dismissedThisPage) {
+                openPopup();
+            }
+        }, 700);
+    });
+})();
+</script>

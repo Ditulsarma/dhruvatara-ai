@@ -310,7 +310,7 @@
 </div>
 
 <script>
-function setupPlaceSearch(searchId, dropdownId, latId, lonId) {
+function setupPlaceSearch(searchId, dropdownId, latId, lonId, tzName) {
     var ps = document.getElementById(searchId);
     var pd = document.getElementById(dropdownId);
     var li = document.getElementById(latId);
@@ -328,11 +328,14 @@ function setupPlaceSearch(searchId, dropdownId, latId, lonId) {
                     pd.innerHTML = data.length === 0
                         ? '<div class="no-result">No place found</div>'
                         : data.map(function(p) {
+                            var tzVal = (p.utcOffset !== undefined && p.utcOffset !== null)
+                                ? Number(p.utcOffset)
+                                : ((p.timezone !== undefined && p.timezone !== null) ? Number(p.timezone) : 5.5);
                             return '<div class="place-item" onclick="selectPlace(\'' +
                                 p.name.replace(/'/g, "\\'") + '\',' + p.lat + ',' + p.lon + ',\'' +
-                                latId + '\',\'' + lonId + '\',\'' + dropdownId + '\',\'' + searchId + '\')">' +
+                                latId + '\',\'' + lonId + '\',\'' + dropdownId + '\',\'' + searchId + '\',' + tzVal + ',\'' + tzName + '\')">' +
                                 '<span>📍 ' + p.name + '</span>' +
-                                '<span class="place-coords">' + p.lat.toFixed(4) + ', ' + p.lon.toFixed(4) + '</span></div>';
+                                '<span class="place-coords">UTC' + (tzVal >= 0 ? '+' : '') + tzVal + ' • ' + p.lat.toFixed(4) + ', ' + p.lon.toFixed(4) + '</span></div>';
                         }).join('');
                     pd.style.display = 'block';
                 });
@@ -342,14 +345,26 @@ function setupPlaceSearch(searchId, dropdownId, latId, lonId) {
         if (pd && !pd.contains(e.target) && e.target !== ps) pd.style.display = 'none';
     });
 }
-window.selectPlace = function(name, lat, lon, latId, lonId, ddId, ssId) {
+window.selectPlace = function(name, lat, lon, latId, lonId, ddId, ssId, tzOffset, tzName) {
     document.getElementById(ssId).value = name;
     document.getElementById(latId).value = lat;
     document.getElementById(lonId).value = lon;
+    if (tzName && tzOffset !== undefined && tzOffset !== null && !isNaN(Number(tzOffset))) {
+        var tzSel = document.querySelector('select[name="' + tzName + '"]');
+        if (tzSel) {
+            var targetTz = Number(tzOffset);
+            for (var i = 0; i < tzSel.options.length; i++) {
+                if (Math.abs(parseFloat(tzSel.options[i].value) - targetTz) < 0.01) {
+                    tzSel.options[i].selected = true;
+                    break;
+                }
+            }
+        }
+    }
     document.getElementById(ddId).style.display = 'none';
 };
-setupPlaceSearch('propPlaceSearch', 'propPlaceDropdown', 'propLatInput', 'propLonInput');
-setupPlaceSearch('rectPlaceSearch', 'rectPlaceDropdown', 'rectLatInput', 'rectLonInput');
+setupPlaceSearch('propPlaceSearch', 'propPlaceDropdown', 'propLatInput', 'propLonInput', 'prop_tz');
+setupPlaceSearch('rectPlaceSearch', 'rectPlaceDropdown', 'rectLatInput', 'rectLonInput', 'rect_tz');
 </script>
 
 {% else %}

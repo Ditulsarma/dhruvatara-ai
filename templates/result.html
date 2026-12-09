@@ -463,17 +463,29 @@
             color: #4A148C;
         }
 
-        /* ─── Desktop Tools Bar & Sidebar Components (hidden on mobile/tablet, visible >=1024px) ─── */
+        /* ─── Desktop Tools Bar & Sidebars (3-Column Workspace >=1024px) ─── */
         .desktop-workspace {
-            display: block;
+            display: flex;
+            flex-direction: column;
         }
 
         .desktop-sidebar {
             min-width: 0;
         }
 
+        .desktop-left-sidebar {
+            display: none;
+        }
+
+        .desktop-right-sidebar {
+            order: -1;
+            width: 100%;
+        }
+
         .main-content-col {
             min-width: 0;
+            order: 1;
+            width: 100%;
             scroll-margin-top: 76px;
         }
 
@@ -2011,14 +2023,14 @@
                 padding-bottom: 24px;
             }
             .container {
-                max-width: 1360px;
+                max-width: 1440px;
                 padding: 20px 24px 32px;
             }
             .top-nav-inner {
-                max-width: 1360px;
+                max-width: 1440px;
             }
             .welcome-section {
-                max-width: 1360px;
+                max-width: 1440px;
             }
             .hamburger-btn { display: none; }
             .desktop-nav-actions { display: flex; }
@@ -2028,8 +2040,8 @@
 
             .desktop-workspace {
                 display: grid;
-                grid-template-columns: 276px minmax(0, 1fr);
-                gap: 20px;
+                grid-template-columns: 238px minmax(0, 1fr) 216px;
+                gap: 16px;
                 align-items: start;
             }
 
@@ -2047,6 +2059,44 @@
                 display: flex;
                 flex-direction: column;
                 gap: 14px;
+            }
+
+            .desktop-left-sidebar {
+                display: flex;
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            .main-content-col {
+                order: 0;
+                grid-column: 2;
+                grid-row: 1;
+            }
+
+            .desktop-right-sidebar {
+                order: 0;
+                display: flex;
+                grid-column: 3;
+                grid-row: 1;
+                padding: 12px;
+                gap: 6px;
+            }
+
+            .desktop-right-sidebar .sidebar-group-heading {
+                font-size: 0.72rem;
+                margin-bottom: 6px;
+            }
+
+            .desktop-right-sidebar .tabs {
+                gap: 6px;
+            }
+
+            .desktop-right-sidebar .tab-btn {
+                min-height: 44px;
+                padding: 8px 10px;
+                font-size: 0.82rem;
+                border-radius: 10px;
+                line-height: 1.25;
             }
 
             .desktop-sidebar::-webkit-scrollbar { width: 5px; }
@@ -2226,61 +2276,97 @@
                 gap: 4px;
             }
             .container {
-                padding: 16px 14px 28px;
+                padding: 14px 12px 24px;
             }
             .desktop-workspace {
-                grid-template-columns: 242px minmax(0, 1fr);
-                gap: 14px;
+                grid-template-columns: 194px minmax(0, 1fr) 182px;
+                gap: 10px;
             }
             .desktop-sidebar {
-                padding: 12px;
+                padding: 10px;
+                gap: 10px;
+            }
+            .desktop-right-sidebar {
+                padding: 10px;
+                gap: 5px;
+            }
+            .sidebar-native-card {
+                padding: 9px;
+                gap: 6px;
+            }
+            .sidebar-native-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 1rem;
+                border-radius: 9px;
+            }
+            .sidebar-native-name {
+                font-size: 0.88rem;
+            }
+            .sidebar-tools-list {
+                gap: 6px;
+            }
+            .sidebar-tools-list .btn-sm {
+                padding: 7px 9px;
+                font-size: 0.78rem;
+                border-radius: 10px;
+            }
+            .desktop-right-sidebar .tabs {
+                gap: 5px;
+            }
+            .desktop-right-sidebar .tab-btn {
+                padding: 7px 9px;
+                font-size: 0.78rem;
+                border-radius: 9px;
             }
             .section-body {
-                padding: 16px;
+                padding: 12px;
             }
             .planets-styled-table thead th {
-                padding: 6px 6px 4px;
-                font-size: 0.74rem;
-                letter-spacing: 0.15px;
+                padding: 6px 4px 4px;
+                font-size: 0.71rem;
+                letter-spacing: 0.1px;
             }
             .planets-styled-table tbody td {
-                padding: 10px 6px;
-                font-size: 0.83rem;
+                padding: 8px 4px;
+                font-size: 0.78rem;
             }
             .planets-styled-table thead th:first-child,
             .planets-styled-table tbody td:first-child {
-                padding-left: 10px;
+                padding-left: 8px;
             }
             .planets-styled-table thead th:last-child,
             .planets-styled-table tbody td:last-child {
-                padding-right: 10px;
+                padding-right: 8px;
             }
             .planet-name-wrap {
-                gap: 7px;
+                gap: 5px;
             }
             .planet-emblem {
-                width: 28px;
-                height: 28px;
-                font-size: 0.96rem;
-                border-radius: 9px;
+                width: 24px;
+                height: 24px;
+                font-size: 0.85rem;
+                border-radius: 7px;
             }
             .planet-title-text {
-                font-size: 0.86rem;
+                font-size: 0.8rem;
+                white-space: normal;
+                line-height: 1.15;
             }
             .planet-degree-pill {
-                padding: 4px 6px;
-                font-size: 0.77rem;
+                padding: 3px 5px;
+                font-size: 0.72rem;
             }
             .planet-rashi-badge {
-                font-size: 0.85rem;
+                font-size: 0.8rem;
             }
             .planet-house-pill {
-                padding: 2px 6px;
-                font-size: 0.71rem;
+                padding: 2px 5px;
+                font-size: 0.69rem;
             }
             .planet-state-pill {
-                padding: 3px 7px;
-                font-size: 0.72rem;
+                padding: 2px 6px;
+                font-size: 0.68rem;
             }
         }
 
@@ -2793,8 +2879,8 @@
 <main class="container">
 <div class="desktop-workspace">
 
-    <aside class="desktop-sidebar" aria-label="{{ ui.tools_section }}">
-        <!-- Compact Native Info Card (Desktop Sidebar Only) -->
+    <aside class="desktop-sidebar desktop-left-sidebar" aria-label="{{ ui.tools_section }}">
+        <!-- Compact Native Info Card (Desktop Left Sidebar Only) -->
         <div class="sidebar-native-card">
             <div class="sidebar-native-top">
                 <div class="sidebar-native-avatar" aria-hidden="true">🔮</div>
@@ -2822,63 +2908,6 @@
                 <button type="button" class="btn-sm btn-fill" onclick="openRatna()" style="background:#E91E63;">{{ _('btn_ratna') }}</button>
             </div>
         </section>
-
-        <!-- Kundli Sections: Mobile Toggle Dropdown (< 1024px) & Desktop Sidebar List (>= 1024px) -->
-        <div class="tabs-wrapper" id="tabsWrapper">
-            <div class="sidebar-group-heading desktop-only-heading">📑 {{ {'as': 'কুণ্ডলী বিভাগসমূহ', 'bn': 'কুণ্ডলী বিভাগ', 'hi': 'कुंडली अनुभाग', 'en': 'Kundli Sections'}.get(lang, 'Kundli Sections') }}</div>
-            <button type="button" id="mobileTabsToggle" class="mobile-tabs-toggle" aria-expanded="false" aria-controls="kundliTabsList" onclick="toggleMobileTabsMenu()">
-                <span class="mtt-label" id="mobileTabsToggleText">{{ _('tab_planets') }}</span>
-                <span class="mtt-arrow" aria-hidden="true">▼</span>
-            </button>
-            <div class="tabs" id="kundliTabsList" role="tablist" aria-label="Kundli Sections">
-                <button type="button" class="tab-btn active" onclick="switchTab('planets')">{{ _('tab_planets') }}</button>
-                {% if not user_features or user_features.get('varga_charts', True) %}
-                <button type="button" class="tab-btn" onclick="switchTab('charts')">{{ _('tab_varga') }}</button>
-                <button type="button" class="tab-btn" onclick="switchTab('all_charts')">{{ _('tab_all_charts') }}</button>
-                {% endif %}
-                {% if not user_features or user_features.get('panchanga', True) %}
-                <button type="button" class="tab-btn" onclick="switchTab('panchanga')">{{ _('tab_panchanga') }}</button>
-                {% endif %}
-                {% if not user_features or user_features.get('dosha_analysis', True) %}
-                <button type="button" class="tab-btn" onclick="switchTab('dosha')">{{ _('tab_dosha') }}</button>
-                {% endif %}
-                <button type="button" class="tab-btn" onclick="switchTab('shani_sare_sati')">{{ _('tab_sade_sati') }}</button>
-                {% if not user_features or user_features.get('yoga_analysis', True) %}
-                <button type="button" class="tab-btn" onclick="switchTab('yoga')">{{ _('tab_yoga') }}</button>
-                {% endif %}
-                {% if not user_features or user_features.get('dasha', True) %}
-                <button type="button" class="tab-btn" onclick="switchTab('dasha')">{{ _('tab_dasha') }}</button>
-                {% endif %}
-                <button type="button" class="tab-btn" onclick="switchTab('antardasha_phala')">{{ _('tab_antardasha') }}</button>
-                {% if not user_features or user_features.get('ai_interpretation', True) %}
-                <button type="button" class="tab-btn" onclick="switchTab('ai')">{{ _('tab_ai') }}</button>
-                {% endif %}
-                {% if not user_features or user_features.get('tripap_rista', True) %}
-                <button type="button" class="tab-btn" onclick="switchTab('tripap')">{{ _('tab_tripap') }}</button>
-                {% endif %}
-                {% if not user_features or user_features.get('sannari_chakra', True) %}
-                <button type="button" class="tab-btn" onclick="switchTab('sannari')">{{ _('tab_sannari') }}</button>
-                {% endif %}
-                {% if not user_features or user_features.get('navatara_chakra', True) %}
-                <button type="button" class="tab-btn" onclick="switchTab('navatara')">{{ _('tab_navatara') }}</button>
-                {% endif %}
-                {% if not user_features or user_features.get('nakshatra_phala', True) %}
-                <button type="button" class="tab-btn" onclick="switchTab('nakshatra_phala')">{{ _('tab_nakshatra_phala') }}</button>
-                {% endif %}
-                {% if not user_features or user_features.get('lagna_phala', True) %}
-                <button type="button" class="tab-btn" onclick="switchTab('lagna_phala')">{{ _('tab_lagna_phala') }}</button>
-                {% endif %}
-                {% if not user_features or user_features.get('rashi_phala', True) %}
-                <button type="button" class="tab-btn" onclick="switchTab('rashi_phala')">{{ _('tab_rashi_phala') }}</button>
-                {% endif %}
-                {% if not user_features or user_features.get('graha_bichar', True) %}
-                <button type="button" class="tab-btn" onclick="switchTab('graha_bichar')">{{ _('tab_graha_bichar') }}</button>
-                {% endif %}
-                {% if not user_features or user_features.get('dwadash_bhab_phala', True) %}
-                <button type="button" class="tab-btn" onclick="switchTab('dwadash_bhab_phala')">{{ _('tab_dwadash') }}</button>
-                {% endif %}
-            </div>
-        </div>
     </aside>
 
     <div class="main-content-col" id="mainContentCol">
@@ -3691,6 +3720,65 @@
         </div></div>
     </div>
     </div><!-- end .main-content-col -->
+
+    <!-- Kundli Sections: Mobile Toggle Dropdown (< 1024px) & Small Right Sidebar (>= 1024px) -->
+    <aside class="desktop-sidebar desktop-right-sidebar" aria-label="Kundli Sections">
+        <div class="tabs-wrapper" id="tabsWrapper">
+            <div class="sidebar-group-heading desktop-only-heading">📑 {{ {'as': 'কুণ্ডলী বিভাগসমূহ', 'bn': 'কুণ্ডলী বিভাগ', 'hi': 'कुंडली अनुभाग', 'en': 'Kundli Sections'}.get(lang, 'Kundli Sections') }}</div>
+            <button type="button" id="mobileTabsToggle" class="mobile-tabs-toggle" aria-expanded="false" aria-controls="kundliTabsList" onclick="toggleMobileTabsMenu()">
+                <span class="mtt-label" id="mobileTabsToggleText">{{ _('tab_planets') }}</span>
+                <span class="mtt-arrow" aria-hidden="true">▼</span>
+            </button>
+            <div class="tabs" id="kundliTabsList" role="tablist" aria-label="Kundli Sections">
+                <button type="button" class="tab-btn active" onclick="switchTab('planets')">{{ _('tab_planets') }}</button>
+                {% if not user_features or user_features.get('varga_charts', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('charts')">{{ _('tab_varga') }}</button>
+                <button type="button" class="tab-btn" onclick="switchTab('all_charts')">{{ _('tab_all_charts') }}</button>
+                {% endif %}
+                {% if not user_features or user_features.get('panchanga', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('panchanga')">{{ _('tab_panchanga') }}</button>
+                {% endif %}
+                {% if not user_features or user_features.get('dosha_analysis', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('dosha')">{{ _('tab_dosha') }}</button>
+                {% endif %}
+                <button type="button" class="tab-btn" onclick="switchTab('shani_sare_sati')">{{ _('tab_sade_sati') }}</button>
+                {% if not user_features or user_features.get('yoga_analysis', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('yoga')">{{ _('tab_yoga') }}</button>
+                {% endif %}
+                {% if not user_features or user_features.get('dasha', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('dasha')">{{ _('tab_dasha') }}</button>
+                {% endif %}
+                <button type="button" class="tab-btn" onclick="switchTab('antardasha_phala')">{{ _('tab_antardasha') }}</button>
+                {% if not user_features or user_features.get('ai_interpretation', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('ai')">{{ _('tab_ai') }}</button>
+                {% endif %}
+                {% if not user_features or user_features.get('tripap_rista', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('tripap')">{{ _('tab_tripap') }}</button>
+                {% endif %}
+                {% if not user_features or user_features.get('sannari_chakra', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('sannari')">{{ _('tab_sannari') }}</button>
+                {% endif %}
+                {% if not user_features or user_features.get('navatara_chakra', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('navatara')">{{ _('tab_navatara') }}</button>
+                {% endif %}
+                {% if not user_features or user_features.get('nakshatra_phala', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('nakshatra_phala')">{{ _('tab_nakshatra_phala') }}</button>
+                {% endif %}
+                {% if not user_features or user_features.get('lagna_phala', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('lagna_phala')">{{ _('tab_lagna_phala') }}</button>
+                {% endif %}
+                {% if not user_features or user_features.get('rashi_phala', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('rashi_phala')">{{ _('tab_rashi_phala') }}</button>
+                {% endif %}
+                {% if not user_features or user_features.get('graha_bichar', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('graha_bichar')">{{ _('tab_graha_bichar') }}</button>
+                {% endif %}
+                {% if not user_features or user_features.get('dwadash_bhab_phala', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('dwadash_bhab_phala')">{{ _('tab_dwadash') }}</button>
+                {% endif %}
+            </div>
+        </div>
+    </aside>
 </div><!-- end .desktop-workspace -->
 </main>
 
@@ -3907,7 +3995,7 @@
     // Disable right-click on prediction content
     document.addEventListener('contextmenu', function(e) {
         // Allow right-click on inputs, textareas, and nav
-        const tag = e.target.tagName.toLowerCase();
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button' || tag === 'a') return;
         e.preventDefault();
         return false;
@@ -3919,7 +4007,7 @@
         if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'u' || e.key === 's' || e.key === 'p')) {
             // Allow Ctrl+C in input/textarea fields
             if (e.key === 'c') {
-                const tag = e.target.tagName.toLowerCase();
+                const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
                 if (tag === 'input' || tag === 'textarea') return;
             }
             e.preventDefault();
@@ -3936,7 +4024,7 @@
 
     // Disable selection on double-click (already handled by CSS user-select)
     document.addEventListener('selectstart', function(e) {
-        const tag = e.target.tagName.toLowerCase();
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'option') return;
         e.preventDefault();
     });
