@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ _('app_name') }} — {{ _('marriage_timing_title', 'বিবাহৰ সময় নিৰ্ণয়') }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --orange: #FF6600; --orange-dark: #E55D00; --deep-blue: #1a237e;
+            --gold: #D4A017; --bg: #FFF8F0; --card-bg: #FFFFFF;
+            --text: #2c3e50; --text-light: #5a6c7d; --border: #e8e0d5;
+            --shadow: 0 4px 20px rgba(0,0,0,0.06); --radius: 14px; --radius-sm: 8px;
+            --green: #2E7D32; --red: #C62828; --purple: #6A1B9A;
+            --transition: 0.25s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Noto Sans', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 30%, #FFECB3 60%, #FFF8F0 100%);
+            min-height: 100vh; color: var(--text);
+        }
+        .top-nav {
+            background: white; border-bottom: 1px solid var(--border);
+            padding: 12px 24px; display: flex; align-items: center;
+            justify-content: space-between; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .top-nav .brand { font-weight: 800; font-size: 1.2rem; color: var(--orange); }
+        .top-nav .brand span { color: var(--deep-blue); }
+        .nav-actions { display: flex; gap: 10px; align-items: center; }
+        .btn-sm {
+            padding: 8px 16px; border-radius: 20px; font-size: 0.82rem;
+            font-weight: 600; font-family: inherit; cursor: pointer;
+            border: none; transition: var(--transition); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn-outline { background: white; color: var(--orange); border: 2px solid var(--orange); }
+        .btn-outline:hover { background: var(--orange); color: white; }
+        .btn-fill { background: var(--orange); color: white; }
+        .btn-fill:hover { background: var(--orange-dark); transform: translateY(-1px); }
+        .lang-select { padding: 6px 10px; border: 2px solid var(--border); border-radius: 20px;
+            font-size: 0.78rem; font-family: inherit; background: white; cursor: pointer; outline: none; }
+        .lang-select:focus { border-color: var(--orange); }
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+        .section-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 24px; margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        .section-title {
+            font-size: 1.15rem; font-weight: 800; color: var(--deep-blue);
+            margin-bottom: 16px; padding-bottom: 10px;
+            border-bottom: 3px solid var(--orange); display: flex; align-items: center; gap: 8px;
+        }
+        .st-icon { font-size: 1.3rem; }
+
+        .form-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+        }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-weight: 600; font-size: 0.82rem; color: var(--text-light); }
+        .form-group input, .form-group select {
+            padding: 10px 14px; border: 2px solid var(--border); border-radius: var(--radius-sm);
+            font-size: 0.9rem; font-family: inherit; background: white;
+            transition: var(--transition); outline: none;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--orange); }
+        .form-actions { display: flex; gap: 12px; margin-top: 16px; justify-content: center; }
+        .btn-primary {
+            padding: 12px 32px; background: var(--orange); color: white;
+            border: none; border-radius: 25px; font-size: 1rem; font-weight: 700;
+            font-family: inherit; cursor: pointer; transition: var(--transition);
+        }
+        .btn-primary:hover { background: var(--orange-dark); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,102,0,0.3); }
+
+        /* CSL Info Cards */
+        .csl-info-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px; margin-bottom: 20px;
+        }
+        .csl-info-item {
+            background: linear-gradient(135deg, #FFF8F0, #FFF3E0);
+            border: 1px solid #f0e0c8; border-radius: 12px; padding: 14px 16px;
+        }
+        .csl-info-item .ci-label { font-size: 0.72rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; }
+        .csl-info-item .ci-value { font-weight: 700; font-size: 0.9rem; color: var(--deep-blue); margin-top: 3px; }
+        .csl-info-item.highlight {
+            background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+            border-color: var(--orange);
+        }
+        .csl-info-item.highlight .ci-value { color: var(--orange); font-size: 1rem; }
+
+        /* Rule Cards */
+        .rule-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 14px;
+            border-left: 5px solid var(--orange);
+        }
+        .rule-card.rule-1 { border-left-color: #FF9800; }
+        .rule-card.rule-2 { border-left-color: #9C27B0; }
+        .rule-card.rule-3 { border-left-color: #4CAF50; }
+        .rule-header {
+            font-weight: 800; font-size: 0.95rem; margin-bottom: 8px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .rule-badge {
+            display: inline-block; padding: 3px 10px; border-radius: 12px;
+            font-size: 0.7rem; font-weight: 700; color: white;
+        }
+        .rule-1 .rule-badge { background: #FF9800; }
+        .rule-2 .rule-badge { background: #9C27B0; }
+        .rule-3 .rule-badge { background: #4CAF50; }
+        .rule-desc { font-size: 0.85rem; color: var(--text-light); line-height: 1.5; }
+        .rule-count { font-weight: 700; color: var(--deep-blue); }
+
+        /* Summary Banner */
+        .summary-banner {
+            background: linear-gradient(135deg, var(--deep-blue), #283593);
+            color: white; border-radius: var(--radius); padding: 24px 28px;
+            margin-bottom: 20px; text-align: center;
+        }
+        .summary-banner .big-num { font-size: 2.8rem; font-weight: 800; }
+        .summary-banner .sub-text { font-size: 0.9rem; opacity: 0.85; margin-top: 4px; }
+
+        /* Window Cards */
+        .window-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 12px;
+            border: 1px solid var(--border); transition: var(--transition);
+        }
+        .window-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.1); transform: translateY(-1px); }
+        .window-card.best-window {
+            border: 2px solid var(--orange);
+            background: linear-gradient(135deg, #FFF8F0, #FFF3E0);
+        }
+        .window-header {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
+        }
+        .window-date {
+            font-weight: 800; font-size: 1rem; color: var(--deep-blue);
+        }
+        .window-date .arrow { color: var(--orange); margin: 0 6px; }
+        .window-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+        .tag {
+            display: inline-block; padding: 3px 10px; border-radius: 12px;
+            font-size: 0.7rem; font-weight: 700;
+        }
+        .tag-ad { background: #E3F2FD; color: #1565C0; }
+        .tag-pd { background: #FCE4EC; color: #C62828; }
+        .tag-rule1 { background: #FFF3E0; color: #E65100; }
+        .tag-rule2 { background: #F3E5F5; color: #6A1B9A; }
+        .tag-rule3 { background: #E8F5E9; color: #2E7D32; }
+        .tag-best { background: var(--orange); color: white; }
+        .tag-age { background: #ECEFF1; color: #455A64; }
+        .window-detail { font-size: 0.82rem; color: var(--text-light); line-height: 1.5; }
+        .window-detail strong { color: var(--text); }
+
+        /* Merged Windows */
+        .merged-card {
+            background: linear-gradient(135deg, #E8EAF6, #C5CAE9);
+            border-radius: var(--radius); padding: 18px 20px; margin-bottom: 12px;
+            border: 2px solid #7986CB;
+        }
+        .merged-header { font-weight: 800; font-size: 0.95rem; color: var(--deep-blue); margin-bottom: 6px; }
+        .merged-rules { font-size: 0.78rem; color: #5C6BC0; }
+
+        /* Note */
+        .note-box {
+            background: #FFF8E1; border: 1px solid #FFE082;
+            border-radius: var(--radius-sm); padding: 14px 18px;
+            font-size: 0.82rem; color: #795548; line-height: 1.5;
+        }
+        .note-box .note-icon { font-size: 1.1rem; margin-right: 4px; }
+
+        /* Error */
+        .error-box {
+            background: #FFEBEE; border: 1px solid #EF9A9A;
+            border-radius: var(--radius-sm); padding: 14px 18px;
+            color: #C62828; font-weight: 600; margin-bottom: 16px;
+        }
+
+        /* No results */
+        .no-results {
+            text-align: center; padding: 40px 20px; color: var(--text-light);
+        }
+        .no-results .nr-icon { font-size: 3rem; margin-bottom: 12px; }
+        .no-results .nr-text { font-size: 1rem; font-weight: 600; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container { padding: 12px; }
+            .section-card { padding: 16px; }
+            .csl-info-grid { grid-template-columns: 1fr 1fr; }
+            .summary-banner .big-num { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<nav class="top-nav">
+    <div class="brand">{{ _('app_name') }} <span>✦</span></div>
+    <div class="nav-actions">
+        <select class="lang-select" onchange="changeLang(this.value)" id="langSwitcher">
+            <option value="as" {% if lang == 'as' %}selected{% endif %}>অসমীয়া</option>
+            <option value="bn" {% if lang == 'bn' %}selected{% endif %}>বাংলা</option>
+            <option value="hi" {% if lang == 'hi' %}selected{% endif %}>हिन्दी</option>
+            <option value="en" {% if lang == 'en' %}selected{% endif %}>English</option>
+        </select>
+        <a href="/" class="btn-sm btn-outline">{{ _('home', 'Home') }}</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Input Form -->
+    <div class="section-card">
+        <div class="section-title">
+            <span class="st-icon">💍</span>
+            <span>{{ _('marriage_timing_title', 'বিবাহৰ সময় নিৰ্ণয় — KP বিশেষ নিয়ম অনুসৰি') }}</span>
+        </div>
+
+        <form method="POST" action="/marriage-timing">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>{{ _('name_label', 'নাম') }}</label>
+                    <input type="text" name="name" value="{{ user_name or '' }}" placeholder="{{ _('name_placeholder', 'আপোনাৰ নাম লিখক') }}">
+                </div>
+                <div class="form-group">
+                    <label>{{ _('dob_label', 'জন্ম তাৰিখ') }}</label>
+                    <input type="date" name="dob" value="{{ user_dob or '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label>{{ _('tob_label', 'জন্ম সময়') }}</label>
+                    <input type="time" name="tob" value="{{ user_tob or '' }}" required step="60">
+                </div>
+                <div class="form-group">
+                    <label>{{ _('place_label', 'জন্ম স্থান') }}</label>
+                    <select name="place" id="placeSelect" onchange="onPlaceChange()">
+                        <option value="">{{ _('select_place', '— স্থান বাছক —') }}</option>
+                        {% for p in places %}
+                        <option value="{{ p.name }}" data-lat="{{ p.lat }}" data-lon="{{ p.lon }}" data-tz="{{ p.tz }}"
+                            {% if user_place == p.name %}selected{% endif %}>{{ p.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>{{ _('lat_label', 'অক্ষাংশ (Latitude)') }}</label>
+                    <input type="number" name="lat" id="latInput" value="{{ lat or 26.14 }}" step="any" required>
+                </div>
+                <div class="form-group">
+                    <label>{{ _('lon_label', 'দ্ৰাঘিমাংশ (Longitude)') }}</label>
+                    <input type="number" name="lon" id="lonInput" value="{{ lon or 91.74 }}" step="any" required>
+                </div>
+                <div class="form-group">
+                    <label>{{ _('tz_label', 'সময় অঞ্চল (Timezone)') }}</label>
+                    <input type="number" name="timezone" id="tzInput" value="{{ tz_offset or 5.5 }}" step="0.5" required>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">🔍 {{ _('calculate_btn', 'বিবাহৰ সময় নিৰ্ণয় কৰক') }}</button>
+            </div>
+        </form>
+    </div>
+
+    {% if show_results %}
+    <!-- Results Section -->
+    {% if error %}
+    <div class="error-box">⚠️ {{ error }}</div>
+    {% else %}
+
+    {% set csl = result.csl_info %}
+    {% set t = result.summary_text %}
+
+    <!-- CSL Info -->
+    <div class="section-card">
+        <div class="section-title">
+            <span class="st-icon">🏠</span>
+            <span>{{ _('csl_7th_info_title', '৭ম ঘৰৰ কাস্পৰ উপ-অধিপতি (CSL) তথ্য') }}</span>
+        </div>
+        <div class="csl-info-grid">
+            <div class="csl-info-item highlight">
+                <div class="ci-label">{{ _('csl_7th_label', '৭ম ঘৰৰ CSL') }}</div>
+                <div class="ci-value">{{ csl.csl_planet_local }}</div>
+            </div>
+            <div class="csl-info-item">
+                <div class="ci-label">{{ _('csl_rasi_label', 'ৰাশি') }}</div>
+                <div class="ci-value">{{ csl.csl_rasi }} ({{ csl.csl_degree }}°)</div>
+            </div>
+            <div class="csl-info-item">
+                <div class="ci-label">{{ _('csl_nak_label', 'নক্ষত্ৰ') }}</div>
+                <div class="ci-value">{{ csl.csl_nakshatra }}</div>
+            </div>
+            <div class="csl-info-item">
+                <div class="ci-label">{{ _('csl_nak_lord_label', 'নক্ষত্ৰপতি (Star Lord)') }}</div>
+                <div class="ci-value">{{ csl.csl_nakshatra_lord_local }}</div>
+            </div>
+            <div class="csl-info-item">
+                <div class="ci-label">{{ _('csl_sub_lord_label', 'উপ-অধিপতি (Sub Lord)') }}</div>
+                <div class="ci-value">{{ csl.csl_sub_lord_local }}</div>
+            </div>
+            <div class="csl-info-item">
+                <div class="ci-label">{{ _('csl_sub_sub_lord_label', 'উপ-উপ-অধিপতি (Sub-Sub Lord)') }}</div>
+                <div class="ci-value">{{ csl.csl_sub_sub_lord_local }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three Rules -->
+    <div class="section-card">
+        <div class="section-title">
+            <span class="st-icon">📜</span>
+            <span>{{ _('rules_title', 'KP বিশেষ নিয়মসমূহ') }}</span>
+        </div>
+
+        <div class="rule-card rule-1">
+            <div class="rule-header">
+                <span class="rule-badge">{{ _('rule1_badge', 'নিয়ম ১') }}</span>
+                <span>{{ _('rule1_title', '৭ম ঘৰৰ CSLৰ নক্ষত্ৰপতিৰ দশা') }}</span>
+            </div>
+            <div class="rule-desc">
+                {{ _('rule1_text', '৭ম ঘৰৰ উপ-অধিপতি গ্ৰহটো যি নক্ষত্ৰত বহি থাকে, সেই নক্ষত্ৰৰ অধিপতি গ্ৰহৰ অন্তৰ্দশা নাইবা প্ৰত্যন্তৰ দশাত বিবাহ হোৱাৰ সম্ভাবনা থাকে।') }}
+                <br><strong>{{ _('target_planet', 'লক্ষ্য গ্ৰহ') }}:</strong> {{ csl.csl_nakshatra_lord_local }}
+                <br><strong>{{ _('windows_found', 'পোৱা সময়চোৱা') }}:</strong> <span class="rule-count">{{ result.total_rule1 }}টা</span>
+            </div>
+        </div>
+
+        <div class="rule-card rule-2">
+            <div class="rule-header">
+                <span class="rule-badge">{{ _('rule2_badge', 'নিয়ম ২') }}</span>
+                <span>{{ _('rule2_title', '৭ম ঘৰৰ CSLৰ উপ-অধিপতিৰ দশা') }}</span>
+            </div>
+            <div class="rule-desc">
+                {{ _('rule2_text', '৭ম ঘৰৰ উপ-অধিপতি গ্ৰহটো যি উপ-অধিপতিত বহি থাকে, সেই উপ-অধিপতি গ্ৰহৰ অন্তৰ্দশা নাইবা প্ৰত্যন্তৰ দশাত বিবাহ হোৱাৰ সম্ভাবনা থাকে।') }}
+                <br><strong>{{ _('target_planet', 'লক্ষ্য গ্ৰহ') }}:</strong> {{ csl.csl_sub_lord_local }}
+                <br><strong>{{ _('windows_found', 'পোৱা সময়চোৱা') }}:</strong> <span class="rule-count">{{ result.total_rule2 }}টা</span>
+            </div>
+        </div>
+
+        <div class="rule-card rule-3">
+            <div class="rule-header">
+                <span class="rule-badge">{{ _('rule3_badge', 'নিয়ম ৩') }}</span>
+                <span>{{ _('rule3_title', '৭ম ঘৰৰ CSLৰ নিজৰ প্ৰত্যন্তৰ দশা') }}</span>
+            </div>
+            <div class="rule-desc">
+                {{ _('rule3_text', '৭ম ঘৰৰ উপ-অধিপতি গ্ৰহৰ প্ৰত্যন্তৰ দশাত বিবাহ হোৱাৰ সম্ভাবনা থাকে।') }}
+                <br><strong>{{ _('target_planet', 'লক্ষ্য গ্ৰহ') }}:</strong> {{ csl.csl_planet_local }}
+                <br><strong>{{ _('windows_found', 'পোৱা সময়চোৱা') }}:</strong> <span class="rule-count">{{ result.total_rule3 }}টা</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Banner -->
+    {% if result.total_windows > 0 %}
+    <div class="summary-banner">
+        <div class="big-num">{{ result.total_windows }}</div>
+        <div class="sub-text">{{ _('total_windows_text', 'টা সম্ভাৱ্য বিবাহৰ সময়চোৱা পোৱা গ\'ল') }}</div>
+    </div>
+
+    <!-- Best Window -->
+    {% if result.best_window %}
+    <div class="section-card">
+        <div class="section-title">
+            <span class="st-icon">⭐</span>
+            <span>{{ _('best_window_title', 'সৰ্বোত্তম সম্ভাৱ্য সময়চোৱা') }}</span>
+        </div>
+        {% set bw = result.best_window %}
+        <div class="window-card best-window">
+            <div class="window-header">
+                <div class="window-date">
+                    {{ bw.start }} <span class="arrow">→</span> {{ bw.end }}
+                </div>
+                <div class="window-tags">
+                    <span class="tag tag-best">{{ _('best_tag', 'সৰ্বোত্তম') }}</span>
+                    {% if bw.level == 'antardasha' %}
+                    <span class="tag tag-ad">{{ _('ad_tag', 'অন্তৰ্দশা') }}</span>
+                    {% else %}
+                    <span class="tag tag-pd">{{ _('pd_tag', 'প্ৰত্যন্তৰ') }}</span>
+                    {% endif %}
+                    <span class="tag tag-rule{{ bw.rule }}">{{ _('rule_tag', 'নিয়ম') }} {{ bw.rule }}</span>
+                    <span class="tag tag-age">{{ _('age_tag', 'বয়স') }}: {{ bw.age_at_start }} {{ _('years', 'বছৰ') }}</span>
+                </div>
+            </div>
+            <div class="window-detail">
+                <strong>{{ _('mahadasha', 'মহাদশা') }}:</strong> {{ bw.md_lord }}
+                &nbsp;|&nbsp;
+                <strong>{{ _('antardasha', 'অন্তৰ্দশা') }}:</strong> {{ bw.ad_lord }}
+                {% if bw.pd_lord %}
+                &nbsp;|&nbsp;
+                <strong>{{ _('pratyantar', 'প্ৰত্যন্তৰ') }}:</strong> {{ bw.pd_lord }}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Merged Windows -->
+    {% if result.merged_windows %}
+    <div class="section-card">
+        <div class="section-title">
+            <span class="st-icon">🔗</span>
+            <span>{{ _('merged_windows_title', 'একত্ৰিত (Merged) সময়চোৱাসমূহ') }}</span>
+        </div>
+        {% for mw in result.merged_windows %}
+        <div class="merged-card">
+            <div class="merged-header">
+                {{ loop.index }}. {{ mw.start }} → {{ mw.end }}
+            </div>
+            <div class="merged-rules">
+                {% for r in mw.rules|sort %}
+                <span class="tag tag-rule{{ r }}">{{ _('rule_tag', 'নিয়ম') }} {{ r }}</span>
+                {% endfor %}
+                <span class="tag tag-age">{{ _('age_tag', 'বয়স') }}: {{ mw.age_at_start }} {{ _('years', 'বছৰ') }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- All Windows (Detailed) -->
+    {% if result.all_windows %}
+    <div class="section-card">
+        <div class="section-title">
+            <span class="st-icon">📅</span>
+            <span>{{ _('all_windows_title', 'সকলো সম্ভাৱ্য সময়চোৱা (সবিশেষ)') }}</span>
+        </div>
+        {% for w in result.all_windows %}
+        <div class="window-card">
+            <div class="window-header">
+                <div class="window-date">
+                    {{ w.start }} <span class="arrow">→</span> {{ w.end }}
+                </div>
+                <div class="window-tags">
+                    {% if w.level == 'antardasha' %}
+                    <span class="tag tag-ad">{{ _('ad_tag', 'অন্তৰ্দশা') }}</span>
+                    {% else %}
+                    <span class="tag tag-pd">{{ _('pd_tag', 'প্ৰত্যন্তৰ') }}</span>
+                    {% endif %}
+                    <span class="tag tag-rule{{ w.rule }}">{{ _('rule_tag', 'নিয়ম') }} {{ w.rule }}</span>
+                    <span class="tag tag-age">{{ _('age_tag', 'বয়স') }}: {{ w.age_at_start }} {{ _('years', 'বছৰ') }}</span>
+                </div>
+            </div>
+            <div class="window-detail">
+                <strong>{{ _('mahadasha', 'মহাদশা') }}:</strong> {{ w.md_lord }}
+                &nbsp;|&nbsp;
+                <strong>{{ _('antardasha', 'অন্তৰ্দশা') }}:</strong> {{ w.ad_lord }}
+                {% if w.pd_lord %}
+                &nbsp;|&nbsp;
+                <strong>{{ _('pratyantar', 'প্ৰত্যন্তৰ') }}:</strong> {{ w.pd_lord }}
+                {% endif %}
+                &nbsp;|&nbsp;
+                <strong>{{ _('target', 'লক্ষ্য') }}:</strong> {{ w.target_planet }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- No Windows Found -->
+    <div class="section-card">
+        <div class="no-results">
+            <div class="nr-icon">🔮</div>
+            <div class="nr-text">{{ _('no_windows_text', 'বৰ্তমানলৈকে কোনো সম্ভাৱ্য বিবাহৰ সময়চোৱা পোৱা নাই। বয়সৰ সীমা বা ভৱিষ্যতৰ সময়সীমা পৰিবৰ্তন কৰি পুনৰ চেষ্টা কৰক।') }}</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Note -->
+    <div class="note-box">
+        <span class="note-icon">📝</span>
+        {{ _('note_text', 'টোকা: এই সময়চোৱাসমূহ KP বিশেষ নিয়মৰ ভিত্তিত গণনা কৰা হৈছে। প্ৰকৃত বিবাহৰ সময় গোচৰ (Transit) আৰু অন্যান্য গ্ৰহৰ প্ৰভাৱৰ ওপৰতো নিৰ্ভৰ কৰে।') }}
+    </div>
+
+    {% endif %}
+    {% endif %}
+
+</div>
+
+<script>
+    function changeLang(lang) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('lang', lang);
+        window.location.href = url.toString();
+    }
+
+    function onPlaceChange() {
+        const sel = document.getElementById('placeSelect');
+        const opt = sel.options[sel.selectedIndex];
+        if (opt && opt.dataset.lat) {
+            document.getElementById('latInput').value = opt.dataset.lat;
+            document.getElementById('lonInput').value = opt.dataset.lon;
+            document.getElementById('tzInput').value = opt.dataset.tz;
+        }
+    }
+</script>
+
+</body>
+</html>

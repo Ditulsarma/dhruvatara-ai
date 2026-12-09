@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ _('app_name') }} — KP Event Timing (DBAS + Transit)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --orange: #FF6600; --orange-dark: #E55D00; --deep-blue: #1a237e;
+            --gold: #D4A017; --bg: #FFF8F0; --card-bg: #FFFFFF;
+            --text: #2c3e50; --text-light: #5a6c7d; --border: #e8e0d5;
+            --shadow: 0 4px 20px rgba(0,0,0,0.06); --radius: 14px; --radius-sm: 8px;
+            --green: #2E7D32; --red: #C62828; --purple: #6A1B9A;
+            --transition: 0.25s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Noto Sans', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 30%, #FFECB3 60%, #FFF8F0 100%);
+            min-height: 100vh; color: var(--text);
+        }
+        .top-nav {
+            background: white; border-bottom: 1px solid var(--border);
+            padding: 12px 24px; display: flex; align-items: center;
+            justify-content: space-between; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .top-nav .brand { font-weight: 800; font-size: 1.2rem; color: var(--orange); }
+        .top-nav .brand span { color: var(--deep-blue); }
+        .nav-actions { display: flex; gap: 10px; align-items: center; }
+        .btn-sm {
+            padding: 8px 16px; border-radius: 20px; font-size: 0.82rem;
+            font-weight: 600; font-family: inherit; cursor: pointer;
+            border: none; transition: var(--transition); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn-outline { background: white; color: var(--orange); border: 2px solid var(--orange); }
+        .btn-outline:hover { background: var(--orange); color: white; }
+        .btn-fill { background: var(--orange); color: white; }
+        .btn-fill:hover { background: var(--orange-dark); transform: translateY(-1px); }
+        .lang-select { padding: 6px 10px; border: 2px solid var(--border); border-radius: 20px;
+            font-size: 0.78rem; font-family: inherit; background: white; cursor: pointer; outline: none; }
+        .lang-select:focus { border-color: var(--orange); }
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+        .section-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 24px; margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        .section-title {
+            font-size: 1.15rem; font-weight: 800; color: var(--deep-blue);
+            margin-bottom: 16px; padding-bottom: 10px;
+            border-bottom: 3px solid var(--orange); display: flex; align-items: center; gap: 8px;
+        }
+        .st-icon { font-size: 1.3rem; }
+
+        .form-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+        }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-weight: 600; font-size: 0.82rem; color: var(--text-light); }
+        .form-group input, .form-group select {
+            padding: 10px 14px; border: 2px solid var(--border); border-radius: var(--radius-sm);
+            font-size: 0.9rem; font-family: inherit; background: white;
+            transition: var(--transition); outline: none;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--orange); }
+        .form-actions { display: flex; gap: 12px; margin-top: 16px; justify-content: center; }
+        .btn-primary {
+            padding: 12px 32px; background: var(--orange); color: white;
+            border: none; border-radius: 25px; font-size: 1rem; font-weight: 700;
+            font-family: inherit; cursor: pointer; transition: var(--transition);
+        }
+        .btn-primary:hover { background: var(--orange-dark); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,102,0,0.3); }
+
+        .info-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 10px; margin-bottom: 16px;
+        }
+        .info-item {
+            background: linear-gradient(135deg, #FFF8F0, #FFF3E0);
+            border: 1px solid #f0e0c8; border-radius: 10px; padding: 12px 14px;
+        }
+        .info-item .i-label { font-size: 0.7rem; color: var(--text-light); }
+        .info-item .i-value { font-weight: 700; font-size: 0.85rem; color: var(--deep-blue); margin-top: 2px; }
+
+        .summary-banner {
+            background: linear-gradient(135deg, var(--deep-blue), #283593);
+            color: white; border-radius: var(--radius); padding: 20px 24px;
+            margin-bottom: 20px; text-align: center;
+        }
+        .summary-banner .big-num { font-size: 2.5rem; font-weight: 800; }
+        .summary-banner .sub-text { font-size: 0.9rem; opacity: 0.85; margin-top: 4px; }
+
+        .window-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 20px; margin-bottom: 14px;
+            border-left: 5px solid var(--orange); transition: var(--transition);
+        }
+        .window-card:hover { box-shadow: 0 8px 30px rgba(0,0,0,0.1); }
+        .window-card.strong { border-left-color: var(--green); }
+        .window-card.moderate { border-left-color: var(--orange); }
+        .window-card.mild { border-left-color: var(--gold); }
+        .window-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
+        }
+        .window-date {
+            font-size: 1.1rem; font-weight: 800; color: var(--deep-blue);
+        }
+        .window-strength {
+            padding: 4px 14px; border-radius: 15px; font-size: 0.75rem; font-weight: 700;
+        }
+        .strength-strong { background: #E8F5E9; color: var(--green); }
+        .strength-moderate { background: #FFF3E0; color: #E65100; }
+        .strength-mild { background: #FFFDE7; color: #F9A825; }
+        .window-dasha {
+            display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;
+            font-size: 0.82rem; color: var(--text-light);
+        }
+        .window-dasha .dasha-tag {
+            background: #f5f0e8; padding: 3px 10px; border-radius: 12px;
+            font-weight: 600; font-size: 0.78rem;
+        }
+        .window-dasha .dasha-tag .lord { color: var(--orange); font-weight: 700; }
+        .trigger-list { list-style: none; padding: 0; }
+        .trigger-list li {
+            padding: 6px 0; font-size: 0.85rem; border-bottom: 1px dotted var(--border);
+            display: flex; align-items: flex-start; gap: 6px;
+        }
+        .trigger-list li:last-child { border-bottom: none; }
+        .trigger-icon { font-size: 0.9rem; flex-shrink: 0; }
+
+        .no-results {
+            text-align: center; padding: 40px; color: var(--text-light);
+            font-size: 1rem;
+        }
+        .no-results .icon { font-size: 3rem; margin-bottom: 12px; }
+
+        .flash-msg {
+            padding: 12px 20px; border-radius: 8px; margin-bottom: 16px;
+            font-weight: 600; font-size: 0.85rem;
+        }
+        .flash-error { background: #FFEBEE; color: var(--red); border: 1px solid #FFCDD2; }
+
+        /* ── Mobile Menu Toggle ── */
+        .menu-toggle {
+            display: none; background: white; border: 2px solid var(--orange);
+            color: var(--orange); border-radius: 8px; padding: 6px 10px;
+            font-size: 1.1rem; cursor: pointer; line-height: 1;
+        }
+        .menu-toggle:hover { background: var(--orange); color: white; }
+
+        /* ── Responsive ── */
+        @media (max-width: 900px) {
+            .nav-actions { gap: 6px; }
+            .nav-actions .btn-sm { padding: 6px 10px; font-size: 0.75rem; }
+            .nav-actions .btn-sm span.hide-sm { display: none; }
+        }
+        @media (max-width: 768px) {
+            /* ── Top Nav: collapse to hamburger ── */
+            .top-nav { flex-wrap: wrap; padding: 10px 12px; }
+            .menu-toggle { display: inline-flex; align-items: center; }
+            .nav-actions {
+                display: none; flex-direction: column; align-items: stretch;
+                width: 100%; gap: 6px; margin-top: 10px;
+                padding-top: 10px; border-top: 1px solid var(--border);
+            }
+            .nav-actions.open { display: flex; }
+            .nav-actions .btn-sm { width: 100%; justify-content: center; padding: 10px; font-size: 0.85rem; }
+            .nav-actions .lang-select { width: 100%; padding: 8px; }
+
+            /* ── Layout ── */
+            .container { padding: 12px; }
+            .section-card { padding: 16px; }
+            .section-title { font-size: 1rem; }
+            .info-grid { grid-template-columns: repeat(2, 1fr); }
+            .form-grid { grid-template-columns: 1fr; gap: 14px; }
+            .form-actions { flex-direction: column; }
+            .btn-primary { width: 100%; }
+            .summary-banner { padding: 16px; }
+            .summary-banner .big-num { font-size: 2rem; }
+            .window-card { padding: 14px; }
+            .window-header { flex-direction: column; align-items: flex-start; }
+            .window-dasha { gap: 6px; }
+        }
+        @media (max-width: 480px) {
+            .top-nav { padding: 8px 10px; }
+            .container { padding: 10px; }
+            .section-card { padding: 12px; }
+            .info-grid { grid-template-columns: 1fr; }
+            .top-nav .brand { font-size: 1rem; }
+        }
+
+        /* ── Print ── */
+        @media print {
+            body { background: white; }
+            .top-nav, .btn-sm, .lang-select, .menu-toggle { display: none !important; }
+            .nav-actions { display: none !important; }
+            .section-card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+            .window-card { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TOP NAVIGATION -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<nav class="top-nav">
+    <div class="brand">🔮 <span>Dhrubatara</span> AI</div>
+    <button class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Menu">☰</button>
+    <div class="nav-actions" id="navActions">
+        <a href="/kp-astrology" class="btn-sm btn-outline">📊 <span class="hide-sm">KP Chart</span></a>
+        <a href="/kp-horary" class="btn-sm btn-outline">🔮 <span class="hide-sm">Horary</span></a>
+        <a href="/kp-btr" class="btn-sm btn-outline">⏳ <span class="hide-sm">BTR</span></a>
+        <a href="/" class="btn-sm btn-outline">🏠 <span class="hide-sm">Home</span></a>
+        <button class="btn-sm btn-fill" onclick="openKundliViewer()" style="background:#6A1B9A;">🪐 কুণ্ডলী চাৰ্ট</button>
+        <select class="lang-select" id="langSwitch" onchange="switchLanguage(this.value)">
+            <option value="as" {% if lang == 'as' %}selected{% endif %}>অসমীয়া</option>
+            <option value="bn" {% if lang == 'bn' %}selected{% endif %}>বাংলা</option>
+            <option value="hi" {% if lang == 'hi' %}selected{% endif %}>हिन्दी</option>
+            <option value="en" {% if lang == 'en' %}selected{% endif %}>English</option>
+        </select>
+    </div>
+</nav>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- PAGE HEADER -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section-card" style="text-align:center;">
+    <h1 style="font-size:1.5rem;color:var(--deep-blue);">⏰ {{ _('app_name') }} — Event Timing Engine</h1>
+    <p style="color:var(--text-light);margin-top:6px;">DBAS (Dasha-Bhukti-Antara-Sookshma) + Real-Time Transit Synchronization</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- FLASH MESSAGES -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+    {% for category, message in messages %}
+    <div class="flash-msg flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+{% endwith %}
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- INPUT FORM -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section-card">
+    <div class="section-title"><span class="st-icon">📋</span> Event Timing Parameters</div>
+    <form method="POST">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Date of Birth</label>
+                <input type="date" name="dob" value="{{ user_dob or '1990-05-15' }}" required>
+            </div>
+            <div class="form-group">
+                <label>Time of Birth (24h)</label>
+                <input type="time" name="tob" value="{{ user_tob or '10:30' }}" required>
+            </div>
+            <div class="form-group">
+                <label>Place of Birth</label>
+                <select name="place" required>
+                    <option value="">— Select —</option>
+                    {% for p in places %}
+                    <option value="{{ p.name }}" {% if user_place == p.name %}selected{% endif %}>{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Timezone (UTC offset)</label>
+                <select name="tz">
+                    {% for tz in timezones %}
+                    <option value="{{ tz.offset }}" {% if user_tz == tz.offset|string %}selected{% elif tz.offset == 5.5 and not user_tz %}selected{% endif %}>{{ tz.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Target Event</label>
+                <select name="event" required>
+                    {% for ev_key in event_list %}
+                    <option value="{{ ev_key }}" {% if selected_event == ev_key %}selected{% elif ev_key == 'marriage' and not selected_event %}selected{% endif %}>{{ event_labels[ev_key] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="display:flex;gap:8px;">
+                <div style="flex:1;">
+                    <label>Year From</label>
+                    <input type="number" name="year_start" value="{{ year_start or 2026 }}" min="1900" max="2100" required>
+                </div>
+                <div style="flex:1;">
+                    <label>Year To</label>
+                    <input type="number" name="year_end" value="{{ year_end or 2027 }}" min="1900" max="2100" required>
+                </div>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">🔍 Find Event Windows</button>
+        </div>
+    </form>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- RESULTS SECTION -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+{% if show_results and result %}
+
+<!-- Summary Banner -->
+<div class="summary-banner">
+    <div class="big-num">{{ result.total_windows }}</div>
+    <div class="sub-text">Event Windows Found for <strong>{{ result.event_name_local }}</strong> ({{ result.year_start }}–{{ result.year_end }})</div>
+    <div class="sub-text" style="font-size:0.78rem;margin-top:6px;">Target Houses: 
+        {% for h in result.target_houses %}
+        <span style="background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:10px;margin:0 2px;">{{ h }}</span>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Event Windows -->
+{% if result.event_windows %}
+    {% for ew in result.event_windows %}
+    <div class="window-card {{ 'strong' if 'Strong' in ew.strength or 'Prabal' in ew.strength or 'Probôl' in ew.strength else ('moderate' if 'Moderate' in ew.strength or 'Moderate' in ew.strength or 'Madhyam' in ew.strength or 'Môdhyôm' in ew.strength else 'mild') }}">
+        <div class="window-header">
+            <div class="window-date">
+                📅 Window #{{ ew.window_num }}: {{ ew.start_date }} → {{ ew.end_date }}
+                <span style="font-size:0.8rem;color:var(--text-light);">({{ ew.duration_days }} day{{ 's' if ew.duration_days > 1 else '' }})</span>
+            </div>
+            <div class="window-strength 
+                {% if 'Strong' in ew.strength or 'Prabal' in ew.strength or 'Probôl' in ew.strength %}strength-strong
+                {% elif 'Moderate' in ew.strength or 'Madhyam' in ew.strength or 'Môdhyôm' in ew.strength %}strength-moderate
+                {% else %}strength-mild{% endif %}">
+                {{ ew.strength }}
+            </div>
+        </div>
+        <div class="window-dasha">
+            <span class="dasha-tag">MD: <span class="lord">{{ ew.dasha_context.md_lord }}</span></span>
+            <span class="dasha-tag">AD: <span class="lord">{{ ew.dasha_context.ad_lord }}</span></span>
+            <span class="dasha-tag">PD: <span class="lord">{{ ew.dasha_context.pd_lord }}</span></span>
+            <span class="dasha-tag">SD: <span class="lord">{{ ew.dasha_context.sd_lord }}</span></span>
+        </div>
+        <ul class="trigger-list">
+            {% for t in ew.trigger_descriptions %}
+            <li><span class="trigger-icon">✦</span> {{ t }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="no-results">
+        <div class="icon">🔍</div>
+        <p>{{ result.summary_text }}</p>
+    </div>
+{% endif %}
+
+<!-- Raw Summary Text (for copy-paste) -->
+<div class="section-card" style="margin-top:20px;">
+    <div class="section-title"><span class="st-icon">📝</span> Text Summary</div>
+    <pre style="white-space:pre-wrap;font-family:inherit;font-size:0.85rem;line-height:1.6;background:#fafafa;padding:16px;border-radius:8px;">{{ result.summary_text }}</pre>
+</div>
+
+{% endif %}
+
+</div>
+
+<script>
+function toggleMobileMenu() {
+    var nav = document.getElementById('navActions');
+    if (nav) nav.classList.toggle('open');
+}
+function switchLanguage(lang) {
+    fetch('/set-language/' + lang, { method: 'POST' })
+        .then(() => location.reload());
+}
+
+// ── Open Kundli Viewer (Janma + Cuspal, all styles) ──
+function openKundliViewer() {
+    var dobEl = document.querySelector('input[name="dob"]');
+    var tobEl = document.querySelector('input[name="tob"]');
+    var placeEl = document.querySelector('input[name="place"]');
+    var latEl = document.querySelector('input[name="lat"]');
+    var lonEl = document.querySelector('input[name="lon"]');
+    var tzEl = document.querySelector('select[name="tz"]');
+
+    var url = new URL('/kundli-view', window.location.origin);
+    url.searchParams.set('chart_type', 'janma');
+    url.searchParams.set('style', 'all');
+    url.searchParams.set('lang', '{{ lang }}');
+    if (dobEl) url.searchParams.set('dob', dobEl.value);
+    if (tobEl) url.searchParams.set('tob', tobEl.value);
+    if (placeEl) url.searchParams.set('place', placeEl.value);
+    if (latEl) url.searchParams.set('lat', latEl.value);
+    if (lonEl) url.searchParams.set('lon', lonEl.value);
+    if (tzEl) url.searchParams.set('tz', tzEl.value);
+    else url.searchParams.set('tz', '5.5');
+    window.open(url.toString(), '_blank');
+}
+</script>
+
+</body>
+</html>

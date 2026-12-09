@@ -75,7 +75,7 @@ def get_julian_day(dt: datetime, offset_hours: float = -5.5) -> float:
 
 def calculate_sun_moon(jd: float):
     """Get sidereal Sun and Moon longitudes"""
-    swe.set_sid_mode(swe.SIDM_LAHIRI)
+    swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
     sun_pos, _ = swe.calc_ut(jd, swe.SUN, swe.FLG_SIDEREAL | swe.FLG_SWIEPH)
     moon_pos, _ = swe.calc_ut(jd, swe.MOON, swe.FLG_SIDEREAL | swe.FLG_SWIEPH)
     return sun_pos[0], moon_pos[0]
@@ -194,7 +194,7 @@ def calculate_masa(sun_lon: float, lang: str = 'as') -> dict:
 
 def calculate_ayanamsa(jd: float) -> float:
     """Get Lahiri Ayanamsa"""
-    swe.set_sid_mode(swe.SIDM_LAHIRI)
+    swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
     return swe.get_ayanamsa(jd)
 
 

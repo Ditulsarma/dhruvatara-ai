@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ _('lk_title') }} - {{ _('app_name') }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --orange: #FF6600; --orange-dark: #E55D00; --deep-blue: #1a237e;
+            --gold: #D4A017; --bg: #FFF8F0; --card-bg: #FFFFFF;
+            --text: #2c3e50; --text-light: #5a6c7d; --border: #e8e0d5;
+            --shadow: 0 4px 20px rgba(0,0,0,0.06); --radius: 14px; --radius-sm: 8px;
+            --red: #C62828; --green: #2E7D32;
+            --transition: 0.25s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans Bengali', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 30%, #FFECB3 60%, #FFF8F0 100%);
+            min-height: 100vh; color: var(--text);
+        }
+
+        .top-nav {
+            background: white; border-bottom: 1px solid var(--border);
+            padding: 12px 24px; display: flex; align-items: center;
+            justify-content: space-between; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .top-nav .brand { font-weight: 800; font-size: 1.2rem; color: var(--orange); }
+        .top-nav .brand span { color: var(--deep-blue); }
+        .nav-actions { display: flex; gap: 10px; align-items: center; }
+        .btn {
+            padding: 8px 18px; border-radius: 20px; font-size: 0.82rem;
+            font-weight: 600; font-family: inherit; cursor: pointer;
+            border: none; transition: var(--transition); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn-outline { background: white; color: var(--orange); border: 2px solid var(--orange); }
+        .btn-outline:hover { background: var(--orange); color: white; }
+        .btn-fill { background: var(--orange); color: white; }
+        .btn-fill:hover { background: var(--orange-dark); transform: translateY(-1px); }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+        .page-header {
+            text-align: center; margin-bottom: 28px; padding: 24px 0 8px;
+        }
+        .page-header .lk-icon {
+            font-size: 3rem; margin-bottom: 8px;
+        }
+        .page-header h1 {
+            font-size: 1.8rem; color: var(--deep-blue); margin-bottom: 4px;
+        }
+        .page-header .subtitle {
+            font-size: 0.9rem; color: var(--text-light);
+        }
+
+        .form-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 28px 32px;
+            border: 1px solid var(--border); margin-bottom: 24px;
+        }
+        .form-card h2 {
+            font-size: 1.2rem; color: var(--deep-blue); margin-bottom: 20px;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block; font-weight: 600; font-size: 0.9rem;
+            margin-bottom: 6px; color: var(--text);
+        }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px 14px; border: 2px solid var(--border);
+            border-radius: var(--radius-sm); font-size: 0.95rem;
+            font-family: inherit; background: var(--bg);
+            transition: var(--transition); color: var(--text);
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none; border-color: var(--orange);
+            box-shadow: 0 0 0 3px rgba(255,102,0,0.1);
+        }
+        .form-row {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+        }
+        .form-row-3 {
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;
+        }
+
+        .place-search-wrap {
+            position: relative;
+        }
+        .place-suggestions {
+            position: absolute; top: 100%; left: 0; right: 0;
+            background: white; border: 1px solid var(--border);
+            border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+            max-height: 200px; overflow-y: auto; z-index: 50;
+            display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .place-suggestions .suggestion-item {
+            padding: 10px 14px; cursor: pointer; font-size: 0.9rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .place-suggestions .suggestion-item:hover {
+            background: var(--bg);
+        }
+
+        .submit-btn {
+            width: 100%; padding: 14px; font-size: 1.1rem; font-weight: 700;
+            background: linear-gradient(135deg, #C62828, #B71C1C);
+            color: white; border: none; border-radius: var(--radius);
+            cursor: pointer; font-family: inherit;
+            transition: var(--transition); margin-top: 8px;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(198,40,40,0.3);
+        }
+
+        .features-preview {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px; margin-bottom: 24px;
+        }
+        .feature-pill {
+            background: var(--card-bg); border: 1px solid var(--border);
+            border-radius: var(--radius-sm); padding: 12px 16px;
+            font-size: 0.85rem; display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .feature-pill .fp-icon { font-size: 1.3rem; }
+
+        .alert {
+            padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 16px;
+            font-size: 0.85rem; font-weight: 500;
+        }
+        .alert-error { background: #FFEBEE; color: var(--red); border: 1px solid #FFCDD2; }
+
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .top-nav { padding: 8px 12px; flex-wrap: wrap; gap: 6px; }
+            .form-card { padding: 18px 16px; }
+            .form-row, .form-row-3 { grid-template-columns: 1fr; gap: 10px; }
+            .page-header h1 { font-size: 1.4rem; }
+            .features-preview { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 480px) {
+            .features-preview { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="brand">📕 <span>লাল কিতাব</span></div>
+        <div class="nav-actions">
+            {% include 'lang_selector.html' %}
+            <a href="/dashboard" class="btn btn-outline">{{ _('lk_back_to_dashboard') }}</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="lk-icon">📕</div>
+            <h1>{{ _('lk_title') }}</h1>
+            <div class="subtitle">{{ _('lk_subtitle') }}</div>
+        </div>
+
+        <!-- Features Preview -->
+        <div class="features-preview">
+            <div class="feature-pill">
+                <span class="fp-icon">🏠</span>
+                <span>{{ _('lk_teewa') }}</span>
+            </div>
+            <div class="feature-pill">
+                <span class="fp-icon">📅</span>
+                <span>{{ _('lk_varshphal') }}</span>
+            </div>
+            <div class="feature-pill">
+                <span class="fp-icon">📊</span>
+                <span>{{ _('lk_chart_type') }}</span>
+            </div>
+            <div class="feature-pill">
+                <span class="fp-icon">😴</span>
+                <span>{{ _('lk_grah_avastha') }}</span>
+            </div>
+            <div class="feature-pill">
+                <span class="fp-icon">👁️</span>
+                <span>{{ _('lk_drishti') }}</span>
+            </div>
+            <div class="feature-pill">
+                <span class="fp-icon">💰</span>
+                <span>{{ _('lk_rin') }}</span>
+            </div>
+            <div class="feature-pill">
+                <span class="fp-icon">⏳</span>
+                <span>{{ _('lk_dasha') }}</span>
+            </div>
+            <div class="feature-pill">
+                <span class="fp-icon">🙏</span>
+                <span>{{ _('lk_upay') }}</span>
+            </div>
+        </div>
+
+        <!-- Error Messages -->
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <!-- Birth Details Form -->
+        <div class="form-card">
+            <h2>📝 {{ _('lk_birth_details') }}</h2>
+            <p style="color:var(--text-light);font-size:0.85rem;margin-bottom:16px;">{{ _('lk_enter_birth_details') }}</p>
+
+            <form method="POST" action="/lal-kitab/calculate" id="lkForm">
+                <div class="form-group">
+                    <label for="name">{{ _('lk_name') }}</label>
+                    <input type="text" id="name" name="name" placeholder="{{ _('name_placeholder') }}" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dob">{{ _('lk_dob') }}</label>
+                        <input type="date" id="dob" name="dob" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tob">{{ _('lk_tob') }}</label>
+                        <input type="time" id="tob" name="tob" required>
+                    </div>
+                </div>
+
+                <div class="form-group place-search-wrap">
+                    <label for="place">{{ _('lk_place') }}</label>
+                    <input type="text" id="place" name="place" placeholder="{{ _('search_placeholder') }}" autocomplete="off" required>
+                    <input type="hidden" id="lat" name="lat">
+                    <input type="hidden" id="lon" name="lon">
+                    <input type="hidden" id="timezone" name="timezone" value="5.5">
+                    <div class="place-suggestions" id="placeSuggestions"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gender">{{ _('lk_gender') }}</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">{{ _('gender_select') }}</option>
+                            <option value="male">{{ _('lk_male') }}</option>
+                            <option value="female">{{ _('lk_female') }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="timezone_select">{{ _('timezone_label') }}</label>
+                        <select id="timezone_select" name="timezone_select" onchange="document.getElementById('timezone').value=this.value">
+                            {% for tz in timezones %}
+                            <option value="{{ tz.offset }}" {% if tz.offset == 5.5 %}selected{% endif %}>{{ tz.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">📕 {{ _('lk_generate') }}</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Place search autocomplete
+        const placeInput = document.getElementById('place');
+        const suggestionsDiv = document.getElementById('placeSuggestions');
+        const latInput = document.getElementById('lat');
+        const lonInput = document.getElementById('lon');
+        const timezoneInput = document.getElementById('timezone');
+        const timezoneSelect = document.getElementById('timezone_select');
+        let searchTimeout;
+
+        placeInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            const query = this.value.trim();
+            if (query.length < 2) {
+                suggestionsDiv.style.display = 'none';
+                return;
+            }
+            searchTimeout = setTimeout(() => {
+                fetch(`/api/search-places?q=${encodeURIComponent(query)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.length === 0) {
+                            suggestionsDiv.style.display = 'none';
+                            return;
+                        }
+                        suggestionsDiv.innerHTML = data.map(p =>
+                            `<div class="suggestion-item" data-lat="${p.lat}" data-lon="${p.lon}" data-tz="${p.timezone || 5.5}">📍 ${p.name}</div>`
+                        ).join('');
+                        suggestionsDiv.style.display = 'block';
+                    });
+            }, 300);
+        });
+
+        suggestionsDiv.addEventListener('click', function(e) {
+            const item = e.target.closest('.suggestion-item');
+            if (!item) return;
+            placeInput.value = item.textContent.trim().replace('📍 ', '');
+            latInput.value = item.dataset.lat;
+            lonInput.value = item.dataset.lon;
+            const tz = parseFloat(item.dataset.tz) || 5.5;
+            timezoneInput.value = tz;
+            timezoneSelect.value = tz;
+            suggestionsDiv.style.display = 'none';
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.place-search-wrap')) {
+                suggestionsDiv.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

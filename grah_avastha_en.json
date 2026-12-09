@@ -1,0 +1,173 @@
+{
+    "Sun": {
+        "sleeping_houses": [
+            6,
+            8,
+            12
+        ],
+        "awakened": {
+            "state": "Awakened (Jaga hua)",
+            "description": "Sun is in an awakened state. It is actively giving its auspicious and inauspicious results.",
+            "prediction": "With the Sun in an awakened state, its full influence will manifest in your life. Your self-confidence, leadership ability, and administrative skills will be strong. You will achieve success in your career. You will benefit in government-related matters. Your relationship with your father will be good and you will receive his support. Health will be good but be cautious about headaches, fever, and blood pressure. Your personality will be attractive and influential. Your respect and prestige in society will increase. Under the Sun's auspicious influence, you will shine in every aspect of life.",
+            "remedy": "No special remedy is needed as the Sun is awakened. However, offering water to the rising Sun every morning will further enhance its auspicious effects."
+        },
+        "sleeping": {
+            "state": "Sleeping (Soya hua)",
+            "description": "Sun is in a sleeping state because it is placed in the {house}th house. Its full potential is not expressed.",
+            "prediction": "With the Sun sleeping in the {house}th house, you may experience a lack of self-confidence. Your ability to take leadership may diminish. You may not achieve the expected success in your career. You may face obstacles in government-related matters. There may be distance or conflict in your relationship with your father. Be cautious about headaches, eye problems, blood pressure, and heart disease. Your personality's influence may decrease. Social respect may decline. Remedies should be performed to awaken the Sun.",
+            "remedy": "Offer water to the rising Sun every morning using a copper vessel. Chant 'Om Suryaya Namah' 108 times. Respect and serve your father. Fast on Sundays. Keep water in a copper vessel at home. Get your blood pressure checked regularly."
+        }
+    },
+    "Moon": {
+        "sleeping_houses": [
+            6,
+            8,
+            12
+        ],
+        "awakened": {
+            "state": "Awakened (Jaga hua)",
+            "description": "Moon is in an awakened state. It is actively giving its auspicious and inauspicious results.",
+            "prediction": "With the Moon in an awakened state, your mind will be calm and stable. You will be able to maintain emotional balance. Your memory will be sharp. Your relationship with your mother will be sweet and you will receive immense love from her. Mental stress and anxiety will be reduced. Creativity and imagination will increase. Your relationship with the public will be good. You will achieve success in business. There will be opportunities for travel. Health will be good but be cautious about stomach ailments and phlegm-related issues.",
+            "remedy": "No special remedy is needed as the Moon is awakened. However, offering milk on a Shivalinga on Mondays will further enhance its auspicious effects."
+        },
+        "sleeping": {
+            "state": "Sleeping (Soya hua)",
+            "description": "Moon is in a sleeping state because it is placed in the {house}th house. Its full potential is not expressed.",
+            "prediction": "With the Moon sleeping in the {house}th house, your mind may be restless and fickle. You may feel emotionally weak. Your memory may become weak. There may be distance or conflict in your relationship with your mother. Mental stress, anxiety, and insomnia may trouble you. Creativity and imagination may decrease. You may face difficulties in public relations. There may be losses in business. Be cautious about stomach ailments, gastric issues, phlegm, and skin diseases. Remedies should be performed to awaken the Moon.",
+            "remedy": "Offer raw milk on a Shivalinga on Mondays. Chant 'Om Chandraya Namah' 108 times. Respect and serve your mother. Keep water in a silver vessel. Feed cows with green grass. Donate white items on Mondays."
+        }
+    },
+    "Mars": {
+        "sleeping_houses": [
+            3,
+            6,
+            11
+        ],
+        "awakened": {
+            "state": "Awakened (Jaga hua)",
+            "description": "Mars is in an awakened state. It is actively giving its auspicious and inauspicious results.",
+            "prediction": "With Mars in an awakened state, your courage, strength, and self-confidence will be strong. You will always be ready to accept any challenge. You will achieve success in sports, military, police, engineering, and medical fields (especially surgery). Your relationship with siblings will be good and you will receive their support. You will gain in property matters. Health will be good but be cautious about accidents, blood disorders, and surgeries. Your personality will have a special attraction.",
+            "remedy": "No special remedy is needed as Mars is awakened. However, offering sindoor at a Hanuman temple on Tuesdays will further enhance its auspicious effects."
+        },
+        "sleeping": {
+            "state": "Sleeping (Soya hua)",
+            "description": "Mars is in a sleeping state because it is placed in the {house}th house. Its full potential is not expressed.",
+            "prediction": "With Mars sleeping in the {house}th house, you may experience a lack of courage and self-confidence. Anger and irritability may increase. You may not achieve success in sports or competitive fields. There may be fights or conflicts with siblings. Property disputes may arise. The risk of accidents, blood disorders, and surgeries is higher. You may experience headaches, fever, and body aches. Remedies should be performed to awaken Mars.",
+            "remedy": "Offer sindoor and laddus at a Hanuman temple on Tuesdays. Chant 'Om Mangalaya Namah' 108 times. Improve relations with siblings. Donate red items. Bury a red stone in the south direction. Fast on Tuesdays."
+        }
+    },
+    "Mercury": {
+        "sleeping_houses": [
+            2,
+            5,
+            9
+        ],
+        "awakened": {
+            "state": "Awakened (Jaga hua)",
+            "description": "Mercury is in an awakened state. It is actively giving its auspicious and inauspicious results.",
+            "prediction": "With Mercury in an awakened state, your intelligence, knowledge, and communication skills will be strong. You will achieve success in writing, journalism, teaching, translation, IT, mathematics, and statistics. You will profit in business. Your circle of friends will expand. You will have a curious mind and eagerness to learn new things. You will receive help from your maternal uncle/aunt. Health will be good but be cautious about nervous disorders, respiratory issues, and allergies.",
+            "remedy": "No special remedy is needed as Mercury is awakened. However, offering green moong dal at a Vishnu temple on Wednesdays will further enhance its auspicious effects."
+        },
+        "sleeping": {
+            "state": "Sleeping (Soya hua)",
+            "description": "Mercury is in a sleeping state because it is placed in the {house}th house. Its full potential is not expressed.",
+            "prediction": "With Mercury sleeping in the {house}th house, you may experience a decline in intelligence and knowledge. Communication skills may decrease. You may not achieve success in writing or intellectual work. There may be losses in business. You may face difficulties in friendships. The risk of nervous disorders, respiratory issues, allergies, and skin diseases is higher. There may be distance in your relationship with your maternal uncle/aunt. Remedies should be performed to awaken Mercury.",
+            "remedy": "Offer green moong dal at a Vishnu temple on Wednesdays. Chant 'Om Budhaya Namah' 108 times. Plant a Tulsi and water it daily. Donate books and educational materials. Serve your maternal uncle/aunt. Donate green items."
+        }
+    },
+    "Jupiter": {
+        "sleeping_houses": [
+            3,
+            6,
+            11
+        ],
+        "awakened": {
+            "state": "Awakened (Jaga hua)",
+            "description": "Jupiter is in an awakened state. It is actively giving its auspicious and inauspicious results.",
+            "prediction": "With Jupiter in an awakened state, your knowledge, fortune, and respect will increase. You will achieve success in teaching, religious work, philosophy, law, administration, banking, and insurance. You will receive the blessings of gurus and elders. You will derive happiness from your children. Wealth and property will increase. You will be attracted to religion and spirituality. Health will be good but be cautious about liver issues, diabetes, and weight gain. Your personality will be influential and attractive.",
+            "remedy": "No special remedy is needed as Jupiter is awakened. However, offering yellow flowers at a Vishnu temple on Thursdays will further enhance its auspicious effects."
+        },
+        "sleeping": {
+            "state": "Sleeping (Soya hua)",
+            "description": "Jupiter is in a sleeping state because it is placed in the {house}th house. Its full potential is not expressed.",
+            "prediction": "With Jupiter sleeping in the {house}th house, you may experience a decline in fortune and knowledge. You may not achieve success in education or religious fields. There may be distance in your relationship with gurus and elders. You may experience sorrow from children. There may be loss of wealth and property. The risk of liver issues, diabetes, weight gain, and nervous disorders is higher. You may lose interest in religion and spirituality. Remedies should be performed to awaken Jupiter.",
+            "remedy": "Offer yellow flowers and chana dal at a Vishnu temple on Thursdays. Chant 'Om Brihaspataye Namah' 108 times. Serve your gurus and elders. Donate yellow items. Read religious scriptures. Worship a banana tree."
+        }
+    },
+    "Venus": {
+        "sleeping_houses": [
+            6,
+            8,
+            12
+        ],
+        "awakened": {
+            "state": "Awakened (Jaga hua)",
+            "description": "Venus is in an awakened state. It is actively giving its auspicious and inauspicious results.",
+            "prediction": "With Venus in an awakened state, your beauty, artistic abilities, and luxury will increase. You will achieve success in music, arts, fashion, beauty, marketing, and public relations. Married life will be happy. Your spouse will be beautiful and attractive. Wealth and property will increase. You will be attracted to a luxurious lifestyle. Health will be good but be cautious about kidney diseases, diabetes, skin diseases, and reproductive issues.",
+            "remedy": "No special remedy is needed as Venus is awakened. However, offering white flowers at a Lakshmi temple on Fridays will further enhance its auspicious effects."
+        },
+        "sleeping": {
+            "state": "Sleeping (Soya hua)",
+            "description": "Venus is in a sleeping state because it is placed in the {house}th house. Its full potential is not expressed.",
+            "prediction": "With Venus sleeping in the {house}th house, your beauty and artistic abilities may decrease. There may be conflicts or unrest in married life. Distance may develop in your relationship with your spouse. There may be loss of wealth and property. Unnecessary expenses may increase due to a luxurious lifestyle. The risk of kidney diseases, diabetes, skin diseases, and reproductive issues is higher. Remedies should be performed to awaken Venus.",
+            "remedy": "Offer white flowers and rice at a Lakshmi temple on Fridays. Chant 'Om Shukraya Namah' 108 times. Maintain love and respect towards your spouse. Wear silver items. Donate white items. Feed sweets to young girls."
+        }
+    },
+    "Saturn": {
+        "sleeping_houses": [
+            1,
+            4,
+            7
+        ],
+        "awakened": {
+            "state": "Awakened (Jaga hua)",
+            "description": "Saturn is in an awakened state. It is actively giving its auspicious and inauspicious results.",
+            "prediction": "With Saturn in an awakened state, your patience, hard work, and sense of responsibility will be strong. You will achieve success in administration, politics, government service, business, industry, mining, construction, and agriculture. You will reach a very high position in the later part of life. You will get proper results for your hard work. Health will be good but be cautious about joint pain, arthritis, skin diseases, and dental problems. Your personality will be serious and influential.",
+            "remedy": "No special remedy is needed as Saturn is awakened. However, offering oil at a Shani temple on Saturdays will further enhance its auspicious effects."
+        },
+        "sleeping": {
+            "state": "Sleeping (Soya hua)",
+            "description": "Saturn is in a sleeping state because it is placed in the {house}th house. Its full potential is not expressed.",
+            "prediction": "With Saturn sleeping in the {house}th house, you may face many obstacles in life. You may not get results despite hard work. Career progress will be slow. There may be loss of wealth and property. The risk of joint pain, arthritis, skin diseases, dental problems, and bone diseases is higher. Mental depression and despair may trouble you. Remedies should be performed to awaken Saturn.",
+            "remedy": "Offer mustard oil and black sesame at a Shani temple on Saturdays. Chant 'Om Shanaishcharaya Namah' 108 times. Pour water and oil on a Peepal tree. Help the poor and laborers. Donate black items. Fast on Saturdays. Feed bread to black dogs."
+        }
+    },
+    "Rahu": {
+        "sleeping_houses": [
+            3,
+            6,
+            11
+        ],
+        "awakened": {
+            "state": "Awakened (Jaga hua)",
+            "description": "Rahu is in an awakened state. It is actively giving its auspicious and inauspicious results.",
+            "prediction": "With Rahu in an awakened state, sudden changes may come in your life. You can achieve success through innovative thinking and unconventional methods. You will achieve success in technology, research, politics, and foreign relations. There will be opportunities for foreign travel. Be cautious about nervous disorders, mental instability, confusion, and accidents. Under Rahu's influence, you can achieve success through unconventional paths.",
+            "remedy": "No special remedy is needed as Rahu is awakened. However, offering blue flowers at a Bhairav temple on Saturdays will further enhance its auspicious effects."
+        },
+        "sleeping": {
+            "state": "Sleeping (Soya hua)",
+            "description": "Rahu is in a sleeping state because it is placed in the {house}th house. Its full potential is not expressed.",
+            "prediction": "With Rahu sleeping in the {house}th house, confusion, fear, and mental instability may increase in your life. You may face sudden calamities or accidents. You may be attracted to alcohol, gambling, or other addictions. The risk of nervous disorders, mental illness, and toxicity is higher. You may face difficulties in foreign travel. Remedies should be performed to awaken Rahu.",
+            "remedy": "Offer blue flowers and coconut at a Bhairav temple on Saturdays. Chant 'Om Rahave Namah' 108 times. Feed black dogs. Keep a piece of coal at home. Avoid alcohol, gambling, and non-vegetarian food. Donate blue items. Light a mustard oil lamp."
+        }
+    },
+    "Ketu": {
+        "sleeping_houses": [
+            3,
+            6,
+            11
+        ],
+        "awakened": {
+            "state": "Awakened (Jaga hua)",
+            "description": "Ketu is in an awakened state. It is actively giving its auspicious and inauspicious results.",
+            "prediction": "With Ketu in an awakened state, your spiritual knowledge and intuition will be strong. You will achieve success in research, astrology, yoga teaching, psychology, and spirituality. You will be attracted to liberation and self-realization. A sense of detachment towards life may develop. Be cautious about nervous disorders, insomnia, and mental depression. Under Ketu's influence, you will be able to understand the deeper truths of life.",
+            "remedy": "No special remedy is needed as Ketu is awakened. However, offering durva grass at a Ganesh temple on Tuesdays will further enhance its auspicious effects."
+        },
+        "sleeping": {
+            "state": "Sleeping (Soya hua)",
+            "description": "Ketu is in a sleeping state because it is placed in the {house}th house. Its full potential is not expressed.",
+            "prediction": "With Ketu sleeping in the {house}th house, confusion and uncertainty may increase in your life. You may lose interest in spirituality or develop excessive detachment. The risk of nervous disorders, insomnia, mental depression, and allergies is higher. You may feel confused about your life's purpose. Remedies should be performed to awaken Ketu.",
+            "remedy": "Offer durva grass and laddus at a Ganesh temple on Tuesdays. Chant 'Om Ketave Namah' 108 times. Feed cats and dogs. Keep a piece of sandalwood at home. Donate sesame and mixed grains. Practice meditation and spiritual activities. Read the Bhagavad Gita."
+        }
+    }
+}

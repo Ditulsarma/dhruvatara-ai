@@ -1,0 +1,200 @@
+{
+    "Sun": {
+        "years": 3,
+        "order": 1,
+        "description": "Sun Mahadasha runs for 3 years. During this time, the Sun's influence will be felt in all aspects of your life.",
+        "general_prediction": "During the Sun Mahadasha, your self-confidence, leadership ability, and administrative skills will increase. You will achieve success in government work, politics, administration, and high-ranking positions. Your relationship with your father will improve. In health, be cautious of headaches, fever, blood pressure, and heart disease. In this dasha, you will gain respect and prestige in society. Your confidence will grow and you will have the energy to start new ventures.",
+        "career": "This is a very important time for your career. You will achieve success in government jobs, administrative positions, politics, and leadership roles. There are chances of promotion. Starting your own business will bring success. Relations with senior officials will be good. Your influence at the workplace will increase.",
+        "finance": "This is an auspicious time for wealth. Income will increase. There are chances of receiving money from government sources. But be cautious about expenses. It's a good time for investment. There are chances of buying gold and property.",
+        "health": "Be cautious of headaches, fever, blood pressure, eye problems, and heart disease. Get regular health checkups. Spend time in the morning sunlight.",
+        "family": "In family life, your relationship with your father will improve. You will receive help and blessings from your father. Your respect in the family will increase. You will derive happiness from your children.",
+        "antardasha": {
+            "Sun": "Sun-Sun Antardasha: Self-confidence will be at its peak. You will achieve great success in your career. Special benefits in government work. Take care of your health.",
+            "Moon": "Sun-Moon Antardasha: Mental peace and family happiness. Help from mother. Good public relations. Chances of travel.",
+            "Mars": "Sun-Mars Antardasha: Courage and strength will increase. Victory in competitions. Gains in property. Be cautious of accidents.",
+            "Mercury": "Sun-Mercury Antardasha: Intelligence and knowledge will increase. Success in writing, communication, and business. Circle of friends will expand.",
+            "Jupiter": "Sun-Jupiter Antardasha: Fortune will rise. Interest in religious activities will grow. Blessings from gurus. Wealth will increase.",
+            "Venus": "Sun-Venus Antardasha: Attraction to beauty and arts will grow. Happy married life. Attraction to luxurious lifestyle.",
+            "Saturn": "Sun-Saturn Antardasha: Hard work will be more but results will come late. Work with patience. Take care of health.",
+            "Rahu": "Sun-Rahu Antardasha: Sudden changes may come in life. Chances of foreign travel. Be cautious of mental instability.",
+            "Ketu": "Sun-Ketu Antardasha: Attraction to spirituality will grow. You will understand deeper truths of life. Take care of health."
+        },
+        "remedy": "Offer water to the rising Sun every morning using a copper vessel. Chant 'Om Suryaya Namah'. Respect your father. Fast on Sundays."
+    },
+    "Moon": {
+        "years": 4,
+        "order": 2,
+        "description": "Moon Mahadasha runs for 4 years. During this time, the Moon's influence will be felt in all aspects of your life.",
+        "general_prediction": "During the Moon Mahadasha, your mind will be calm and stable. You will maintain emotional balance. Memory will be sharp. Relationship with mother will be sweet. Creativity and imagination will increase. Public relations will be good. You will achieve success in business. There will be opportunities for travel. In health, be cautious of stomach ailments and phlegm-related issues.",
+        "career": "In career, you will achieve success in public-facing work, business, marketing, hotels, restaurants, nursing, and social service. There are chances of promotion. New job opportunities may arise.",
+        "finance": "This is a moderate time for wealth. Income will increase but expenses will also be high. Focus on savings. You will profit from water-related businesses.",
+        "health": "Be cautious of stomach ailments, gastric issues, phlegm, skin diseases, and insomnia. Mental stress and anxiety may also trouble you. Practice yoga regularly.",
+        "family": "In family life, relationship with mother will be sweet. You will receive immense love and help from your mother. Peace will prevail in the family. You will derive happiness from children.",
+        "antardasha": {
+            "Sun": "Moon-Sun Antardasha: Career success. Benefits in government work. Help from father. Take care of health.",
+            "Moon": "Moon-Moon Antardasha: Mental peace and happiness. Special love from mother. Success in creative work. Chances of travel.",
+            "Mars": "Moon-Mars Antardasha: Courage and strength will increase. Gains in property. Good relations with siblings. Be cautious of accidents.",
+            "Mercury": "Moon-Mercury Antardasha: Intelligence and communication skills will increase. Success in writing and business. Circle of friends will expand.",
+            "Jupiter": "Moon-Jupiter Antardasha: Fortune will rise. Interest in religious activities. Blessings from gurus. Happiness from children.",
+            "Venus": "Moon-Venus Antardasha: Happy married life. Attraction to beauty and arts. Wealth will increase.",
+            "Saturn": "Moon-Saturn Antardasha: Hard work will be more, results late. Mental stress may increase. Take care of health.",
+            "Rahu": "Moon-Rahu Antardasha: Mental instability may increase. Chances of foreign travel. Make decisions carefully.",
+            "Ketu": "Moon-Ketu Antardasha: Attraction to spirituality. Detachment towards life may develop. Practice meditation."
+        },
+        "remedy": "Offer milk on a Shivalinga on Mondays. Chant 'Om Chandraya Namah'. Respect your mother. Keep water in a silver vessel."
+    },
+    "Mars": {
+        "years": 3,
+        "order": 3,
+        "description": "Mars Mahadasha runs for 3 years. During this time, Mars' influence will be felt in all aspects of your life.",
+        "general_prediction": "During the Mars Mahadasha, your courage, strength, and self-confidence will be strong. You will always be ready to accept any challenge. You will achieve success in sports, military, police, engineering, and medical fields (especially surgery). Relations with siblings will be good. You will gain in property matters. In health, be cautious of accidents, blood disorders, and surgeries.",
+        "career": "In career, you will succeed in competitive environments. Progress in sports, military, police, engineering, medicine, and construction. You may start your own business. Success in leadership roles.",
+        "finance": "This is an auspicious time for wealth. Chances of buying property. You may buy land and houses. But control expenses. Be cautious in partnership businesses.",
+        "health": "Be cautious of accidents, blood disorders, surgeries, headaches, fever, and body aches. Get blood pressure checked regularly.",
+        "family": "In family life, relations with siblings will be good. You will receive their help. Avoid property disputes. Your influence in the family will increase.",
+        "antardasha": {
+            "Sun": "Mars-Sun Antardasha: Great career success. Benefits in government work. Confidence will increase. Take care of health.",
+            "Moon": "Mars-Moon Antardasha: Mental peace. Help from mother. Success in creative work. Be cautious of stomach ailments.",
+            "Mars": "Mars-Mars Antardasha: Courage and strength at peak. Victory in competitions. Property gains. Be extremely cautious of accidents.",
+            "Mercury": "Mars-Mercury Antardasha: Intelligence and communication skills increase. Business success. Circle of friends expands.",
+            "Jupiter": "Mars-Jupiter Antardasha: Fortune rises. Blessings from gurus. Wealth increases. Happiness from children.",
+            "Venus": "Mars-Venus Antardasha: Marital happiness. Attraction to beauty and arts. Wealth increases.",
+            "Saturn": "Mars-Saturn Antardasha: Hard work increases. Work with patience. Take care of health. Higher risk of accidents.",
+            "Rahu": "Mars-Rahu Antardasha: Sudden life changes. Chances of foreign travel. Be cautious of mental instability.",
+            "Ketu": "Mars-Ketu Antardasha: Spiritual attraction grows. Understanding of deeper truths. Take care of health."
+        },
+        "remedy": "Offer sindoor and laddus at Hanuman temple on Tuesdays. Chant 'Om Mangalaya Namah'. Improve sibling relations. Donate red items."
+    },
+    "Mercury": {
+        "years": 4,
+        "order": 4,
+        "description": "Mercury Mahadasha runs for 4 years. During this time, Mercury's influence will be felt in all aspects of your life.",
+        "general_prediction": "During the Mercury Mahadasha, your intelligence, knowledge, and communication skills will be strong. You will achieve success in writing, journalism, teaching, translation, IT, mathematics, and statistics. You will profit in business. Your circle of friends will expand. You will have a curious mind and eagerness to learn. In health, be cautious of nervous disorders, respiratory issues, and allergies.",
+        "career": "In career, success in intellectual work, writing, journalism, teaching, IT, marketing, advertising, and publishing. New job opportunities will come. Profit in business.",
+        "finance": "This is a moderate time for wealth. Income will increase but savings may be lacking. Be cautious in investments. Profit from business.",
+        "health": "Be cautious of nervous disorders, respiratory issues, allergies, and skin diseases. Mental stress and anxiety may also trouble you.",
+        "family": "In family life, help from maternal uncle/aunt. Good relations with siblings. Children will be intelligent and talented. No lack of communication in the family.",
+        "antardasha": {
+            "Sun": "Mercury-Sun Antardasha: Career success. Government work benefits. Confidence increases. Take care of health.",
+            "Moon": "Mercury-Moon Antardasha: Mental peace. Help from mother. Creative success. Chances of travel.",
+            "Mars": "Mercury-Mars Antardasha: Courage and strength increase. Competition victory. Property gains. Be cautious of accidents.",
+            "Mercury": "Mercury-Mercury Antardasha: Intelligence at peak. Great success in writing, communication, business. Educational progress.",
+            "Jupiter": "Mercury-Jupiter Antardasha: Fortune rises. Guru blessings. Wealth increases. Interest in knowledge and education grows.",
+            "Venus": "Mercury-Venus Antardasha: Happy married life. Attraction to beauty and arts. Wealth increases.",
+            "Saturn": "Mercury-Saturn Antardasha: Hard work more, results late. Work with patience. Take care of health.",
+            "Rahu": "Mercury-Rahu Antardasha: Sudden life changes. Foreign travel chances. Be cautious of mental instability.",
+            "Ketu": "Mercury-Ketu Antardasha: Spiritual attraction. Understanding deeper truths. Take care of health."
+        },
+        "remedy": "Offer green moong dal at Vishnu temple on Wednesdays. Chant 'Om Budhaya Namah'. Plant Tulsi. Donate books and educational materials."
+    },
+    "Jupiter": {
+        "years": 5,
+        "order": 5,
+        "description": "Jupiter Mahadasha runs for 5 years. During this time, Jupiter's influence will be felt in all aspects of your life.",
+        "general_prediction": "During the Jupiter Mahadasha, your knowledge, fortune, and respect will increase. You will achieve success in teaching, religious work, philosophy, law, administration, banking, and insurance. You will receive blessings from gurus. You will derive happiness from children. Wealth will increase. You will be attracted to religion and spirituality. In health, be cautious of liver issues, diabetes, and weight gain.",
+        "career": "In career, success in teaching, religious work, law, administration, banking, insurance, and consulting. Opportunities for higher education. Chances of promotion.",
+        "finance": "This is a highly auspicious time for wealth. Income will increase. Savings will grow. Profit from investments. Chances of buying gold and property.",
+        "health": "Be cautious of liver issues, diabetes, weight gain, and nervous disorders. Exercise regularly and eat a balanced diet.",
+        "family": "In family life, blessings from gurus. Happiness from children. Children's education and future will be bright. Peace and prosperity in the family.",
+        "antardasha": {
+            "Sun": "Jupiter-Sun Antardasha: Great career success. Government benefits. Confidence increases. Take care of health.",
+            "Moon": "Jupiter-Moon Antardasha: Mental peace. Help from mother. Creative success. Chances of travel.",
+            "Mars": "Jupiter-Mars Antardasha: Courage and strength increase. Competition victory. Property gains. Be cautious of accidents.",
+            "Mercury": "Jupiter-Mercury Antardasha: Intelligence and knowledge increase. Success in writing, education, business. Circle of friends expands.",
+            "Jupiter": "Jupiter-Jupiter Antardasha: Fortune at peak. Religious interest grows. Guru blessings. Wealth increases abundantly.",
+            "Venus": "Jupiter-Venus Antardasha: Happy married life. Attraction to beauty and arts. Wealth increases.",
+            "Saturn": "Jupiter-Saturn Antardasha: Hard work more, results late. Work with patience. Take care of health.",
+            "Rahu": "Jupiter-Rahu Antardasha: Sudden life changes. Foreign travel chances. Be cautious of mental instability.",
+            "Ketu": "Jupiter-Ketu Antardasha: Spiritual attraction. Understanding deeper truths. Progress on the path of liberation."
+        },
+        "remedy": "Offer yellow flowers and chana dal at Vishnu temple on Thursdays. Chant 'Om Brihaspataye Namah'. Serve gurus. Read scriptures."
+    },
+    "Venus": {
+        "years": 4,
+        "order": 6,
+        "description": "Venus Mahadasha runs for 4 years. During this time, Venus' influence will be felt in all aspects of your life.",
+        "general_prediction": "During the Venus Mahadasha, your beauty, artistic abilities, and luxury will increase. You will achieve success in music, arts, fashion, beauty, marketing, and public relations. Married life will be happy. Your spouse will be beautiful and attractive. Wealth will increase. You will be attracted to a luxurious lifestyle. In health, be cautious of kidney diseases, diabetes, skin diseases, and reproductive issues.",
+        "career": "In career, success in arts, music, fashion, beauty, marketing, public relations, entertainment, hotels, and tourism. Progress in creative work.",
+        "finance": "This is an auspicious time for wealth. Income will increase. Chances of buying luxury items. But control expenses. Profit from investments.",
+        "health": "Be cautious of kidney diseases, diabetes, skin diseases, reproductive issues, and back pain. Exercise regularly.",
+        "family": "In family life, marital happiness. Sweet relations with spouse. Peace and happiness in the family. Happiness from children.",
+        "antardasha": {
+            "Sun": "Venus-Sun Antardasha: Career success. Government benefits. Confidence increases. Take care of health.",
+            "Moon": "Venus-Moon Antardasha: Mental peace. Help from mother. Creative success. Chances of travel.",
+            "Mars": "Venus-Mars Antardasha: Courage and strength increase. Property gains. Marital disagreements possible.",
+            "Mercury": "Venus-Mercury Antardasha: Intelligence and communication increase. Business success. Progress in arts and creativity.",
+            "Jupiter": "Venus-Jupiter Antardasha: Fortune rises. Guru blessings. Wealth increases. Happy married life.",
+            "Venus": "Venus-Venus Antardasha: Beauty, arts, luxury at peak. Extremely happy married life. Wealth increases abundantly.",
+            "Saturn": "Venus-Saturn Antardasha: Hard work increases. Marital conflicts possible. Take care of health.",
+            "Rahu": "Venus-Rahu Antardasha: Sudden life changes. Marital instability possible. Make decisions carefully.",
+            "Ketu": "Venus-Ketu Antardasha: Spiritual attraction. Detachment in marriage possible. Practice meditation."
+        },
+        "remedy": "Offer white flowers and rice at Lakshmi temple on Fridays. Chant 'Om Shukraya Namah'. Love and respect your spouse. Wear silver items."
+    },
+    "Saturn": {
+        "years": 5,
+        "order": 7,
+        "description": "Saturn Mahadasha runs for 5 years. During this time, Saturn's influence will be felt in all aspects of your life.",
+        "general_prediction": "During the Saturn Mahadasha, your patience, hard work, and sense of responsibility will be strong. You will achieve success in administration, politics, government service, business, industry, mining, construction, and agriculture. You will reach a very high position in the later part of life. You will get proper results for your hard work. In health, be cautious of joint pain, arthritis, skin diseases, and dental problems.",
+        "career": "In career, your hard work will be properly valued. Success in administration, government service, business, industry, construction, and agriculture. Promotion will come late but surely.",
+        "finance": "In wealth, earn money slowly through hard work. Savings will increase. Profit from long-term investments. Don't spend unnecessarily.",
+        "health": "Be cautious of joint pain, arthritis, skin diseases, dental problems, bone diseases, and mental depression. Exercise regularly and eat a balanced diet.",
+        "family": "In family life, responsibilities will increase. Be responsible towards family. Take care of parents' health. Plan for children's future.",
+        "antardasha": {
+            "Sun": "Saturn-Sun Antardasha: Career success. Government benefits. Father relations improve. Take care of health.",
+            "Moon": "Saturn-Moon Antardasha: Mental stress may increase. Take care of mother's health. Work with patience.",
+            "Mars": "Saturn-Mars Antardasha: Hard work increases. Property disputes possible. Be extremely cautious of accidents.",
+            "Mercury": "Saturn-Mercury Antardasha: Intelligence and knowledge increase. Business profit. Communication skills improve.",
+            "Jupiter": "Saturn-Jupiter Antardasha: Fortune rises. Guru blessings. Wealth increases. Religious interest grows.",
+            "Venus": "Saturn-Venus Antardasha: Marital stability. Wealth increases. Attraction to beauty and arts.",
+            "Saturn": "Saturn-Saturn Antardasha: Hard work at peak. Test of patience and endurance. Planting seeds of long-term success.",
+            "Rahu": "Saturn-Rahu Antardasha: Sudden life changes. Foreign travel chances. Be cautious of mental instability.",
+            "Ketu": "Saturn-Ketu Antardasha: Spiritual attraction. Detachment towards life. Practice meditation and yoga."
+        },
+        "remedy": "Offer mustard oil and black sesame at Shani temple on Saturdays. Chant 'Om Shanaishcharaya Namah'. Pour water on Peepal tree. Help the poor."
+    },
+    "Rahu": {
+        "years": 4,
+        "order": 8,
+        "description": "Rahu Mahadasha runs for 4 years. During this time, Rahu's influence will be felt in all aspects of your life.",
+        "general_prediction": "During the Rahu Mahadasha, sudden changes may come in your life. You can achieve success through innovative thinking and unconventional methods. You will achieve success in technology, research, politics, and foreign relations. There will be opportunities for foreign travel. In health, be cautious of nervous disorders, mental instability, confusion, and accidents.",
+        "career": "In career, success through unconventional paths. Progress in technology, research, politics, foreign companies, and media. A big opportunity may suddenly arise.",
+        "finance": "In wealth, both sudden gains and losses are possible. Be cautious in investments. Chances of money from foreign sources. Be careful in gambling or stock market.",
+        "health": "Be cautious of nervous disorders, mental instability, confusion, accidents, toxicity, and insomnia. Get regular health checkups.",
+        "family": "In family life, instability may come. Disagreements with family members possible. Connections with people living abroad may develop.",
+        "antardasha": {
+            "Sun": "Rahu-Sun Antardasha: Sudden career success. Government benefits. Take care of health.",
+            "Moon": "Rahu-Moon Antardasha: Mental instability may increase. Take care of mother's health. Be cautious of confusion and fear.",
+            "Mars": "Rahu-Mars Antardasha: Courage and strength increase. Be extremely cautious of accidents. Property disputes possible.",
+            "Mercury": "Rahu-Mercury Antardasha: Intelligence and communication increase. Success in technology and business. Foreign travel chances.",
+            "Jupiter": "Rahu-Jupiter Antardasha: Fortune rises. Guru blessings. Wealth increases. Religious interest grows.",
+            "Venus": "Rahu-Venus Antardasha: Marital instability possible. Wealth increases. Attraction to luxury.",
+            "Saturn": "Rahu-Saturn Antardasha: Hard work increases. Life obstacles may come. Work with patience. Take care of health.",
+            "Rahu": "Rahu-Rahu Antardasha: Major life change. Foreign travel certain. Mental instability at peak. Make decisions carefully.",
+            "Ketu": "Rahu-Ketu Antardasha: Spiritual attraction. Understanding deeper truths. Sudden changes may come."
+        },
+        "remedy": "Offer blue flowers and coconut at Bhairav temple on Saturdays. Chant 'Om Rahave Namah'. Feed black dogs. Avoid alcohol and gambling."
+    },
+    "Ketu": {
+        "years": 3,
+        "order": 9,
+        "description": "Ketu Mahadasha runs for 3 years. During this time, Ketu's influence will be felt in all aspects of your life.",
+        "general_prediction": "During the Ketu Mahadasha, your spiritual knowledge and intuition will be strong. You will achieve success in research, astrology, yoga teaching, psychology, and spirituality. You will be attracted to liberation and self-realization. A sense of detachment towards life may develop. In health, be cautious of nervous disorders, insomnia, and mental depression.",
+        "career": "In career, success in research, astrology, yoga teaching, psychology, spirituality, medicine, and social service. Job change may happen. A new career may begin.",
+        "finance": "This is a moderate time for wealth. Income may not be stable. Don't spend unnecessarily. Charity will bring merit.",
+        "health": "Be cautious of nervous disorders, insomnia, mental depression, allergies, and foot diseases. Practice meditation and yoga regularly.",
+        "family": "In family life, detachment may develop. Distance from family may increase. You will spend time in spiritual contemplation. Distance from children may come.",
+        "antardasha": {
+            "Sun": "Ketu-Sun Antardasha: Career success. Confidence increases. Take care of health.",
+            "Moon": "Ketu-Moon Antardasha: Mental instability may increase. Take care of mother's health. Peace through meditation.",
+            "Mars": "Ketu-Mars Antardasha: Courage and strength increase. Be cautious of accidents. Property disputes possible.",
+            "Mercury": "Ketu-Mercury Antardasha: Intelligence and knowledge increase. Success in research and writing. Communication skills improve.",
+            "Jupiter": "Ketu-Jupiter Antardasha: Fortune rises. Guru blessings. Spiritual knowledge grows. Religious interest increases.",
+            "Venus": "Ketu-Venus Antardasha: Marital detachment possible. Wealth loss possible. Make decisions carefully.",
+            "Saturn": "Ketu-Saturn Antardasha: Hard work increases. Life obstacles may come. Work with patience. Take care of health.",
+            "Rahu": "Ketu-Rahu Antardasha: Major life change. Foreign travel chances. Be cautious of mental instability.",
+            "Ketu": "Ketu-Ketu Antardasha: Spirituality at peak. Progress on path of liberation. Complete detachment towards life. Practice meditation and yoga."
+        },
+        "remedy": "Offer durva grass and laddus at Ganesh temple on Tuesdays. Chant 'Om Ketave Namah'. Feed cats and dogs. Practice meditation and read the Gita."
+    }
+}

@@ -252,7 +252,7 @@ def check_bakri_by_degree_diff(birth_dt, planet_id):
     jd_today = swe.julday(today_530.year, today_530.month, today_530.day, 0.0)
     jd_yesterday = swe.julday(yesterday_530.year, yesterday_530.month, yesterday_530.day, 0.0)
 
-    swe.set_sid_mode(swe.SIDM_LAHIRI)
+    swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
     pos_today, _ = swe.calc_ut(jd_today, planet_id, swe.FLG_SIDEREAL | swe.FLG_SWIEPH)
     pos_yesterday, _ = swe.calc_ut(jd_yesterday, planet_id, swe.FLG_SIDEREAL | swe.FLG_SWIEPH)
 

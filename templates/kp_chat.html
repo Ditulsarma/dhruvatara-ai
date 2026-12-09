@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ _('app_name') }} — KP AI Chat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --orange: #FF6600; --orange-dark: #E55D00; --deep-blue: #1a237e;
+            --gold: #D4A017; --bg: #FFF8F0; --card-bg: #FFFFFF;
+            --text: #2c3e50; --text-light: #5a6c7d; --border: #e8e0d5;
+            --shadow: 0 4px 20px rgba(0,0,0,0.06); --radius: 14px; --radius-sm: 8px;
+            --green: #2E7D32; --red: #C62828; --purple: #6A1B9A;
+            --transition: 0.25s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Noto Sans', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 30%, #FFECB3 60%, #FFF8F0 100%);
+            background-attachment: fixed; min-height: 100vh; color: var(--text);
+        }
+
+        .top-nav {
+            background: white; border-bottom: 1px solid var(--border);
+            padding: 12px 24px; display: flex; align-items: center;
+            justify-content: space-between; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .top-nav .brand { font-weight: 800; font-size: 1.2rem; color: var(--orange); }
+        .top-nav .brand span { color: var(--deep-blue); }
+        .nav-actions { display: flex; gap: 10px; align-items: center; }
+        .btn-sm {
+            padding: 8px 16px; border-radius: 20px; font-size: 0.82rem;
+            font-weight: 600; font-family: inherit; cursor: pointer;
+            border: none; transition: var(--transition); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn-outline { background: white; color: var(--orange); border: 2px solid var(--orange); }
+        .btn-outline:hover { background: var(--orange); color: white; }
+        .btn-fill { background: var(--orange); color: white; }
+        .btn-fill:hover { background: var(--orange-dark); transform: translateY(-1px); }
+        .lang-select { padding: 6px 10px; border: 2px solid var(--border); border-radius: 20px;
+            font-size: 0.78rem; font-family: inherit; background: white; cursor: pointer; outline: none; }
+        .lang-select:focus { border-color: var(--orange); }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+
+        /* Header */
+        .page-header {
+            text-align: center; margin-bottom: 20px;
+        }
+        .page-header h1 {
+            font-size: 1.4rem; font-weight: 800; color: var(--deep-blue);
+        }
+        .page-header .subtitle {
+            font-size: 0.85rem; color: var(--text-light); margin-top: 4px;
+        }
+
+        /* Quick Buttons */
+        .quick-buttons {
+            display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+            margin-bottom: 16px;
+        }
+        .quick-btn {
+            padding: 10px 18px; border-radius: 25px; font-size: 0.85rem;
+            font-weight: 600; font-family: inherit; cursor: pointer;
+            border: 2px solid var(--border); background: white;
+            transition: var(--transition); white-space: nowrap;
+        }
+        .quick-btn:hover {
+            border-color: var(--orange); background: #FFF3E0;
+            transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,102,0,0.15);
+        }
+        .quick-btn.active {
+            background: var(--orange); color: white; border-color: var(--orange);
+            box-shadow: 0 4px 16px rgba(255,102,0,0.3);
+        }
+
+        /* Chat Layout */
+        .chat-layout {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .chat-layout { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .card-header {
+            background: linear-gradient(135deg, var(--deep-blue), #283593);
+            color: white; padding: 14px 20px; font-weight: 700;
+            font-size: 1rem; display: flex; align-items: center; gap: 8px;
+        }
+        .card-body { padding: 16px 20px; }
+
+        /* Kundli Info */
+        .kundli-info { font-size: 0.82rem; line-height: 1.8; }
+        .kundli-info .ki-row {
+            display: flex; justify-content: space-between;
+            padding: 4px 0; border-bottom: 1px dotted #eee;
+        }
+        .kundli-info .ki-label { color: var(--text-light); }
+        .kundli-info .ki-value { font-weight: 600; color: var(--deep-blue); }
+
+        /* Query Input */
+        .query-input-wrap {
+            display: flex; gap: 8px; margin-bottom: 12px;
+        }
+        .query-input-wrap input {
+            flex: 1; padding: 12px 16px; border: 2px solid var(--border);
+            border-radius: 25px; font-size: 0.9rem; font-family: inherit;
+            outline: none; transition: var(--transition);
+        }
+        .query-input-wrap input:focus { border-color: var(--orange); }
+        .btn-predict {
+            padding: 12px 24px; border-radius: 25px;
+            font-size: 0.9rem; font-weight: 700; font-family: inherit;
+            cursor: pointer; border: none; transition: var(--transition);
+            background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+            color: white; box-shadow: 0 4px 16px rgba(255,102,0,0.3);
+            white-space: nowrap;
+        }
+        .btn-predict:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,102,0,0.4); }
+        .btn-predict:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* Chat Messages */
+        .chat-messages {
+            max-height: 550px; overflow-y: auto; padding: 8px 0;
+        }
+        .chat-msg { margin-bottom: 14px; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .chat-msg.user { text-align: right; }
+        .chat-msg.user .msg-bubble {
+            background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+            color: white; display: inline-block; max-width: 85%;
+            padding: 10px 16px; border-radius: 18px 18px 4px 18px;
+            font-size: 0.85rem; text-align: left;
+        }
+        .chat-msg.ai .msg-bubble {
+            background: var(--bg); border: 1px solid var(--border);
+            display: inline-block; max-width: 90%;
+            padding: 14px 18px; border-radius: 18px 18px 18px 4px;
+            font-size: 0.85rem; line-height: 1.8; white-space: pre-line;
+        }
+        .chat-msg .msg-label {
+            font-size: 0.7rem; color: var(--text-light); margin-bottom: 3px;
+        }
+
+        /* KP Steps inside AI bubble */
+        .kp-steps {
+            margin-top: 10px; padding-top: 10px;
+            border-top: 1px dashed var(--border);
+        }
+        .kp-step {
+            margin-bottom: 8px; padding: 8px 12px;
+            background: white; border-radius: 8px;
+            border-left: 3px solid var(--orange);
+            font-size: 0.78rem;
+        }
+        .kp-step .step-num {
+            font-weight: 800; color: var(--orange); margin-right: 6px;
+        }
+        .kp-step.gosar { border-left-color: var(--purple); }
+        .kp-step.gosar .step-num { color: var(--purple); }
+        .kp-step.marriage-rules { border-left-color: var(--green); }
+        .kp-step.marriage-rules .step-num { color: var(--green); }
+
+        .verdict-badge {
+            display: inline-block; padding: 4px 12px; border-radius: 12px;
+            font-size: 0.75rem; font-weight: 700;
+        }
+        .verdict-badge.promised { background: #E8F5E9; color: #2E7D32; }
+        .verdict-badge.likely { background: #FFF3E0; color: #E65100; }
+        .verdict-badge.delayed { background: #FFF8E1; color: #F57F17; }
+        .verdict-badge.denied { background: #FFEBEE; color: #C62828; }
+        .verdict-badge.mixed { background: #E3F2FD; color: #1565C0; }
+
+        .typing-indicator {
+            display: none; padding: 12px 16px;
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 18px; max-width: 100px;
+        }
+        .typing-indicator.show { display: inline-block; }
+        .typing-dot {
+            display: inline-block; width: 8px; height: 8px;
+            border-radius: 50%; background: var(--orange);
+            margin: 0 2px; animation: bounce 1.4s infinite;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-8px); }
+        }
+
+        .empty-chat {
+            text-align: center; padding: 40px 20px; color: var(--text-light);
+        }
+        .empty-chat .ec-icon { font-size: 3rem; margin-bottom: 10px; }
+        .empty-chat .ec-text { font-size: 0.9rem; }
+
+        .no-kundli {
+            text-align: center; padding: 30px 20px;
+            background: #FFF3E0; border-radius: var(--radius-sm);
+            border: 1px solid #FFCC80;
+        }
+        .no-kundli .nk-icon { font-size: 2.5rem; margin-bottom: 8px; }
+        .no-kundli .nk-text { font-size: 0.85rem; color: var(--text); margin-bottom: 12px; }
+
+        /* Gosar mini card */
+        .gosar-mini {
+            background: linear-gradient(135deg, #F3E5F5, #EDE7F6);
+            border-radius: 10px; padding: 10px 14px; margin-top: 8px;
+            font-size: 0.78rem; border: 1px solid #CE93D8;
+        }
+        .gosar-mini .gosar-icon { font-size: 1.2rem; }
+    </style>
+</head>
+<body>
+
+<nav class="top-nav">
+    <div class="brand">🌟 {{ _('app_name') }} <span>✦</span></div>
+    <div class="nav-actions">
+        <select class="lang-select" onchange="changeLang(this.value)">
+            <option value="as" {% if lang == 'as' %}selected{% endif %}>অসমীয়া</option>
+            <option value="bn" {% if lang == 'bn' %}selected{% endif %}>বাংলা</option>
+            <option value="hi" {% if lang == 'hi' %}selected{% endif %}>हिन्दी</option>
+            <option value="en" {% if lang == 'en' %}selected{% endif %}>English</option>
+        </select>
+        <a href="/" class="btn-sm btn-outline">🏠 {{ _('home') }}</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>🔮 {{ _('kp_chat_title', 'KP AI চেট — ৬-স্তৰীয় প্ৰট\'কল') }}</h1>
+        <div class="subtitle">{{ _('kp_chat_subtitle', 'অন্তৰ্দশা, প্ৰত্যন্তৰ দশা, আৰু গোচৰ বৃহস্পতিৰ সৈতে') }}</div>
+    </div>
+
+    <!-- Quick Event Buttons -->
+    <div class="quick-buttons" id="quickButtons">
+        <button class="quick-btn" data-event="marriage" onclick="quickPredict('marriage')">💍 {{ _('quick_marriage', 'বিবাহ') }}</button>
+        <button class="quick-btn" data-event="job" onclick="quickPredict('job')">💼 {{ _('quick_job', 'চাকৰি') }}</button>
+        <button class="quick-btn" data-event="travel" onclick="quickPredict('travel')">✈️ {{ _('quick_travel', 'ভ্ৰমণ') }}</button>
+        <button class="quick-btn" data-event="property" onclick="quickPredict('property')">🏠 {{ _('quick_property', 'সম্পত্তি') }}</button>
+        <button class="quick-btn" data-event="childbirth" onclick="quickPredict('childbirth')">👶 {{ _('quick_childbirth', 'সন্তান') }}</button>
+        <button class="quick-btn" data-event="litigation" onclick="quickPredict('litigation')">⚖️ {{ _('quick_litigation', 'মোকৰ্দমা') }}</button>
+        <button class="quick-btn" data-event="health" onclick="quickPredict('health')">🏥 {{ _('quick_health', 'স্বাস্থ্য') }}</button>
+        <button class="quick-btn" data-event="finance" onclick="quickPredict('finance')">💰 {{ _('quick_finance', 'অৰ্থ') }}</button>
+        <button class="quick-btn" data-event="education" onclick="quickPredict('education')">🎓 {{ _('quick_education', 'শিক্ষা') }}</button>
+    </div>
+
+    <div class="chat-layout">
+        <!-- Left: Kundli Info + Query Input -->
+        <div>
+            <div class="card" style="margin-bottom:16px;">
+                <div class="card-header">📋 {{ _('kundli_info_title', 'কুণ্ডলী তথ্য') }}</div>
+                <div class="card-body">
+                    <div class="kundli-info" id="kundliInfo">
+                        <div class="ki-row"><span class="ki-label">{{ _('name', 'নাম') }}</span><span class="ki-value" id="kiName">{% if kundli_data %}{{ kundli_data.name }}{% else %}—{% endif %}</span></div>
+                        <div class="ki-row"><span class="ki-label">{{ _('dob', 'জন্ম তাৰিখ') }}</span><span class="ki-value" id="kiDob">{% if kundli_data %}{{ kundli_data.dob }}{% else %}—{% endif %}</span></div>
+                        <div class="ki-row"><span class="ki-label">{{ _('tob', 'জন্ম সময়') }}</span><span class="ki-value" id="kiTob">{% if kundli_data %}{{ kundli_data.tob }}{% else %}—{% endif %}</span></div>
+                        <div class="ki-row"><span class="ki-label">{{ _('place', 'জন্ম স্থান') }}</span><span class="ki-value" id="kiPlace">{% if kundli_data %}{{ kundli_data.place }}{% else %}—{% endif %}</span></div>
+                        <div class="ki-row"><span class="ki-label">{{ _('lagna', 'লগ্ন') }}</span><span class="ki-value" id="kiAscRasi">—</span></div>
+                        <div class="ki-row"><span class="ki-label">{{ _('moon_rasi', 'চন্দ্ৰ ৰাশি') }}</span><span class="ki-value" id="kiMoonRasi">—</span></div>
+                        <div class="ki-row"><span class="ki-label">{{ _('moon_nak', 'চন্দ্ৰ নক্ষত্ৰ') }}</span><span class="ki-value" id="kiMoonNak">—</span></div>
+                    </div>
+                    <div class="no-kundli" id="noKundliMsg" style="{% if kundli_data %}display:none;{% endif %}">
+                        <div class="nk-icon">🔍</div>
+                        <div class="nk-text">{{ _('no_kundli_text', 'প্ৰথমে এখন কুণ্ডলী গণনা কৰক।') }}</div>
+                        <a href="/kp-astrology" class="btn-sm btn-fill">🔮 {{ _('new_kundli', 'KP কুণ্ডলী') }}</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">❓ {{ _('query_title', 'আপোনাৰ প্ৰশ্ন') }}</div>
+                <div class="card-body">
+                    <div class="query-input-wrap">
+                        <input type="text" id="queryInput"
+                            placeholder="{{ _('query_placeholder', 'আপোনাৰ প্ৰশ্ন লিখক... (যেনে: মোৰ বিবাহ কেতিয়া হ\'ব?)') }}"
+                            onkeydown="if(event.key==='Enter')doPredict()">
+                        <button class="btn-predict" id="btnPredict" onclick="doPredict()">
+                            🔍 {{ _('btn_predict', 'ভৱিষ্যবাণী') }}
+                        </button>
+                    </div>
+                    <div style="font-size:0.72rem;color:var(--text-light);text-align:center;">
+                        {{ _('protocol_note', 'KP ৬-স্তৰীয় প্ৰট\'কল: Ingestion → Promise Check → Significators → Dasha Timing → Transit (Gosar) → Post-Event') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Chat Messages -->
+        <div>
+            <div class="card">
+                <div class="card-header">💬 {{ _('chat_title', 'KP AI জ্যোতিষী') }}</div>
+                <div class="card-body">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="empty-chat" id="emptyChat">
+                            <div class="ec-icon">🔮</div>
+                            <div class="ec-text">{{ _('empty_chat_text', 'ওপৰৰ Quick বুটাম বা প্ৰশ্ন বাকচ ব্যৱহাৰ কৰি KP AI জ্যোতিষীক সুধক।<br>৬-স্তৰীয় প্ৰট\'কলৰ জৰিয়তে সম্পূৰ্ণ বিশ্লেষণ পাব।') }}</div>
+                        </div>
+                        <div class="typing-indicator" id="typingIndicator">
+                            <span class="typing-dot"></span>
+                            <span class="typing-dot"></span>
+                            <span class="typing-dot"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Kundli data
+let kundliData = null;
+
+// Priority: Check sessionStorage FIRST for fresh form data from KP Astrology
+// (User may have just typed fresh data — that's newer than any DB-saved kundli)
+(function() {
+    const userKey = 'chatKundliData_user{{ session.get('user_id', 0) }}';
+    const legacyKey = 'chatKundliData';
+    let stored = sessionStorage.getItem(userKey);
+    if (!stored) stored = sessionStorage.getItem(legacyKey);
+    if (stored) {
+        try {
+            const parsed = JSON.parse(stored);
+            // Only use sessionStorage data if it has actual form content
+            if (parsed && parsed.name && parsed.dob && parsed.tob) {
+                kundliData = parsed;
+            }
+        } catch(e) {}
+    }
+})();
+
+{% if kundli_data %}
+// Fallback: use server-side DB data ONLY if sessionStorage is empty
+if (!kundliData) {
+    kundliData = {
+        name: "{{ kundli_data.name }}",
+        dob: "{{ kundli_data.dob }}",
+        tob: "{{ kundli_data.tob }}",
+        place: "{{ kundli_data.place }}",
+        gender: "{{ kundli_data.gender or 'male' }}",
+        lat: {{ kundli_data.lat or 26.1445 }},
+        lon: {{ kundli_data.lon or 91.7362 }},
+        timezone: {{ kundli_data.timezone or 5.5 }}
+    };
+}
+{% endif %}
+
+// If we have kundliData, populate the display
+if (kundliData) {
+    const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || '—'; };
+    setVal('kiName', kundliData.name);
+    setVal('kiDob', kundliData.dob);
+    setVal('kiTob', kundliData.tob);
+    setVal('kiPlace', kundliData.place);
+    setVal('kiAscRasi', kundliData.asc_rasi || '—');
+    setVal('kiMoonRasi', kundliData.moon_rasi || '—');
+    setVal('kiMoonNak', kundliData.moon_nak || '—');
+    const noKundli = document.getElementById('noKundliMsg');
+    if (noKundli) noKundli.style.display = 'none';
+}
+
+let currentEventKey = null;
+let isProcessing = false;
+
+function changeLang(lang) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', lang);
+    window.location.href = url.toString();
+}
+
+function quickPredict(eventKey) {
+    if (!kundliData) {
+        alert('{{ _("no_kundli_alert", "প্ৰথমে এখন কুণ্ডলী গণনা কৰক।") }}');
+        return;
+    }
+    if (isProcessing) return;
+
+    // Highlight active button
+    document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('active'));
+    const activeBtn = document.querySelector(`[data-event="${eventKey}"]`);
+    if (activeBtn) activeBtn.classList.add('active');
+
+    currentEventKey = eventKey;
+
+    // Set query text based on event
+    const queryTemplates = {
+        marriage: "{{ _('q_marriage', 'মোৰ বিবাহ কেতিয়া হ\'ব? বিবাহৰ সময় নিৰ্ণয় কৰক।') }}",
+        job: "{{ _('q_job', 'মোৰ চাকৰি / পদোন্নতি কেতিয়া হ\'ব?') }}",
+        travel: "{{ _('q_travel', 'মোৰ বিদেশ ভ্ৰমণ কেতিয়া হ\'ব?') }}",
+        property: "{{ _('q_property', 'মোৰ সম্পত্তি / বাহন ক্ৰয় কেতিয়া হ\'ব?') }}",
+        childbirth: "{{ _('q_childbirth', 'মোৰ সন্তান লাভ কেতিয়া হ\'ব?') }}",
+        litigation: "{{ _('q_litigation', 'মোৰ মোকৰ্দমাৰ ফলাফল কি হ\'ব?') }}",
+        health: "{{ _('q_health', 'মোৰ স্বাস্থ্য কেনেকুৱা হ\'ব?') }}",
+        finance: "{{ _('q_finance', 'মোৰ আৰ্থিক লাভ কেতিয়া হ\'ব?') }}",
+        education: "{{ _('q_education', 'মোৰ শিক্ষা / পৰীক্ষাৰ ফলাফল কেনেকুৱা হ\'ব?') }}"
+    };
+    document.getElementById('queryInput').value = queryTemplates[eventKey] || '';
+    doPredict();
+}
+
+async function doPredict() {
+    const query = document.getElementById('queryInput').value.trim();
+    if (!query) return;
+    if (!kundliData) {
+        alert('{{ _("no_kundli_alert", "প্ৰথমে এখন কুণ্ডলী গণনা কৰক।") }}');
+        return;
+    }
+    if (isProcessing) return;
+
+    isProcessing = true;
+    const btn = document.getElementById('btnPredict');
+    const emptyChat = document.getElementById('emptyChat');
+    const typing = document.getElementById('typingIndicator');
+    const messages = document.getElementById('chatMessages');
+
+    btn.disabled = true;
+    btn.textContent = '⏳ ...';
+    emptyChat.style.display = 'none';
+    typing.classList.add('show');
+
+    // Add user message
+    const userMsg = document.createElement('div');
+    userMsg.className = 'chat-msg user';
+    userMsg.innerHTML = `<div class="msg-label">{{ _('you', 'আপুনি') }}</div><div class="msg-bubble">${escapeHtml(query)}</div>`;
+    messages.insertBefore(userMsg, typing);
+    messages.scrollTop = messages.scrollHeight;
+
+    try {
+        const resp = await fetch('/api/kp-chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                query: query,
+                name: (kundliData && kundliData.name) || '',
+                gender: (kundliData && kundliData.gender) || 'male',
+                dob: (kundliData && kundliData.dob) || '',
+                tob: (kundliData && kundliData.tob) || '',
+                lat: kundliData ? kundliData.lat : null,
+                lon: kundliData ? kundliData.lon : null,
+                timezone: (kundliData && kundliData.timezone) || 5.5,
+                lang: '{{ lang }}',
+                event_key: currentEventKey || null,
+                // Send empty strings so API falls back to DB if logged in
+                use_db_fallback: true
+            })
+        });
+        const data = await resp.json();
+
+        typing.classList.remove('show');
+
+        // Build AI response bubble
+        const aiMsg = document.createElement('div');
+        aiMsg.className = 'chat-msg ai';
+
+        if (data.error) {
+            aiMsg.innerHTML = `<div class="msg-label">🔮 KP AI</div><div class="msg-bubble" style="color:var(--red);">⚠️ ${escapeHtml(data.message || 'Unknown error')}</div>`;
+        } else {
+            let bubbleContent = '';
+
+            // AI Explanation (main content)
+            if (data.ai_explanation) {
+                bubbleContent += `<div style="margin-bottom:12px;">${escapeHtml(data.ai_explanation).replace(/\n/g, '<br>')}</div>`;
+            }
+
+            // KP Steps summary
+            const kp = data.kp_protocol || {};
+            bubbleContent += '<div class="kp-steps">';
+
+            // Step 1-2: Promise Check
+            const verdict = kp.verdict || '';
+            let verdictClass = 'mixed';
+            if (verdict.includes('Promised') || verdict.includes('সম্ভৱ') || verdict.includes('সম্ভব') || verdict.includes('संभव')) verdictClass = 'promised';
+            else if (verdict.includes('Likely') || verdict.includes('প্ৰবল') || verdict.includes('प्रबल')) verdictClass = 'likely';
+            else if (verdict.includes('Delayed') || verdict.includes('বিলম্বিত') || verdict.includes('विलंबित')) verdictClass = 'delayed';
+            else if (verdict.includes('Denied') || verdict.includes('অস্বীকৃত') || verdict.includes('अस्वीकृत')) verdictClass = 'denied';
+
+            bubbleContent += `<div class="kp-step"><span class="step-num">❶❷</span> <strong>{{ _('step12', 'Promise Check') }}:</strong> `;
+            bubbleContent += `<span class="verdict-badge ${verdictClass}">${escapeHtml(verdict)}</span> `;
+            bubbleContent += `(CSL: ${escapeHtml(kp.csl_planet || '?')}, Confidence: ${escapeHtml(kp.confidence || '?')})`;
+
+            // Show CSL nakshatra & sub-lord details
+            const cslNak = kp.csl_nakshatra || '';
+            const cslNakLord = kp.csl_nakshatra_lord_local || kp.csl_nakshatra_lord || '';
+            const cslSubLord = kp.csl_sub_lord_local || kp.csl_sub_lord || '';
+            const cslRasi = kp.csl_rasi_local || kp.csl_rasi || '';
+            if (cslNak || cslNakLord || cslSubLord || cslRasi) {
+                let cslDetails = [];
+                if (cslRasi) cslDetails.push(`Rasi: ${escapeHtml(cslRasi)}`);
+                if (cslNak) cslDetails.push(`Nakshatra: ${escapeHtml(cslNak)}`);
+                if (cslNakLord) cslDetails.push(`Nakshatra Lord: ${escapeHtml(cslNakLord)}`);
+                if (cslSubLord) cslDetails.push(`Sub Lord: ${escapeHtml(cslSubLord)}`);
+                bubbleContent += `<br><span style="font-size:0.85em;color:var(--text-secondary);">→ ${cslDetails.join(' | ')}</span>`;
+            }
+            bubbleContent += `</div>`;
+
+            // Step 4: Dasha Timing
+            const bw = kp.best_window || {};
+            if (bw.start) {
+                bubbleContent += `<div class="kp-step"><span class="step-num">❹</span> <strong>{{ _('step4', 'Dasha Timing') }}:</strong> ${escapeHtml(bw.start)} → ${escapeHtml(bw.end)} (${escapeHtml(bw.md || '')} / ${escapeHtml(bw.ad || '')})</div>`;
+            }
+
+            // Step 5: Gosar
+            const gosar = data.gosar || {};
+            if (gosar.analysis_text) {
+                bubbleContent += `<div class="kp-step gosar"><span class="step-num">❺</span> <strong>{{ _('step5', 'Gosar (Jupiter Transit)') }}:</strong><br>`;
+                bubbleContent += `<div class="gosar-mini"><span class="gosar-icon">🪐</span> ${escapeHtml(gosar.analysis_text).replace(/\n/g, '<br>')}</div></div>`;
+            }
+
+            // Step 6: Marriage rules (if applicable)
+            const mt = data.marriage_timing || {};
+            if (mt.total_windows > 0) {
+                bubbleContent += `<div class="kp-step marriage-rules"><span class="step-num">💍</span> <strong>{{ _('marriage_rules', 'Marriage KP Rules') }}:</strong> ${mt.total_windows} windows found`;
+                const merged = mt.merged_windows || [];
+                if (merged.length > 0) {
+                    const top3 = merged.slice(0, 3);
+                    bubbleContent += '<br>' + top3.map((mw, i) =>
+                        `${i+1}. ${escapeHtml(mw.start)} → ${escapeHtml(mw.end)} (Rules: ${(mw.rules||[]).join(',')})`
+                    ).join('<br>');
+                }
+                bubbleContent += '</div>';
+            }
+
+            bubbleContent += '</div>'; // close kp-steps
+
+            aiMsg.innerHTML = `<div class="msg-label">🔮 KP AI জ্যোতিষী</div><div class="msg-bubble">${bubbleContent}</div>`;
+        }
+
+        messages.insertBefore(aiMsg, typing);
+
+        // Update kundli info
+        if (data.chart_info) {
+            document.getElementById('kiAscRasi').textContent = data.chart_info.asc_rasi || '—';
+            document.getElementById('kiMoonRasi').textContent = data.chart_info.moon_rasi || '—';
+            document.getElementById('kiMoonNak').textContent = data.chart_info.moon_nak || '—';
+        }
+
+    } catch (err) {
+        typing.classList.remove('show');
+        const errMsg = document.createElement('div');
+        errMsg.className = 'chat-msg ai';
+        errMsg.innerHTML = `<div class="msg-label">🔮 KP AI</div><div class="msg-bubble" style="color:var(--red);">⚠️ {{ _('error', 'ত্ৰুটি') }}: ${escapeHtml(err.message)}</div>`;
+        messages.insertBefore(errMsg, typing);
+    }
+
+    isProcessing = false;
+    btn.disabled = false;
+    btn.textContent = '🔍 {{ _('btn_predict', 'ভৱিষ্যবাণী') }}';
+    messages.scrollTop = messages.scrollHeight;
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+</script>
+
+</body>
+</html>

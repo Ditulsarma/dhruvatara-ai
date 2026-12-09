@@ -771,12 +771,27 @@ def apply_gender(text: str, gender: str) -> str:
     return text
 
 def get_rasi_and_degree(longitude, lang=None):
+    """
+    Convert a sidereal longitude to (rasi_index, rasi_name, degree_dms).
+
+    Returns degree as a DMS string (e.g., "17°47'23\"") instead of
+    a raw decimal float, so templates always display Degree:Minute:Second.
+    """
     if lang is None:
         lang = get_current_language()
     rasi_index = int(longitude / 30) % 12
     rasi_names = get_rasis_i18n(lang)
-    degree = longitude % 30
-    return rasi_index, rasi_names[rasi_index], round(degree, 2)
+    degree_in_rasi = longitude % 30
+    # Format as DMS
+    d = int(degree_in_rasi)
+    m = int((degree_in_rasi - d) * 60)
+    s = int(round(((degree_in_rasi - d) * 60 - m) * 60))
+    if s >= 60:
+        s = 0; m += 1
+    if m >= 60:
+        m = 0; d += 1
+    degree_dms = f"{d}°{m:02d}'{s:02d}\""
+    return rasi_index, rasi_names[rasi_index], degree_dms
 
 def get_nakshatra_details(longitude, lang=None):
     if lang is None:
@@ -1130,7 +1145,7 @@ def calculate():
         jd = swe.julday(ist_time.year, ist_time.month, ist_time.day,
                         (ist_time.hour + ist_time.minute / 60.0) - tz_offset)
 
-        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
         ayanamsa = swe.get_ayanamsa(jd)
 
         planets_dict = {
@@ -1410,7 +1425,7 @@ def download_pdf():
         jd = swe.julday(ist_time.year, ist_time.month, ist_time.day,
                         (ist_time.hour + ist_time.minute / 60.0) - tz_offset)
 
-        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
         ayanamsa = swe.get_ayanamsa(jd)
 
         planets_dict = {
@@ -1931,7 +1946,7 @@ def download_patrika_pdf():
         ist_time = datetime.strptime(f"{dob} {tob}", "%Y-%m-%d %H:%M")
         jd = swe.julday(ist_time.year, ist_time.month, ist_time.day,
                         (ist_time.hour + ist_time.minute / 60.0) - tz_offset)
-        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
         ayanamsa = swe.get_ayanamsa(jd)
         
         planets_dict = {
@@ -2186,7 +2201,7 @@ def download_pratyantar_pdf():
         ist_time = datetime.strptime(f"{dob} {tob}", "%Y-%m-%d %H:%M")
         jd = swe.julday(ist_time.year, ist_time.month, ist_time.day,
                         (ist_time.hour + ist_time.minute / 60.0) - tz_offset)
-        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
         ayanamsa = swe.get_ayanamsa(jd)
 
         planets_dict = {
@@ -2481,7 +2496,7 @@ def api_pratyantar_editor_data():
         ist_time = datetime.strptime(f"{dob} {tob}", "%Y-%m-%d %H:%M")
         jd = swe.julday(ist_time.year, ist_time.month, ist_time.day,
                         (ist_time.hour + ist_time.minute / 60.0) - tz_offset)
-        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
         ayanamsa = swe.get_ayanamsa(jd)
 
         planets_dict = {
@@ -2635,7 +2650,7 @@ def api_pratyantar_print():
         ist_time = datetime.strptime(f"{dob} {tob}", "%Y-%m-%d %H:%M")
         jd = swe.julday(ist_time.year, ist_time.month, ist_time.day,
                         (ist_time.hour + ist_time.minute / 60.0) - tz_offset)
-        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
         ayanamsa = swe.get_ayanamsa(jd)
 
         planets_dict = {
@@ -3000,7 +3015,7 @@ def custom_pdf():
         jd = swe.julday(ist_time.year, ist_time.month, ist_time.day,
                         (ist_time.hour + ist_time.minute / 60.0) - tz_offset)
 
-        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
         ayanamsa = swe.get_ayanamsa(jd)
 
         planets_dict = {
@@ -3359,7 +3374,7 @@ def api_dasha_prediction():
     ist_time = datetime.strptime(f"{dob} {tob}", "%Y-%m-%d %H:%M")
     jd = swe.julday(ist_time.year, ist_time.month, ist_time.day,
                     (ist_time.hour + ist_time.minute / 60.0) - 5.5)
-    swe.set_sid_mode(swe.SIDM_LAHIRI)
+    swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
     ayanamsa = swe.get_ayanamsa(jd)
 
     planets_dict = {
@@ -4437,7 +4452,7 @@ def api_calculate_kundli():
         jd = swe.julday(ist_time.year, ist_time.month, ist_time.day,
                         (ist_time.hour + ist_time.minute / 60.0) - tz_offset)
 
-        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
         ayanamsa = swe.get_ayanamsa(jd)
 
         planets_dict = {
@@ -4585,6 +4600,165 @@ def api_chat():
     except Exception as e:
         logger.error(f"Chat error: {e}")
         return jsonify({"success": False, "message": f"ত্ৰুটি: {str(e)}"}), 500
+
+
+# ═══════════════════════════════════════════════════════════════
+# KP AI CHAT ROUTES (6-Step Protocol + Gosar)
+# ═══════════════════════════════════════════════════════════════
+
+@app.route("/kp-chat", methods=["GET"])
+def kp_chat_page():
+    """Render the KP AI Chat page with 6-step protocol.
+
+    Data source priority:
+    1. URL query parameter `?use_form_data=1` → empty form (user must type)
+    2. URL query parameter `?kundli_id=ID` → load that specific saved kundli
+    3. No user_id OR session['kp_chat_use_form']=True → empty form (user types fresh)
+    4. Otherwise → load latest saved kundli from DB
+    """
+    lang = get_current_language()
+    kundli_data = None
+
+    # If explicit URL params or session flag says "use form", start empty
+    use_form = request.args.get('use_form_data') == '1' or \
+               session.pop('kp_chat_use_form', False)
+    kundli_id = request.args.get('kundli_id')
+
+    if not use_form and kundli_id and session.get('user_id'):
+        try:
+            conn = sqlite3.connect(DB_PATH)
+            conn.row_factory = sqlite3.Row
+            row = conn.execute(
+                "SELECT * FROM saved_kundlis WHERE id = ? AND user_id = ?",
+                (int(kundli_id), session['user_id'])
+            ).fetchone()
+            conn.close()
+            if row:
+                kundli_data = dict(row)
+        except (ValueError, TypeError):
+            pass
+    elif not use_form and session.get('user_id'):
+        # Load latest saved kundli from DB
+        try:
+            conn = sqlite3.connect(DB_PATH)
+            conn.row_factory = sqlite3.Row
+            row = conn.execute(
+                "SELECT * FROM saved_kundlis WHERE user_id = ? ORDER BY created_at DESC LIMIT 1",
+                (session['user_id'],)
+            ).fetchone()
+            conn.close()
+            if row:
+                kundli_data = dict(row)
+        except Exception:
+            pass
+
+    return render_template("kp_chat.html",
+                           lang=lang,
+                           kundli_data=kundli_data)
+
+
+@app.route("/api/kp-chat", methods=["POST"])
+def api_kp_chat():
+    """API endpoint for KP AI Chat — runs 6-step protocol + Gosar + AI explanation."""
+    from kp_chat_engine import kp_chat_predict, kp_chat_to_json
+    from kp_engine import calculate_kp_chart
+
+    data = request.get_json()
+    if not data:
+        return jsonify({"error": True, "message": "Invalid request"}), 400
+
+    query = data.get("query", "").strip()
+    if not query:
+        return jsonify({"error": True, "message": "Please enter a query."}), 400
+
+    lang = data.get("lang", get_current_language())
+    name = data.get("name", "")
+    gender = data.get("gender", "male")
+    event_key = data.get("event_key") or None
+
+    # ── Birth data source priority ──
+    # 1. Request body (from form / sessionStorage) — use ONLY if explicitly provided
+    # 2. If use_db=false is set, never load from DB
+    # 3. Otherwise, optionally load from DB if user logged in AND no form data provided
+    dob = data.get("dob", "")
+    tob = data.get("tob", "")
+    lat = data.get("lat")
+    lon = data.get("lon")
+    tz_offset = data.get("timezone")
+    db_place = None
+    db_name = name
+
+    # Check if client wants fresh form data (no DB loading)
+    use_db = data.get("use_db", None)
+    has_form_data = bool(dob and tob)
+
+    # Only load from DB if: user logged in AND no form data AND use_db not set to false
+    if (use_db is None or use_db) and session.get('user_id') and not has_form_data:
+        try:
+            conn = sqlite3.connect(DB_PATH)
+            conn.row_factory = sqlite3.Row
+            row = conn.execute(
+                "SELECT * FROM saved_kundlis WHERE user_id = ? ORDER BY created_at DESC LIMIT 1",
+                (session['user_id'],)
+            ).fetchone()
+            conn.close()
+            if row:
+                dob = row['dob']
+                tob = row['tob']
+                lat = float(row['lat'] or 26.1445)
+                lon = float(row['lon'] or 91.7362)
+                tz_offset = float(row['timezone'] or 5.5)
+                if not name: db_name = row['name']
+                db_place = row['place']
+                logger.info(f"Loaded kundli from DB for user {session['user_id']}")
+        except Exception as e:
+            logger.warning(f"DB kundli load failed: {e}")
+
+    # Default fallbacks if still missing
+    if not dob or not tob:
+        return jsonify({"error": True, "message": "Birth data missing. Please provide DOB, time, and place."}), 400
+    if lat is None: lat = 26.1445
+    if lon is None: lon = 91.7362
+    if tz_offset is None: tz_offset = 5.5
+    lat = float(lat)
+    lon = float(lon)
+    tz_offset = float(tz_offset)
+
+    try:
+        dt_parts = dob.split("-")
+        tm_parts = tob.split(":")
+        year, month, day = int(dt_parts[0]), int(dt_parts[1]), int(dt_parts[2])
+        hour = int(tm_parts[0]) + int(tm_parts[1]) / 60.0
+
+        # Calculate KP chart
+        chart = calculate_kp_chart(
+            year=year, month=month, day=day, hour=hour,
+            lat=lat, lon=lon, tz_offset=tz_offset, lang=lang
+        )
+
+        # Run KP Chat prediction
+        result = kp_chat_predict(
+            chart=chart,
+            query=query,
+            lang=lang,
+            user_name=name,
+            gender=gender,
+            event_key_override=event_key
+        )
+
+        # Add chart info for frontend display
+        result["chart_info"] = {
+            "asc_rasi": chart["ascendant"]["rasi_name"],
+            "moon_rasi": chart["planets"]["Moon"]["rasi_name"],
+            "moon_nak": chart["planets"]["Moon"]["nak_name"],
+        }
+
+        return jsonify(kp_chat_to_json(result))
+
+    except Exception as e:
+        logger.error(f"KP Chat error: {e}")
+        logger.error(traceback.format_exc())
+        return jsonify({"error": True, "message": str(e)}), 500
 
 
 # ═══════════════════════════════════════════
@@ -4920,8 +5094,11 @@ def api_chart_image():
     """
     style = request.args.get("style", "bengali")
     asc_str = request.args.get("asc", "0")
-    lang = get_current_language()
-    
+    # Allow explicit lang override (used by /kundli-view)
+    lang = request.args.get("lang") or get_current_language()
+    if lang not in ("as", "bn", "hi", "en"):
+        lang = "as"
+
     try:
         ascendant_index = int(asc_str) % 12
     except (ValueError, TypeError):
@@ -4959,7 +5136,7 @@ def api_chart_image():
             jd = swe.julday(ist_time.year, ist_time.month, ist_time.day,
                             (ist_time.hour + ist_time.minute / 60.0) - tz_offset)
             
-            swe.set_sid_mode(swe.SIDM_LAHIRI)
+            swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
             ayanamsa = swe.get_ayanamsa(jd)
             
             planets_dict = {
@@ -5011,6 +5188,98 @@ def api_chart_image():
     except Exception as e:
         logger.error(f"Chart drawing error: {e}")
         return jsonify({"error": str(e)}), 500
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  JANMA KUNDALI / CUSPAL KUNDALI VIEW (multi-style, multi-language)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+@app.route("/kundli-view", methods=["GET"])
+def kundli_view():
+    """
+    Standalone viewer for Janma Kundali (D1) and Cuspal Kundali (Chalit).
+    Supports all 3 chart styles (Bengali/East, North, South) and all 4 languages.
+    """
+    from prediction_i18n import (
+        get_kundli_rashi_name_i18n, get_kundli_rashi_number_i18n
+    )
+
+    lang = request.args.get("lang", get_current_language())
+    if lang not in ("as", "bn", "hi", "en"):
+        lang = "as"
+
+    style = request.args.get("style", "bengali")
+    if style not in ("bengali", "north", "south", "all"):
+        style = "bengali"
+
+    chart_type = request.args.get("chart_type", "janma")
+    if chart_type not in ("janma", "cuspal"):
+        chart_type = "janma"
+
+    # Read birth data from query string (passed in by the calling page)
+    user_name = request.args.get("name", "")
+    user_dob = request.args.get("dob", "")
+    user_tob = request.args.get("tob", "")
+    user_place = request.args.get("place", "")
+    lat = request.args.get("lat", "26.1445")
+    lon = request.args.get("lon", "91.7362")
+    tz = request.args.get("tz", "5.5")
+
+    # Try to compute ascendant rasi index from the dob/tob/lat/lon
+    asc_rasi_index = 0
+    asc_label = "—"
+    try:
+        from datetime import datetime as _dt
+        ist_time = _dt.strptime(f"{user_dob} {user_tob}", "%Y-%m-%d %H:%M")
+        jd = swe.julday(ist_time.year, ist_time.month, ist_time.day,
+                        (ist_time.hour + ist_time.minute / 60.0) - float(tz))
+        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
+        ayanamsa = swe.get_ayanamsa(jd)
+        cusps, ascmc = swe.houses(jd, float(lat), float(lon), b'P')
+        asc_sidereal = (ascmc[0] - ayanamsa) % 360
+        asc_rasi_index = int(asc_sidereal / 30) % 12
+        asc_label = f"{get_kundli_rashi_name_i18n(asc_rasi_index, lang)}"
+    except Exception as e:
+        logger.error(f"Kundli view ascendant calc error: {e}")
+
+    # Style label for display
+    style_labels = {
+        "bengali": {"as": "বঙালী আৰ্হি", "bn": "বাংলা শৈলী", "hi": "बंगाली शैলी", "en": "Bengali Style"},
+        "north":   {"as": "উত্তৰ ভাৰতীয়", "bn": "উত্তর ভারতীয়", "hi": "उत्तर भारतीय", "en": "North Indian"},
+        "south":   {"as": "দক্ষিণ ভাৰতীয়", "bn": "দক্ষিণ ভারতীয়", "hi": "दक्षिण भारतीय", "en": "South Indian"},
+        "all":     {"as": "সকলো আৰ্হি",   "bn": "সকলো শৈলী",   "hi": "सभी शैली",   "en": "All Styles"},
+    }
+    style_label = style_labels.get(style, style_labels["bengali"]).get(lang, style)
+
+    varga_labels = {
+        "as": {"D1": "ৰাশি (D1)", "D2": "হোৰা", "D3": "দ্ৰেক্কান", "D9": "নৱাংশ",
+               "D10": "দশমাংশ", "D12": "দ্বাদশাংশ", "D30": "ত্ৰিংশাংশ", "D60": "ষষ্ট্যাংশ"},
+        "bn": {"D1": "রাশি (D1)", "D2": "হোরা", "D3": "দ্রেক্কান", "D9": "নবমাংশ",
+               "D10": "দশমাংশ", "D12": "দ্বাদশাংশ", "D30": "ত্রিংশাংশ", "D60": "ষষ্ট্যাংশ"},
+        "hi": {"D1": "राशि (D1)", "D2": "होरा", "D3": "द्रेक्कण", "D9": "नवांश",
+               "D10": "दशमांश", "D12": "द्वादशांश", "D30": "त्रिंशांश", "D60": "षष्ट्यांश"},
+        "en": {"D1": "Rashi (D1)", "D2": "Hora", "D3": "Drekkana", "D9": "Navamsha",
+               "D10": "Dashamsha", "D12": "Dwadashamsha", "D30": "Trimshamsha", "D60": "Shashtiamsha"},
+    }
+    varga_label = varga_labels.get(lang, varga_labels["en"]).get("D1", "D1")
+
+    return render_template(
+        "kundli_view.html",
+        lang=lang,
+        style=style,
+        chart_type=chart_type,
+        user_name=user_name,
+        user_dob=user_dob,
+        user_tob=user_tob,
+        user_place=user_place,
+        lat=lat,
+        lon=lon,
+        tz=tz,
+        asc_rasi_index=asc_rasi_index,
+        asc_label=asc_label,
+        style_label=style_label,
+        varga_label=varga_label,
+    )
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -5167,7 +5436,7 @@ def api_jotok_calc_planets():
         jd = swe.julday(ist_time.year, ist_time.month, ist_time.day,
                         (ist_time.hour + ist_time.minute / 60.0) - tz_offset)
 
-        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
         ayanamsa = swe.get_ayanamsa(jd)
 
         # Moon position → Rashi & Nakshatra
@@ -5271,6 +5540,1097 @@ def jotok_milan_download_pdf():
         logger.error(f"Jotok Milan PDF error: {e}")
         logger.error(traceback.format_exc())
         return f"<div style='padding:40px;text-align:center;font-family:sans-serif;'><h2 style='color:#C62828;'>PDF নিৰ্মাণ ত্ৰুটি</h2><p>{str(e)}</p><a href='/jotok-milan'>আকৌ চেষ্টা কৰক</a></div>", 500
+
+
+# ═══════════════════════════════════════════════════════════════
+# KP ASTROLOGY ROUTES
+# ═══════════════════════════════════════════════════════════════
+
+@app.route("/kp-astrology", methods=["GET", "POST"])
+def kp_astrology():
+    """KP Astrology calculation and result page."""
+    from kp_engine import (
+        calculate_kp_chart, get_ruling_planets, get_julian_day,
+        PLANET_NAMES_I18N, RASI_NAMES_I18N, NAKSHATRA_NAMES_I18N
+    )
+    from kp_prediction_engine import analyze_chart
+
+    lang = get_current_language()
+
+    if request.method == "GET":
+        # Show the input form
+        places = get_locations()
+        return render_template("kp_result.html",
+            lang=lang, user_name="", user_dob="", user_tob="", user_place="",
+            lat=26.14, lon=91.74, tz_offset=5.5,
+            ayanamsa=0, asc_info={}, dasha_data={"birth_data": {}},
+            planets={}, cusps=[], kp_significators={"by_planet": {}},
+            predictions={}, ruling_planets={},
+            planet_order=[], event_keys=[], rasi_names=[],
+            user_dob_raw="", show_results=False,
+            places=places, timezones=get_all_timezones())
+
+    # POST: Calculate KP chart
+    name = request.form.get("name", "")
+    dob = request.form.get("dob", "")
+    tob = request.form.get("tob", "")
+    place = request.form.get("place", "")
+
+    lat_str = request.form.get("lat", "")
+    lon_str = request.form.get("lon", "")
+    tz_str = request.form.get("timezone", "5.5")
+
+    try:
+        lat = float(lat_str) if lat_str else None
+        lon = float(lon_str) if lon_str else None
+    except (ValueError, TypeError):
+        lat, lon = None, None
+
+    if lat is None or lon is None:
+        if place:
+            coords = get_coordinates(place)
+            if coords:
+                lat, lon = coords
+            else:
+                lat, lon = 26.1445, 91.7362
+        else:
+            lat, lon = 26.1445, 91.7362
+
+    try:
+        tz_offset = float(tz_str)
+    except (ValueError, TypeError):
+        tz_offset = 5.5
+
+    try:
+        # Parse birth time
+        dt_parts = dob.split("-")
+        tm_parts = tob.split(":")
+        year, month, day = int(dt_parts[0]), int(dt_parts[1]), int(dt_parts[2])
+        hour = int(tm_parts[0]) + int(tm_parts[1]) / 60.0
+
+        # Read True/Mean Node preference (default = Mean Node = standard KP)
+        use_true_node = request.form.get("use_true_node", "").lower() in ("1", "true", "on", "yes")
+
+        # Calculate KP chart
+        chart = calculate_kp_chart(
+            year=year, month=month, day=day, hour=hour,
+            lat=lat, lon=lon, tz_offset=tz_offset, lang=lang,
+            use_true_node=use_true_node
+        )
+
+        # Get ruling planets
+        jd = get_julian_day(year, month, day, hour, tz_offset)
+        rp = get_ruling_planets(jd, lat, lon, lang)
+        chart['_ruling_planets'] = rp
+
+        # Run prediction analysis
+        analysis = analyze_chart(chart, lang)
+
+        # Prepare template data
+        planet_order = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter',
+                        'Venus', 'Saturn', 'Rahu', 'Ketu']
+        event_keys = [
+            'marriage', 'love_affair', 'divorce', 'childbirth',
+            'job_promotion', 'transfer', 'job_loss', 'business_success',
+            'financial_gain', 'money_loss', 'buy_property', 'sell_property',
+            'foreign_travel', 'settle_abroad', 'sickness', 'cure_recovery', 'litigation'
+        ]
+
+        # Add verdict_key and confidence_key for CSS classes
+        for ek, pred in analysis['predictions'].items():
+            v = pred.get('verdict', '').lower()
+            if 'promised' in v or 'সম্ভৱ' in v or 'সম্ভব' in v or 'संभव' in v:
+                pred['verdict_key'] = 'promised'
+            elif 'likely' in v or 'প্ৰবল' in v or 'प्रबल' in v:
+                pred['verdict_key'] = 'likely'
+            elif 'delayed' in v or 'বিলম্বিত' in v or 'विलंबित' in v:
+                pred['verdict_key'] = 'delayed'
+            elif 'denied' in v or 'অস্বীকৃত' in v or 'अस्वीकृत' in v:
+                pred['verdict_key'] = 'denied'
+            else:
+                pred['verdict_key'] = 'mixed'
+
+            c = pred.get('confidence', '').lower()
+            if 'high' in c or 'উচ্চ' in c or 'उच्च' in c:
+                pred['confidence_key'] = 'high'
+            elif 'medium' in c or 'মধ্যম' in c or 'मध्यम' in c:
+                pred['confidence_key'] = 'medium'
+            else:
+                pred['confidence_key'] = 'low'
+
+        rasi_names = RASI_NAMES_I18N.get(lang, RASI_NAMES_I18N['en'])
+
+        return render_template("kp_result.html",
+            lang=lang,
+            user_name=name, user_dob=dob, user_tob=tob, user_place=place,
+            lat=lat, lon=lon, tz_offset=tz_offset,
+            ayanamsa=round(chart['ayanamsa'], 4),
+            node_type=chart.get('node_type', 'Mean Node (Rahu)'),
+            use_true_node=chart.get('use_true_node', False),
+            asc_info=chart['ascendant'],
+            dasha_data=chart['dasha'],
+            planets=chart['planets'],
+            cusps=chart['cusps'],
+            kp_significators=chart['kp_significators'],
+            predictions=analysis['predictions'],
+            ruling_planets=rp,
+            planet_order=planet_order,
+            event_keys=event_keys,
+            rasi_names=rasi_names,
+            user_dob_raw=dob,
+            show_results=True,
+            places=get_locations(),
+            timezones=get_all_timezones())
+
+    except Exception as e:
+        logger.error(f"KP Astrology error: {e}")
+        logger.error(traceback.format_exc())
+        flash(f"Error: {str(e)}", "error")
+        places = get_locations()
+        return render_template("kp_result.html",
+            lang=lang, user_name=name, user_dob=dob, user_tob=tob,
+            user_place=place, lat=lat, lon=lon, tz_offset=tz_offset,
+            ayanamsa=0, asc_info={}, dasha_data={"birth_data": {}},
+            planets={}, cusps=[], kp_significators={"by_planet": {}},
+            predictions={}, ruling_planets={},
+            planet_order=[], event_keys=[], rasi_names=[],
+            user_dob_raw=dob, show_results=False,
+            places=places, timezones=get_all_timezones())
+
+
+def _kp_compute_chart_from_request():
+    """Extract form fields, compute chart + analysis. Returns (chart, analysis, params, error)."""
+    from kp_engine import (
+        calculate_kp_chart, get_ruling_planets, get_julian_day
+    )
+    from kp_prediction_engine import analyze_chart
+
+    name = request.form.get("name", "")
+    dob = request.form.get("dob", "")
+    tob = request.form.get("tob", "")
+    place = request.form.get("place", "")
+    lang = request.form.get("lang", get_current_language())
+
+    lat_str = request.form.get("lat", "")
+    lon_str = request.form.get("lon", "")
+    tz_str = request.form.get("timezone", "5.5")
+
+    try:
+        lat = float(lat_str) if lat_str else 26.1445
+        lon = float(lon_str) if lon_str else 91.7362
+    except (ValueError, TypeError):
+        lat, lon = 26.1445, 91.7362
+
+    try:
+        tz_offset = float(tz_str)
+    except (ValueError, TypeError):
+        tz_offset = 5.5
+
+    try:
+        dt_parts = dob.split("-")
+        tm_parts = tob.split(":")
+        year, month, day = int(dt_parts[0]), int(dt_parts[1]), int(dt_parts[2])
+        hour = int(tm_parts[0]) + int(tm_parts[1]) / 60.0
+
+        chart = calculate_kp_chart(
+            year=year, month=month, day=day, hour=hour,
+            lat=lat, lon=lon, tz_offset=tz_offset, lang=lang
+        )
+
+        jd = get_julian_day(year, month, day, hour, tz_offset)
+        rp = get_ruling_planets(jd, lat, lon, lang)
+        chart['_ruling_planets'] = rp
+
+        analysis = analyze_chart(chart, lang)
+
+        return chart, analysis, dict(
+            name=name, dob=dob, tob=tob, place=place,
+            lat=lat, lon=lon, tz_offset=tz_offset, lang=lang
+        ), None
+    except Exception as e:
+        logger.error(f"KP compute error: {e}")
+        logger.error(traceback.format_exc())
+        return None, None, None, str(e)
+
+
+def _kp_send_pdf(pdf_bytes: bytes, name: str, mode: str) -> Response:
+    """Return a Flask response with PDF as attachment."""
+    safe = name.replace(" ", "_") or "report"
+    label_map = {
+        'none': 'Natal', '3level': '3Level', '4level': '4Level', 'custom': 'Custom',
+    }
+    label = label_map.get(mode, mode)
+    filename = f"KP_{label}_{safe}.pdf"
+    return send_file(
+        io.BytesIO(pdf_bytes),
+        mimetype='application/pdf',
+        as_attachment=True,
+        download_name=filename
+    )
+
+
+@app.route("/kp-download-pdf", methods=["POST"])
+def kp_download_pdf():
+    """Generate and download KP Astrology PDF (default 4-level mode)."""
+    from kp_pdf_generator import generate_kp_pdf
+
+    chart, analysis, params, err = _kp_compute_chart_from_request()
+    if err:
+        return f"PDF generation error: {err}", 500
+
+    pdf_bytes = generate_kp_pdf(
+        chart, analysis,
+        params['name'], params['dob'], params['tob'], params['place'],
+        params['lat'], params['lon'], params['tz_offset'], params['lang'],
+        dasha_mode='4level',
+    )
+    return _kp_send_pdf(pdf_bytes, params['name'], '4level')
+
+
+@app.route("/kp-download-pdf-natal", methods=["POST"])
+def kp_download_pdf_natal():
+    """PDF mode 1: Natal chart only (no dasha section)."""
+    from kp_pdf_generator import generate_kp_pdf
+    chart, analysis, params, err = _kp_compute_chart_from_request()
+    if err:
+        return f"PDF generation error: {err}", 500
+    pdf_bytes = generate_kp_pdf(
+        chart, analysis,
+        params['name'], params['dob'], params['tob'], params['place'],
+        params['lat'], params['lon'], params['tz_offset'], params['lang'],
+        dasha_mode='none',
+    )
+    return _kp_send_pdf(pdf_bytes, params['name'], 'none')
+
+
+@app.route("/kp-download-pdf-3level", methods=["POST"])
+def kp_download_pdf_3level():
+    """PDF mode 2: Natal + Mahadasha + Antardasha + Pratyantardasha (no Sookshma)."""
+    from kp_pdf_generator import generate_kp_pdf
+    chart, analysis, params, err = _kp_compute_chart_from_request()
+    if err:
+        return f"PDF generation error: {err}", 500
+    pdf_bytes = generate_kp_pdf(
+        chart, analysis,
+        params['name'], params['dob'], params['tob'], params['place'],
+        params['lat'], params['lon'], params['tz_offset'], params['lang'],
+        dasha_mode='3level',
+    )
+    return _kp_send_pdf(pdf_bytes, params['name'], '3level')
+
+
+@app.route("/kp-download-pdf-custom", methods=["POST"])
+def kp_download_pdf_custom():
+    """PDF mode 4: User-selected sections via form field 'sections' (comma-separated)."""
+    from kp_pdf_generator import (
+        generate_kp_pdf, SECTION_COVER, SECTION_INFO, SECTION_PLANETS,
+        SECTION_CUSPS, SECTION_SIGNIFICATORS, SECTION_PREDICTIONS,
+        SECTION_RULING, SECTION_DASHA_3, SECTION_DASHA_4, ALL_SECTIONS,
+    )
+    chart, analysis, params, err = _kp_compute_chart_from_request()
+    if err:
+        return f"PDF generation error: {err}", 500
+
+    # Parse sections from form (comma-separated)
+    valid_sections = set(ALL_SECTIONS)
+    raw = request.form.get("sections", "")
+    selected = set()
+    for s in raw.split(","):
+        s = s.strip()
+        if s in valid_sections:
+            selected.add(s)
+
+    # If nothing selected, default to all
+    if not selected:
+        selected = set(ALL_SECTIONS)
+
+    pdf_bytes = generate_kp_pdf(
+        chart, analysis,
+        params['name'], params['dob'], params['tob'], params['place'],
+        params['lat'], params['lon'], params['tz_offset'], params['lang'],
+        dasha_mode='custom',
+        sections=selected,
+    )
+    return _kp_send_pdf(pdf_bytes, params['name'], 'custom')
+
+
+# ═══════════════════════════════════════════════════════════════
+# KP QUERY PREDICTION ROUTE (6-Step Protocol)
+# ═══════════════════════════════════════════════════════════════
+
+@app.route("/kp-predict-query", methods=["POST"])
+def kp_predict_query():
+    """Run the 6-step KP protocol on a user query and return JSON."""
+    from kp_prediction_engine import predict_query
+    from kp_engine import calculate_kp_chart, get_ruling_planets, get_julian_day
+
+    query = request.form.get("query", "").strip()
+    if not query:
+        return jsonify({"error": True, "message": "Please enter a query."}), 400
+
+    lang = request.form.get("lang", get_current_language())
+    name = request.form.get("name", "")
+    dob = request.form.get("dob", "")
+    tob = request.form.get("tob", "")
+    place = request.form.get("place", "")
+
+    lat_str = request.form.get("lat", "")
+    lon_str = request.form.get("lon", "")
+    tz_str = request.form.get("timezone", "5.5")
+
+    try:
+        lat = float(lat_str) if lat_str else 26.1445
+        lon = float(lon_str) if lon_str else 91.7362
+    except (ValueError, TypeError):
+        lat, lon = 26.1445, 91.7362
+
+    try:
+        tz_offset = float(tz_str)
+    except (ValueError, TypeError):
+        tz_offset = 5.5
+
+    try:
+        dt_parts = dob.split("-")
+        tm_parts = tob.split(":")
+        year, month, day = int(dt_parts[0]), int(dt_parts[1]), int(dt_parts[2])
+        hour = int(tm_parts[0]) + int(tm_parts[1]) / 60.0
+
+        chart = calculate_kp_chart(
+            year=year, month=month, day=day, hour=hour,
+            lat=lat, lon=lon, tz_offset=tz_offset, lang=lang
+        )
+
+        jd = get_julian_day(year, month, day, hour, tz_offset)
+        rp = get_ruling_planets(jd, lat, lon, lang)
+        chart['_ruling_planets'] = rp
+
+        result = predict_query(chart, query, lang)
+        return jsonify(result)
+
+    except Exception as e:
+        logger.error(f"KP query prediction error: {e}")
+        logger.error(traceback.format_exc())
+        return jsonify({"error": True, "message": str(e)}), 500
+
+
+# ═══════════════════════════════════════════════════════════════
+# MARRIAGE TIMING ROUTE (বিবাহৰ সময় নিৰ্ণয়)
+# ═══════════════════════════════════════════════════════════════
+
+@app.route("/marriage-timing", methods=["GET", "POST"])
+def marriage_timing():
+    """বিবাহৰ সময় নিৰ্ণয় — KP বিশেষ নিয়ম অনুসৰি (Marriage Timing Engine)."""
+    from marriage_timing_engine import find_marriage_timing_windows, marriage_timing_to_json
+    from kp_engine import calculate_kp_chart
+
+    lang = get_current_language()
+
+    if request.method == "GET":
+        places = get_locations()
+        return render_template("marriage_timing.html",
+            lang=lang, show_results=False,
+            places=places, timezones=get_all_timezones(),
+            result={})
+
+    # POST: Calculate marriage timing
+    name = request.form.get("name", "")
+    dob = request.form.get("dob", "")
+    tob = request.form.get("tob", "")
+    place = request.form.get("place", "")
+
+    lat_str = request.form.get("lat", "")
+    lon_str = request.form.get("lon", "")
+    tz_str = request.form.get("timezone", "5.5")
+
+    try:
+        lat = float(lat_str) if lat_str else 26.1445
+        lon = float(lon_str) if lon_str else 91.7362
+    except (ValueError, TypeError):
+        lat, lon = 26.1445, 91.7362
+
+    try:
+        tz_offset = float(tz_str)
+    except (ValueError, TypeError):
+        tz_offset = 5.5
+
+    try:
+        dt_parts = dob.split("-")
+        tm_parts = tob.split(":")
+        year, month, day = int(dt_parts[0]), int(dt_parts[1]), int(dt_parts[2])
+        hour = int(tm_parts[0]) + int(tm_parts[1]) / 60.0
+
+        # Calculate KP chart
+        chart = calculate_kp_chart(
+            year=year, month=month, day=day, hour=hour,
+            lat=lat, lon=lon, tz_offset=tz_offset, lang=lang
+        )
+
+        # Run marriage timing engine
+        result = find_marriage_timing_windows(chart, lang, min_age=18)
+
+        places = get_locations()
+        return render_template("marriage_timing.html",
+            lang=lang, show_results=True,
+            user_name=name, user_dob=dob, user_tob=tob, user_place=place,
+            lat=lat, lon=lon, tz_offset=tz_offset,
+            places=places, timezones=get_all_timezones(),
+            result=result)
+
+    except Exception as e:
+        logger.error(f"Marriage timing error: {e}")
+        logger.error(traceback.format_exc())
+        places = get_locations()
+        return render_template("marriage_timing.html",
+            lang=lang, show_results=True,
+            error=str(e),
+            places=places, timezones=get_all_timezones(),
+            result={})
+
+
+@app.route("/api/marriage-timing", methods=["POST"])
+def api_marriage_timing():
+    """API endpoint for marriage timing — returns JSON."""
+    from marriage_timing_engine import find_marriage_timing_windows, marriage_timing_to_json
+    from kp_engine import calculate_kp_chart
+
+    lang = request.form.get("lang", get_current_language())
+    dob = request.form.get("dob", "")
+    tob = request.form.get("tob", "")
+    lat_str = request.form.get("lat", "")
+    lon_str = request.form.get("lon", "")
+    tz_str = request.form.get("timezone", "5.5")
+
+    try:
+        lat = float(lat_str) if lat_str else 26.1445
+        lon = float(lon_str) if lon_str else 91.7362
+    except (ValueError, TypeError):
+        lat, lon = 26.1445, 91.7362
+
+    try:
+        tz_offset = float(tz_str)
+    except (ValueError, TypeError):
+        tz_offset = 5.5
+
+    try:
+        dt_parts = dob.split("-")
+        tm_parts = tob.split(":")
+        year, month, day = int(dt_parts[0]), int(dt_parts[1]), int(dt_parts[2])
+        hour = int(tm_parts[0]) + int(tm_parts[1]) / 60.0
+
+        chart = calculate_kp_chart(
+            year=year, month=month, day=day, hour=hour,
+            lat=lat, lon=lon, tz_offset=tz_offset, lang=lang
+        )
+
+        result = find_marriage_timing_windows(chart, lang, min_age=18)
+        return jsonify(marriage_timing_to_json(result))
+
+    except Exception as e:
+        logger.error(f"API marriage timing error: {e}")
+        logger.error(traceback.format_exc())
+        return jsonify({"error": True, "message": str(e)}), 500
+
+
+# ═══════════════════════════════════════════════════════════════
+# KP HORARY (PRASHNA) ROUTE
+# ═══════════════════════════════════════════════════════════════
+
+@app.route("/kp-horary", methods=["GET", "POST"])
+def kp_horary():
+    """KP Horary (Prashna Kundali) calculation and result page."""
+    from kp_horary_engine import (
+        calculate_horary_chart, get_horary_significator_summary,
+        get_horary_ruling_planets, get_horary_label,
+        KP_249_TOTAL, get_sub_division_by_number,
+    )
+
+    lang = get_current_language()
+
+    if request.method == "GET":
+        places = get_locations()
+        return render_template("kp_horary.html",
+            lang=lang, show_results=False,
+            places=places, timezones=get_all_timezones(),
+            max_seed=KP_249_TOTAL,
+            chart={}, horary_sigs={}, horary_rp={})
+
+    # POST: Calculate horary chart
+    try:
+        seed_str = request.form.get("seed_number", "1")
+        seed_number = int(seed_str)
+
+        dob = request.form.get("dob", "")
+        tob = request.form.get("tob", "")
+        place = request.form.get("place", "")
+
+        lat_str = request.form.get("lat", "")
+        lon_str = request.form.get("lon", "")
+        tz_str = request.form.get("timezone", "5.5")
+
+        try:
+            lat = float(lat_str) if lat_str else 26.1445
+            lon = float(lon_str) if lon_str else 91.7362
+        except (ValueError, TypeError):
+            lat, lon = 26.1445, 91.7362
+
+        try:
+            tz_offset = float(tz_str)
+        except (ValueError, TypeError):
+            tz_offset = 5.5
+
+        dt_parts = dob.split("-")
+        tm_parts = tob.split(":")
+        year, month, day = int(dt_parts[0]), int(dt_parts[1]), int(dt_parts[2])
+        hour = int(tm_parts[0]) + int(tm_parts[1]) / 60.0
+
+        # Read True/Mean Node preference (default = Mean Node = standard KP)
+        use_true_node = request.form.get("use_true_node", "").lower() in ("1", "true", "on", "yes")
+
+        chart = calculate_horary_chart(
+            seed_number=seed_number,
+            year=year, month=month, day=day, hour=hour,
+            lat=lat, lon=lon, tz_offset=tz_offset, lang=lang,
+            use_true_node=use_true_node
+        )
+
+        horary_sigs = get_horary_significator_summary(chart)
+        horary_rp = get_horary_ruling_planets(chart, lang)
+
+        planet_order = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter',
+                        'Venus', 'Saturn', 'Rahu', 'Ketu']
+
+        return render_template("kp_horary.html",
+            lang=lang, show_results=True,
+            places=get_locations(), timezones=get_all_timezones(),
+            max_seed=KP_249_TOTAL,
+            chart=chart, horary_sigs=horary_sigs, horary_rp=horary_rp,
+            planet_order=planet_order,
+            seed_number=seed_number, dob=dob, tob=tob, place=place,
+            lat=lat, lon=lon, tz_offset=tz_offset,
+            use_true_node=chart.get('use_true_node', False))
+
+    except Exception as e:
+        logger.error(f"KP Horary error: {e}")
+        logger.error(traceback.format_exc())
+        flash(f"Error: {str(e)}", "error")
+        places = get_locations()
+        return render_template("kp_horary.html",
+            lang=lang, show_results=False,
+            places=places, timezones=get_all_timezones(),
+            max_seed=KP_249_TOTAL,
+            chart={}, horary_sigs={}, horary_rp={})
+
+
+# ═══════════════════════════════════════════════════════════════
+# KP BIRTH TIME RECTIFICATION (BTR) ROUTE
+# ═══════════════════════════════════════════════════════════════
+
+@app.route("/kp-btr", methods=["GET", "POST"])
+def kp_btr():
+    """KP Birth Time Rectification using Ruling Planets method."""
+    from kp_btr_engine import (
+        rectify_birth_time, get_btr_label, MAX_SCORE
+    )
+
+    lang = get_current_language()
+
+    if request.method == "GET":
+        places = get_locations()
+        return render_template("kp_btr.html",
+            lang=lang, show_results=False,
+            places=places, timezones=get_all_timezones(),
+            result={}, max_score=MAX_SCORE)
+
+    # POST: Run BTR
+    try:
+        # Proposed birth data
+        prop_dob = request.form.get("prop_dob", "")
+        prop_tob = request.form.get("prop_tob", "")
+        prop_place = request.form.get("prop_place", "")
+
+        # Rectification data
+        rect_dob = request.form.get("rect_dob", "")
+        rect_tob = request.form.get("rect_tob", "")
+        rect_place = request.form.get("rect_place", "")
+
+        # Coordinates
+        prop_lat_str = request.form.get("prop_lat", "26.1445")
+        prop_lon_str = request.form.get("prop_lon", "91.7362")
+        prop_tz_str = request.form.get("prop_tz", "5.5")
+
+        rect_lat_str = request.form.get("rect_lat", "26.1445")
+        rect_lon_str = request.form.get("rect_lon", "91.7362")
+        rect_tz_str = request.form.get("rect_tz", "5.5")
+
+        try:
+            prop_lat = float(prop_lat_str)
+            prop_lon = float(prop_lon_str)
+            prop_tz = float(prop_tz_str)
+            rect_lat = float(rect_lat_str)
+            rect_lon = float(rect_lon_str)
+            rect_tz = float(rect_tz_str)
+        except (ValueError, TypeError):
+            prop_lat = prop_lon = rect_lat = rect_lon = 26.1445
+            prop_tz = rect_tz = 5.5
+
+        # Parse proposed birth date/time
+        p_dt = prop_dob.split("-")
+        p_tm = prop_tob.split(":")
+        prop_year, prop_month, prop_day = int(p_dt[0]), int(p_dt[1]), int(p_dt[2])
+        prop_hour = int(p_tm[0]) + int(p_tm[1]) / 60.0
+
+        # Parse rectification date/time
+        r_dt = rect_dob.split("-")
+        r_tm = rect_tob.split(":")
+        rect_year, rect_month, rect_day = int(r_dt[0]), int(r_dt[1]), int(r_dt[2])
+        rect_hour = int(r_tm[0]) + int(r_tm[1]) / 60.0
+
+        # Run BTR
+        result = rectify_birth_time(
+            proposed_year=prop_year, proposed_month=prop_month,
+            proposed_day=prop_day, proposed_hour=prop_hour,
+            proposed_lat=prop_lat, proposed_lon=prop_lon,
+            proposed_tz=prop_tz,
+            rect_year=rect_year, rect_month=rect_month,
+            rect_day=rect_day, rect_hour=rect_hour,
+            rect_lat=rect_lat, rect_lon=rect_lon,
+            rect_tz=rect_tz,
+            scan_range_minutes=30, scan_step_seconds=10,
+            lang=lang
+        )
+
+        return render_template("kp_btr.html",
+            lang=lang, show_results=True,
+            places=get_locations(), timezones=get_all_timezones(),
+            result=result, max_score=MAX_SCORE,
+            prop_dob=prop_dob, prop_tob=prop_tob, prop_place=prop_place,
+            rect_dob=rect_dob, rect_tob=rect_tob, rect_place=rect_place)
+
+    except Exception as e:
+        logger.error(f"KP BTR error: {e}")
+        logger.error(traceback.format_exc())
+        flash(f"Error: {str(e)}", "error")
+        places = get_locations()
+        return render_template("kp_btr.html",
+            lang=lang, show_results=False,
+            places=places, timezones=get_all_timezones(),
+            result={}, max_score=MAX_SCORE)
+
+
+# ═══════════════════════════════════════════════════════════════
+# KP TRANSIT-DASHA EVENT TIMING ROUTE
+# ═══════════════════════════════════════════════════════════════
+
+@app.route("/kp-event-timing", methods=["GET", "POST"])
+def kp_event_timing():
+    """KP DBAS + Transit synchronization for event timing prediction."""
+    from kp_transit_timing_engine import (
+        calculate_event_windows, EVENT_HOUSES, EVENT_LABELS_I18N
+    )
+    from kp_engine import calculate_kp_chart
+
+    lang = get_current_language()
+    event_labels = EVENT_LABELS_I18N.get(lang, EVENT_LABELS_I18N["en"])
+
+    if request.method == "GET":
+        places = get_locations()
+        return render_template("kp_event_timing.html",
+            lang=lang, show_results=False,
+            places=places, timezones=get_all_timezones(),
+            event_list=list(EVENT_HOUSES.keys()),
+            event_labels=event_labels,
+            result={})
+
+    # POST: Run event timing analysis
+    try:
+        dob = request.form.get("dob", "").strip()
+        tob = request.form.get("tob", "").strip()
+        place = request.form.get("place", "").strip()
+        tz_str = request.form.get("tz", "5.5").strip()
+        event_name = request.form.get("event", "marriage").strip()
+        year_start = int(request.form.get("year_start", "2026").strip())
+        year_end = int(request.form.get("year_end", "2027").strip())
+
+        if not dob or not tob:
+            flash("Please provide date and time of birth.", "error")
+            places = get_locations()
+            return render_template("kp_event_timing.html",
+                lang=lang, show_results=False,
+                places=places, timezones=get_all_timezones(),
+                event_list=list(EVENT_HOUSES.keys()),
+                event_labels=event_labels, result={})
+
+        # Parse date/time
+        from datetime import datetime as dt_module
+        ist_time = dt_module.strptime(f"{dob} {tob}", "%Y-%m-%d %H:%M")
+        tz_offset = float(tz_str)
+
+        # Get coordinates
+        lat, lon = get_coordinates(place)
+
+        # Calculate KP chart
+        chart = calculate_kp_chart(
+            year=ist_time.year, month=ist_time.month, day=ist_time.day,
+            hour=ist_time.hour + ist_time.minute / 60.0,
+            lat=lat, lon=lon, tz_offset=tz_offset, lang=lang
+        )
+
+        # Run event timing
+        result = calculate_event_windows(
+            chart, event_name, year_start, year_end, lat, lon, lang
+        )
+
+        return render_template("kp_event_timing.html",
+            lang=lang, show_results=True,
+            places=get_locations(), timezones=get_all_timezones(),
+            event_list=list(EVENT_HOUSES.keys()),
+            event_labels=event_labels,
+            result=result,
+            user_dob=dob, user_tob=tob, user_place=place,
+            user_tz=tz_str,
+            year_start=year_start, year_end=year_end,
+            selected_event=event_name)
+
+    except Exception as e:
+        logger.error(f"KP Event Timing error: {e}")
+        logger.error(traceback.format_exc())
+        flash(f"Error: {str(e)}", "error")
+        places = get_locations()
+        return render_template("kp_event_timing.html",
+            lang=lang, show_results=False,
+            places=places, timezones=get_all_timezones(),
+            event_list=list(EVENT_HOUSES.keys()),
+            event_labels=event_labels, result={})
+
+
+# ═══════════════════════════════════════════
+#  LAL KITAB ROUTES
+# ═══════════════════════════════════════════
+
+@app.route("/lal-kitab")
+@login_required
+def lal_kitab_page():
+    """Lal Kitab input form page."""
+    conn = sqlite3.connect(DB_PATH)
+    places = []
+    cursor = conn.cursor()
+    cursor.execute("SELECT place_name, latitude, longitude FROM locations ORDER BY place_name")
+    places = [{"name": row[0], "lat": row[1], "lon": row[2]} for row in cursor.fetchall()]
+    conn.close()
+
+    timezones = get_all_timezones()
+    user_features = get_user_features(session['user_id'])
+    feature_defs = get_all_feature_definitions()
+
+    return render_template("lal_kitab_input.html",
+                           places=places, timezones=timezones,
+                           user_features=user_features,
+                           feature_defs=feature_defs,
+                           user_sub_info=get_user_sub_info(session['user_id']))
+
+
+@app.route("/lal-kitab/calculate", methods=["POST"])
+@login_required
+def lal_kitab_calculate():
+    """Calculate Lal Kitab kundli and show results."""
+    import traceback
+    from lal_kitab_engine import generate_full_lal_kitab_report
+    from lal_kitab_i18n import get_planet_name_lk, get_rashi_name_lk, get_lk_text
+
+    lang = get_current_language()
+
+    try:
+        name = request.form.get("name", "").strip()
+        dob = request.form.get("dob", "").strip()
+        tob = request.form.get("tob", "").strip()
+        place = request.form.get("place", "").strip()
+        lat = request.form.get("lat", "").strip()
+        lon = request.form.get("lon", "").strip()
+        timezone_str = request.form.get("timezone", "5.5").strip()
+        gender = request.form.get("gender", "male").strip()
+
+        # Validate required fields
+        if not all([name, dob, tob, place, lat, lon]):
+            error_msg = get_lk_text('lk_birth_details_required', lang)
+            conn = sqlite3.connect(DB_PATH)
+            places = []
+            cursor = conn.cursor()
+            cursor.execute("SELECT place_name, latitude, longitude FROM locations ORDER BY place_name")
+            places = [{"name": row[0], "lat": row[1], "lon": row[2]} for row in cursor.fetchall()]
+            conn.close()
+            return render_template("lal_kitab_input.html",
+                                   places=places, timezones=get_all_timezones(),
+                                   error=error_msg,
+                                   user_features=get_user_features(session['user_id']),
+                                   feature_defs=get_all_feature_definitions(),
+                                   user_sub_info=get_user_sub_info(session['user_id']))
+
+        # Parse date and time
+        from datetime import datetime
+        birth_datetime = datetime.strptime(f"{dob} {tob}", "%Y-%m-%d %H:%M")
+        tz_offset = float(timezone_str)
+
+        # Calculate Julian day
+        hour = birth_datetime.hour + birth_datetime.minute / 60.0
+        jd = swe.julday(birth_datetime.year, birth_datetime.month, birth_datetime.day, hour - tz_offset)
+
+        # Set sidereal mode
+        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
+
+        # Calculate planet positions
+        planet_rashis = {}
+        rahu_longitude = 0.0  # Store Rahu's actual longitude for Ketu calculation
+        planet_names_swe = {
+            'Sun': swe.SUN, 'Moon': swe.MOON, 'Mars': swe.MARS,
+            'Mercury': swe.MERCURY, 'Jupiter': swe.JUPITER,
+            'Venus': swe.VENUS, 'Saturn': swe.SATURN,
+            'Rahu': swe.MEAN_NODE,
+        }
+
+        for pname, pid in planet_names_swe.items():
+            pos, _ = swe.calc_ut(jd, pid, swe.FLG_SIDEREAL | swe.FLG_SWIEPH)
+            lon = pos[0]
+            rashi_idx = int(lon / 30.0) % 12
+            planet_rashis[pname] = rashi_idx
+            if pname == 'Rahu':
+                rahu_longitude = lon
+
+        # Ketu is 180° opposite to Rahu
+        ketu_lon = (rahu_longitude + 180.0) % 360.0
+        planet_rashis['Ketu'] = int(ketu_lon / 30.0) % 12
+
+        # Generate Lal Kitab report
+        report = generate_full_lal_kitab_report(planet_rashis, birth_datetime, name, lang)
+
+        # Store birth data in session for chart generation
+        session['lk_birth_data'] = {
+            'name': name,
+            'dob': dob,
+            'tob': tob,
+            'place': place,
+            'lat': lat,
+            'lon': lon,
+            'tz': timezone_str,
+            'gender': gender,
+        }
+
+        # Build planet names and icons for template
+        planet_icons = {
+            'Sun': '☀️', 'Moon': '🌙', 'Mars': '🔴', 'Mercury': '🟢',
+            'Jupiter': '🟡', 'Venus': '⚪', 'Saturn': '🪐', 'Rahu': '🐉', 'Ketu': '🐍'
+        }
+
+        planet_names_display = {}
+        for p in planet_rashis.keys():
+            planet_names_display[p] = get_planet_name_lk(p, lang)
+
+        rashi_names_display = []
+        for i in range(12):
+            rashi_names_display.append(get_rashi_name_lk(i, lang))
+
+        # Build dasha phala dict for interactive timeline
+        import json as json_mod
+        dasha_phala_dict = {}
+        for ds in report['dasha']['dasha_sequence']:
+            dasha_phala_dict[ds['planet']] = ds.get('phala', {})
+        dasha_phala_json_str = json_mod.dumps(dasha_phala_dict, ensure_ascii=False)
+        # Build full dasha sequence JSON for interactive timeline (includes antardasha)
+        dasha_sequence_json_str = json_mod.dumps(report['dasha']['dasha_sequence'], ensure_ascii=False)
+
+        return render_template("lal_kitab_result.html",
+                               native_name=name,
+                               birth_date=report['birth_date'],
+                               age_years=report['age_years'],
+                               teewa=report['teewa'],
+                               varshphal=report['varshphal'],
+                               chart_types=report['chart_types'],
+                               grah_avastha=report['grah_avastha'],
+                               drishti=report['drishti'],
+                               rins=report['rins'],
+                               pitri_rins=report['pitri_rins'],
+                               dasha=report['dasha'],
+                               upay=report['upay'],
+                               planet_icons=planet_icons,
+                               planet_names=planet_names_display,
+                               rashi_names=rashi_names_display,
+                               dasha_phala_json=dasha_phala_json_str,
+                               dasha_phala_dict=dasha_phala_dict,
+                               dasha_sequence_json=dasha_sequence_json_str,
+                               user_sub_info=get_user_sub_info(session['user_id']))
+
+    except Exception as e:
+        logger.error(f"Lal Kitab calculation error: {e}")
+        logger.error(traceback.format_exc())
+        error_msg = f"Error: {str(e)}"
+        conn = sqlite3.connect(DB_PATH)
+        places = []
+        cursor = conn.cursor()
+        cursor.execute("SELECT place_name, latitude, longitude FROM locations ORDER BY place_name")
+        places = [{"name": row[0], "lat": row[1], "lon": row[2]} for row in cursor.fetchall()]
+        conn.close()
+        return render_template("lal_kitab_input.html",
+                               places=places, timezones=get_all_timezones(),
+                               error=error_msg,
+                               user_features=get_user_features(session['user_id']),
+                               feature_defs=get_all_feature_definitions(),
+                               user_sub_info=get_user_sub_info(session['user_id']))
+
+
+# ═══════════════════════════════════════════
+#  LAL KITAB CHART ROUTES
+# ═══════════════════════════════════════════
+
+@app.route("/lal-kitab/chart/<style>")
+@login_required
+def lal_kitab_chart_image(style):
+    """Serve Lal Kitab chart image in the requested style and language."""
+    from lal_kitab_chart import draw_lal_kitab_chart
+    import swisseph as swe
+
+    lang = request.args.get('lang', get_current_language())
+    if lang not in ('as', 'bn', 'hi', 'en'):
+        lang = 'as'
+
+    # Get birth data from session (stored during calculate)
+    birth_data = session.get('lk_birth_data')
+    if not birth_data:
+        # Return a placeholder
+        from PIL import Image, ImageDraw
+        img = Image.new("RGB", (400, 400), "#FFF8F0")
+        d = ImageDraw.Draw(img)
+        d.text((100, 180), "No birth data", fill="#C62828")
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        buf.seek(0)
+        return send_file(buf, mimetype="image/png")
+
+    try:
+        dob = birth_data['dob']
+        tob = birth_data['tob']
+        tz_offset = float(birth_data.get('tz', 5.5))
+
+        from datetime import datetime
+        birth_datetime = datetime.strptime(f"{dob} {tob}", "%Y-%m-%d %H:%M")
+        hour = birth_datetime.hour + birth_datetime.minute / 60.0
+        jd = swe.julday(birth_datetime.year, birth_datetime.month, birth_datetime.day, hour - tz_offset)
+        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
+
+        planet_rashis = {}
+        rahu_longitude = 0.0
+        planet_ids = {
+            'Sun': swe.SUN, 'Moon': swe.MOON, 'Mars': swe.MARS,
+            'Mercury': swe.MERCURY, 'Jupiter': swe.JUPITER,
+            'Venus': swe.VENUS, 'Saturn': swe.SATURN, 'Rahu': swe.MEAN_NODE,
+        }
+        for pname, pid in planet_ids.items():
+            pos, _ = swe.calc_ut(jd, pid, swe.FLG_SIDEREAL | swe.FLG_SWIEPH)
+            lon = pos[0]
+            rashi_idx = int(lon / 30.0) % 12
+            planet_rashis[pname] = rashi_idx
+            if pname == 'Rahu':
+                rahu_longitude = lon
+
+        ketu_lon = (rahu_longitude + 180.0) % 360.0
+        planet_rashis['Ketu'] = int(ketu_lon / 30.0) % 12
+
+        title = {
+            'as': f'লাল কিতাব কুণ্ডলী — {birth_data.get("name", "")}',
+            'bn': f'লাল কিতাব কুণ্ডলী — {birth_data.get("name", "")}',
+            'hi': f'लाल किताब कुंडली — {birth_data.get("name", "")}',
+            'en': f'Lal Kitab Kundli — {birth_data.get("name", "")}',
+        }.get(lang, f'Lal Kitab Kundli — {birth_data.get("name", "")}')
+
+        buf = draw_lal_kitab_chart(
+            style=style,
+            planet_rashis=planet_rashis,
+            title=title,
+            width=700,
+            height=700,
+            lang=lang,
+        )
+        return send_file(buf, mimetype="image/png")
+
+    except Exception as e:
+        logger.error(f"Lal Kitab chart error: {e}")
+        from PIL import Image, ImageDraw
+        img = Image.new("RGB", (400, 400), "#FFF8F0")
+        d = ImageDraw.Draw(img)
+        d.text((80, 180), f"Chart Error: {str(e)[:50]}", fill="#C62828")
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        buf.seek(0)
+        return send_file(buf, mimetype="image/png")
+
+
+@app.route("/lal-kitab/chart-all")
+@login_required
+def lal_kitab_chart_all():
+    """Serve all 3 Lal Kitab chart styles in one image."""
+    from lal_kitab_chart import draw_lal_kitab_all_styles
+    import swisseph as swe
+
+    lang = request.args.get('lang', get_current_language())
+    if lang not in ('as', 'bn', 'hi', 'en'):
+        lang = 'as'
+
+    birth_data = session.get('lk_birth_data')
+    if not birth_data:
+        from PIL import Image, ImageDraw
+        img = Image.new("RGB", (1200, 400), "#FFF8F0")
+        d = ImageDraw.Draw(img)
+        d.text((400, 180), "No birth data", fill="#C62828")
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        buf.seek(0)
+        return send_file(buf, mimetype="image/png")
+
+    try:
+        dob = birth_data['dob']
+        tob = birth_data['tob']
+        tz_offset = float(birth_data.get('tz', 5.5))
+
+        from datetime import datetime
+        birth_datetime = datetime.strptime(f"{dob} {tob}", "%Y-%m-%d %H:%M")
+        hour = birth_datetime.hour + birth_datetime.minute / 60.0
+        jd = swe.julday(birth_datetime.year, birth_datetime.month, birth_datetime.day, hour - tz_offset)
+        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
+
+        planet_rashis = {}
+        rahu_longitude = 0.0
+        planet_ids = {
+            'Sun': swe.SUN, 'Moon': swe.MOON, 'Mars': swe.MARS,
+            'Mercury': swe.MERCURY, 'Jupiter': swe.JUPITER,
+            'Venus': swe.VENUS, 'Saturn': swe.SATURN, 'Rahu': swe.MEAN_NODE,
+        }
+        for pname, pid in planet_ids.items():
+            pos, _ = swe.calc_ut(jd, pid, swe.FLG_SIDEREAL | swe.FLG_SWIEPH)
+            lon = pos[0]
+            rashi_idx = int(lon / 30.0) % 12
+            planet_rashis[pname] = rashi_idx
+            if pname == 'Rahu':
+                rahu_longitude = lon
+
+        ketu_lon = (rahu_longitude + 180.0) % 360.0
+        planet_rashis['Ketu'] = int(ketu_lon / 30.0) % 12
+
+        buf = draw_lal_kitab_all_styles(
+            planet_rashis=planet_rashis,
+            width=2100,
+            height=750,
+            lang=lang,
+        )
+        return send_file(buf, mimetype="image/png")
+
+    except Exception as e:
+        logger.error(f"Lal Kitab all charts error: {e}")
+        from PIL import Image, ImageDraw
+        img = Image.new("RGB", (1200, 400), "#FFF8F0")
+        d = ImageDraw.Draw(img)
+        d.text((400, 180), f"Error: {str(e)[:50]}", fill="#C62828")
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        buf.seek(0)
+        return send_file(buf, mimetype="image/png")
 
 
 if __name__ == "__main__":

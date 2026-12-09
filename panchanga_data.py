@@ -312,7 +312,7 @@ def get_all_planet_positions(dt: datetime, lang: str = 'as') -> list:
     lang: language code ('as', 'bn', 'hi', 'en')
     """
     jd = get_julian_day(dt)
-    swe.set_sid_mode(swe.SIDM_LAHIRI)
+    swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
 
     planet_ids = {
         "Sun": swe.SUN, "Moon": swe.MOON, "Mars": swe.MARS,

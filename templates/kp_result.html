@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ _('app_name') }} — KP Astrology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --orange: #FF6600; --orange-dark: #E55D00; --deep-blue: #1a237e;
+            --gold: #D4A017; --bg: #FFF8F0; --card-bg: #FFFFFF;
+            --text: #2c3e50; --text-light: #5a6c7d; --border: #e8e0d5;
+            --shadow: 0 4px 20px rgba(0,0,0,0.06); --radius: 14px; --radius-sm: 8px;
+            --green: #2E7D32; --red: #C62828; --purple: #6A1B9A;
+            --transition: 0.25s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Noto Sans', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 30%, #FFECB3 60%, #FFF8F0 100%);
+            background-attachment: fixed; min-height: 100vh; color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Top Nav ── */
+        .top-nav {
+            background: white; border-bottom: 1px solid var(--border);
+            padding: 12px 24px; display: flex; align-items: center;
+            justify-content: space-between; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .top-nav .brand { font-weight: 800; font-size: 1.2rem; color: var(--orange); }
+        .top-nav .brand span { color: var(--deep-blue); }
+        .nav-actions { display: flex; gap: 10px; align-items: center; }
+        .btn-sm {
+            padding: 8px 16px; border-radius: 20px; font-size: 0.82rem;
+            font-weight: 600; font-family: inherit; cursor: pointer;
+            border: none; transition: var(--transition); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn-outline { background: white; color: var(--orange); border: 2px solid var(--orange); }
+        .btn-outline:hover { background: var(--orange); color: white; }
+        .btn-fill { background: var(--orange); color: white; }
+        .btn-fill:hover { background: var(--orange-dark); transform: translateY(-1px); }
+
+        /* ── Language Selector ── */
+        .lang-select { padding: 6px 10px; border: 2px solid var(--border); border-radius: 20px;
+            font-size: 0.78rem; font-family: inherit; background: white; cursor: pointer; outline: none; }
+        .lang-select:focus { border-color: var(--orange); }
+
+        /* ── Container ── */
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+        /* ── Info Card ── */
+        .info-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 20px 24px; margin-bottom: 20px;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+            border: 1px solid var(--border);
+        }
+        .info-item {
+            display: flex; align-items: center; gap: 10px;
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 100%);
+            border: 1px solid #f0e0c8; border-radius: 10px; padding: 12px 14px;
+        }
+        .info-item .i-icon { font-size: 1.5rem; flex-shrink: 0; }
+        .info-item .i-label { font-size: 0.7rem; color: var(--text-light); }
+        .info-item .i-value { font-weight: 700; font-size: 0.85rem; color: var(--deep-blue); }
+
+        /* ── Tabs ── */
+        .tabs {
+            display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap;
+            background: white; border-radius: var(--radius); padding: 6px;
+            box-shadow: var(--shadow); border: 1px solid var(--border);
+        }
+        .tab-btn {
+            padding: 10px 18px; border: none; background: transparent;
+            font-size: 0.85rem; font-weight: 600; font-family: inherit;
+            cursor: pointer; border-radius: 10px; color: var(--text-light);
+            transition: var(--transition); white-space: nowrap;
+        }
+        .tab-btn:hover { background: #FFF3E0; color: var(--orange); }
+        .tab-btn.active { background: var(--orange); color: white; }
+
+        /* ── Tab Content ── */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* ── Section Card ── */
+        .section-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 24px; margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        .section-title {
+            font-size: 1.15rem; font-weight: 800; color: var(--deep-blue);
+            margin-bottom: 16px; padding-bottom: 10px;
+            border-bottom: 3px solid var(--orange); display: flex; align-items: center; gap: 8px;
+        }
+        .section-title .st-icon { font-size: 1.3rem; }
+
+        /* ── Tables ── */
+        .kp-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .kp-table th {
+            background: linear-gradient(135deg, var(--deep-blue), #283593);
+            color: white; padding: 10px 12px; text-align: left; font-weight: 600;
+            font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .kp-table th:first-child { border-radius: 8px 0 0 0; }
+        .kp-table th:last-child { border-radius: 0 8px 0 0; }
+        .kp-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+        .kp-table tr:hover td { background: #FFF8F0; }
+        .kp-table .retro-badge {
+            display: inline-block; background: #FFEBEE; color: var(--red);
+            padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: 700;
+        }
+        .kp-table .highlight { font-weight: 700; color: var(--orange); }
+
+        /* ── Prediction Cards ── */
+        .prediction-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+        }
+        .pred-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); border: 1px solid var(--border);
+            overflow: hidden; transition: var(--transition);
+        }
+        .pred-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.1); }
+        .pred-card-header {
+            padding: 14px 18px; font-weight: 700; font-size: 0.9rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .pred-card-header.promised { background: #E8F5E9; color: var(--green); }
+        .pred-card-header.likely { background: #E3F2FD; color: #1565C0; }
+        .pred-card-header.delayed { background: #FFF3E0; color: #E65100; }
+        .pred-card-header.denied { background: #FFEBEE; color: var(--red); }
+        .pred-card-header.mixed { background: #F3E5F5; color: var(--purple); }
+        .pred-card-body { padding: 14px 18px; font-size: 0.82rem; line-height: 1.6; }
+        .pred-card-body .factor { padding: 4px 0; }
+        .pred-card-body .factor.positive { color: var(--green); }
+        .pred-card-body .factor.negative { color: var(--red); }
+        .pred-card-body .factor.neutral { color: var(--text-light); }
+        .pred-card-body .factor.info { color: var(--deep-blue); font-weight: 600; }
+        .pred-card-footer {
+            padding: 10px 18px; background: #FAFAFA; border-top: 1px solid var(--border);
+            font-size: 0.78rem; color: var(--text-light);
+        }
+        .confidence-badge {
+            display: inline-block; padding: 3px 10px; border-radius: 12px;
+            font-size: 0.7rem; font-weight: 700;
+        }
+        .confidence-badge.high { background: #E8F5E9; color: var(--green); }
+        .confidence-badge.medium { background: #FFF3E0; color: #E65100; }
+        .confidence-badge.low { background: #FFEBEE; color: var(--red); }
+
+        /* ── Significator Table ── */
+        .sig-level { font-size: 0.75rem; color: var(--text-light); margin-bottom: 2px; }
+        .sig-houses { font-weight: 700; color: var(--deep-blue); }
+
+        /* ── Ruling Planets ── */
+        .rp-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+        .rp-card {
+            background: linear-gradient(135deg, #FFF8F0, #FFF3E0);
+            border: 1px solid #f0e0c8; border-radius: 10px; padding: 14px;
+            text-align: center;
+        }
+        .rp-card .rp-label { font-size: 0.7rem; color: var(--text-light); }
+        .rp-card .rp-value { font-size: 1rem; font-weight: 800; color: var(--deep-blue); margin-top: 4px; }
+
+        /* ── Dasha Timeline ── */
+        .dasha-level { margin-bottom: 16px; }
+        .dasha-level-title {
+            font-weight: 700; font-size: 0.85rem; color: var(--orange);
+            margin-bottom: 8px; padding: 6px 12px; background: #FFF3E0;
+            border-radius: 6px; display: inline-block;
+        }
+        .dasha-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-bottom: 12px; }
+        .dasha-table th { background: #f5f5f5; padding: 8px 10px; text-align: left; font-weight: 600; }
+        .dasha-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+
+        /* ── Form row grids (responsive inline forms) ── */
+        .form-row-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 12px; margin-bottom: 14px;
+        }
+        .form-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+        /* ── Mobile Menu Toggle ── */
+        .menu-toggle {
+            display: none; background: white; border: 2px solid var(--orange);
+            color: var(--orange); border-radius: 8px; padding: 6px 10px;
+            font-size: 1.1rem; cursor: pointer; line-height: 1;
+        }
+        .menu-toggle:hover { background: var(--orange); color: white; }
+
+        /* ── Scrollable Table Wrapper ── */
+        .table-scroll {
+            overflow-x: auto; -webkit-overflow-scrolling: touch;
+            border-radius: 10px; position: relative;
+        }
+        .table-scroll::after {
+            content: '→'; position: absolute; right: 8px; top: 50%;
+            transform: translateY(-50%); color: var(--orange); font-weight: 800;
+            font-size: 1.2rem; pointer-events: none;
+            text-shadow: 0 0 8px white;
+        }
+
+        /* ── Sticky table headers ── */
+        .kp-table thead th {
+            position: sticky; top: 0; z-index: 5;
+        }
+
+        /* ── PDF Menu (dropdown) ── */
+        .pdf-menu { position: relative; display: inline-block; }
+        .pdf-dropdown {
+            display: none; position: absolute; right: 0; top: calc(100% + 6px);
+            background: white; border: 1px solid var(--border);
+            border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+            min-width: 280px; z-index: 200; padding: 6px;
+        }
+        .pdf-dropdown.open { display: block; }
+        .pdf-opt {
+            display: flex; align-items: center; gap: 10px; width: 100%;
+            padding: 10px 12px; background: transparent; border: none;
+            border-radius: 8px; cursor: pointer; text-align: left;
+            font-family: inherit; transition: 0.15s;
+        }
+        .pdf-opt:hover { background: #FFF3E0; }
+        .pdf-opt-icon { font-size: 1.3rem; flex-shrink: 0; }
+        .pdf-opt-text { display: flex; flex-direction: column; gap: 2px; }
+        .pdf-opt-text strong { color: var(--deep-blue); font-size: 0.85rem; }
+        .pdf-opt-text small { color: var(--text-light); font-size: 0.7rem; }
+
+        /* ── Custom PDF Modal ── */
+        .pdf-modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.5); z-index: 500;
+            align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        .pdf-modal-overlay.open { display: flex; }
+        .pdf-modal {
+            background: white; border-radius: 14px; max-width: 480px;
+            width: 100%; max-height: 90vh; overflow-y: auto;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+        }
+        .pdf-modal-head {
+            padding: 16px 20px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .pdf-modal-head h3 { font-size: 1.05rem; color: var(--deep-blue); }
+        .pdf-modal-close {
+            background: none; border: none; font-size: 1.5rem;
+            cursor: pointer; color: var(--text-light); padding: 0 8px;
+            line-height: 1;
+        }
+        .pdf-modal-close:hover { color: var(--red); }
+        .pdf-modal-body { padding: 16px 20px; }
+        .pdf-modal-foot {
+            padding: 12px 20px; border-top: 1px solid var(--border);
+            display: flex; gap: 10px; justify-content: flex-end;
+        }
+        .pdf-section-chk {
+            display: flex; align-items: center; gap: 10px; padding: 10px;
+            border: 1px solid var(--border); border-radius: 8px;
+            margin-bottom: 8px; cursor: pointer; transition: 0.15s;
+        }
+        .pdf-section-chk:hover { background: #FFF8F0; }
+        .pdf-section-chk input[type=checkbox] {
+            width: 18px; height: 18px; accent-color: var(--orange);
+            cursor: pointer; flex-shrink: 0;
+        }
+        .pdf-section-chk .chk-icon { font-size: 1.2rem; flex-shrink: 0; }
+        .pdf-section-chk .chk-info { flex: 1; }
+        .pdf-section-chk .chk-info strong { color: var(--deep-blue); display: block; font-size: 0.88rem; }
+        .pdf-section-chk .chk-info small { color: var(--text-light); font-size: 0.72rem; }
+        .pdf-preset-row { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+        .pdf-preset-btn {
+            padding: 6px 12px; border: 1px solid var(--orange);
+            background: white; color: var(--orange);
+            border-radius: 16px; font-size: 0.75rem; font-weight: 600;
+            cursor: pointer; font-family: inherit;
+        }
+        .pdf-preset-btn:hover { background: var(--orange); color: white; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1024px) {
+            .info-card { grid-template-columns: repeat(3, 1fr); }
+            .rp-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 900px) {
+            .nav-actions { gap: 6px; }
+            .nav-actions .btn-sm { padding: 6px 10px; font-size: 0.75rem; }
+            .nav-actions .btn-sm span.hide-sm { display: none; }
+        }
+        @media (max-width: 768px) {
+            /* ── Top Nav: collapse to hamburger ── */
+            .top-nav { flex-wrap: wrap; padding: 10px 12px; }
+            .menu-toggle { display: inline-flex; align-items: center; }
+            .nav-actions {
+                display: none; flex-direction: column; align-items: stretch;
+                width: 100%; gap: 6px; margin-top: 10px;
+                padding-top: 10px; border-top: 1px solid var(--border);
+            }
+            .nav-actions.open { display: flex; }
+            .nav-actions .btn-sm { width: 100%; justify-content: center; padding: 10px; font-size: 0.85rem; }
+            .nav-actions .lang-select { width: 100%; padding: 8px; }
+
+            /* ── Layout ── */
+            .info-card { grid-template-columns: repeat(2, 1fr); padding: 14px; gap: 8px; }
+            .info-item { padding: 10px 12px; }
+            .info-item .i-value { font-size: 0.8rem; }
+            .prediction-grid { grid-template-columns: 1fr; gap: 12px; }
+            .rp-grid { grid-template-columns: repeat(2, 1fr); }
+            .container { padding: 12px; }
+            .section-card { padding: 16px; }
+            .section-title { font-size: 1rem; }
+
+            /* ── Tables ── */
+            .tabs { overflow-x: auto; flex-wrap: nowrap; padding: 4px; -webkit-overflow-scrolling: touch; }
+            .tab-btn { flex-shrink: 0; padding: 8px 14px; font-size: 0.78rem; }
+            .kp-table { font-size: 0.75rem; min-width: 480px; }
+            .kp-table th, .kp-table td { padding: 6px 8px; white-space: nowrap; }
+            .kp-table .retro-badge { font-size: 0.65rem; padding: 1px 6px; }
+
+            /* ── Form inputs ── */
+            .form-row-grid { grid-template-columns: 1fr; }
+            .form-row-3 { grid-template-columns: 1fr; }
+            .form-row-grid label { font-size: 0.78rem; }
+            input[type="text"], input[type="number"], input[type="date"],
+            input[type="time"], select { font-size: 0.85rem !important; padding: 8px 12px !important; }
+
+            /* ── Dasha timeline ── */
+            .dasha-md-header { padding: 10px 12px; font-size: 0.82rem; flex-wrap: wrap; gap: 4px; }
+            .dasha-md-header .md-range { width: 100%; font-size: 0.7rem; opacity: 0.85; }
+            .dasha-ad-header { padding: 8px 14px 8px 18px; font-size: 0.76rem; }
+            .dasha-pd-header { padding: 6px 14px 6px 28px; font-size: 0.72rem; }
+            .dasha-sd-item { padding: 5px 14px 5px 38px; font-size: 0.7rem; }
+
+            /* ── Pred cards ── */
+            .pred-card-header { padding: 12px 14px; font-size: 0.82rem; }
+            .pred-card-body { padding: 12px 14px; font-size: 0.78rem; }
+            .pred-card-footer { padding: 8px 14px; font-size: 0.72rem; }
+        }
+        @media (max-width: 480px) {
+            .info-card { grid-template-columns: 1fr; }
+            .rp-grid { grid-template-columns: 1fr; }
+            .top-nav { padding: 8px 10px; }
+            .container { padding: 10px; }
+            .section-card { padding: 12px; }
+            .section-title { font-size: 0.95rem; }
+            .top-nav .brand { font-size: 1rem; }
+        }
+
+        /* ── Print Styles ── */
+        @media print {
+            body { background: white; }
+            .top-nav, .tabs, .btn-sm, .lang-select, .menu-toggle { display: none !important; }
+            .nav-actions { display: none !important; }
+            .section-card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+            .pred-card { break-inside: avoid; }
+            .tab-content { display: block !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TOP NAVIGATION -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<nav class="top-nav">
+    <div class="brand" data-i18n="ui.page_title">KP Astrology</div>
+    <button class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Menu">☰</button>
+    <div class="nav-actions" id="navActions">
+        <select class="lang-select" id="langSelect" onchange="KPI18n.switchLanguage(this.value)">
+            <option value="en">🇬🇧 English</option>
+            <option value="as">🇮🇳 অসমীয়া</option>
+            <option value="bn">🇧🇩 বাংলা</option>
+            <option value="hi">🇮🇳 हिन्दी</option>
+        </select>
+        <a href="/kp-horary" class="btn-sm btn-outline">🎲 <span class="hide-sm">Horary</span></a>
+        <a href="/kp-btr" class="btn-sm btn-outline">⏱ <span class="hide-sm">BTR</span></a>
+        <a href="/kp-event-timing" class="btn-sm btn-outline">⏰ <span class="hide-sm">Event Timing</span></a>
+        <a href="/" class="btn-sm btn-outline">🏠 <span class="hide-sm">Home</span></a>
+        <button class="btn-sm btn-fill" id="btnShowCharts" onclick="openKundliViewer()" style="background:#6A1B9A;">🪐 কুণ্ডলী চাৰ্ট</button>
+        <button class="btn-sm btn-outline" onclick="window.print()" data-i18n="ui.btn_print">🖨 Print Chart</button>
+        <div class="pdf-menu" id="pdfMenu">
+            <button class="btn-sm btn-fill" id="btnPdfMenu" onclick="togglePdfMenu()" aria-haspopup="true">📥 PDF ▾</button>
+            <div class="pdf-dropdown" id="pdfDropdown" role="menu">
+                <button class="pdf-opt" onclick="downloadPdfMode('none')" role="menuitem">
+                    <span class="pdf-opt-icon">📄</span>
+                    <span class="pdf-opt-text">
+                        <strong>Natal Only</strong>
+                        <small>No dasha section (~7 pages)</small>
+                    </span>
+                </button>
+                <button class="pdf-opt" onclick="downloadPdfMode('3level')" role="menuitem">
+                    <span class="pdf-opt-icon">📑</span>
+                    <span class="pdf-opt-text">
+                        <strong>3 Levels (MD+AD+PD)</strong>
+                        <small>Mahadasha, Antardasha, Pratyantardasha (~25 pages)</small>
+                    </span>
+                </button>
+                <button class="pdf-opt" onclick="downloadPdfMode('4level')" role="menuitem">
+                    <span class="pdf-opt-icon">📚</span>
+                    <span class="pdf-opt-text">
+                        <strong>4 Levels (Full)</strong>
+                        <small>All MD + AD + PD + Sookshma (~34 pages)</small>
+                    </span>
+                </button>
+                <button class="pdf-opt" onclick="openCustomPdfModal()" role="menuitem">
+                    <span class="pdf-opt-icon">⚙️</span>
+                    <span class="pdf-opt-text">
+                        <strong>Custom</strong>
+                        <small>Choose sections to include</small>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+
+{% if not show_results %}
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- INPUT FORM (shown on GET, hidden after calculation) -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section-card" style="max-width:560px;margin:0 auto 20px;">
+    <div class="section-title"><span class="st-icon">🔮</span> KP Astrology — Birth Details</div>
+    <form action="/kp-astrology" method="POST" id="kpForm">
+        <div style="margin-bottom:14px;">
+            <label style="font-weight:600;font-size:0.85rem;display:block;margin-bottom:4px;">👤 Name</label>
+            <input type="text" name="name" required placeholder="Enter your name"
+                style="width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:0.9rem;font-family:inherit;">
+        </div>
+        <div class="form-row-grid">
+            <div>
+                <label style="font-weight:600;font-size:0.85rem;display:block;margin-bottom:4px;">📅 Date of Birth</label>
+                <input type="date" name="dob" required
+                    style="width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:0.9rem;font-family:inherit;">
+            </div>
+            <div>
+                <label style="font-weight:600;font-size:0.85rem;display:block;margin-bottom:4px;">⏰ Time of Birth</label>
+                <input type="time" name="tob" required
+                    style="width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:0.9rem;font-family:inherit;">
+            </div>
+        </div>
+        <div style="margin-bottom:14px;">
+            <label style="font-weight:600;font-size:0.85rem;display:block;margin-bottom:4px;">📍 Place of Birth</label>
+            <input type="text" name="place" id="kpPlaceSearch" autocomplete="off" required placeholder="Enter birth place"
+                style="width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:0.9rem;font-family:inherit;">
+            <div id="kpPlaceDropdown" class="place-dropdown" style="display:none;position:absolute;background:white;border:1px solid var(--border);border-radius:8px;max-height:200px;overflow-y:auto;z-index:50;width:100%;box-shadow:0 4px 12px rgba(0,0,0,0.1);"></div>
+        </div>
+        <div class="form-row-grid form-row-3">
+            <div>
+                <label style="font-weight:600;font-size:0.85rem;display:block;margin-bottom:4px;">🌐 Latitude</label>
+                <input type="number" step="any" name="lat" id="kpLatInput" value="26.1445" required
+                    style="width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:0.9rem;font-family:inherit;">
+            </div>
+            <div>
+                <label style="font-weight:600;font-size:0.85rem;display:block;margin-bottom:4px;">🌐 Longitude</label>
+                <input type="number" step="any" name="lon" id="kpLonInput" value="91.7362" required
+                    style="width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:0.9rem;font-family:inherit;">
+            </div>
+            <div>
+                <label style="font-weight:600;font-size:0.85rem;display:block;margin-bottom:4px;">🕐 Timezone</label>
+                <select name="timezone" required
+                    style="width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:0.9rem;font-family:inherit;background:white;">
+                    {% for tz in timezones %}
+                    <option value="{{ tz.offset }}" {% if tz.offset == 5.5 %}selected{% endif %}>{{ tz.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div style="margin-bottom:14px;padding:12px 14px;background:linear-gradient(135deg,#FFF8F0,#FFF3E0);border:1px solid #f0e0c8;border-radius:10px;">
+            <label style="font-weight:600;font-size:0.85rem;display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" name="use_true_node" value="1" id="useTrueNode"
+                    style="width:18px;height:18px;cursor:pointer;accent-color:var(--orange);">
+                <span>☊ Use <b>True Node</b> for Rahu (uncheck for standard KP <b>Mean Node</b>)</span>
+            </label>
+            <div style="font-size:0.72rem;color:var(--text-light);margin-top:4px;margin-left:26px;">
+                Standard KP uses <b>Mean Node</b> (default). Check this only if your reference software uses True Node.
+            </div>
+        </div>
+        <button type="submit" class="btn-sm btn-fill" style="width:100%;padding:14px;font-size:1rem;border-radius:10px;" data-i18n="ui.calculate">
+            🔮 Calculate KP Chart
+        </button>
+    </form>
+</div>
+
+<style>
+    .place-dropdown .place-item {
+        padding: 10px 14px; cursor: pointer; border-bottom: 1px solid #f0f0f0;
+        font-size: 0.85rem; transition: 0.15s;
+    }
+    .place-dropdown .place-item:hover { background: #FFF3E0; }
+    .place-dropdown .place-coords { font-size: 0.7rem; color: #999; margin-left: 8px; }
+    .place-dropdown .no-result { padding: 10px 14px; color: #999; font-size: 0.85rem; }
+</style>
+
+<script>
+// Place search for KP form
+(function() {
+    var placeSearch = document.getElementById('kpPlaceSearch');
+    var placeDropdown = document.getElementById('kpPlaceDropdown');
+    var latInput = document.getElementById('kpLatInput');
+    var lonInput = document.getElementById('kpLonInput');
+    var searchTimeout;
+
+    if (placeSearch) {
+        placeSearch.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            var q = this.value.trim();
+            if (q.length < 2) { placeDropdown.style.display = 'none'; return; }
+            searchTimeout = setTimeout(function() {
+                fetch('/api/search-places?q=' + encodeURIComponent(q))
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        if (data.length === 0) {
+                            placeDropdown.innerHTML = '<div class="no-result">No place found</div>';
+                        } else {
+                            placeDropdown.innerHTML = data.map(function(p) {
+                                return '<div class="place-item" onclick="kpSelectPlace(\'' +
+                                    p.name.replace(/'/g, "\\'") + '\', ' + p.lat + ', ' + p.lon + ')">' +
+                                    '<span>📍 ' + p.name + '</span>' +
+                                    '<span class="place-coords">' + p.lat.toFixed(4) + ', ' + p.lon.toFixed(4) + '</span></div>';
+                            }).join('');
+                        }
+                        placeDropdown.style.display = 'block';
+                    });
+            }, 200);
+        });
+
+        document.addEventListener('click', function(e) {
+            if (placeDropdown && !placeDropdown.contains(e.target) && e.target !== placeSearch) {
+                placeDropdown.style.display = 'none';
+            }
+        });
+    }
+
+    window.kpSelectPlace = function(name, lat, lon) {
+        if (placeSearch) placeSearch.value = name;
+        if (latInput) latInput.value = lat;
+        if (lonInput) lonInput.value = lon;
+        if (placeDropdown) placeDropdown.style.display = 'none';
+        saveToSession();  // save after place selection
+    };
+})();
+
+// ── Auto-save form data to sessionStorage for KP Chat ──
+function saveToSession() {
+    var form = document.getElementById('kpForm');
+    if (!form) return;
+    var fd = new FormData(form);
+    var data = {
+        name: fd.get('name') || '',
+        dob: fd.get('dob') || '',
+        tob: fd.get('tob') || '',
+        place: fd.get('place') || '',
+        gender: 'male',
+        lat: parseFloat(fd.get('lat')) || 26.1445,
+        lon: parseFloat(fd.get('lon')) || 91.7362,
+        timezone: parseFloat(fd.get('timezone')) || 5.5
+    };
+    if (data.name || data.dob || data.tob) {
+        // Use user-specific key
+        var key = 'chatKundliData_user{{ session.get('user_id', 0) }}';
+        sessionStorage.setItem(key, JSON.stringify(data));
+    }
+}
+// Save on any input change
+var kpForm = document.getElementById('kpForm');
+if (kpForm) {
+    kpForm.addEventListener('input', saveToSession);
+    kpForm.addEventListener('change', saveToSession);
+    kpForm.addEventListener('submit', saveToSession);
+}
+</script>
+{% endif %}
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- BIRTH DETAILS CARD (shown only when results exist) -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+{% if show_results %}
+<!-- Auto-save birth data to sessionStorage for KP Chat -->
+<script>
+// Use user-specific sessionStorage key to prevent cross-user data leakage
+const kundliKey = 'chatKundliData_user{{ session.get('user_id', 0) }}';
+sessionStorage.setItem(kundliKey, JSON.stringify({
+    name: "{{ user_name }}",
+    dob: "{{ user_dob }}",
+    tob: "{{ user_tob }}",
+    place: "{{ user_place }}",
+    gender: "{{ user_gender or 'male' }}",
+    lat: {{ lat }},
+    lon: {{ lon }},
+    timezone: {{ tz_offset }},
+    asc_rasi: "{% if asc_info %}{{ asc_info.rasi_name }}{% endif %}",
+    moon_rasi: "{% if dasha_data.birth_data.moon_nakshatra %}{% endif %}",
+    moon_nak: "{% if dasha_data.birth_data.moon_nakshatra %}{{ dasha_data.birth_data.moon_nakshatra }}{% endif %}"
+}));
+</script>
+<div class="info-card">
+    <div class="info-item">
+        <div class="i-icon">👤</div>
+        <div><div class="i-label" data-i18n="ui.name">Name</div><div class="i-value">{{ user_name }}</div></div>
+    </div>
+    <div class="info-item">
+        <div class="i-icon">📅</div>
+        <div><div class="i-label" data-i18n="ui.date_of_birth">Date of Birth</div><div class="i-value">{{ user_dob }}</div></div>
+    </div>
+    <div class="info-item">
+        <div class="i-icon">⏰</div>
+        <div><div class="i-label" data-i18n="ui.time_of_birth">Time of Birth</div><div class="i-value">{{ user_tob }}</div></div>
+    </div>
+    <div class="info-item">
+        <div class="i-icon">📍</div>
+        <div><div class="i-label" data-i18n="ui.place_of_birth">Place of Birth</div><div class="i-value">{{ user_place }}</div></div>
+    </div>
+    <div class="info-item">
+        <div class="i-icon">🌅</div>
+        <div><div class="i-label" data-i18n="ui.ascendant_label">Ascendant (Lagna)</div><div class="i-value">{% if asc_info %}{{ asc_info.rasi_name }} {{ asc_info.degree_dms }}{% else %}—{% endif %}</div></div>
+    </div>
+    <div class="info-item">
+        <div class="i-icon">🌙</div>
+        <div><div class="i-label" data-i18n="ui.moon_nakshatra_label">Moon Nakshatra</div><div class="i-value">{% if dasha_data.birth_data.moon_nakshatra %}{{ dasha_data.birth_data.moon_nakshatra }}{% else %}—{% endif %}</div></div>
+    </div>
+    <div class="info-item">
+        <div class="i-icon">📐</div>
+        <div><div class="i-label" data-i18n="ui.ayanamsa_label">KP Ayanamsa</div><div class="i-value">{% if ayanamsa %}{{ ayanamsa }}°{% else %}—{% endif %}</div></div>
+    </div>
+    <div class="info-item">
+        <div class="i-icon">☊</div>
+        <div><div class="i-label">Rahu Node</div><div class="i-value" style="font-size:0.78rem;">{% if use_true_node %}True Node{% else %}Mean Node{% endif %}</div></div>
+    </div>
+    <div class="info-item">
+        <div class="i-icon">🕉</div>
+        <div><div class="i-label" data-i18n="ui.birth_dasha_label">Birth Dasha</div><div class="i-value">{% if dasha_data.birth_data.mahadasha %}{{ dasha_data.birth_data.mahadasha }} ({{ dasha_data.birth_data.mahadasha_balance_years }}y){% else %}—{% endif %}</div></div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TABS -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="tabs" id="tabNav">
+    <button class="tab-btn active" data-tab="planets" data-i18n="ui.tab_planets">Planets & Cusps</button>
+    <button class="tab-btn" data-tab="cusps" data-i18n="ui.tab_cusps">Cuspal Lords</button>
+    <button class="tab-btn" data-tab="significators" data-i18n="ui.tab_significators">Significators</button>
+    <button class="tab-btn" data-tab="predictions" data-i18n="ui.tab_predictions">Predictions</button>
+    <button class="tab-btn" data-tab="dasha" data-i18n="ui.tab_dasha">Dasha Timeline</button>
+    <button class="tab-btn" data-tab="ruling" data-i18n="ui.tab_ruling_planets">Ruling Planets</button>
+    <button class="tab-btn" data-tab="query" style="background:#FFF3E0;color:var(--orange);font-weight:800;">🔍 Query Prediction</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TAB 1: PLANETS & CUSPS -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="tab-content active" id="tab-planets">
+    <div class="section-card">
+        <div class="section-title"><span class="st-icon">🪐</span> <span data-i18n="ui.section_planet_positions">Planet Positions (KP Sidereal)</span></div>
+        <div class="table-scroll">
+        <table class="kp-table">
+            <thead>
+                <tr>
+                    <th data-i18n="ui.col_planet">Planet</th>
+                    <th data-i18n="ui.col_rasi">Sign</th>
+                    <th>Sign Lord</th>
+                    <th data-i18n="ui.col_degree">Degree</th>
+                    <th data-i18n="ui.col_house">House</th>
+                    <th data-i18n="ui.col_star_lord">Star Lord</th>
+                    <th data-i18n="ui.col_sub_lord">Sub Lord</th>
+                    <th data-i18n="ui.col_sub_sub_lord">Sub-Sub Lord</th>
+                    <th data-i18n="ui.col_retrograde">Retro</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p_name in planet_order %}
+                {% set p = planets[p_name] %}
+                <tr>
+                    <td><b>{{ p.name_local }}</b></td>
+                    <td>{{ p.rasi_name }}</td>
+                    <td>{{ p.sign_lord_local }}</td>
+                    <td>{{ p.degree_dms }}</td>
+                    <td>{{ p.house_num }}</td>
+                    <td>{{ p.star_lord_local }}</td>
+                    <td class="highlight">{{ p.sub_lord_local }}</td>
+                    <td>{{ p.sub_sub_lord_local }}</td>
+                    <td>{% if p.is_retrograde %}<span class="retro-badge">R</span>{% else %}—{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TAB 2: CUSPAL LORDS -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-cusps">
+    <div class="section-card">
+        <div class="section-title"><span class="st-icon">🏠</span> <span data-i18n="ui.section_cuspal_lords">Cuspal Sub-Lords (CSL)</span></div>
+        <div class="table-scroll">
+        <table class="kp-table">
+            <thead>
+                <tr>
+                    <th data-i18n="ui.col_house_num">House</th>
+                    <th data-i18n="ui.col_cusp_degree">Cusp Deg</th>
+                    <th data-i18n="ui.col_rasi">Sign</th>
+                    <th>Sign Lord</th>
+                    <th data-i18n="ui.col_star_lord">Star Lord</th>
+                    <th data-i18n="ui.col_sub_lord">Sub Lord</th>
+                    <th data-i18n="ui.col_sub_sub_lord">Sub-Sub Lord</th>
+                    <th>Nakshatra</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in cusps %}
+                <tr>
+                    <td><b>{{ c.house_name }}</b></td>
+                    <td>{{ c.degree_dms }}</td>
+                    <td>{{ rasi_names[c.rasi_idx] }}</td>
+                    <td>{{ c.sign_lord_local }}</td>
+                    <td>{{ c.star_lord_local }}</td>
+                    <td class="highlight">{{ c.sub_lord_local }}</td>
+                    <td>{{ c.sub_sub_lord_local }}</td>
+                    <td>{{ c.nak_name }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TAB 3: SIGNIFICATORS -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-significators">
+    <div class="section-card">
+        <div class="section-title"><span class="st-icon">🔗</span> <span data-i18n="ui.section_significators">4-Level KP Significators</span></div>
+        <div class="table-scroll">
+        <table class="kp-table">
+            <thead>
+                <tr>
+                    <th data-i18n="ui.col_planet">Planet</th>
+                    <th data-i18n="ui.level1_label">Level 1: Nak of Occupant</th>
+                    <th data-i18n="ui.level2_label">Level 2: Occupant</th>
+                    <th data-i18n="ui.level3_label">Level 3: Nak of House Lord</th>
+                    <th data-i18n="ui.level4_label">Level 4: House Lord</th>
+                    <th>All Houses</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p_name in planet_order %}
+                {% set s = kp_significators.by_planet[p_name] %}
+                <tr>
+                    <td><b>{{ planets[p_name].name_local }}</b></td>
+                    <td>{{ s.level1|join(', ') or '—' }}</td>
+                    <td>{{ s.level2|join(', ') or '—' }}</td>
+                    <td>{{ s.level3|join(', ') or '—' }}</td>
+                    <td>{{ s.level4|join(', ') or '—' }}</td>
+                    <td class="highlight">{{ s.all_houses|join(', ') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TAB 4: PREDICTIONS -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-predictions">
+    <div class="section-card">
+        <div class="section-title"><span class="st-icon">🔮</span> <span data-i18n="ui.section_predictions">KP Predictions by Cuspal Sub-Lord</span></div>
+        <div class="prediction-grid">
+            {% for ek in event_keys %}
+            {% set pred = predictions[ek] %}
+            <div class="pred-card">
+                <div class="pred-card-header {{ pred.verdict_key }}">
+                    <span>{{ pred.section_title }}</span>
+                    <span class="confidence-badge {{ pred.confidence_key }}">{{ pred.confidence }}</span>
+                </div>
+                <div class="pred-card-body">
+                    <p style="font-weight:700;margin-bottom:8px;">CSL: {{ pred.csl_planet }} (Cusp {{ pred.primary_cusp }})
+                    {% if pred.csl_nakshatra or pred.csl_nakshatra_lord_local or pred.csl_sub_lord_local or pred.csl_rasi_local %}
+                    <br><span style="font-size:0.8rem;color:var(--text-light);">
+                    → {% if pred.csl_rasi_local %}Rasi: {{ pred.csl_rasi_local }}{% endif %}
+                    {% if pred.csl_nakshatra %} | Nakshatra: {{ pred.csl_nakshatra }}{% endif %}
+                    {% if pred.csl_nakshatra_lord_local %} | Nakshatra Lord: {{ pred.csl_nakshatra_lord_local }}{% endif %}
+                    {% if pred.csl_sub_lord_local %} | Sub Lord: {{ pred.csl_sub_lord_local }}{% endif %}
+                    </span>
+                    {% endif %}
+                    </p>
+                    {% for f in pred.factors %}
+                    <div class="factor {{ f.type }}">{{ f.text }}</div>
+                    {% endfor %}
+                    <p style="margin-top:10px;font-style:italic;color:var(--deep-blue);">{{ pred.summary }}</p>
+                </div>
+                {% if pred.timing_hint %}
+                <div class="pred-card-footer">⏳ {{ pred.timing_hint }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- KP AI CHAT CTA (After Predictions) -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div style="margin:24px auto;max-width:900px;padding:0 16px;">
+    <div style="background:linear-gradient(135deg,#FF6600,#D4A017);border-radius:16px;padding:24px 28px;text-align:center;color:white;box-shadow:0 8px 28px rgba(255,102,0,0.25);">
+        <div style="font-size:2.4rem;margin-bottom:6px;">🔮💬</div>
+        <h2 style="font-size:1.35rem;font-weight:800;margin-bottom:8px;color:white;">
+            {% if lang == 'as' %}KP AI চেটৰ সৈতে আপোনাৰ ভৱিষ্যত জানি লওক
+            {% elif lang == 'bn' %}KP AI চ্যাটের সাথে আপনার ভবিষ্যৎ জানুন
+            {% elif lang == 'hi' %}KP AI चैट के साथ अपना भविष्य जानें
+            {% else %}Discover Your Future with KP AI Chat
+            {% endif %}
+        </h2>
+        <p style="font-size:0.9rem;opacity:0.95;margin-bottom:18px;max-width:600px;margin-left:auto;margin-right:auto;">
+            {% if lang == 'as' %}৬-স্তৰীয় KP প্ৰট'কল (Ingestion → Promise Check → Significators → Dasha Timing → Gosar Transit → Post-Event)ৰ জৰিয়তে আৰু AI বিশ্লেষণৰ সৈতে অন্তৰ্দশা, প্ৰত্যন্তৰ দশা, আৰু বৃহস্পতিৰ গোচৰৰ ভিত্তিত সবিশেষ ভৱিষ্যবাণী পাওক।
+            {% elif lang == 'bn' %}৬-স্তরীয় KP প্রোটোকল (Ingestion → Promise Check → Significators → Dasha Timing → Gosar Transit → Post-Event) এবং AI বিশ্লেষণের মাধ্যমে অন্তর্দশা, প্রত্যন্তর দশা, এবং বৃহস্পতির গোচরের ভিত্তিত বিস্তারিত ভবিষ্যদ্বাণী পান।
+            {% elif lang == 'hi' %}৬-स्तरीय KP प्रोटोकॉल (Ingestion → Promise Check → Significators → Dasha Timing → Gosar Transit → Post-Event) और AI विश्लेषण के साथ अंतर्दशा, प्रत्यंतर दशा, और बृहस्पति के गोचर के आधार पर विस्तृत भविष्यवाणी प्राप्त करें।
+            {% else %}Get detailed predictions based on the 6-step KP protocol (Ingestion → Promise Check → Significators → Dasha Timing → Gosar Transit → Post-Event) combined with AI analysis of Antardasha, Pratyantar Dasha, and Jupiter transit.
+            {% endif %}
+        </p>
+        <a href="/kp-chat" class="kp-chat-cta-btn" style="display:inline-block;background:white;color:#FF6600;padding:14px 36px;border-radius:30px;font-weight:800;font-size:1.05rem;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.15);transition:all 0.25s ease;border:3px solid white;">
+            💬 {% if lang == 'as' %}KP AI চেট খুলক
+            {% elif lang == 'bn' %}KP AI চ্যাট খুলুন
+            {% elif lang == 'hi' %}KP AI चैट खोलें
+            {% else %}Open KP AI Chat
+            {% endif %} →
+        </a>
+        <div style="margin-top:14px;font-size:0.78rem;opacity:0.85;">
+            ⚡ {% if lang == 'as' %}দ্ৰুত প্ৰশ্ন:{% else %}Quick questions:{% endif %}
+            💍 {% if lang == 'as' %}বিবাহ{% else %}Marriage{% endif %} ·
+            💼 {% if lang == 'as' %}চাকৰি{% else %}Job{% endif %} ·
+            ✈️ {% if lang == 'as' %}ভ্ৰমণ{% else %}Travel{% endif %} ·
+            🏠 {% if lang == 'as' %}সম্পত্তি{% else %}Property{% endif %} ·
+            👶 {% if lang == 'as' %}সন্তান{% else %}Childbirth{% endif %} ·
+            ⚖️ {% if lang == 'as' %}মোকৰ্দমা{% else %}Litigation{% endif %}
+        </div>
+    </div>
+</div>
+<style>
+.kp-chat-cta-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    background: #FFF8F0 !important;
+}
+</style>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TAB 5: DASHA TIMELINE (Full 4-Level Expandable) -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-dasha">
+    <div class="section-card">
+        <div class="section-title"><span class="st-icon">📅</span> <span data-i18n="ui.section_dasha">Vimshottari Dasha (4-Level)</span></div>
+        {% if dasha_data.mahadashas %}
+        <p style="margin-bottom:16px;font-size:0.85rem;">
+            <span data-i18n="ui.moon_nakshatra_label">Moon Nakshatra</span>: <b>{{ dasha_data.birth_data.moon_nakshatra }}</b> |
+            <span data-i18n="ui.birth_dasha_label">Birth Dasha</span>: <b>{{ dasha_data.birth_data.mahadasha }}</b> |
+            <span data-i18n="ui.balance_dasha_label">Balance at Birth</span>: <b>{{ dasha_data.birth_data.mahadasha_balance_years }} years</b>
+        </p>
+
+        <style>
+            .dasha-md-card {
+                background: var(--card-bg); border: 1px solid var(--border);
+                border-radius: 10px; margin-bottom: 12px; overflow: hidden;
+            }
+            .dasha-md-header {
+                padding: 12px 16px; cursor: pointer; display: flex;
+                justify-content: space-between; align-items: center;
+                background: linear-gradient(135deg, var(--deep-blue), #283593);
+                color: white; font-weight: 700; font-size: 0.9rem;
+                user-select: none;
+            }
+            .dasha-md-header:hover { opacity: 0.95; }
+            .dasha-md-header .md-range { font-size: 0.75rem; opacity: 0.85; }
+            .dasha-md-header .md-arrow { transition: 0.3s; font-size: 0.8rem; }
+            .dasha-md-header.open .md-arrow { transform: rotate(180deg); }
+            .dasha-md-body { display: none; padding: 0; }
+            .dasha-md-body.open { display: block; }
+
+            .dasha-ad-row {
+                border-bottom: 1px solid var(--border);
+            }
+            .dasha-ad-header {
+                padding: 10px 16px 10px 24px; cursor: pointer; display: flex;
+                justify-content: space-between; align-items: center;
+                background: #FFF3E0; font-weight: 600; font-size: 0.82rem;
+                color: var(--orange);
+            }
+            .dasha-ad-header:hover { background: #FFECB3; }
+            .dasha-ad-header .ad-arrow { transition: 0.3s; font-size: 0.7rem; }
+            .dasha-ad-header.open .ad-arrow { transform: rotate(180deg); }
+            .dasha-ad-body { display: none; }
+            .dasha-ad-body.open { display: block; }
+
+            .dasha-pd-row {
+                border-bottom: 1px solid #f5f0e8;
+            }
+            .dasha-pd-header {
+                padding: 8px 16px 8px 36px; cursor: pointer; display: flex;
+                justify-content: space-between; align-items: center;
+                background: #FFF8F0; font-weight: 500; font-size: 0.78rem;
+                color: var(--deep-blue);
+            }
+            .dasha-pd-header:hover { background: #FFF3E0; }
+            .dasha-pd-header .pd-arrow { transition: 0.3s; font-size: 0.65rem; }
+            .dasha-pd-header.open .pd-arrow { transform: rotate(180deg); }
+            .dasha-pd-body { display: none; }
+            .dasha-pd-body.open { display: block; }
+
+            .dasha-sd-item {
+                padding: 6px 16px 6px 48px; font-size: 0.73rem;
+                color: var(--text-light); border-bottom: 1px solid #faf7f2;
+                display: flex; justify-content: space-between;
+            }
+            .dasha-sd-item:last-child { border-bottom: none; }
+            .dasha-sd-item .sd-lord { font-weight: 600; color: var(--text); }
+            .dasha-sd-item .sd-dates { font-size: 0.7rem; }
+
+            .dasha-summary-row {
+                display: flex; justify-content: space-between; align-items: center;
+                padding: 8px 16px 8px 24px; font-size: 0.78rem;
+                color: var(--text-light);
+            }
+            .dasha-summary-row .ds-dates { font-size: 0.73rem; }
+        </style>
+
+        {% for md in dasha_data.mahadashas %}
+        <div class="dasha-md-card">
+            <div class="dasha-md-header" onclick="toggleDashaMD(this)">
+                <span>{{ md.lord }} <span data-i18n="ui.dasha_mahadasha">Mahadasha</span></span>
+                <span class="md-range">{{ md.start }} → {{ md.end }} ({{ md.duration_years }}y)</span>
+                <span class="md-arrow">▼</span>
+            </div>
+            <div class="dasha-md-body">
+                {% for ad in md.bhuktis %}
+                <div class="dasha-ad-row">
+                    <div class="dasha-ad-header" onclick="toggleDashaAD(this)">
+                        <span>{{ ad.lord }} <span data-i18n="ui.dasha_bhukti">Bhukti</span></span>
+                        <span style="font-size:0.73rem;">{{ ad.start }} → {{ ad.end }} ({{ ad.duration_days|int }}d)</span>
+                        <span class="ad-arrow">▼</span>
+                    </div>
+                    <div class="dasha-ad-body">
+                        {% for pd in ad.antaras %}
+                        <div class="dasha-pd-row">
+                            <div class="dasha-pd-header" onclick="toggleDashaPD(this)">
+                                <span>{{ pd.lord }} <span data-i18n="ui.dasha_antara">Antara</span></span>
+                                <span style="font-size:0.7rem;">{{ pd.start }} → {{ pd.end }} ({{ pd.duration_days|int }}d)</span>
+                                <span class="pd-arrow">▼</span>
+                            </div>
+                            <div class="dasha-pd-body">
+                                {% for sd in pd.sookshmas %}
+                                <div class="dasha-sd-item">
+                                    <span class="sd-lord">{{ sd.lord }} <span data-i18n="ui.dasha_sookshma">Sookshma</span></span>
+                                    <span class="sd-dates">{{ sd.start }} → {{ sd.end }} ({{ sd.duration_days|int }}d)</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <p style="font-size:0.78rem;color:var(--text-light);text-align:center;margin-top:12px;">
+            Full timeline: 9 Mahadashas × 9 Bhuktis × 9 Antaras × 9 Sookshmas = 6561 periods over 120 years
+        </p>
+        {% else %}
+        <p style="text-align:center;color:var(--text-light);padding:20px;" data-i18n="ui.no_data">No data available</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TAB 6: RULING PLANETS -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-ruling">
+    <div class="section-card">
+        <div class="section-title"><span class="st-icon">👑</span> <span data-i18n="ui.section_ruling_planets">Ruling Planets (RP)</span></div>
+        <div class="rp-grid">
+            <div class="rp-card">
+                <div class="rp-label" data-i18n="ui.rp_day_lord">Day Lord</div>
+                <div class="rp-value">{{ ruling_planets.day_lord_local if ruling_planets.day_lord_local else '—' }}</div>
+            </div>
+            <div class="rp-card">
+                <div class="rp-label" data-i18n="ui.rp_lagna_star_lord">Lagna Star Lord</div>
+                <div class="rp-value">{{ ruling_planets.lagna_star_lord_local if ruling_planets.lagna_star_lord_local else '—' }}</div>
+            </div>
+            <div class="rp-card">
+                <div class="rp-label" data-i18n="ui.rp_lagna_rasi_lord">Lagna Sign Lord</div>
+                <div class="rp-value">{{ ruling_planets.lagna_rasi_lord_local if ruling_planets.lagna_rasi_lord_local else '—' }}</div>
+            </div>
+            <div class="rp-card">
+                <div class="rp-label" data-i18n="ui.rp_moon_star_lord">Moon Star Lord</div>
+                <div class="rp-value">{{ ruling_planets.moon_star_lord_local if ruling_planets.moon_star_lord_local else '—' }}</div>
+            </div>
+            <div class="rp-card">
+                <div class="rp-label" data-i18n="ui.rp_moon_rasi_lord">Moon Sign Lord</div>
+                <div class="rp-value">{{ ruling_planets.moon_rasi_lord_local if ruling_planets.moon_rasi_lord_local else '—' }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TAB 7: QUERY PREDICTION (6-Step KP Protocol) -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-query">
+    <div class="section-card">
+        <div class="section-title"><span class="st-icon">🔍</span> KP Query Prediction — 6-Step Protocol</div>
+        <p style="font-size:0.85rem;color:var(--text-light);margin-bottom:16px;">
+            Ask any life question. The engine follows the strict KP 6-step protocol:
+            <b>Ingestion → Promise Check → Significators → Dasha Timing → Transit → Post-Event Trajectory</b>.
+        </p>
+        <div style="display:flex;gap:10px;margin-bottom:16px;">
+            <input type="text" id="queryInput" placeholder="e.g., When will I get married? Will I get a job this year? Should I start a business?"
+                style="flex:1;padding:12px 16px;border:2px solid var(--orange);border-radius:10px;font-size:0.9rem;font-family:inherit;">
+            <button class="btn-sm btn-fill" id="btnQuerySubmit" onclick="submitQuery()" style="padding:12px 24px;font-size:0.95rem;white-space:nowrap;">
+                🔍 Predict
+            </button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            <span style="font-size:0.75rem;color:var(--text-light);">Quick:</span>
+            <button class="quick-btn" onclick="quickQuery('When will I get married?')">💍 Marriage</button>
+            <button class="quick-btn" onclick="quickQuery('Will I get a job or promotion?')">💼 Job</button>
+            <button class="quick-btn" onclick="quickQuery('Will I travel abroad?')">✈️ Travel</button>
+            <button class="quick-btn" onclick="quickQuery('Will I buy property?')">🏠 Property</button>
+            <button class="quick-btn" onclick="quickQuery('Will I have children?')">👶 Childbirth</button>
+            <button class="quick-btn" onclick="quickQuery('Will I win the court case?')">⚖️ Litigation</button>
+        </div>
+        <div id="queryResult" style="display:none;">
+            <div id="queryLoading" style="text-align:center;padding:20px;display:none;">
+                <div style="font-size:2rem;animation:spin 1s linear infinite;">⏳</div>
+                <p style="color:var(--text-light);margin-top:8px;">Analyzing with 6-step KP protocol...</p>
+            </div>
+            <div id="queryOutput"></div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .quick-btn {
+        padding: 5px 12px; border: 1px solid var(--border); background: white;
+        border-radius: 16px; font-size: 0.75rem; cursor: pointer; font-family: inherit;
+        transition: 0.15s; white-space: nowrap;
+    }
+    .quick-btn:hover { background: #FFF3E0; border-color: var(--orange); color: var(--orange); }
+    .query-result-card {
+        background: var(--card-bg); border: 1px solid var(--border);
+        border-radius: 10px; padding: 16px; margin-bottom: 12px;
+    }
+    .query-result-card h4 {
+        font-size: 0.95rem; color: var(--deep-blue); margin-bottom: 8px;
+        padding-bottom: 6px; border-bottom: 2px solid var(--orange);
+    }
+    .query-step { margin-bottom: 12px; }
+    .query-step .step-label {
+        font-weight: 700; font-size: 0.8rem; color: var(--orange);
+        margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .query-step .step-content { font-size: 0.85rem; line-height: 1.5; color: var(--text); }
+    .query-verdict {
+        display: inline-block; padding: 6px 16px; border-radius: 20px;
+        font-weight: 800; font-size: 0.9rem; margin: 8px 0;
+    }
+    .query-verdict.promised { background: #E8F5E9; color: var(--green); }
+    .query-verdict.likely { background: #E3F2FD; color: #1565C0; }
+    .query-verdict.delayed { background: #FFF3E0; color: #E65100; }
+    .query-verdict.denied { background: #FFEBEE; color: var(--red); }
+    .query-verdict.mixed { background: #F3E5F5; color: var(--purple); }
+    .query-sig-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .query-sig-tag {
+        background: linear-gradient(135deg, #FFF8F0, #FFF3E0);
+        border: 1px solid #f0e0c8; border-radius: 8px;
+        padding: 6px 10px; font-size: 0.78rem;
+    }
+    .query-sig-tag .sig-planet { font-weight: 700; color: var(--deep-blue); }
+    .query-sig-tag .sig-houses { color: var(--orange); font-weight: 600; }
+    .query-timing-window {
+        background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+        border-left: 4px solid #1565C0; border-radius: 8px;
+        padding: 10px 14px; margin: 6px 0; font-size: 0.82rem;
+    }
+    .query-timing-window .tw-dates { font-weight: 700; color: #1565C0; }
+    .query-error {
+        background: #FFEBEE; color: var(--red); padding: 12px 16px;
+        border-radius: 8px; font-size: 0.85rem;
+    }
+</style>
+{% endif %}
+
+</div><!-- /container -->
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- CUSTOM PDF MODAL -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="pdf-modal-overlay" id="pdfCustomModal" onclick="if(event.target===this)closeCustomPdfModal()">
+    <div class="pdf-modal" role="dialog" aria-labelledby="pdfModalTitle">
+        <div class="pdf-modal-head">
+            <h3 id="pdfModalTitle">⚙️ Custom PDF — Select Sections</h3>
+            <button class="pdf-modal-close" onclick="closeCustomPdfModal()" aria-label="Close">×</button>
+        </div>
+        <div class="pdf-modal-body">
+            <p style="font-size:0.82rem;color:var(--text-light);margin-bottom:12px;">
+                Choose which sections to include in the PDF report.
+            </p>
+            <div class="pdf-preset-row">
+                <button class="pdf-preset-btn" onclick="setPreset('all')">All</button>
+                <button class="pdf-preset-btn" onclick="setPreset('minimal')">Natal only</button>
+                <button class="pdf-preset-btn" onclick="setPreset('with3')">With 3-Level Dasha</button>
+                <button class="pdf-preset-btn" onclick="setPreset('with4')">With 4-Level Dasha</button>
+                <button class="pdf-preset-btn" onclick="setPreset('none')">Clear</button>
+            </div>
+            <label class="pdf-section-chk">
+                <input type="checkbox" id="chk_cover" checked>
+                <span class="chk-icon">🎨</span>
+                <span class="chk-info"><strong>Cover Page</strong><small>Branded cover with birth details</small></span>
+            </label>
+            <label class="pdf-section-chk">
+                <input type="checkbox" id="chk_info" checked>
+                <span class="chk-icon">👤</span>
+                <span class="chk-info"><strong>Birth Details</strong><small>Header + 11 birth info cards</small></span>
+            </label>
+            <label class="pdf-section-chk">
+                <input type="checkbox" id="chk_planets" checked>
+                <span class="chk-icon">🪐</span>
+                <span class="chk-info"><strong>Planet Positions</strong><small>9 planets with Star/Sub/Sub-Sub Lords</small></span>
+            </label>
+            <label class="pdf-section-chk">
+                <input type="checkbox" id="chk_cusps" checked>
+                <span class="chk-icon">🏠</span>
+                <span class="chk-info"><strong>Cuspal Sub-Lords (CSL)</strong><small>12 house cusps with sub-lords</small></span>
+            </label>
+            <label class="pdf-section-chk">
+                <input type="checkbox" id="chk_significators" checked>
+                <span class="chk-icon">🔗</span>
+                <span class="chk-info"><strong>4-Level Significators</strong><small>Planet-to-house significator table</small></span>
+            </label>
+            <label class="pdf-section-chk">
+                <input type="checkbox" id="chk_predictions" checked>
+                <span class="chk-icon">🔮</span>
+                <span class="chk-info"><strong>KP Predictions</strong><small>8 life-event predictions with verdicts</small></span>
+            </label>
+            <label class="pdf-section-chk">
+                <input type="checkbox" id="chk_ruling" checked>
+                <span class="chk-icon">👑</span>
+                <span class="chk-info"><strong>Ruling Planets</strong><small>5 ruling planet cards</small></span>
+            </label>
+            <label class="pdf-section-chk" style="border-color:#1565C0;background:#E3F2FD;">
+                <input type="checkbox" id="chk_dasha_3">
+                <span class="chk-icon">📑</span>
+                <span class="chk-info"><strong>3-Level Dasha (MD+AD+PD)</strong><small>Mahadasha + Antardasha + Pratyantardasha</small></span>
+            </label>
+            <label class="pdf-section-chk" style="border-color:#6A1B9A;background:#F3E5F5;">
+                <input type="checkbox" id="chk_dasha_4">
+                <span class="chk-icon">📚</span>
+                <span class="chk-info"><strong>4-Level Dasha (Full)</strong><small>All MD + AD + PD + Sookshma (6561 sub-periods)</small></span>
+            </label>
+        </div>
+        <div class="pdf-modal-foot">
+            <button class="btn-sm btn-outline" onclick="closeCustomPdfModal()">Cancel</button>
+            <button class="btn-sm btn-fill" id="btnGenerateCustom" onclick="generateCustomPdf()">📥 Generate Custom PDF</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SCRIPTS -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script src="/static/kp_i18n.js"></script>
+<script>
+// ── Initialize i18n ──
+KPI18n.init({ defaultLang: '{{ lang }}' }).then(function() {
+    document.getElementById('langSelect').value = KPI18n.getCurrentLanguage();
+});
+// ── Mobile menu toggle ──
+function toggleMobileMenu() {
+    var nav = document.getElementById('navActions');
+    if (nav) nav.classList.toggle('open');
+}
+// ── Tab switching ──
+var tabNav = document.getElementById('tabNav');
+if (tabNav) {
+    tabNav.addEventListener('click', function(e) {
+    if (e.target.classList.contains('tab-btn')) {
+        var tabName = e.target.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+        e.target.classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); });
+        var target = document.getElementById('tab-' + tabName);
+        if (target) target.classList.add('active');
+    }
+    });
+}
+
+// ── Dasha 4-Level Expand/Collapse ──
+function toggleDashaMD(header) {
+    var body = header.nextElementSibling;
+    var isOpen = body.classList.contains('open');
+    // Close all other MD bodies first
+    document.querySelectorAll('.dasha-md-body.open').forEach(function(b) {
+        if (b !== body) { b.classList.remove('open'); b.previousElementSibling.classList.remove('open'); }
+    });
+    if (isOpen) {
+        body.classList.remove('open');
+        header.classList.remove('open');
+    } else {
+        body.classList.add('open');
+        header.classList.add('open');
+    }
+}
+
+function toggleDashaAD(header) {
+    var body = header.nextElementSibling;
+    var isOpen = body.classList.contains('open');
+    // Close sibling AD bodies within the same MD
+    var parentBody = header.closest('.dasha-md-body');
+    if (parentBody) {
+        parentBody.querySelectorAll('.dasha-ad-body.open').forEach(function(b) {
+            if (b !== body) { b.classList.remove('open'); b.previousElementSibling.classList.remove('open'); }
+        });
+    }
+    if (isOpen) {
+        body.classList.remove('open');
+        header.classList.remove('open');
+    } else {
+        body.classList.add('open');
+        header.classList.add('open');
+    }
+}
+
+function toggleDashaPD(header) {
+    var body = header.nextElementSibling;
+    var isOpen = body.classList.contains('open');
+    // Close sibling PD bodies within the same AD
+    var parentBody = header.closest('.dasha-ad-body');
+    if (parentBody) {
+        parentBody.querySelectorAll('.dasha-pd-body.open').forEach(function(b) {
+            if (b !== body) { b.classList.remove('open'); b.previousElementSibling.classList.remove('open'); }
+        });
+    }
+    if (isOpen) {
+        body.classList.remove('open');
+        header.classList.remove('open');
+    } else {
+        body.classList.add('open');
+        header.classList.add('open');
+    }
+}
+
+// ── Open Kundli Viewer (Janma + Cuspal, all styles) ──
+function openKundliViewer() {
+    var url = new URL('/kundli-view', window.location.origin);
+    url.searchParams.set('chart_type', 'janma');
+    url.searchParams.set('style', 'all');
+    url.searchParams.set('lang', KPI18n.getCurrentLanguage ? KPI18n.getCurrentLanguage() : 'en');
+    url.searchParams.set('name', '{{ user_name }}');
+    url.searchParams.set('dob', '{{ user_dob_raw }}');
+    url.searchParams.set('tob', '{{ user_tob }}');
+    url.searchParams.set('place', '{{ user_place }}');
+    url.searchParams.set('lat', '{{ lat }}');
+    url.searchParams.set('lon', '{{ lon }}');
+    url.searchParams.set('tz', '{{ tz_offset }}');
+    window.open(url.toString(), '_blank');
+}
+
+// ── PDF Mode functions ──
+function _buildPdfFormData() {
+    var formData = new FormData();
+    formData.append('name', '{{ user_name }}');
+    formData.append('dob', '{{ user_dob_raw }}');
+    formData.append('tob', '{{ user_tob }}');
+    formData.append('place', '{{ user_place }}');
+    formData.append('lat', '{{ lat }}');
+    formData.append('lon', '{{ lon }}');
+    formData.append('timezone', '{{ tz_offset }}');
+    formData.append('lang', KPI18n.getCurrentLanguage());
+    return formData;
+}
+
+function _triggerDownload(blob, filename) {
+    var url = window.URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    a.remove();
+}
+
+function _postForPdf(endpoint, formData, btn) {
+    if (btn) {
+        btn.disabled = true;
+        var orig = btn.textContent;
+        btn.textContent = '⏳ Generating...';
+    }
+    return fetch(endpoint, { method: 'POST', body: formData })
+        .then(function(response) {
+            if (!response.ok) throw new Error('PDF generation failed (HTTP ' + response.status + ')');
+            // Extract filename from Content-Disposition header
+            var disp = response.headers.get('Content-Disposition') || '';
+            var m = disp.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+            var fname = m ? m[1].replace(/['"]/g, '') : 'KP_Report.pdf';
+            return response.blob().then(function(blob) { return {blob: blob, filename: fname}; });
+        })
+        .then(function(r) {
+            _triggerDownload(r.blob, r.filename);
+            if (btn) { btn.textContent = '✓ Downloaded'; setTimeout(function() { btn.textContent = orig; btn.disabled = false; }, 1500); }
+        })
+        .catch(function(err) {
+            alert('Error generating PDF: ' + err.message);
+            if (btn) { btn.textContent = orig; btn.disabled = false; }
+        });
+}
+
+function togglePdfMenu() {
+    var dd = document.getElementById('pdfDropdown');
+    if (dd) dd.classList.toggle('open');
+}
+
+// Close PDF menu when clicking outside
+document.addEventListener('click', function(e) {
+    var menu = document.getElementById('pdfMenu');
+    if (menu && !menu.contains(e.target)) {
+        var dd = document.getElementById('pdfDropdown');
+        if (dd) dd.classList.remove('open');
+    }
+});
+
+function downloadPdfMode(mode) {
+    var dd = document.getElementById('pdfDropdown');
+    if (dd) dd.classList.remove('open');
+    var endpoint = {
+        'none': '/kp-download-pdf-natal',
+        '3level': '/kp-download-pdf-3level',
+        '4level': '/kp-download-pdf',
+    }[mode];
+    if (!endpoint) return;
+    var btn = document.getElementById('btnPdfMenu');
+    _postForPdf(endpoint, _buildPdfFormData(), btn);
+}
+
+// ── Custom PDF Modal functions ──
+function openCustomPdfModal() {
+    var dd = document.getElementById('pdfDropdown');
+    if (dd) dd.classList.remove('open');
+    var modal = document.getElementById('pdfCustomModal');
+    if (modal) modal.classList.add('open');
+}
+
+function closeCustomPdfModal() {
+    var modal = document.getElementById('pdfCustomModal');
+    if (modal) modal.classList.remove('open');
+}
+
+function setPreset(preset) {
+    var presets = {
+        'all':     {cover:1, info:1, planets:1, cusps:1, significators:1, predictions:1, ruling:1, dasha_3:0, dasha_4:1},
+        'minimal': {cover:1, info:1, planets:1, cusps:1, significators:0, predictions:0, ruling:0, dasha_3:0, dasha_4:0},
+        'with3':   {cover:1, info:1, planets:1, cusps:1, significators:1, predictions:1, ruling:1, dasha_3:1, dasha_4:0},
+        'with4':   {cover:1, info:1, planets:1, cusps:1, significators:1, predictions:1, ruling:1, dasha_3:0, dasha_4:1},
+        'none':    {cover:0, info:0, planets:0, cusps:0, significators:0, predictions:0, ruling:0, dasha_3:0, dasha_4:0},
+    };
+    var p = presets[preset];
+    if (!p) return;
+    document.getElementById('chk_cover').checked = !!p.cover;
+    document.getElementById('chk_info').checked = !!p.info;
+    document.getElementById('chk_planets').checked = !!p.planets;
+    document.getElementById('chk_cusps').checked = !!p.cusps;
+    document.getElementById('chk_significators').checked = !!p.significators;
+    document.getElementById('chk_predictions').checked = !!p.predictions;
+    document.getElementById('chk_ruling').checked = !!p.ruling;
+    document.getElementById('chk_dasha_3').checked = !!p.dasha_3;
+    document.getElementById('chk_dasha_4').checked = !!p.dasha_4;
+}
+
+function generateCustomPdf() {
+    var sections = [];
+    if (document.getElementById('chk_cover').checked)         sections.push('cover');
+    if (document.getElementById('chk_info').checked)          sections.push('info');
+    if (document.getElementById('chk_planets').checked)       sections.push('planets');
+    if (document.getElementById('chk_cusps').checked)         sections.push('cusps');
+    if (document.getElementById('chk_significators').checked) sections.push('significators');
+    if (document.getElementById('chk_predictions').checked)   sections.push('predictions');
+    if (document.getElementById('chk_ruling').checked)        sections.push('ruling');
+    if (document.getElementById('chk_dasha_3').checked)       sections.push('dasha_3');
+    if (document.getElementById('chk_dasha_4').checked)       sections.push('dasha_4');
+    if (sections.length === 0) {
+        alert('Please select at least one section.');
+        return;
+    }
+    var fd = _buildPdfFormData();
+    fd.append('sections', sections.join(','));
+    var btn = document.getElementById('btnGenerateCustom');
+    closeCustomPdfModal();
+    _postForPdf('/kp-download-pdf-custom', fd, btn);
+}
+
+// Legacy alias for backward compat
+function downloadKPdf() { downloadPdfMode('4level'); }
+
+// ── Query Prediction (6-Step KP Protocol) ──
+function quickQuery(q) {
+    var input = document.getElementById('queryInput');
+    if (input) { input.value = q; }
+    submitQuery();
+}
+
+function submitQuery() {
+    var input = document.getElementById('queryInput');
+    var query = input ? input.value.trim() : '';
+    if (!query) { alert('Please enter a query.'); return; }
+
+    var resultDiv = document.getElementById('queryResult');
+    var loadingDiv = document.getElementById('queryLoading');
+    var outputDiv = document.getElementById('queryOutput');
+    var btn = document.getElementById('btnQuerySubmit');
+
+    if (resultDiv) resultDiv.style.display = 'block';
+    if (loadingDiv) loadingDiv.style.display = 'block';
+    if (outputDiv) outputDiv.innerHTML = '';
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Analyzing...'; }
+
+    var formData = _buildPdfFormData();
+    formData.append('query', query);
+
+    fetch('/kp-predict-query', { method: 'POST', body: formData })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (loadingDiv) loadingDiv.style.display = 'none';
+            if (outputDiv) outputDiv.innerHTML = renderQueryResult(data);
+        })
+        .catch(function(err) {
+            if (loadingDiv) loadingDiv.style.display = 'none';
+            if (outputDiv) outputDiv.innerHTML = '<div class="query-error">Error: ' + err.message + '</div>';
+        })
+        .finally(function() {
+            if (btn) { btn.disabled = false; btn.textContent = '🔍 Predict'; }
+        });
+}
+
+function renderQueryResult(data) {
+    if (data.error) {
+        return '<div class="query-error">' + (data.message || 'Unknown error') + '</div>';
+    }
+
+    var verdictClass = data.verdict_key || 'mixed';
+    var html = '';
+
+    // ── Verdict Banner ──
+    html += '<div style="text-align:center;margin-bottom:16px;">';
+    html += '<div class="query-verdict ' + verdictClass + '">' + data.verdict + ' (' + data.confidence + ' Confidence)</div>';
+    html += '<p style="font-size:0.85rem;color:var(--text-light);margin-top:4px;">';
+    html += 'Event: <b>' + (data.event_label || data.event_label_en || '') + '</b> | ';
+    html += 'Primary CSL: <b style="color:var(--orange);">' + (data.csl_planet || '?') + '</b> (Cusp ' + (data.primary_cusp || '?') + ')';
+
+    // Show CSL nakshatra & sub-lord details
+    var cslNak = data.csl_nakshatra || '';
+    var cslNakLord = data.csl_nakshatra_lord_local || data.csl_nakshatra_lord || '';
+    var cslSubLord = data.csl_sub_lord_local || data.csl_sub_lord || '';
+    var cslRasi = data.csl_rasi_local || data.csl_rasi || '';
+    if (cslNak || cslNakLord || cslSubLord || cslRasi) {
+        html += '<br><span style="font-size:0.8rem;color:var(--text-light);">';
+        var cslDetails = [];
+        if (cslRasi) cslDetails.push('Rasi: ' + cslRasi);
+        if (cslNak) cslDetails.push('Nakshatra: ' + cslNak);
+        if (cslNakLord) cslDetails.push('Nakshatra Lord: ' + cslNakLord);
+        if (cslSubLord) cslDetails.push('Sub Lord: ' + cslSubLord);
+        html += '→ ' + cslDetails.join(' | ');
+        html += '</span>';
+    }
+    html += '</p></div>';
+
+    // ── Step 1+2: Promise Check ──
+    html += '<div class="query-result-card">';
+    html += '<h4>📋 Step 1-2: Event Promise</h4>';
+    html += '<div class="query-step"><div class="step-content">' + (data.promise_text || '') + '</div></div>';
+    if (data.positive_houses && data.positive_houses.length > 0) {
+        html += '<p style="font-size:0.8rem;color:var(--green);">✓ Positive houses signified: ' + data.positive_houses.join(', ') + '</p>';
+    }
+    if (data.negative_houses && data.negative_houses.length > 0) {
+        html += '<p style="font-size:0.8rem;color:var(--red);">✗ Negative houses signified: ' + data.negative_houses.join(', ') + '</p>';
+    }
+    if (data.secondary_csl) {
+        html += '<p style="font-size:0.8rem;color:var(--text-light);">Secondary CSL (Cusp ' + data.secondary_csl.cusp + '): <b>' + data.secondary_csl.sub_lord + '</b></p>';
+    }
+    html += '</div>';
+
+    // ── Step 3: Significators ──
+    if (data.significators && data.significators.length > 0) {
+        html += '<div class="query-result-card">';
+        html += '<h4>🔗 Step 3: Key Significators</h4>';
+        html += '<div class="query-sig-list">';
+        for (var i = 0; i < data.significators.length; i++) {
+            var s = data.significators[i];
+            html += '<div class="query-sig-tag">';
+            html += '<span class="sig-planet">' + s.planet + '</span> ';
+            html += '<span class="sig-houses">Houses: ' + s.houses.join(', ') + '</span>';
+            html += '</div>';
+        }
+        html += '</div></div>';
+    }
+
+    // ── Step 4: Timing ──
+    if (data.timing && data.timing.windows && data.timing.windows.length > 0) {
+        html += '<div class="query-result-card">';
+        html += '<h4>⏰ Step 4: Dasha Timing Windows (Pratyantar Dasha)</h4>';
+
+        // Show connected planets info
+        if (data.timing.connected_planets && data.timing.connected_planets.length > 0) {
+            html += '<p style="font-size:0.8rem;color:var(--text-light);margin-bottom:8px;">';
+            html += '🔗 CSL <b>' + (data.timing.primary_csl || '—') + '</b> connects to: ';
+            html += '<b>' + data.timing.connected_planets.join(', ') + '</b>';
+            html += '</p>';
+        }
+
+        html += '<p style="font-size:0.78rem;color:var(--text-light);margin-bottom:10px;">';
+        html += data.timing.total_found + ' Pratyantar Dasha windows found (age ≥ 25).';
+        html += '</p>';
+
+        // Show ALL PD windows
+        html += '<div class="query-timing-windows-list">';
+        for (var i = 0; i < data.timing.windows.length; i++) {
+            var w = data.timing.windows[i];
+            var connInfo = '';
+            if (w.connected_planet && w.connected_as && w.connected_as.length > 0) {
+                connInfo = ' <span style="font-size:0.7rem;color:#888;">(CSL as ' + w.connected_as.join('/') + ' of ' + w.connected_planet + ')</span>';
+            }
+            var ageInfo = w.age_at_start ? (' | Age: ' + w.age_at_start) : '';
+            html += '<div class="query-timing-window" style="margin-bottom:6px;padding:6px 10px;">';
+            html += '<b>' + w.md + ' MD</b> → <b>' + w.ad + ' AD</b> → <b>' + w.pd + ' PD</b><br>';
+            html += '<span class="tw-dates">' + w.start + ' → ' + w.end + '</span>' + ageInfo;
+            html += connInfo;
+            html += '</div>';
+        }
+        html += '</div>';
+        html += '</div>';
+    }
+
+    // ── Step 5: Transit ──
+    if (data.transit_note) {
+        html += '<div class="query-result-card">';
+        html += '<h4>🌍 Step 5: Transit Verification</h4>';
+        html += '<div class="query-step"><div class="step-content">' + data.transit_note + '</div></div>';
+        html += '</div>';
+    }
+
+    // ── Step 6: Post-Event ──
+    if (data.post_event_trajectory) {
+        html += '<div class="query-result-card">';
+        html += '<h4>📈 Step 6: Post-Event Trajectory</h4>';
+        html += '<div class="query-step"><div class="step-content">' + data.post_event_trajectory + '</div></div>';
+        html += '</div>';
+    }
+
+    // ── Remedy ──
+    if (data.remedy_note) {
+        html += '<div class="query-result-card" style="background:#FFF8F0;">';
+        html += '<h4>💎 Remedial Note</h4>';
+        html += '<div class="query-step"><div class="step-content">' + data.remedy_note + '</div></div>';
+        html += '</div>';
+    }
+
+    return html;
+}
+</script>
+
+</body>
+</html>

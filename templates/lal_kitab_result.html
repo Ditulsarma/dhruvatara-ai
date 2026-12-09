@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ _('lk_title') }} - {{ native_name }} - {{ _('app_name') }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --orange: #FF6600; --orange-dark: #E55D00; --deep-blue: #1a237e;
+            --gold: #D4A017; --bg: #FFF8F0; --card-bg: #FFFFFF;
+            --text: #2c3e50; --text-light: #5a6c7d; --border: #e8e0d5;
+            --shadow: 0 4px 20px rgba(0,0,0,0.06); --radius: 14px; --radius-sm: 8px;
+            --red: #C62828; --red-light: #FFEBEE; --green: #2E7D32;
+            --green-light: #E8F5E9; --purple: #6A1B9A; --purple-light: #F3E5F5;
+            --blue-light: #E3F2FD; --orange-light: #FFF3E0;
+            --transition: 0.25s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans Bengali', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 30%, #FFECB3 60%, #FFF8F0 100%);
+            min-height: 100vh; color: var(--text);
+        }
+
+        .top-nav {
+            background: white; border-bottom: 1px solid var(--border);
+            padding: 12px 24px; display: flex; align-items: center;
+            justify-content: space-between; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .top-nav .brand { font-weight: 800; font-size: 1.2rem; color: var(--red); }
+        .top-nav .brand span { color: var(--deep-blue); }
+        .nav-actions { display: flex; gap: 10px; align-items: center; }
+        .btn {
+            padding: 8px 18px; border-radius: 20px; font-size: 0.82rem;
+            font-weight: 600; font-family: inherit; cursor: pointer;
+            border: none; transition: var(--transition); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn-outline { background: white; color: var(--red); border: 2px solid var(--red); }
+        .btn-outline:hover { background: var(--red); color: white; }
+        .btn-fill { background: var(--red); color: white; }
+        .btn-fill:hover { background: #B71C1C; transform: translateY(-1px); }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+
+        /* Native Info Header */
+        .native-header {
+            background: linear-gradient(135deg, #B71C1C, #C62828, #D32F2F);
+            color: white; border-radius: var(--radius); padding: 24px 28px;
+            margin-bottom: 20px; box-shadow: 0 8px 32px rgba(198,40,40,0.2);
+        }
+        .native-header h1 { font-size: 1.4rem; margin-bottom: 4px; }
+        .native-header .info-row { display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.85rem; opacity: 0.9; margin-top: 8px; }
+
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 16px;
+            background: var(--card-bg); border-radius: var(--radius);
+            padding: 6px; box-shadow: var(--shadow); border: 1px solid var(--border);
+        }
+        .tab-btn {
+            padding: 10px 16px; border: none; background: transparent;
+            font-family: inherit; font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; border-radius: 10px; transition: var(--transition);
+            color: var(--text-light); white-space: nowrap;
+        }
+        .tab-btn:hover { background: var(--bg); color: var(--text); }
+        .tab-btn.active { background: var(--red); color: white; }
+
+        /* Tab Content */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 20px 24px;
+            border: 1px solid var(--border); margin-bottom: 16px;
+        }
+        .card h3 {
+            font-size: 1.1rem; color: var(--deep-blue); margin-bottom: 12px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .card .card-desc {
+            font-size: 0.82rem; color: var(--text-light); margin-bottom: 14px;
+        }
+
+        /* Teewa Table */
+        .planet-table {
+            width: 100%; border-collapse: collapse; font-size: 0.9rem;
+        }
+        .planet-table th {
+            background: var(--red); color: white; padding: 10px 12px;
+            text-align: left; font-weight: 600;
+        }
+        .planet-table th:first-child { border-radius: 8px 0 0 0; }
+        .planet-table th:last-child { border-radius: 0 8px 0 0; }
+        .planet-table td {
+            padding: 10px 12px; border-bottom: 1px solid var(--border);
+        }
+        .planet-table tr:hover td { background: #FFF5F5; }
+        .planet-table .planet-icon { font-size: 1.2rem; margin-right: 6px; }
+
+        /* Avastha cards */
+        .avastha-summary {
+            display: flex; align-items: center; gap: 14px; padding: 16px 20px;
+            border-radius: var(--radius); margin-bottom: 16px; font-size: 0.95rem;
+        }
+        .avastha-summary.has-sleeping { background: #FFF3E0; border: 1px solid #FFCC80; color: #E65100; }
+        .avastha-summary.all-awake { background: #E8F5E9; border: 1px solid #A5D6A7; color: #1B5E20; }
+        .avastha-summary-icon { font-size: 2rem; }
+        .avastha-summary-text strong { font-size: 1.1rem; }
+
+        .avastha-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 14px;
+        }
+        .avastha-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); overflow: hidden;
+            border: 1px solid var(--border); transition: var(--transition);
+        }
+        .avastha-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+        .avastha-card.awake { border-top: 4px solid var(--green); }
+        .avastha-card.sleep { border-top: 4px solid #E65100; }
+        .avastha-card-header {
+            display: flex; align-items: center; gap: 12px;
+            padding: 14px 18px; border-bottom: 1px solid var(--border);
+        }
+        .avastha-planet-icon { font-size: 1.8rem; }
+        .avastha-planet-info { flex: 1; }
+        .avastha-planet-name { font-weight: 700; font-size: 0.95rem; color: var(--deep-blue); }
+        .avastha-planet-house { font-size: 0.75rem; color: var(--text-light); }
+        .avastha-badge {
+            padding: 5px 14px; border-radius: 16px; font-size: 0.75rem; font-weight: 700;
+            white-space: nowrap;
+        }
+        .badge-awake { background: var(--green-light); color: var(--green); }
+        .badge-sleep { background: var(--orange-light); color: #E65100; }
+        .avastha-card-body { padding: 14px 18px; }
+        .avastha-desc {
+            font-size: 0.84rem; color: var(--text); line-height: 1.6;
+            padding: 10px 14px; background: #FAFAFA; border-radius: var(--radius-sm);
+            margin-bottom: 10px;
+        }
+        .avastha-section-label {
+            font-size: 0.72rem; font-weight: 700; color: var(--text-light);
+            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
+        }
+        .avastha-prediction { margin-bottom: 10px; }
+        .avastha-prediction-text {
+            font-size: 0.84rem; color: var(--text); line-height: 1.7;
+            padding: 10px 14px; background: var(--bg); border-radius: var(--radius-sm);
+            border-left: 3px solid var(--deep-blue);
+        }
+        .avastha-remedy-text {
+            font-size: 0.82rem; color: #1B5E20; line-height: 1.6;
+            padding: 10px 14px; background: #E8F5E9; border-radius: var(--radius-sm);
+            border-left: 3px solid var(--green);
+        }
+
+        @media (max-width: 768px) {
+            .avastha-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Drishti grid */
+        .drishti-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+        }
+        .drishti-card {
+            background: var(--bg); border-radius: var(--radius-sm);
+            padding: 14px 16px; border: 1px solid var(--border);
+        }
+        .drishti-card .planet-name {
+            font-weight: 700; font-size: 0.95rem; margin-bottom: 8px;
+            color: var(--deep-blue);
+        }
+        .drishti-row {
+            display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+            font-size: 0.82rem;
+        }
+        .drishti-tag {
+            display: inline-block; padding: 2px 8px; border-radius: 10px;
+            font-size: 0.72rem; font-weight: 600; min-width: 60px; text-align: center;
+        }
+        .drishti-tag.full { background: #C8E6C9; color: #1B5E20; }
+        .drishti-tag.half { background: #BBDEFB; color: #0D47A1; }
+        .drishti-tag.takkar { background: #FFE0B2; color: #E65100; }
+        .drishti-tag.dhokha { background: #FFCDD2; color: #B71C1C; }
+
+        /* Rin cards */
+        .rin-summary {
+            display: flex; align-items: center; gap: 14px; padding: 16px 20px;
+            border-radius: var(--radius); margin-bottom: 16px; font-size: 0.95rem;
+        }
+        .rin-summary.has-rin { background: #FFF3E0; border: 1px solid #FFCC80; color: #E65100; }
+        .rin-summary.no-rin { background: #E8F5E9; border: 1px solid #A5D6A7; color: #1B5E20; }
+        .rin-summary-icon { font-size: 2rem; }
+        .rin-summary-text strong { font-size: 1.1rem; }
+
+        .rin-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 14px;
+        }
+        .rin-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); overflow: hidden;
+            border: 1px solid var(--border); transition: var(--transition);
+        }
+        .rin-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+        .rin-card.present { border-top: 4px solid var(--red); }
+        .rin-card.not-present { border-top: 4px solid var(--green); }
+        .rin-card-header {
+            display: flex; align-items: center; gap: 12px;
+            padding: 14px 18px; border-bottom: 1px solid var(--border);
+        }
+        .rin-card-header .rin-icon { font-size: 1.8rem; }
+        .rin-header-info { flex: 1; }
+        .rin-card .rin-name { font-weight: 700; font-size: 0.95rem; color: var(--deep-blue); }
+        .rin-planet-house { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+        .rin-status-badge {
+            padding: 5px 14px; border-radius: 16px; font-size: 0.75rem; font-weight: 700;
+            white-space: nowrap;
+        }
+        .badge-rin-present { background: var(--red-light); color: var(--red); }
+        .badge-rin-absent { background: var(--green-light); color: var(--green); }
+        .rin-card-body { padding: 14px 18px; }
+        .rin-prediction {
+            font-size: 0.84rem; line-height: 1.7; color: var(--text);
+        }
+        .rin-prediction strong { color: var(--deep-blue); }
+
+        @media (max-width: 768px) {
+            .rin-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Dasha timeline */
+        .dasha-current {
+            background: linear-gradient(135deg, var(--deep-blue), #283593);
+            color: white; border-radius: var(--radius); padding: 24px 28px;
+            margin-bottom: 16px;
+        }
+        .dasha-current h4 { font-size: 1rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .dasha-current .dasha-details { display: flex; gap: 24px; flex-wrap: wrap; font-size: 0.9rem; }
+        .dasha-current .dasha-details .dash-item { min-width: 100px; }
+        .dasha-current .dasha-details .dash-label { font-size: 0.72rem; opacity: 0.75; margin-bottom: 2px; }
+        .dasha-current .dasha-details .dash-val { font-size: 1.3rem; font-weight: 700; }
+
+        /* Progress bar */
+        .progress-wrap { margin-top: 14px; }
+        .progress-bar-bg {
+            width: 100%; height: 8px; background: rgba(255,255,255,0.2);
+            border-radius: 4px; overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%; border-radius: 4px;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            transition: width 0.5s ease;
+        }
+        .progress-labels {
+            display: flex; justify-content: space-between; font-size: 0.7rem;
+            opacity: 0.7; margin-top: 4px;
+        }
+
+        /* Antardasha card */
+        .antardasha-card {
+            background: linear-gradient(135deg, #E8EAF6, #C5CAE9);
+            border-radius: var(--radius); padding: 20px 24px;
+            margin-bottom: 16px; border: 1px solid #9FA8DA;
+        }
+        .antardasha-card h4 { font-size: 0.95rem; color: var(--deep-blue); margin-bottom: 10px; }
+        .antardasha-card .ad-details { display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.85rem; }
+        .antardasha-card .ad-item { min-width: 90px; }
+        .antardasha-card .ad-label { font-size: 0.7rem; color: var(--text-light); }
+        .antardasha-card .ad-val { font-size: 1.1rem; font-weight: 700; color: var(--deep-blue); }
+        .antardasha-card .progress-bar-bg { background: rgba(26,35,126,0.12); }
+        .antardasha-card .progress-bar-fill { background: linear-gradient(90deg, #FF9800, #FFC107); }
+
+        /* Mahadasha timeline blocks */
+        .dasha-timeline {
+            display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px;
+        }
+        .dasha-block {
+            flex: 1; min-width: 85px; text-align: center; padding: 12px 8px;
+            border-radius: var(--radius-sm); font-size: 0.78rem;
+            border: 2px solid var(--border); background: var(--bg);
+            transition: var(--transition); cursor: pointer;
+        }
+        .dasha-block:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .dasha-block.current {
+            background: var(--red); color: white; border-color: var(--red);
+            font-weight: 700; transform: scale(1.06); box-shadow: 0 4px 16px rgba(198,40,40,0.3);
+        }
+        .dasha-block.selected {
+            background: var(--deep-blue); color: white; border-color: var(--deep-blue);
+            font-weight: 700; transform: scale(1.04); box-shadow: 0 4px 16px rgba(40,53,147,0.35);
+        }
+        .dasha-block.current.selected {
+            background: var(--red); color: white; border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(198,40,40,0.4), 0 4px 16px rgba(198,40,40,0.3);
+        }
+        .dasha-block .dasha-planet { font-weight: 700; font-size: 0.85rem; }
+        .dasha-block .dasha-years { font-size: 0.72rem; opacity: 0.8; }
+        .dasha-block .dasha-range { font-size: 0.65rem; opacity: 0.65; margin-top: 2px; }
+
+        /* Antardasha table */
+        .ad-table-wrap { overflow-x: auto; margin-top: 12px; }
+        .ad-table {
+            width: 100%; border-collapse: collapse; font-size: 0.82rem;
+        }
+        .ad-table th {
+            background: #283593; color: white; padding: 8px 10px;
+            text-align: left; font-weight: 600; font-size: 0.75rem;
+        }
+        .ad-table th:first-child { border-radius: 6px 0 0 0; }
+        .ad-table th:last-child { border-radius: 0 6px 0 0; }
+        .ad-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+        .ad-table tr:hover td { background: #E8EAF6; }
+        .ad-table tr.current-ad td {
+            background: #FFF3E0; font-weight: 700;
+            border-left: 3px solid var(--orange);
+        }
+        .ad-table .ad-progress-mini {
+            width: 60px; height: 4px; background: #E0E0E0;
+            border-radius: 2px; display: inline-block; vertical-align: middle; margin-left: 4px;
+        }
+        .ad-table .ad-progress-mini-fill {
+            height: 100%; border-radius: 2px; background: var(--orange);
+        }
+
+        /* Dasha legend */
+        .dasha-legend {
+            display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.75rem;
+            margin-bottom: 12px; color: var(--text-light);
+        }
+        .dasha-legend span { display: flex; align-items: center; gap: 4px; }
+        .legend-dot {
+            width: 10px; height: 10px; border-radius: 50%; display: inline-block;
+        }
+
+        /* Dasha Phala cards */
+        .dasha-phala-section { margin-top: 16px; }
+        .dasha-phala-desc {
+            font-size: 0.85rem; color: var(--text); line-height: 1.6;
+            padding: 12px 16px; background: #FFF3E0; border-radius: var(--radius-sm);
+            margin-bottom: 14px; border-left: 3px solid var(--orange);
+        }
+        .dasha-phala-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+        }
+        .dasha-phala-card {
+            background: var(--bg); border-radius: var(--radius-sm);
+            padding: 14px 16px; border: 1px solid var(--border);
+        }
+        .dasha-phala-card.remedy-card {
+            background: #E8F5E9; border-color: #A5D6A7; grid-column: 1 / -1;
+        }
+        .dasha-phala-label {
+            font-size: 0.72rem; font-weight: 700; color: var(--deep-blue);
+            margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .dasha-phala-text {
+            font-size: 0.84rem; color: var(--text); line-height: 1.7;
+        }
+        @media (max-width: 768px) {
+            .dasha-phala-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Upay cards */
+        .upay-list { list-style: none; }
+        .upay-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); overflow: hidden; margin-bottom: 16px;
+            border: 1px solid var(--border); border-top: 4px solid var(--red);
+        }
+        .upay-card-header {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px 20px; border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, #FFF5F5, #FFEBEE);
+        }
+        .upay-planet-icon { font-size: 2rem; }
+        .upay-planet-info { flex: 1; }
+        .upay-planet-name { font-weight: 700; font-size: 1rem; color: var(--deep-blue); }
+        .upay-planet-house { font-size: 0.75rem; color: var(--text-light); }
+        .upay-reason-badge { display: flex; flex-wrap: wrap; gap: 4px; }
+        .upay-reason-tag {
+            display: inline-block; padding: 3px 10px; border-radius: 12px;
+            font-size: 0.7rem; font-weight: 600; background: var(--red-light); color: var(--red);
+        }
+        .upay-desc {
+            padding: 12px 20px; font-size: 0.85rem; color: var(--text);
+            background: #FAFAFA; border-bottom: 1px solid var(--border);
+        }
+        .upay-remedies-grid {
+            display: grid; grid-template-columns: 1fr; gap: 1px;
+            background: var(--border);
+        }
+        .upay-remedy-card {
+            display: flex; gap: 14px; padding: 16px 20px;
+            background: var(--card-bg); transition: var(--transition);
+        }
+        .upay-remedy-card:hover { background: #FFF8F0; }
+        .upay-remedy-num {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: var(--red); color: white; font-weight: 700;
+            font-size: 0.85rem; display: flex; align-items: center;
+            justify-content: center; flex-shrink: 0; margin-top: 2px;
+        }
+        .upay-remedy-content { flex: 1; }
+        .upay-remedy-title {
+            font-weight: 700; font-size: 0.9rem; color: var(--deep-blue);
+            margin-bottom: 4px;
+        }
+        .upay-remedy-detail {
+            font-size: 0.82rem; color: var(--text); line-height: 1.6;
+            margin-bottom: 8px;
+        }
+        .upay-remedy-method {
+            font-size: 0.78rem; color: var(--text-light); line-height: 1.5;
+            padding: 8px 12px; background: #F5F5F5; border-radius: 6px;
+            border-left: 3px solid var(--orange);
+        }
+
+        /* Chart type cards */
+        .ct-full-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); overflow: hidden; margin-bottom: 16px;
+            border: 1px solid var(--border); transition: var(--transition);
+        }
+        .ct-full-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+        .ct-dharmi { border-top: 4px solid #FF9800; }
+        .ct-andha { border-top: 4px solid #9C27B0; }
+        .ct-nabalig { border-top: 4px solid #4CAF50; }
+        .ct-ratandh { border-top: 4px solid #607D8B; }
+        .ct-samanya { border-top: 4px solid #2196F3; }
+
+        .ct-full-header {
+            display: flex; align-items: center; gap: 14px;
+            padding: 16px 20px; border-bottom: 1px solid var(--border);
+        }
+        .ct-full-icon { font-size: 2.2rem; }
+        .ct-full-title-wrap { flex: 1; }
+        .ct-full-title { font-weight: 700; font-size: 1.05rem; color: var(--deep-blue); }
+        .ct-full-indicator { font-size: 0.78rem; color: var(--text-light); margin-top: 3px; display: flex; align-items: center; gap: 6px; }
+        .ct-planet-tag {
+            display: inline-block; padding: 2px 8px; border-radius: 10px;
+            font-size: 0.7rem; font-weight: 600; background: #E8EAF6; color: #283593;
+        }
+        .ct-full-badge {
+            padding: 6px 14px; border-radius: 16px; font-size: 0.75rem; font-weight: 700;
+            white-space: nowrap;
+        }
+        .ct-dharmi .ct-full-badge { background: #FFF3E0; color: #E65100; }
+        .ct-andha .ct-full-badge { background: #F3E5F5; color: #6A1B9A; }
+        .ct-nabalig .ct-full-badge { background: #E8F5E9; color: #1B5E20; }
+        .ct-ratandh .ct-full-badge { background: #ECEFF1; color: #37474F; }
+        .ct-samanya .ct-full-badge { background: #E3F2FD; color: #0D47A1; }
+
+        .ct-full-body { padding: 16px 20px; }
+        .ct-meaning-block, .ct-prediction-block, .ct-remedy-block {
+            margin-bottom: 14px;
+        }
+        .ct-meaning-label, .ct-prediction-label, .ct-remedy-label {
+            font-size: 0.75rem; font-weight: 700; color: var(--text-light);
+            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
+        }
+        .ct-meaning-text {
+            font-size: 0.9rem; color: var(--deep-blue); font-weight: 600;
+            line-height: 1.6; padding: 10px 14px; background: #F5F5F5;
+            border-radius: var(--radius-sm); border-left: 3px solid var(--deep-blue);
+        }
+        .ct-prediction-text {
+            font-size: 0.85rem; color: var(--text); line-height: 1.8;
+            padding: 12px 16px; background: var(--bg); border-radius: var(--radius-sm);
+            border-left: 3px solid var(--orange);
+        }
+        .ct-remedy-block { margin-bottom: 0; }
+        .ct-remedy-text {
+            font-size: 0.84rem; color: #1B5E20; line-height: 1.7;
+            padding: 12px 16px; background: #E8F5E9; border-radius: var(--radius-sm);
+            border-left: 3px solid var(--green);
+        }
+
+        /* Varshphal cards */
+        .varshphal-summary {
+            background: linear-gradient(135deg, #1B5E20, #2E7D32, #388E3C);
+            color: white; border-radius: var(--radius); padding: 20px 24px;
+            margin-bottom: 16px; box-shadow: 0 6px 24px rgba(46,125,50,0.2);
+        }
+        .varshphal-summary h4 { font-size: 1rem; margin-bottom: 6px; }
+        .varshphal-summary .vp-age { font-size: 2rem; font-weight: 800; }
+        .varshphal-summary .vp-sub { font-size: 0.82rem; opacity: 0.85; margin-top: 4px; }
+
+        .vp-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 14px;
+        }
+        .vp-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); border: 1px solid var(--border);
+            overflow: hidden; transition: var(--transition);
+        }
+        .vp-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+        .vp-card-header {
+            padding: 14px 18px; display: flex; align-items: center; gap: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .vp-card-header .vp-planet-icon { font-size: 1.6rem; }
+        .vp-card-header .vp-planet-info { flex: 1; }
+        .vp-card-header .vp-planet-name { font-weight: 700; font-size: 0.95rem; color: var(--deep-blue); }
+        .vp-card-header .vp-planet-speed { font-size: 0.7rem; color: var(--text-light); }
+        .vp-card-body { padding: 14px 18px; }
+        .vp-house-row {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+        }
+        .vp-house-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 44px; height: 44px; border-radius: 12px;
+            font-weight: 800; font-size: 1.1rem;
+        }
+        .vp-house-badge.original { background: #E8EAF6; color: #283593; }
+        .vp-house-badge.current { background: #E8F5E9; color: #1B5E20; }
+        .vp-house-arrow { font-size: 1.2rem; color: var(--text-light); }
+        .vp-house-label { font-size: 0.7rem; color: var(--text-light); }
+        .vp-house-name { font-size: 0.85rem; font-weight: 600; }
+        .vp-effect {
+            font-size: 0.82rem; color: var(--text); line-height: 1.5;
+            padding: 10px 12px; background: var(--bg); border-radius: var(--radius-sm);
+            margin-top: 8px; border-left: 3px solid var(--green);
+        }
+        .vp-moved-tag {
+            display: inline-block; padding: 2px 8px; border-radius: 10px;
+            font-size: 0.7rem; font-weight: 600;
+        }
+        .vp-moved-tag.forward { background: #E8F5E9; color: #1B5E20; }
+        .vp-moved-tag.backward { background: #FFEBEE; color: #B71C1C; }
+
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .top-nav { padding: 8px 12px; flex-wrap: wrap; gap: 6px; }
+            .tab-nav { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
+            .tab-btn { font-size: 0.75rem; padding: 8px 10px; }
+            .native-header { padding: 16px 18px; }
+            .native-header h1 { font-size: 1.2rem; }
+            .card { padding: 14px 16px; }
+            .planet-table { font-size: 0.78rem; }
+            .planet-table th, .planet-table td { padding: 8px 6px; }
+            .drishti-grid, .rin-grid { grid-template-columns: 1fr; }
+            .dasha-timeline { gap: 4px; }
+            .dasha-block { min-width: 60px; padding: 8px 4px; font-size: 0.7rem; }
+            .vp-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ===== MOBILE RESPONSIVE (480px and below) ===== */
+        @media (max-width: 480px) {
+            .container { padding: 6px; }
+            .top-nav { padding: 6px 10px; }
+            .top-nav .brand { font-size: 0.95rem; }
+            .nav-actions { gap: 6px; }
+            .btn { padding: 6px 12px; font-size: 0.72rem; }
+
+            .native-header { padding: 14px 16px; border-radius: 10px; margin-bottom: 12px; }
+            .native-header h1 { font-size: 1rem; }
+            .native-header .info-row { gap: 10px; font-size: 0.75rem; }
+
+            .tab-nav { padding: 4px; border-radius: 10px; gap: 2px; }
+            .tab-btn { font-size: 0.68rem; padding: 7px 8px; border-radius: 8px; }
+
+            .card { padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; }
+            .card h3 { font-size: 0.95rem; }
+            .card .card-desc { font-size: 0.75rem; margin-bottom: 10px; }
+
+            .planet-table { font-size: 0.72rem; }
+            .planet-table th { padding: 6px 4px; font-size: 0.68rem; }
+            .planet-table td { padding: 6px 4px; }
+            .planet-table .planet-icon { font-size: 1rem; }
+
+            /* Avastha */
+            .avastha-summary { padding: 12px 14px; gap: 10px; font-size: 0.82rem; }
+            .avastha-summary-icon { font-size: 1.5rem; }
+            .avastha-summary-text strong { font-size: 0.95rem; }
+            .avastha-card-header { padding: 10px 12px; gap: 8px; }
+            .avastha-planet-icon { font-size: 1.4rem; }
+            .avastha-planet-name { font-size: 0.85rem; }
+            .avastha-planet-house { font-size: 0.68rem; }
+            .avastha-badge { padding: 4px 10px; font-size: 0.68rem; }
+            .avastha-card-body { padding: 10px 12px; }
+            .avastha-desc { font-size: 0.78rem; padding: 8px 10px; }
+            .avastha-prediction-text { font-size: 0.78rem; padding: 8px 10px; }
+            .avastha-remedy-text { font-size: 0.76rem; padding: 8px 10px; }
+
+            /* Drishti */
+            .drishti-card { padding: 10px 12px; }
+            .drishti-card-header { gap: 8px; padding: 8px 10px; }
+            .drishti-planet-icon { font-size: 1.4rem; }
+            .drishti-planet-name { font-size: 0.85rem; }
+            .drishti-badge { padding: 4px 10px; font-size: 0.68rem; }
+            .drishti-card-body { padding: 8px 10px; }
+            .drishti-list-item { font-size: 0.78rem; padding: 6px 8px; }
+
+            /* Rin */
+            .rin-card { margin-bottom: 10px; }
+            .rin-card-header { padding: 10px 12px; gap: 8px; }
+            .rin-planet-icon { font-size: 1.4rem; }
+            .rin-planet-name { font-size: 0.85rem; }
+            .rin-status-badge { padding: 4px 10px; font-size: 0.68rem; }
+            .rin-card-body { padding: 10px 12px; }
+            .rin-prediction { font-size: 0.78rem; }
+
+            /* Dasha */
+            .dasha-current { padding: 14px 16px; border-radius: 10px; }
+            .dasha-current h4 { font-size: 0.88rem; }
+            .dasha-current .dasha-details { gap: 12px; font-size: 0.8rem; }
+            .dasha-current .dasha-details .dash-item { min-width: 70px; }
+            .dasha-current .dasha-details .dash-label { font-size: 0.65rem; }
+            .dasha-current .dasha-details .dash-val { font-size: 1rem; }
+            .progress-labels { font-size: 0.62rem; }
+
+            /* Antardasha */
+            .antardasha-card { padding: 12px 14px; border-radius: 10px; }
+            .antardasha-card h4 { font-size: 0.85rem; }
+            .antardasha-card .ad-details { gap: 10px; font-size: 0.78rem; }
+            .antardasha-card .ad-item { min-width: 65px; }
+            .antardasha-card .ad-label { font-size: 0.62rem; }
+            .antardasha-card .ad-val { font-size: 0.92rem; }
+
+            /* Dasha timeline - scrollable on mobile */
+            .dasha-timeline {
+                gap: 3px; overflow-x: auto; flex-wrap: nowrap;
+                -webkit-overflow-scrolling: touch; padding-bottom: 6px;
+            }
+            .dasha-block { min-width: 56px; padding: 8px 4px; font-size: 0.65rem; border-radius: 6px; }
+            .dasha-block .dasha-planet { font-size: 0.72rem; }
+            .dasha-block .dasha-years { font-size: 0.62rem; }
+            .dasha-block .dasha-range { font-size: 0.55rem; }
+
+            /* Antardasha table */
+            .ad-table { font-size: 0.72rem; }
+            .ad-table th { padding: 6px 4px; font-size: 0.65rem; }
+            .ad-table td { padding: 6px 4px; }
+
+            /* Dasha phala */
+            .dasha-phala-section { margin-top: 12px; }
+            .dasha-phala-desc { font-size: 0.78rem; padding: 10px 12px; }
+            .dasha-phala-card { padding: 10px 12px; border-radius: 6px; }
+            .dasha-phala-label { font-size: 0.65rem; }
+            .dasha-phala-text { font-size: 0.78rem; line-height: 1.6; }
+
+            /* Upay */
+            .upay-card { margin-bottom: 10px; border-radius: 10px; }
+            .upay-card-header { padding: 10px 12px; gap: 8px; flex-wrap: wrap; }
+            .upay-planet-icon { font-size: 1.4rem; }
+            .upay-planet-name { font-size: 0.85rem; }
+            .upay-planet-house { font-size: 0.68rem; }
+            .upay-reason-badge { gap: 4px; }
+            .upay-reason-tag { font-size: 0.62rem; padding: 3px 8px; }
+            .upay-desc { font-size: 0.78rem; padding: 8px 10px; }
+            .upay-remedies-grid { grid-template-columns: 1fr; gap: 8px; }
+            .upay-remedy-card { padding: 10px 12px; }
+            .upay-remedy-num { width: 24px; height: 24px; font-size: 0.75rem; }
+            .upay-remedy-title { font-size: 0.82rem; }
+            .upay-remedy-detail { font-size: 0.76rem; }
+            .upay-remedy-method { font-size: 0.72rem; }
+
+            /* Varshphal */
+            .vp-grid { grid-template-columns: 1fr; gap: 8px; }
+            .vp-card { padding: 10px 12px; border-radius: 8px; }
+            .vp-card-header { gap: 8px; padding: 6px 8px; }
+            .vp-planet-icon { font-size: 1.3rem; }
+            .vp-planet-name { font-size: 0.82rem; }
+            .vp-moved-tag { font-size: 0.62rem; padding: 2px 6px; }
+            .vp-card-body { padding: 8px; }
+            .vp-prediction { font-size: 0.76rem; padding: 6px 8px; }
+
+            /* Chart */
+            .chart-styles { gap: 4px; }
+            .chart-style-btn { padding: 6px 10px; font-size: 0.7rem; }
+
+            /* Dasha legend */
+            .dasha-legend { gap: 10px; font-size: 0.68rem; margin-bottom: 8px; }
+            .legend-dot { width: 8px; height: 8px; }
+        }
+
+        /* ===== SMALL MOBILE (360px and below) ===== */
+        @media (max-width: 360px) {
+            .container { padding: 4px; }
+            .top-nav { padding: 4px 8px; }
+            .top-nav .brand { font-size: 0.85rem; }
+            .btn { padding: 5px 10px; font-size: 0.68rem; }
+            .native-header { padding: 12px 14px; }
+            .native-header h1 { font-size: 0.92rem; }
+            .tab-btn { font-size: 0.62rem; padding: 6px 6px; }
+            .card { padding: 8px 10px; }
+            .card h3 { font-size: 0.88rem; }
+            .planet-table { font-size: 0.68rem; }
+            .dasha-block { min-width: 50px; padding: 6px 3px; }
+            .dasha-block .dasha-planet { font-size: 0.65rem; }
+            .dasha-block .dasha-years { font-size: 0.55rem; }
+            .dasha-block .dasha-range { font-size: 0.5rem; }
+            .ad-table { font-size: 0.65rem; }
+            .ad-table th { padding: 4px 3px; font-size: 0.58rem; }
+            .ad-table td { padding: 4px 3px; }
+            .dasha-phala-text { font-size: 0.72rem; }
+            .upay-remedy-title { font-size: 0.76rem; }
+            .upay-remedy-detail { font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="brand">📕 <span>লাল কিতাব</span></div>
+        <div class="nav-actions">
+            {% include 'lang_selector.html' %}
+            <a href="/lal-kitab" class="btn btn-outline">🔄 {{ _('lk_birth_details') }}</a>
+            <a href="/dashboard" class="btn btn-outline">{{ _('lk_back_to_dashboard') }}</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Native Info Header -->
+        <div class="native-header">
+            <h1>📕 {{ _('lk_title') }} — {{ native_name }}</h1>
+            <div class="info-row">
+                <span>📅 {{ birth_date }}</span>
+                <span>🎂 {{ age_years }} {{ _('lk_years') }}</span>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('teewa')">🏠 {{ _('lk_teewa') }}</button>
+            <button class="tab-btn" onclick="switchTab('chart')">📊 কুণ্ডলী চাৰ্ট</button>
+            <button class="tab-btn" onclick="switchTab('varshphal')">📅 {{ _('lk_varshphal') }}</button>
+            <button class="tab-btn" onclick="switchTab('chart-type')">📋 {{ _('lk_chart_type') }}</button>
+            <button class="tab-btn" onclick="switchTab('avastha')">😴 {{ _('lk_grah_avastha') }}</button>
+            <button class="tab-btn" onclick="switchTab('drishti')">👁️ {{ _('lk_drishti') }}</button>
+            <button class="tab-btn" onclick="switchTab('rin')">💰 {{ _('lk_rin') }}</button>
+            <button class="tab-btn" onclick="switchTab('pitri-rin')">🕯️ {{ _('lk_pitri_rin_section') }}</button>
+            <button class="tab-btn" onclick="switchTab('dasha')">⏳ {{ _('lk_dasha') }}</button>
+            <button class="tab-btn" onclick="switchTab('upay')">🙏 {{ _('lk_upay') }}</button>
+        </div>
+
+        <!-- TAB 1: Teewa (Base Kundli) -->
+        <div class="tab-content active" id="tab-teewa">
+            <div class="card">
+                <h3>🏠 {{ _('lk_teewa') }}</h3>
+                <p class="card-desc">{{ _('lk_teewa_desc') }}</p>
+                <div style="overflow-x:auto;">
+                    <table class="planet-table">
+                        <thead>
+                            <tr>
+                                <th>{{ _('lk_planet') }}</th>
+                                <th>{{ _('lk_rashi') }}</th>
+                                <th>{{ _('lk_house') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for planet, data in teewa.items() %}
+                            <tr>
+                                <td><span class="planet-icon">{{ planet_icons.get(planet, '🪐') }}</span> {{ planet_names.get(planet, planet) }}</td>
+                                <td>{{ rashi_names[data.rashi] }}</td>
+                                <td><strong>{{ data.house }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Chart -->
+        <div class="tab-content" id="tab-chart">
+            <div class="card">
+                <h3>📊 কুণ্ডলী চাৰ্ট (লাল কিতাব)</h3>
+                <p class="card-desc">লাল কিতাব পদ্ধতিৰে কুণ্ডলী চাৰ্ট — ১ম ঘৰ সদায় মেষ ৰাশি। তিনিওটা আৰ্হিত (বঙালী, উত্তৰ ভাৰতীয়, দক্ষিণ ভাৰতীয়) চাৰ্ট চাওক।</p>
+
+                <!-- Style Selector -->
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+                    <button class="chart-style-btn active" onclick="switchChartStyle('bengali', this)" style="padding:8px 16px;border:2px solid var(--border);border-radius:20px;background:white;font-family:inherit;font-size:0.85rem;font-weight:600;cursor:pointer;">🎯 বঙালী আৰ্হি</button>
+                    <button class="chart-style-btn" onclick="switchChartStyle('north', this)" style="padding:8px 16px;border:2px solid var(--border);border-radius:20px;background:white;font-family:inherit;font-size:0.85rem;font-weight:600;cursor:pointer;">🔺 উত্তৰ ভাৰতীয়</button>
+                    <button class="chart-style-btn" onclick="switchChartStyle('south', this)" style="padding:8px 16px;border:2px solid var(--border);border-radius:20px;background:white;font-family:inherit;font-size:0.85rem;font-weight:600;cursor:pointer;">🔲 দক্ষিণ ভাৰতীয়</button>
+                    <button class="chart-style-btn" onclick="switchChartStyle('all', this)" style="padding:8px 16px;border:2px solid var(--border);border-radius:20px;background:white;font-family:inherit;font-size:0.85rem;font-weight:600;cursor:pointer;">🖼️ তিনিওটা একেলগে</button>
+                </div>
+
+                <!-- Chart Image -->
+                <div style="text-align:center;background:var(--bg);border-radius:var(--radius);padding:16px;min-height:400px;">
+                    <img id="lkChartImg" src="/lal-kitab/chart/bengali?lang={{ lang }}" alt="Lal Kitab Chart" style="max-width:100%;height:auto;border-radius:8px;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22><rect fill=%22%23FFF8F0%22 width=%22400%22 height=%22400%22/><text x=%22120%22 y=%22200%22 fill=%22%23C62828%22>Chart Loading...</text></svg>';">
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Varshphal -->
+        <div class="tab-content" id="tab-varshphal">
+            <div class="card">
+                <h3>📅 {{ _('lk_varshphal') }}</h3>
+                <p class="card-desc">{{ _('lk_varshphal_desc') }}</p>
+
+                <!-- Varshphal Summary -->
+                <div class="varshphal-summary">
+                    <h4>📅 {{ native_name }}ৰ বৰ্ষফল</h4>
+                    <div class="vp-age">{{ age_years }} বছৰ</div>
+                    <div class="vp-sub">জন্ম: {{ birth_date }} | বৰ্তমান বয়সত গ্ৰহবোৰৰ বাৰ্ষিক অৱস্থান</div>
+                </div>
+
+                <!-- Planet Cards Grid -->
+                <div class="vp-grid">
+                    {% for planet, data in varshphal.items() %}
+                    <div class="vp-card">
+                        <div class="vp-card-header">
+                            <span class="vp-planet-icon">{{ planet_icons.get(planet, '🪐') }}</span>
+                            <div class="vp-planet-info">
+                                <div class="vp-planet-name">{{ planet_names.get(planet, planet) }}</div>
+                                <div class="vp-planet-speed">
+                                    {% if data.speed > 0 %}
+                                    <span class="vp-moved-tag forward">▲ {{ data.houses_moved }} ঘৰ আগবাঢ়িল</span>
+                                    {% else %}
+                                    <span class="vp-moved-tag backward">▼ {{ data.houses_moved|abs }} ঘৰ পিছলৈ</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="vp-card-body">
+                            <div class="vp-house-row">
+                                <div>
+                                    <div class="vp-house-label">মূল ঘৰ</div>
+                                    <div class="vp-house-badge original">{{ data.original_house }}</div>
+                                </div>
+                                <span class="vp-house-arrow">→</span>
+                                <div>
+                                    <div class="vp-house-label">বৰ্ষফল ঘৰ</div>
+                                    <div class="vp-house-badge current">{{ data.house }}</div>
+                                </div>
+                                <div>
+                                    <div class="vp-house-label">ৰাশি</div>
+                                    <div class="vp-house-name">{{ rashi_names[data.rashi] }}</div>
+                                </div>
+                            </div>
+                            <div class="vp-effect">
+                                <strong>📝 প্ৰভাৱ:</strong> {{ data.effect }}
+                            </div>
+                            <div style="font-size:0.72rem;color:var(--text-light);margin-top:6px;">
+                                🏠 ঘৰ {{ data.house }}ৰ অৰ্থ: {{ data.house_meaning }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Chart Type -->
+        <div class="tab-content" id="tab-chart-type">
+            <div class="card">
+                <h3>📊 {{ _('lk_chart_type') }}</h3>
+                <p class="card-desc">লাল কিতাবত কুণ্ডলীৰ প্ৰকাৰ নিৰ্ণয় কৰা হয় — ধাৰ্মিক, অন্ধ, নাবালিগ, ৰাতান্ধ বা সাধাৰণ টীৱা।</p>
+
+                {% for ct in chart_types %}
+                <!-- Chart Type Card -->
+                <div class="ct-full-card {% if ct.type_key == 'dharmi' %}ct-dharmi{% elif ct.type_key == 'andha' %}ct-andha{% elif ct.type_key == 'nabalig' %}ct-nabalig{% elif ct.type_key == 'ratandh' %}ct-ratandh{% else %}ct-samanya{% endif %}">
+                    <div class="ct-full-header">
+                        <div class="ct-full-icon">{{ ct.icon }}</div>
+                        <div class="ct-full-title-wrap">
+                            <div class="ct-full-title">
+                                {% if ct.type_key == 'dharmi' %}{{ _('lk_dharmi_teewa') }}
+                                {% elif ct.type_key == 'andha' %}{{ _('lk_andha_teewa') }}
+                                {% elif ct.type_key == 'nabalig' %}{{ _('lk_nabalig_teewa') }}
+                                {% elif ct.type_key == 'ratandh' %}{{ _('lk_ratandh_teewa') }}
+                                {% else %}{{ _('lk_samanya_teewa') }}
+                                {% endif %}
+                            </div>
+                            <div class="ct-full-indicator">
+                                🔍 {{ ct.indicator }}
+                                {% if ct.planet %}
+                                <span class="ct-planet-tag">{{ planet_icons.get(ct.planet, '🪐') }} {{ planet_names.get(ct.planet, ct.planet) }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="ct-full-badge">
+                            {% if ct.type_key == 'dharmi' %}🕉️ শুভ
+                            {% elif ct.type_key == 'andha' %}⚠️ সাৱধান
+                            {% elif ct.type_key == 'nabalig' %}🔰 বিশেষ
+                            {% elif ct.type_key == 'ratandh' %}🌑 সংঘৰ্ষ
+                            {% else %}📋 স্বাভাৱিক
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="ct-full-body">
+                        <div class="ct-meaning-block">
+                            <div class="ct-meaning-label">📖 অৰ্থ</div>
+                            <div class="ct-meaning-text">{{ ct.meaning }}</div>
+                        </div>
+                        <div class="ct-prediction-block">
+                            <div class="ct-prediction-label">📝 বিস্তৃত ফল</div>
+                            <div class="ct-prediction-text">{{ ct.prediction }}</div>
+                        </div>
+                        {% if ct.remedy %}
+                        <div class="ct-remedy-block">
+                            <div class="ct-remedy-label">🙏 উপায়</div>
+                            <div class="ct-remedy-text">{{ ct.remedy }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- TAB 4: Grah Avastha -->
+        <div class="tab-content" id="tab-avastha">
+            <div class="card">
+                <h3>😴 {{ _('lk_grah_avastha') }}</h3>
+                <p class="card-desc">{{ _('lk_grah_avastha_desc') }}</p>
+
+                <!-- Avastha Summary -->
+                {% set sleeping_count = grah_avastha.values() | selectattr('state_en', 'equalto', 'sleeping') | list | length %}
+                <div class="avastha-summary {% if sleeping_count > 0 %}has-sleeping{% else %}all-awake{% endif %}">
+                    <div class="avastha-summary-icon">{% if sleeping_count > 0 %}💤{% else %}✅{% endif %}</div>
+                    <div class="avastha-summary-text">
+                        {% if sleeping_count > 0 %}
+                        <strong>{{ sleeping_count }} টা গ্ৰহ</strong> সুপ্ত অৱস্থাত আছে
+                        {% else %}
+                        <strong>সকলো গ্ৰহ জাগ্ৰত</strong> — সকলো গ্ৰহই সক্ৰিয়ভাৱে ফল প্ৰদান কৰি আছে
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Planet Avastha Cards -->
+                <div class="avastha-grid">
+                    {% for planet, data in grah_avastha.items() %}
+                    <div class="avastha-card {% if data.state_en == 'awakened' %}awake{% else %}sleep{% endif %}">
+                        <div class="avastha-card-header">
+                            <span class="avastha-planet-icon">{{ planet_icons.get(planet, '🪐') }}</span>
+                            <div class="avastha-planet-info">
+                                <div class="avastha-planet-name">{{ planet_names.get(planet, planet) }}</div>
+                                <div class="avastha-planet-house">ঘৰ {{ data.house }}</div>
+                            </div>
+                            <div class="avastha-badge {% if data.state_en == 'awakened' %}badge-awake{% else %}badge-sleep{% endif %}">
+                                {% if data.state_en == 'awakened' %}✅ {{ _('lk_awakened') }}{% else %}💤 {{ _('lk_sleeping') }}{% endif %}
+                            </div>
+                        </div>
+                        <div class="avastha-card-body">
+                            {% if data.description %}
+                            <div class="avastha-desc">{{ data.description }}</div>
+                            {% endif %}
+                            {% if data.prediction %}
+                            <div class="avastha-prediction">
+                                <div class="avastha-section-label">📝 বিস্তৃত প্ৰভাৱ</div>
+                                <div class="avastha-prediction-text">{{ data.prediction }}</div>
+                            </div>
+                            {% endif %}
+                            {% if data.remedy %}
+                            <div class="avastha-remedy">
+                                <div class="avastha-section-label">🙏 উপায়</div>
+                                <div class="avastha-remedy-text">{{ data.remedy }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: Lal Kitab Drishti -->
+        <div class="tab-content" id="tab-drishti">
+            <div class="card">
+                <h3>👁️ {{ _('lk_drishti') }}</h3>
+                <p class="card-desc">{{ _('lk_drishti_desc') }}</p>
+                <div class="drishti-grid">
+                    {% for planet, data in drishti.items() %}
+                    <div class="drishti-card">
+                        <div class="planet-name">
+                            {{ planet_icons.get(planet, '🪐') }} {{ planet_names.get(planet, planet) }}
+                            <span style="font-size:0.75rem;color:var(--text-light);">({{ _('lk_from_house') }} {{ data.from_house }})</span>
+                        </div>
+                        {% for strength, houses in data.aspects.items() %}
+                        <div class="drishti-row">
+                            <span class="drishti-tag {% if '100%' in strength %}full{% elif '50%' in strength %}half{% elif 'Takkar' in strength %}takkar{% else %}dhokha{% endif %}">
+                                {% if '100%' in strength %}{{ _('lk_drishti_100') }}
+                                {% elif '50%' in strength %}{{ _('lk_drishti_50') }}
+                                {% elif 'Takkar' in strength %}{{ _('lk_drishti_takkar') }}
+                                {% else %}{{ _('lk_drishti_dhokha') }}
+                                {% endif %}
+                            </span>
+                            <span>→ ঘৰ {% for h in houses %}{{ h }}{% if not loop.last %}, {% endif %}{% endfor %}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 6: Rin (Debts) -->
+        <div class="tab-content" id="tab-rin">
+            <div class="card">
+                <h3>💰 {{ _('lk_rin') }}</h3>
+                <p class="card-desc">{{ _('lk_rin_desc') }}</p>
+
+                <!-- Rin Summary -->
+                {% set rin_count = rins | selectattr('present', 'true') | list | length %}
+                <div class="rin-summary {% if rin_count > 0 %}has-rin{% else %}no-rin{% endif %}">
+                    <div class="rin-summary-icon">{% if rin_count > 0 %}⚠️{% else %}✅{% endif %}</div>
+                    <div class="rin-summary-text">
+                        {% if rin_count > 0 %}
+                        <strong>{{ rin_count }} টা ঋণ</strong> আপোনাৰ কুণ্ডলীত বিদ্যমান
+                        {% else %}
+                        <strong>কোনো ঋণ নাই</strong> — আপোনাৰ কুণ্ডলী ঋণমুক্ত
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Rin Cards -->
+                <div class="rin-grid">
+                    {% for rin in rins %}
+                    <div class="rin-card {% if rin.present %}present{% else %}not-present{% endif %}">
+                        <div class="rin-card-header">
+                            <span class="rin-icon">
+                                {% if 'Pitru' in rin.name %}👨
+                                {% elif 'Matru' in rin.name %}👩
+                                {% elif 'Bhratru' in rin.name %}👫
+                                {% elif 'Santati' in rin.name %}👶
+                                {% elif 'Dampatya' in rin.name %}💑
+                                {% elif 'Karma' in rin.name %}💼
+                                {% else %}💰
+                                {% endif %}
+                            </span>
+                            <div class="rin-header-info">
+                                <div class="rin-name">
+                                    {% if 'Pitru' in rin.name %}{{ _('lk_pitru_rin') }}
+                                    {% elif 'Matru' in rin.name %}{{ _('lk_matru_rin') }}
+                                    {% elif 'Bhratru' in rin.name %}{{ _('lk_bhratru_rin') }}
+                                    {% elif 'Santati' in rin.name %}{{ _('lk_santati_rin') }}
+                                    {% elif 'Dampatya' in rin.name %}{{ _('lk_dampatya_rin') }}
+                                    {% elif 'Karma' in rin.name %}{{ _('lk_karma_rin') }}
+                                    {% else %}{{ rin.name }}
+                                    {% endif %}
+                                </div>
+                                <div class="rin-planet-house">
+                                    {{ planet_icons.get(rin.planet, '🪐') }} {{ planet_names.get(rin.planet, rin.planet) }} → ঘৰ {{ rin.house }}
+                                    {% if rin.present and rin.debt_planets %}
+                                    <span class="rin-debt-planets"> · ৰ লগত: {% for dp in rin.debt_planets %}{{ planet_names.get(dp, dp) }}{% if not loop.last %}, {% endif %}{% endfor %}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="rin-status-badge {% if rin.present %}badge-rin-present{% else %}badge-rin-absent{% endif %}">
+                                {% if rin.present %}{{ _('lk_present') }}{% else %}{{ _('lk_not_present') }}{% endif %}
+                            </div>
+                        </div>
+                        <div class="rin-card-body">
+                            <div class="rin-prediction">
+                                {{ rin.prediction | safe }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 6b: Pitri Rin (Planet-wise) -->
+        <div class="tab-content" id="tab-pitri-rin">
+            <div class="card">
+                <h3>🕯️ {{ _('lk_pitri_rin_section') }}</h3>
+                <p class="card-desc">{{ _('lk_pitri_rin_desc') }}</p>
+
+                <!-- Pitri Rin Summary -->
+                {% set pitri_count = pitri_rins | length %}
+                <div class="rin-summary {% if pitri_count > 0 %}has-rin{% else %}no-rin{% endif %}">
+                    <div class="rin-summary-icon">{% if pitri_count > 0 %}⚠️{% else %}✅{% endif %}</div>
+                    <div class="rin-summary-text">
+                        {% if pitri_count > 0 %}
+                        <strong>{{ pitri_count }} {{ _('lk_pitri_rin_count') }}</strong>
+                        {% else %}
+                        <strong>{{ _('lk_pitri_rin_none') }}</strong>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Pitri Rin Cards -->
+                <div class="rin-grid">
+                    {% for prin in pitri_rins %}
+                    <div class="rin-card present">
+                        <div class="rin-card-header">
+                            <span class="rin-icon">🕯️</span>
+                            <div class="rin-header-info">
+                                <div class="rin-name">
+                                    {{ planet_names.get(prin.planet, prin.planet) }} — {{ _('lk_pitri_rin_present') }}
+                                </div>
+                                <div class="rin-planet-house">
+                                    {{ planet_icons.get(prin.planet, '🪐') }} {{ planet_names.get(prin.planet, prin.planet) }} → ঘৰ {{ prin.house }}
+                                    &nbsp;|&nbsp; {{ _('lk_pitri_rin_debt_planets') }}:
+                                    {% for dp in prin.debt_planets %}{{ planet_names.get(dp, dp) }}{% if not loop.last %}, {% endif %}{% endfor %}
+                                </div>
+                            </div>
+                            <div class="rin-status-badge badge-rin-present">
+                                {{ _('lk_pitri_rin_present') }}
+                            </div>
+                        </div>
+                        <div class="rin-card-body">
+                            <div class="rin-prediction">
+                                <div style="margin-bottom: 8px;">
+                                    <strong>{{ _('lk_pitri_rin_symptoms') }}:</strong><br>
+                                    {{ prin.symptoms | safe }}
+                                </div>
+                                <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #ddd;">
+                                    <strong>🙏 {{ _('lk_pitri_rin_remedy') }}:</strong><br>
+                                    {{ prin.remedy | safe }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 7: Dasha -->
+        <div class="tab-content" id="tab-dasha">
+            <div class="card">
+                <h3>⏳ {{ _('lk_dasha') }}</h3>
+                <p class="card-desc">{{ _('lk_dasha_desc') }}</p>
+
+                {% if dasha.current_dasha %}
+                <!-- Dynamic Dasha Detail Container (updated by JS on planet click) -->
+                <div id="dasha-detail-container">
+                    <!-- Current Mahadasha -->
+                    <div class="dasha-current">
+                        <h4 id="dasha-title">🔴 {{ _('lk_current_dasha') }} — {{ planet_names.get(dasha.current_dasha.planet, dasha.current_dasha.planet) }} {{ _('lk_dasha') }}</h4>
+                        <div class="dasha-details">
+                            <div class="dash-item">
+                                <div class="dash-label">{{ _('lk_planet') }}</div>
+                                <div class="dash-val" id="dasha-planet-val">{{ planet_icons.get(dasha.current_dasha.planet, '🪐') }} {{ planet_names.get(dasha.current_dasha.planet, dasha.current_dasha.planet) }}</div>
+                            </div>
+                            <div class="dash-item">
+                                <div class="dash-label">মুঠ সময়</div>
+                                <div class="dash-val" id="dasha-total-years">{{ dasha.current_dasha.total_years }} {{ _('lk_years') }}</div>
+                            </div>
+                            <div class="dash-item">
+                                <div class="dash-label">{{ _('lk_elapsed') }}</div>
+                                <div class="dash-val" id="dasha-elapsed">{{ dasha.current_dasha.elapsed_years }} {{ _('lk_years') }}</div>
+                            </div>
+                            <div class="dash-item">
+                                <div class="dash-label">{{ _('lk_remaining') }}</div>
+                                <div class="dash-val" id="dasha-remaining">{{ dasha.current_dasha.remaining_years }} {{ _('lk_years') }}</div>
+                            </div>
+                            <div class="dash-item">
+                                <div class="dash-label">গ্ৰহৰ ঘৰ</div>
+                                <div class="dash-val" id="dasha-house">{{ dasha.current_dasha.planet_house }}</div>
+                            </div>
+                        </div>
+                        <div class="progress-wrap">
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="dasha-progress-bar" style="width:{{ dasha.current_dasha.progress_pct }}%;"></div>
+                            </div>
+                            <div class="progress-labels">
+                                <span id="dasha-start-date">{{ dasha.current_dasha.start_date }}</span>
+                                <span id="dasha-progress-pct">{{ dasha.current_dasha.progress_pct }}% সমাপ্ত</span>
+                                <span id="dasha-end-date">{{ dasha.current_dasha.end_date }}</span>
+                            </div>
+                        </div>
+                        {% if dasha.current_dasha.cycle %}
+                        <div style="margin-top:8px;font-size:0.75rem;opacity:0.7;" id="dasha-cycle">🔄 চক্ৰ {{ dasha.current_dasha.cycle }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Mahadasha Phala Predictions (Dynamic) -->
+                    <div id="dasha-phala-container">
+                        {% if dasha.current_dasha.phala %}
+                        <div class="dasha-phala-section">
+                            {% if dasha.current_dasha.phala.description %}
+                            <div class="dasha-phala-desc">{{ dasha.current_dasha.phala.description }}</div>
+                            {% endif %}
+                            
+                            <div class="dasha-phala-grid">
+                                {% if dasha.current_dasha.phala.general_prediction %}
+                                <div class="dasha-phala-card">
+                                    <div class="dasha-phala-label">🔮 সাধাৰণ ফল</div>
+                                    <div class="dasha-phala-text">{{ dasha.current_dasha.phala.general_prediction }}</div>
+                                </div>
+                                {% endif %}
+                                {% if dasha.current_dasha.phala.career %}
+                                <div class="dasha-phala-card">
+                                    <div class="dasha-phala-label">💼 কৰ্মক্ষেত্ৰ</div>
+                                    <div class="dasha-phala-text">{{ dasha.current_dasha.phala.career }}</div>
+                                </div>
+                                {% endif %}
+                                {% if dasha.current_dasha.phala.finance %}
+                                <div class="dasha-phala-card">
+                                    <div class="dasha-phala-label">💰 ধন-সম্পত্তি</div>
+                                    <div class="dasha-phala-text">{{ dasha.current_dasha.phala.finance }}</div>
+                                </div>
+                                {% endif %}
+                                {% if dasha.current_dasha.phala.health %}
+                                <div class="dasha-phala-card">
+                                    <div class="dasha-phala-label">🏥 স্বাস্থ্য</div>
+                                    <div class="dasha-phala-text">{{ dasha.current_dasha.phala.health }}</div>
+                                </div>
+                                {% endif %}
+                                {% if dasha.current_dasha.phala.family %}
+                                <div class="dasha-phala-card">
+                                    <div class="dasha-phala-label">👨‍👩‍👧‍👦 পাৰিবাৰিক</div>
+                                    <div class="dasha-phala-text">{{ dasha.current_dasha.phala.family }}</div>
+                                </div>
+                                {% endif %}
+                                {% if dasha.current_dasha.phala.remedy %}
+                                <div class="dasha-phala-card remedy-card">
+                                    <div class="dasha-phala-label">🙏 দশাৰ উপায়</div>
+                                    <div class="dasha-phala-text">{{ dasha.current_dasha.phala.remedy }}</div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Antardasha Section (Dynamic) -->
+                    <div id="antardasha-container">
+                        {% if dasha.current_dasha.current_antardasha %}
+                        <div class="antardasha-card">
+                            <h4>🟠 বৰ্তমান অন্তৰ্দশা — {{ planet_names.get(dasha.current_dasha.current_antardasha.planet, dasha.current_dasha.current_antardasha.planet) }}</h4>
+                            <div class="ad-details">
+                                <div class="ad-item">
+                                    <div class="ad-label">{{ _('lk_planet') }}</div>
+                                    <div class="ad-val">{{ planet_icons.get(dasha.current_dasha.current_antardasha.planet, '🪐') }} {{ planet_names.get(dasha.current_dasha.current_antardasha.planet, dasha.current_dasha.current_antardasha.planet) }}</div>
+                                </div>
+                                <div class="ad-item">
+                                    <div class="ad-label">মুঠ সময়</div>
+                                    <div class="ad-val">{{ dasha.current_dasha.current_antardasha.days }} দিন</div>
+                                </div>
+                                <div class="ad-item">
+                                    <div class="ad-label">{{ _('lk_elapsed') }}</div>
+                                    <div class="ad-val">{{ dasha.current_dasha.current_antardasha.elapsed_days }} দিন</div>
+                                </div>
+                                <div class="ad-item">
+                                    <div class="ad-label">{{ _('lk_remaining') }}</div>
+                                    <div class="ad-val">{{ dasha.current_dasha.current_antardasha.remaining_days }} দিন</div>
+                                </div>
+                                <div class="ad-item">
+                                    <div class="ad-label">গ্ৰহৰ ঘৰ</div>
+                                    <div class="ad-val">{{ dasha.current_dasha.current_antardasha.planet_house }}</div>
+                                </div>
+                            </div>
+                            <div class="progress-wrap">
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" style="width:{{ dasha.current_dasha.current_antardasha.progress_pct }}%;"></div>
+                                </div>
+                                <div class="progress-labels">
+                                    <span>{{ dasha.current_dasha.current_antardasha.start_date }}</span>
+                                    <span>{{ dasha.current_dasha.current_antardasha.progress_pct }}% সমাপ্ত</span>
+                                    <span>{{ dasha.current_dasha.current_antardasha.end_date }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Antardasha Table -->
+                        <h4 style="margin-bottom:8px;font-size:0.95rem;color:var(--deep-blue);" id="ad-table-title">📋 {{ planet_names.get(dasha.current_dasha.planet, dasha.current_dasha.planet) }} মহাদশাৰ অন্তৰ্দশা ক্ৰম</h4>
+                        <div class="ad-table-wrap">
+                            <table class="ad-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>{{ _('lk_planet') }}</th>
+                                        <th>সময় (দিন)</th>
+                                        <th>আৰম্ভ</th>
+                                        <th>শেষ</th>
+                                        <th>গ্ৰহৰ ঘৰ</th>
+                                        <th>অগ্ৰগতি</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ad-table-body">
+                                    {% for ad in dasha.current_dasha.antardasha_sequence %}
+                                    <tr class="{% if ad.is_current %}current-ad{% endif %}">
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ planet_icons.get(ad.planet, '🪐') }} {{ planet_names.get(ad.planet, ad.planet) }}</td>
+                                        <td><strong>{{ ad.days }}</strong></td>
+                                        <td style="font-size:0.75rem;">{{ ad.start_date }}</td>
+                                        <td style="font-size:0.75rem;">{{ ad.end_date }}</td>
+                                        <td>{{ ad.planet_house }}</td>
+                                        <td>
+                                            {% if ad.is_current %}
+                                            <strong style="color:var(--orange);">চলি আছে</strong>
+                                            {% else %}
+                                            <span style="color:var(--text-light);">—</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Hidden JSON data for dasha phala interactive -->
+                <script id="dasha-phala-json" type="application/json">{{ dasha_phala_json|safe }}</script>
+                <script id="dasha-sequence-json" type="application/json">{{ dasha_sequence_json|safe }}</script>
+
+                <!-- Mahadasha Timeline -->
+                <h4 style="margin-top:20px;margin-bottom:10px;font-size:0.95rem;color:var(--deep-blue);">📅 মহাদশা ক্ৰম ({{ dasha.total_cycle_years }} {{ _('lk_years') }} চক্ৰ)</h4>
+                <div class="dasha-legend">
+                    <span><span class="legend-dot" style="background:var(--red);"></span> বৰ্তমান</span>
+                    <span><span class="legend-dot" style="background:var(--border);"></span> অতীত/ভৱিষ্যত</span>
+                </div>
+                <div class="dasha-timeline">
+                    {% for ds in dasha.dasha_sequence %}
+                    <div class="dasha-block {% if ds.is_current %}current{% endif %}" onclick="showDashaPhala('{{ ds.planet }}', this)" data-planet="{{ ds.planet }}">
+                        <div class="dasha-planet">{{ planet_icons.get(ds.planet, '🪐') }} {{ planet_names.get(ds.planet, ds.planet) }}</div>
+                        <div class="dasha-years">{{ ds.years }} {{ _('lk_years') }}</div>
+                        <div class="dasha-range">{{ ds.start_year }}-{{ ds.end_year }} বছৰ</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 8: Upay (Remedies) -->
+        <div class="tab-content" id="tab-upay">
+            <div class="card">
+                <h3>🙏 {{ _('lk_upay') }}</h3>
+                <p class="card-desc">{{ _('lk_upay_desc') }}</p>
+
+                {% if upay %}
+                <div class="upay-list">
+                    {% for u in upay %}
+                    <div class="upay-card">
+                        <div class="upay-card-header">
+                            <span class="upay-planet-icon">{{ planet_icons.get(u.planet, '🪐') }}</span>
+                            <div class="upay-planet-info">
+                                <div class="upay-planet-name">{{ planet_names.get(u.planet, u.planet) }}</div>
+                                <div class="upay-planet-house">ঘৰ {{ u.house }}</div>
+                            </div>
+                            <div class="upay-reason-badge">
+                                {% for reason in u.reasons %}
+                                <span class="upay-reason-tag">{{ reason }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% if u.description %}
+                        <div class="upay-desc">{{ u.description }}</div>
+                        {% endif %}
+                        <div class="upay-remedies-grid">
+                            {% for remedy in u.remedies %}
+                            <div class="upay-remedy-card">
+                                <div class="upay-remedy-num">{{ loop.index }}</div>
+                                <div class="upay-remedy-content">
+                                    <div class="upay-remedy-title">{{ remedy.title }}</div>
+                                    <div class="upay-remedy-detail">{{ remedy.detail }}</div>
+                                    <div class="upay-remedy-method">
+                                        <strong>🪜 পদ্ধতি:</strong> {{ remedy.method }}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align:center;padding:20px;color:var(--green);font-weight:600;">
+                    ✅ {{ _('lk_no_remedies') }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function switchChartStyle(style, btn) {
+            document.querySelectorAll('.chart-style-btn').forEach(b => {
+                b.classList.remove('active');
+                b.style.background = 'white';
+                b.style.color = '#2c3e50';
+            });
+            btn.classList.add('active');
+            btn.style.background = '#C62828';
+            btn.style.color = 'white';
+
+            const img = document.getElementById('lkChartImg');
+            const lang = '{{ lang }}';
+            if (style === 'all') {
+                img.src = '/lal-kitab/chart-all?lang=' + lang;
+            } else {
+                img.src = '/lal-kitab/chart/' + style + '?lang=' + lang;
+            }
+        }
+
+        // ============ DASHA PHALA INTERACTIVE ============
+        var dashaPhalaData = {};
+        var dashaSequenceData = [];
+        try {
+            var jsonEl = document.getElementById('dasha-phala-json');
+            if (jsonEl && jsonEl.textContent.trim()) {
+                dashaPhalaData = JSON.parse(jsonEl.textContent);
+            }
+            var seqEl = document.getElementById('dasha-sequence-json');
+            if (seqEl && seqEl.textContent.trim()) {
+                dashaSequenceData = JSON.parse(seqEl.textContent);
+            }
+            console.log('Dasha Phala Data loaded:', Object.keys(dashaPhalaData));
+            console.log('Dasha Sequence Data loaded:', dashaSequenceData.length, 'planets');
+        } catch(e) {
+            console.error('Failed to parse dasha JSON:', e);
+        }
+
+        const planetIcons = {{ planet_icons|tojson }};
+        const planetNames = {{ planet_names|tojson }};
+
+        function showDashaPhala(planet, el) {
+            console.log('showDashaPhala called for planet:', planet);
+            document.querySelectorAll('.dasha-block').forEach(b => b.classList.remove('selected'));
+            if (el) el.classList.add('selected');
+
+            var dsInfo = null;
+            for (var i = 0; i < dashaSequenceData.length; i++) {
+                if (dashaSequenceData[i].planet === planet) { dsInfo = dashaSequenceData[i]; break; }
+            }
+            if (!dsInfo) { console.error('Planet not found:', planet); return; }
+
+            // Update mahadasha details
+            var titleEl = document.getElementById('dasha-title');
+            if (titleEl) titleEl.innerHTML = '🔴 ' + (planetNames[planet] || planet) + ' মহাদশা';
+            var planetValEl = document.getElementById('dasha-planet-val');
+            if (planetValEl) planetValEl.innerHTML = (planetIcons[planet] || '🪐') + ' ' + (planetNames[planet] || planet);
+            var totalYearsEl = document.getElementById('dasha-total-years');
+            if (totalYearsEl) totalYearsEl.innerHTML = dsInfo.years + ' বছৰ';
+            var elapsedEl = document.getElementById('dasha-elapsed');
+            if (elapsedEl) elapsedEl.innerHTML = dsInfo.is_current ? dsInfo.elapsed_years + ' বছৰ' : '—';
+            var remainingEl = document.getElementById('dasha-remaining');
+            if (remainingEl) remainingEl.innerHTML = dsInfo.is_current ? dsInfo.remaining_years + ' বছৰ' : '—';
+            var houseEl = document.getElementById('dasha-house');
+            if (houseEl) houseEl.innerHTML = dsInfo.planet_house || '?';
+            var progressBarEl = document.getElementById('dasha-progress-bar');
+            if (progressBarEl) progressBarEl.style.width = (dsInfo.is_current ? dsInfo.progress_pct : 0) + '%';
+            var startDateEl = document.getElementById('dasha-start-date');
+            if (startDateEl) startDateEl.innerHTML = dsInfo.start_date;
+            var progressPctEl = document.getElementById('dasha-progress-pct');
+            if (progressPctEl) progressPctEl.innerHTML = (dsInfo.is_current ? dsInfo.progress_pct : 0) + '% সমাপ্ত';
+            var endDateEl = document.getElementById('dasha-end-date');
+            if (endDateEl) endDateEl.innerHTML = dsInfo.end_date;
+            var cycleEl = document.getElementById('dasha-cycle');
+            if (cycleEl) cycleEl.innerHTML = dsInfo.cycle ? '🔄 চক্ৰ ' + dsInfo.cycle : '';
+
+            // Update phala predictions
+            var phala = dashaPhalaData[planet];
+            var container = document.getElementById('dasha-phala-container');
+            if (container) {
+                if (!phala || Object.keys(phala).length === 0) {
+                    container.innerHTML = '<div class="dasha-phala-section"><p style="text-align:center;color:var(--text-light);">এই গ্ৰহৰ দশা ফল তথ্য উপলব্ধ নাই।</p></div>';
+                } else {
+                    var html = '<div class="dasha-phala-section">';
+                    if (phala.description) html += '<div class="dasha-phala-desc">' + phala.description + '</div>';
+                    html += '<div class="dasha-phala-grid">';
+                    if (phala.general_prediction) html += '<div class="dasha-phala-card"><div class="dasha-phala-label">🔮 সাধাৰণ ফল</div><div class="dasha-phala-text">' + phala.general_prediction + '</div></div>';
+                    if (phala.career) html += '<div class="dasha-phala-card"><div class="dasha-phala-label">💼 কৰ্মক্ষেত্ৰ</div><div class="dasha-phala-text">' + phala.career + '</div></div>';
+                    if (phala.finance) html += '<div class="dasha-phala-card"><div class="dasha-phala-label">💰 ধন-সম্পত্তি</div><div class="dasha-phala-text">' + phala.finance + '</div></div>';
+                    if (phala.health) html += '<div class="dasha-phala-card"><div class="dasha-phala-label">🏥 স্বাস্থ্য</div><div class="dasha-phala-text">' + phala.health + '</div></div>';
+                    if (phala.family) html += '<div class="dasha-phala-card"><div class="dasha-phala-label">👨‍👩‍👧‍👦 পাৰিবাৰিক</div><div class="dasha-phala-text">' + phala.family + '</div></div>';
+                    if (phala.remedy) html += '<div class="dasha-phala-card remedy-card"><div class="dasha-phala-label">🙏 দশাৰ উপায়</div><div class="dasha-phala-text">' + phala.remedy + '</div></div>';
+                    html += '</div></div>';
+                    container.innerHTML = html;
+                }
+            }
+
+            // Update antardasha table
+            var adContainer = document.getElementById('antardasha-container');
+            if (adContainer && dsInfo.antardasha_sequence) {
+                var adSeq = dsInfo.antardasha_sequence;
+                var adHtml = '<h4 style="margin-bottom:8px;font-size:0.95rem;color:var(--deep-blue);">📋 ' + (planetNames[planet] || planet) + ' মহাদশাৰ অন্তৰ্দশা ক্ৰম</h4>';
+                adHtml += '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>#</th><th>গ্ৰহ</th><th>সময় (দিন)</th><th>আৰম্ভ</th><th>শেষ</th><th>গ্ৰহৰ ঘৰ</th><th>অগ্ৰগতি</th></tr></thead><tbody>';
+                for (var j = 0; j < adSeq.length; j++) {
+                    var ad = adSeq[j];
+                    adHtml += '<tr class="' + (ad.is_current ? 'current-ad' : '') + '">';
+                    adHtml += '<td>' + (j + 1) + '</td>';
+                    adHtml += '<td>' + (planetIcons[ad.planet] || '🪐') + ' ' + (planetNames[ad.planet] || ad.planet) + '</td>';
+                    adHtml += '<td><strong>' + ad.days + '</strong></td>';
+                    adHtml += '<td style="font-size:0.75rem;">' + ad.start_date + '</td>';
+                    adHtml += '<td style="font-size:0.75rem;">' + ad.end_date + '</td>';
+                    adHtml += '<td>' + ad.planet_house + '</td>';
+                    adHtml += '<td>' + (ad.is_current ? '<strong style="color:var(--orange);">চলি আছে</strong>' : '<span style="color:var(--text-light);">—</span>') + '</td>';
+                    adHtml += '</tr>';
+                }
+                adHtml += '</tbody></table></div>';
+                adContainer.innerHTML = adHtml;
+            }
+            console.log('Dasha section updated for', planet);
+        }
+
+        (function() {
+            var currentBlock = document.querySelector('.dasha-block.current');
+            if (currentBlock) currentBlock.classList.add('selected');
+        })();
+    </script>
+</body>
+</html>

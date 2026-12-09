@@ -287,8 +287,12 @@ kundliData = {
 {% endif %}
 
 // Check sessionStorage for kundli data from result page
+// Use user-specific key first, then legacy key for backwards compatibility
 if (!kundliData) {
-    const stored = sessionStorage.getItem('chatKundliData');
+    const userKey = 'chatKundliData_user{{ session.get('user_id', 0) }}';
+    const legacyKey = 'chatKundliData';
+    let stored = sessionStorage.getItem(userKey);
+    if (!stored) stored = sessionStorage.getItem(legacyKey);
     if (stored) {
         try {
             kundliData = JSON.parse(stored);

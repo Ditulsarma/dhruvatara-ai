@@ -1,0 +1,364 @@
+<!-- filepath: templates/kundli_view.html -->
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if chart_type == 'cuspal' %}{{ _('kundli_cuspal_title') }}{% else %}{{ _('kundli_janma_title') }}{% endif %} — Dhrubatara AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --orange: #FF6600; --orange-dark: #E55D00; --deep-blue: #1a237e;
+            --gold: #D4A017; --bg: #FFF8F0; --card-bg: #FFFFFF;
+            --text: #2c3e50; --text-light: #5a6c7d; --border: #e8e0d5;
+            --shadow: 0 4px 20px rgba(0,0,0,0.06); --radius: 14px; --radius-sm: 8px;
+            --green: #2E7D32; --red: #C62828; --purple: #6A1B9A;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Noto Sans', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 30%, #FFECB3 60%, #FFF8F0 100%);
+            background-attachment: fixed; min-height: 100vh; color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+        .top-nav {
+            background: white; border-bottom: 1px solid var(--border);
+            padding: 12px 24px; display: flex; align-items: center;
+            justify-content: space-between; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .top-nav .brand { font-weight: 800; font-size: 1.2rem; color: var(--orange); }
+        .top-nav .brand span { color: var(--deep-blue); }
+        .nav-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .btn-sm {
+            padding: 8px 16px; border-radius: 20px; font-size: 0.82rem;
+            font-weight: 600; font-family: inherit; cursor: pointer;
+            border: none; transition: 0.25s ease; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn-outline { background: white; color: var(--orange); border: 2px solid var(--orange); }
+        .btn-outline:hover { background: var(--orange); color: white; }
+        .btn-fill { background: var(--orange); color: white; }
+        .btn-fill:hover { background: var(--orange-dark); transform: translateY(-1px); }
+        .lang-select { padding: 6px 10px; border: 2px solid var(--border); border-radius: 20px;
+            font-size: 0.78rem; font-family: inherit; background: white; cursor: pointer; outline: none; }
+        .lang-select:focus { border-color: var(--orange); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        /* ── Tabs ── */
+        .tab-nav {
+            display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap;
+            background: white; border-radius: var(--radius); padding: 6px;
+            box-shadow: var(--shadow); border: 1px solid var(--border);
+        }
+        .tab-btn {
+            flex: 1; min-width: 200px; padding: 14px 18px; border: none; background: transparent;
+            font-size: 0.95rem; font-weight: 700; font-family: inherit;
+            cursor: pointer; border-radius: 10px; color: var(--text-light);
+            transition: 0.25s ease;
+        }
+        .tab-btn:hover { background: #FFF3E0; color: var(--orange); }
+        .tab-btn.active { background: var(--orange); color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* ── Controls Card ── */
+        .controls-card {
+            background: white; border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 20px 24px; margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        .controls-grid {
+            display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px;
+        }
+        @media (max-width: 768px) {
+            .controls-grid { grid-template-columns: 1fr 1fr; }
+        }
+        .ctrl-group label {
+            font-weight: 600; font-size: 0.78rem;
+            color: var(--text-light); display: block; margin-bottom: 4px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .ctrl-group select, .ctrl-group input {
+            width: 100%; padding: 10px 12px; border: 2px solid var(--border);
+            border-radius: 8px; font-size: 0.9rem; font-family: inherit;
+            background: white; outline: none; transition: 0.2s;
+        }
+        .ctrl-group select:focus, .ctrl-group input:focus { border-color: var(--orange); }
+
+        /* ── Chart Card ── */
+        .chart-card {
+            background: white; border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 24px; margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        .chart-title {
+            font-size: 1.1rem; font-weight: 800; color: var(--deep-blue);
+            margin-bottom: 16px; padding-bottom: 10px;
+            border-bottom: 3px solid var(--orange);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .chart-img-wrap {
+            display: flex; justify-content: center; align-items: center;
+            padding: 20px; min-height: 400px;
+        }
+        .chart-img-wrap img {
+            max-width: 100%; height: auto; display: block;
+            border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .loading {
+            padding: 40px; color: var(--text-light); text-align: center;
+            font-size: 1rem;
+        }
+        .loading .spinner {
+            display: inline-block; width: 32px; height: 32px;
+            border: 3px solid var(--border); border-top-color: var(--orange);
+            border-radius: 50%; animation: spin 0.8s linear infinite;
+            margin-bottom: 12px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Style legend ── */
+        .style-info {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px; margin-top: 16px;
+        }
+        .style-info-item {
+            background: #FFF8F0; border: 1px solid #f0e0c8;
+            border-radius: 8px; padding: 10px 14px;
+            font-size: 0.82rem;
+        }
+        .style-info-item b { color: var(--deep-blue); }
+
+        /* ── Birth info ── */
+        .info-strip {
+            display: flex; flex-wrap: wrap; gap: 10px;
+            background: linear-gradient(135deg, #FFF8F0, #FFF3E0);
+            border: 1px solid #f0e0c8; border-radius: 10px;
+            padding: 12px 16px; margin-bottom: 20px;
+        }
+        .info-strip-item {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 0.85rem;
+        }
+        .info-strip-item .lbl { color: var(--text-light); }
+        .info-strip-item .val { font-weight: 700; color: var(--deep-blue); }
+
+        @media print {
+            body { background: white; }
+            .top-nav, .tab-nav, .controls-card, .info-strip { display: none; }
+            .chart-card { box-shadow: none; border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="top-nav">
+    <div class="brand">ধ্ৰুৱতৰা <span>AI</span></div>
+    <div class="nav-actions">
+        <select class="lang-select" id="langSelect" onchange="switchLang(this.value)">
+            <option value="as" {% if lang == 'as' %}selected{% endif %}>🇮🇳 অসমীয়া</option>
+            <option value="bn" {% if lang == 'bn' %}selected{% endif %}>🇧🇩 বাংলা</option>
+            <option value="hi" {% if lang == 'hi' %}selected{% endif %}>🇮🇳 हिन्दी</option>
+            <option value="en" {% if lang == 'en' %}selected{% endif %}>🇬🇧 English</option>
+        </select>
+        <a href="/kundli-view?chart_type={{ chart_type }}&style={{ style }}&lang={{ lang }}&name={{ user_name }}&dob={{ user_dob }}&tob={{ user_tob }}&place={{ user_place }}&lat={{ lat }}&lon={{ lon }}&tz={{ tz }}" class="btn-sm btn-outline">🔄 Refresh</a>
+        <button class="btn-sm btn-outline" onclick="window.print()">🖨 Print</button>
+        <a href="/" class="btn-sm btn-outline">🏠 Home</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Birth info strip -->
+    <div class="info-strip">
+        <div class="info-strip-item">
+            <span class="lbl">👤</span><span class="val">{{ user_name }}</span>
+        </div>
+        <div class="info-strip-item">
+            <span class="lbl">📅</span><span class="val">{{ user_dob }}</span>
+        </div>
+        <div class="info-strip-item">
+            <span class="lbl">⏰</span><span class="val">{{ user_tob }}</span>
+        </div>
+        <div class="info-strip-item">
+            <span class="lbl">📍</span><span class="val">{{ user_place }}</span>
+        </div>
+        <div class="info-strip-item">
+            <span class="lbl">🌅</span><span class="val">{{ asc_label }}</span>
+        </div>
+    </div>
+
+    <!-- Tab navigation: Janma Kundali vs Cuspal Kundali -->
+    <div class="tab-nav">
+        <button class="tab-btn {% if chart_type != 'cuspal' %}active{% endif %}"
+                onclick="switchTab('janma')">
+            🪐 {% if lang == 'as' %}জন্ম কুণ্ডলী (D1){% elif lang == 'bn' %}জন্ম কুণ্ডলী (D1){% elif lang == 'hi' %}जन्म कुंडली (D1){% else %}Janma Kundali (D1){% endif %}
+        </button>
+        <button class="tab-btn {% if chart_type == 'cuspal' %}active{% endif %}"
+                onclick="switchTab('cuspal')">
+            🏠 {% if lang == 'as' %}কাস্পাল কুণ্ডলী (চলিত){% elif lang == 'bn' %}কাস্পাল কুণ্ডলী (চলিত){% elif lang == 'hi' %}कस्पल कुंडली (चलित){% else %}Cuspal Kundali (Chalit){% endif %}
+        </button>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls-card">
+        <div class="controls-grid">
+            <div class="ctrl-group">
+                <label>{% if lang == 'as' %}চাৰ্টৰ আৰ্হি{% elif lang == 'bn' %}চার্টের আর্হি{% elif lang == 'hi' %}चार्ट की शैली{% else %}Chart Style{% endif %}</label>
+                <select id="styleSelect" onchange="updateChart()">
+                    <option value="bengali" {% if style == 'bengali' %}selected{% endif %}>
+                        {% if lang == 'as' %}বঙালী আৰ্হি (East Indian){% elif lang == 'bn' %}বাংলা শৈলী (East Indian){% elif lang == 'hi' %}बंगाली शैली (East Indian){% else %}Bengali Style (East Indian){% endif %}
+                    </option>
+                    <option value="north" {% if style == 'north' %}selected{% endif %}>
+                        {% if lang == 'as' %}উত্তৰ ভাৰতীয় আৰ্হি{% elif lang == 'bn' %}উত্তর ভারতীয় আর্হি{% elif lang == 'hi' %}उत्तर भारतीय शैली{% else %}North Indian Style{% endif %}
+                    </option>
+                    <option value="south" {% if style == 'south' %}selected{% endif %}>
+                        {% if lang == 'as' %}দক্ষিণ ভাৰতীয় আৰ্হি{% elif lang == 'bn' %}দক্ষিণ ভারতীয় আর্হি{% elif lang == 'hi' %}दक्षिण भारतीय शैली{% else %}South Indian Style{% endif %}
+                    </option>
+                    <option value="all" {% if style == 'all' %}selected{% endif %}>
+                        {% if lang == 'as' %}সকলো আৰ্হি (একেলগে){% elif lang == 'bn' %}সকলো শৈলী (একত্রে){% elif lang == 'hi' %}सभी शैली (एक साथ){% else %}All Styles (side-by-side){% endif %}
+                    </option>
+                </select>
+            </div>
+            <div class="ctrl-group">
+                <label>{% if lang == 'as' %}ভাষা{% elif lang == 'bn' %}ভাষা{% elif lang == 'hi' %}भाषा{% else %}Language{% endif %}</label>
+                <select id="langSelectCtrl" onchange="switchLang(this.value)">
+                    <option value="as">অসমীয়া (Assamese)</option>
+                    <option value="bn">বাংলা (Bengali)</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+            <div class="ctrl-group">
+                <label>{% if lang == 'as' %}ৰাশি চক্ৰ (Varga){% elif lang == 'bn' %}রাশি চক্র (Varga){% elif lang == 'hi' %}राशि चक्र (Varga){% else %}Varga Chart{% endif %}</label>
+                <select id="vargaSelect" onchange="updateChart()">
+                    <option value="D1" selected>D1 — {% if lang == 'as' %}ৰাশি{% elif lang == 'bn' %}রাশি{% elif lang == 'hi' %}राशि{% else %}Rashi{% endif %}</option>
+                    <option value="D2">D2 — Hora</option>
+                    <option value="D3">D3 — Drekkana</option>
+                    <option value="D9">D9 — Navamsha</option>
+                    <option value="D10">D10 — Dashamsha</option>
+                    <option value="D12">D12 — Dwadashamsha</option>
+                    <option value="D30">D30 — Trimshamsha</option>
+                    <option value="D60">D60 — Shashtiamsha</option>
+                </select>
+            </div>
+            <div class="ctrl-group">
+                <label>{% if lang == 'as' %}প্ৰিণ্ট / ডাউনলোড{% elif lang == 'bn' %}প্রিন্ট / ডাউনলোড{% elif lang == 'hi' %}प्रिन्ट / डाउनलोड{% else %}Print / Download{% endif %}</label>
+                <button onclick="downloadChart()" class="btn-sm btn-fill" style="width:100%;justify-content:center;padding:10px;">
+                    ⬇️ {% if lang == 'as' %}PNG ডাউনলোড{% elif lang == 'bn' %}PNG ডাউনলোড{% elif lang == 'hi' %}PNG डाउनलोड{% else %}Download PNG{% endif %}
+                </button>
+            </div>
+        </div>
+
+        <div class="style-info">
+            <div class="style-info-item">
+                <b>🪐 {% if lang == 'as' %}জন্ম কুণ্ডলী (D1){% elif lang == 'bn' %}জন্ম কুণ্ডলী (D1){% elif lang == 'hi' %}जन्म कुंडली (D1){% else %}Janma Kundali (D1){% endif %}:</b>
+                {% if lang == 'as' %}গ্ৰহ নিজৰ ৰাশি অনুসৰি চক্ৰত বহে{% elif lang == 'bn' %}গ্রহ নিজের রাশি অনুসারে চক্রে বসে{% elif lang == 'hi' %}ग्रह अपनी राशि के अनुसार चक्र में बैठते हैं{% else %}Planets placed in their own rashi{% endif %}
+            </div>
+            <div class="style-info-item">
+                <b>🏠 {% if lang == 'as' %}কাস্পাল কুণ্ডলী{% elif lang == 'bn' %}কাস্পাল কুণ্ডলী{% elif lang == 'hi' %}कस्पल कुंडली{% else %}Cuspal Kundali{% endif %}:</b>
+                {% if lang == 'as' %}গ্ৰহ ভৱৰ কাস্পাল অনুসৰি বহে (চলিত কুণ্ডলী){% elif lang == 'bn' %}গ্রহ ভবনের কাস্পাল অনুসারে বসে (চলিত){% elif lang == 'hi' %}ग्रह भाव कस्पल के अनुसार बैठते हैं (चलित){% else %}Planets placed by house cusp (Chalit){% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart display -->
+    <div class="chart-card">
+        <div class="chart-title">
+            {% if chart_type == 'cuspal' %}
+                🏠 {% if lang == 'as' %}কাস্পাল কুণ্ডলী (চলিত কুণ্ডলী){% elif lang == 'bn' %}কাস্পাল কুণ্ডলী (চলিত){% elif lang == 'hi' %}कस्पल कुंडली (चलित){% else %}Cuspal Kundali (Chalit){% endif %}
+            {% else %}
+                🪐 {% if lang == 'as' %}জন্ম কুণ্ডলী (D1){% elif lang == 'bn' %}জন্ম কুণ্ডলী (D1){% elif lang == 'hi' %}जन्म कुंडली (D1){% else %}Janma Kundali (D1){% endif %}
+            {% endif %}
+            <span style="font-size:0.85rem;color:var(--text-light);font-weight:500;margin-left:auto;">
+                {{ style_label }} · {{ varga_label }}
+            </span>
+        </div>
+        <div class="chart-img-wrap" id="chartImgWrap">
+            <div class="loading">
+                <div class="spinner"></div>
+                <div>{% if lang == 'as' %}চাৰ্ট ল'ড হৈ আছে...{% elif lang == 'bn' %}চার্ট লোড হচ্ছে...{% elif lang == 'hi' %}चार्ट लोड हो रहा है...{% else %}Loading chart...{% endif %}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print-only footer -->
+    <div style="text-align:center;color:var(--text-light);font-size:0.78rem;margin-top:30px;">
+        {% if lang == 'as' %}ধ্ৰুৱতৰা AI · জ্যোতিষ বিশ্লেষণ{% elif lang == 'bn' %}ধ্রুবতারা AI · জ্যোতিষ বিশ্লেষণ{% elif lang == 'hi' %}ध्रुवतारा AI · ज्योतिष विश्लेषण{% else %}Dhrubatara AI · Astrology Analysis{% endif %}
+    </div>
+
+</div>
+
+<script>
+const PARAMS = {
+    name: {{ user_name|tojson }},
+    dob: {{ user_dob|tojson }},
+    tob: {{ user_tob|tojson }},
+    place: {{ user_place|tojson }},
+    lat: {{ lat|tojson }},
+    lon: {{ lon|tojson }},
+    tz: {{ tz|tojson }},
+    chart_type: {{ chart_type|tojson }},
+    style: {{ style|tojson }},
+    lang: {{ lang|tojson }}
+};
+
+function updateChart() {
+    const style = document.getElementById('styleSelect').value;
+    const varga = document.getElementById('vargaSelect').value;
+    const lang = document.getElementById('langSelectCtrl').value;
+    const chartType = '{{ chart_type }}';
+
+    let url = `/api/chart-image?style=${style}&varga=${varga}&asc={{ asc_rasi_index }}`;
+    url += `&name=${encodeURIComponent(PARAMS.name)}&dob=${PARAMS.dob}&tob=${PARAMS.tob}&place=${encodeURIComponent(PARAMS.place)}`;
+    url += `&lat=${PARAMS.lat}&lon=${PARAMS.lon}&timezone=${PARAMS.tz}&lang=${lang}`;
+
+    // For cuspal chart, we'd need a different API endpoint - for now show D1
+    const wrap = document.getElementById('chartImgWrap');
+    wrap.innerHTML = `<div class="loading"><div class="spinner"></div><div>Loading chart...</div></div>`;
+
+    fetch(url)
+        .then(r => {
+            if (!r.ok) throw new Error('Chart load failed');
+            return r.blob();
+        })
+        .then(blob => {
+            const imgUrl = URL.createObjectURL(blob);
+            wrap.innerHTML = `<img src="${imgUrl}" alt="Kundli Chart" id="chartImg">`;
+        })
+        .catch(err => {
+            wrap.innerHTML = `<div class="loading" style="color:var(--red);">❌ Error loading chart. Please try again.</div>`;
+            console.error(err);
+        });
+}
+
+function switchLang(newLang) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', newLang);
+    url.searchParams.set('style', document.getElementById('styleSelect').value);
+    url.searchParams.set('chart_type', '{{ chart_type }}');
+    window.location.href = url.toString();
+}
+
+function switchTab(tabName) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('chart_type', tabName);
+    window.location.href = url.toString();
+}
+
+function downloadChart() {
+    const img = document.getElementById('chartImg');
+    if (!img) { alert('Please wait for chart to load.'); return; }
+    const a = document.createElement('a');
+    a.href = img.src;
+    a.download = `kundli_${PARAMS.chart_type}_${PARAMS.style}_${PARAMS.name || 'chart'}.png`;
+    a.click();
+}
+
+// Auto-load chart on page load
+window.addEventListener('DOMContentLoaded', updateChart);
+</script>
+
+</body>
+</html>

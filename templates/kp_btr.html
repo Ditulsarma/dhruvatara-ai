@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ _('app_name') }} — KP Birth Time Rectification</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --orange: #FF6600; --orange-dark: #E55D00; --deep-blue: #1a237e;
+            --gold: #D4A017; --bg: #FFF8F0; --card-bg: #FFFFFF;
+            --text: #2c3e50; --text-light: #5a6c7d; --border: #e8e0d5;
+            --shadow: 0 4px 20px rgba(0,0,0,0.06); --radius: 14px; --radius-sm: 8px;
+            --green: #2E7D32; --red: #C62828; --purple: #6A1B9A;
+            --transition: 0.25s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Noto Sans', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 30%, #FFECB3 60%, #FFF8F0 100%);
+            min-height: 100vh; color: var(--text);
+        }
+        .top-nav {
+            background: white; border-bottom: 1px solid var(--border);
+            padding: 12px 24px; display: flex; align-items: center;
+            justify-content: space-between; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .top-nav .brand { font-weight: 800; font-size: 1.2rem; color: var(--orange); }
+        .top-nav .brand span { color: var(--deep-blue); }
+        .nav-actions { display: flex; gap: 10px; align-items: center; }
+        .btn-sm {
+            padding: 8px 16px; border-radius: 20px; font-size: 0.82rem;
+            font-weight: 600; font-family: inherit; cursor: pointer;
+            border: none; transition: var(--transition); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn-outline { background: white; color: var(--orange); border: 2px solid var(--orange); }
+        .btn-outline:hover { background: var(--orange); color: white; }
+        .btn-fill { background: var(--orange); color: white; }
+        .btn-fill:hover { background: var(--orange-dark); transform: translateY(-1px); }
+        .lang-select { padding: 6px 10px; border: 2px solid var(--border); border-radius: 20px;
+            font-size: 0.78rem; font-family: inherit; background: white; cursor: pointer; outline: none; }
+        .lang-select:focus { border-color: var(--orange); }
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+
+        .section-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 24px; margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        .section-title {
+            font-size: 1.15rem; font-weight: 800; color: var(--deep-blue);
+            margin-bottom: 16px; padding-bottom: 10px;
+            border-bottom: 3px solid var(--orange); display: flex; align-items: center; gap: 8px;
+        }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
+        .form-section {
+            background: linear-gradient(135deg, #FFF8F0, #FFF3E0);
+            border: 1px solid #f0e0c8; border-radius: 10px; padding: 16px;
+        }
+        .form-section h3 { font-size: 0.9rem; color: var(--deep-blue); margin-bottom: 12px; }
+        .form-row { margin-bottom: 10px; }
+        .form-row label { font-weight: 600; font-size: 0.8rem; display: block; margin-bottom: 3px; }
+        .form-row input, .form-row select {
+            width: 100%; padding: 8px 12px; border: 2px solid var(--border);
+            border-radius: 6px; font-size: 0.85rem; font-family: inherit;
+        }
+        .form-row input:focus, .form-row select:focus { border-color: var(--orange); outline: none; }
+
+        .kp-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .kp-table th {
+            background: linear-gradient(135deg, var(--deep-blue), #283593);
+            color: white; padding: 10px 12px; text-align: left; font-weight: 600;
+            font-size: 0.78rem; text-transform: uppercase;
+        }
+        .kp-table th:first-child { border-radius: 8px 0 0 0; }
+        .kp-table th:last-child { border-radius: 0 8px 0 0; }
+        .kp-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+        .kp-table tr:hover td { background: #FFF8F0; }
+        .kp-table .highlight { font-weight: 700; color: var(--orange); }
+        .kp-table .best-row td { background: #E8F5E9; font-weight: 600; }
+
+        .rp-card {
+            background: linear-gradient(135deg, #FFF8F0, #FFF3E0);
+            border: 1px solid #f0e0c8; border-radius: 10px; padding: 12px; text-align: center;
+        }
+        .rp-card .rp-label { font-size: 0.7rem; color: var(--text-light); }
+        .rp-card .rp-value { font-size: 0.9rem; font-weight: 800; color: var(--deep-blue); margin-top: 3px; }
+        .rp-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        @media (max-width: 600px) { .rp-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .score-bar {
+            height: 8px; border-radius: 4px; background: #e0e0e0;
+            margin-top: 4px; overflow: hidden;
+        }
+        .score-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+        .score-high { background: var(--green); }
+        .score-med { background: var(--orange); }
+        .score-low { background: var(--red); }
+
+        .match-tag {
+            display: inline-block; padding: 2px 8px; border-radius: 10px;
+            font-size: 0.7rem; font-weight: 600; margin: 2px;
+        }
+        .match-tag.rp { background: #E8F5E9; color: var(--green); }
+        .match-tag.nak { background: #E3F2FD; color: #1565C0; }
+
+        .place-dropdown { position: absolute; background: white; border: 1px solid var(--border);
+            border-radius: 8px; max-height: 200px; overflow-y: auto; z-index: 50;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .place-dropdown .place-item { padding: 10px 14px; cursor: pointer; border-bottom: 1px solid #f0f0f0; font-size: 0.85rem; }
+        .place-dropdown .place-item:hover { background: #FFF3E0; }
+        .place-dropdown .place-coords { font-size: 0.7rem; color: #999; margin-left: 8px; }
+        .place-dropdown .no-result { padding: 10px 14px; color: #999; font-size: 0.85rem; }
+
+        /* ── Form row grids (responsive inline forms) ── */
+        .form-row-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 12px; margin-bottom: 14px;
+        }
+        .form-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+        /* ── Mobile Menu Toggle ── */
+        .menu-toggle {
+            display: none; background: white; border: 2px solid var(--orange);
+            color: var(--orange); border-radius: 8px; padding: 6px 10px;
+            font-size: 1.1rem; cursor: pointer; line-height: 1;
+        }
+        .menu-toggle:hover { background: var(--orange); color: white; }
+
+        /* ── Scrollable Table Wrapper ── */
+        .table-scroll {
+            overflow-x: auto; -webkit-overflow-scrolling: touch;
+            border-radius: 10px; position: relative;
+        }
+        .table-scroll::after {
+            content: '→'; position: absolute; right: 8px; top: 50%;
+            transform: translateY(-50%); color: var(--orange); font-weight: 800;
+            font-size: 1.2rem; pointer-events: none;
+            text-shadow: 0 0 8px white;
+        }
+        .kp-table thead th { position: sticky; top: 0; z-index: 5; }
+
+        /* ── Responsive ── */
+        @media (max-width: 900px) {
+            .nav-actions { gap: 6px; }
+            .nav-actions .btn-sm { padding: 6px 10px; font-size: 0.75rem; }
+            .nav-actions .btn-sm span.hide-sm { display: none; }
+        }
+        @media (max-width: 768px) {
+            /* ── Top Nav: collapse to hamburger ── */
+            .top-nav { flex-wrap: wrap; padding: 10px 12px; }
+            .menu-toggle { display: inline-flex; align-items: center; }
+            .nav-actions {
+                display: none; flex-direction: column; align-items: stretch;
+                width: 100%; gap: 6px; margin-top: 10px;
+                padding-top: 10px; border-top: 1px solid var(--border);
+            }
+            .nav-actions.open { display: flex; }
+            .nav-actions .btn-sm { width: 100%; justify-content: center; padding: 10px; font-size: 0.85rem; }
+            .nav-actions .lang-select { width: 100%; padding: 8px; }
+
+            /* ── Layout ── */
+            .container { padding: 12px; }
+            .section-card { padding: 16px; }
+            .section-title { font-size: 1rem; }
+            .form-grid { grid-template-columns: 1fr; gap: 14px; }
+            .form-section { padding: 12px; }
+            .rp-grid { grid-template-columns: repeat(3, 1fr); }
+
+            /* ── Tables ── */
+            .kp-table { font-size: 0.75rem; min-width: 460px; }
+            .kp-table th, .kp-table td { padding: 6px 8px; white-space: nowrap; }
+
+            /* ── Form inputs ── */
+            .form-row-grid { grid-template-columns: 1fr; }
+            .form-row-3 { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 480px) {
+            .top-nav { padding: 8px 10px; }
+            .container { padding: 10px; }
+            .section-card { padding: 12px; }
+            .rp-grid { grid-template-columns: repeat(2, 1fr); }
+            .top-nav .brand { font-size: 1rem; }
+        }
+
+        /* ── Print ── */
+        @media print {
+            body { background: white; }
+            .top-nav, .btn-sm, .lang-select, .menu-toggle { display: none !important; }
+            .nav-actions { display: none !important; }
+            .section-card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="top-nav">
+    <div class="brand">⏱ <span>KP</span> BTR</div>
+    <button class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Menu">☰</button>
+    <div class="nav-actions" id="navActions">
+        <select class="lang-select" id="langSelect" onchange="KPI18n.switchLanguage(this.value)">
+            <option value="en">🇬🇧 English</option>
+            <option value="as">🇮🇳 অসমীয়া</option>
+            <option value="bn">🇧🇩 বাংলা</option>
+            <option value="hi">🇮🇳 हिन्दी</option>
+        </select>
+        <a href="/kp-astrology" class="btn-sm btn-outline">🪐 <span class="hide-sm">Natal KP</span></a>
+        <a href="/kp-horary" class="btn-sm btn-outline">🎲 <span class="hide-sm">Horary</span></a>
+        <a href="/kp-event-timing" class="btn-sm btn-outline">⏰ <span class="hide-sm">Event Timing</span></a>
+        <a href="/" class="btn-sm btn-outline">🏠 <span class="hide-sm">Home</span></a>
+        <button class="btn-sm btn-fill" onclick="openKundliViewer()" style="background:#6A1B9A;">🪐 কুণ্ডলী চাৰ্ট</button>
+    </div>
+</nav>
+
+<div class="container">
+
+{% if not show_results %}
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- INPUT FORM -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section-card" style="max-width:800px;margin:0 auto;">
+    <div class="section-title">⏱ KP Birth Time Rectification (BTR)</div>
+    <p style="font-size:0.85rem;color:var(--text-light);margin-bottom:16px;">
+        Enter the proposed (approximate) birth data and the current rectification time/location.
+        The engine scans ±30 minutes in 10-second steps to find the birth time that best aligns
+        with the Ruling Planets at the rectification moment.
+    </p>
+    <form action="/kp-btr" method="POST">
+        <div class="form-grid">
+            <!-- Proposed Birth Data -->
+            <div class="form-section">
+                <h3>👶 Proposed Birth Data</h3>
+                <div class="form-row">
+                    <label>📅 Birth Date</label>
+                    <input type="date" name="prop_dob" required>
+                </div>
+                <div class="form-row">
+                    <label>⏰ Approximate Birth Time</label>
+                    <input type="time" name="prop_tob" required>
+                </div>
+                <div class="form-row" style="position:relative;">
+                    <label>📍 Birth Place</label>
+                    <input type="text" name="prop_place" id="propPlaceSearch" autocomplete="off" required placeholder="Enter birth place">
+                    <div id="propPlaceDropdown" class="place-dropdown" style="display:none;width:100%;"></div>
+                </div>
+                <div class="form-row-grid form-row-3" style="gap:8px;">
+                    <div class="form-row">
+                        <label>🌐 Lat</label>
+                        <input type="number" step="any" name="prop_lat" id="propLatInput" value="26.1445" required>
+                    </div>
+                    <div class="form-row">
+                        <label>🌐 Lon</label>
+                        <input type="number" step="any" name="prop_lon" id="propLonInput" value="91.7362" required>
+                    </div>
+                    <div class="form-row">
+                        <label>🕐 TZ</label>
+                        <select name="prop_tz" required>
+                            {% for tz in timezones %}
+                            <option value="{{ tz.offset }}" {% if tz.offset == 5.5 %}selected{% endif %}>{{ tz.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rectification Data -->
+            <div class="form-section">
+                <h3>🔮 Rectification Time (Now)</h3>
+                <div class="form-row">
+                    <label>📅 Rectification Date</label>
+                    <input type="date" name="rect_dob" required>
+                </div>
+                <div class="form-row">
+                    <label>⏰ Rectification Time</label>
+                    <input type="time" name="rect_tob" required>
+                </div>
+                <div class="form-row" style="position:relative;">
+                    <label>📍 Rectification Place</label>
+                    <input type="text" name="rect_place" id="rectPlaceSearch" autocomplete="off" required placeholder="Enter current place">
+                    <div id="rectPlaceDropdown" class="place-dropdown" style="display:none;width:100%;"></div>
+                </div>
+                <div class="form-row-grid form-row-3" style="gap:8px;">
+                    <div class="form-row">
+                        <label>🌐 Lat</label>
+                        <input type="number" step="any" name="rect_lat" id="rectLatInput" value="26.1445" required>
+                    </div>
+                    <div class="form-row">
+                        <label>🌐 Lon</label>
+                        <input type="number" step="any" name="rect_lon" id="rectLonInput" value="91.7362" required>
+                    </div>
+                    <div class="form-row">
+                        <label>🕐 TZ</label>
+                        <select name="rect_tz" required>
+                            {% for tz in timezones %}
+                            <option value="{{ tz.offset }}" {% if tz.offset == 5.5 %}selected{% endif %}>{{ tz.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn-sm btn-fill" style="width:100%;padding:14px;font-size:1rem;border-radius:10px;margin-top:16px;">
+            ⏱ Run Birth Time Rectification
+        </button>
+    </form>
+</div>
+
+<script>
+function setupPlaceSearch(searchId, dropdownId, latId, lonId) {
+    var ps = document.getElementById(searchId);
+    var pd = document.getElementById(dropdownId);
+    var li = document.getElementById(latId);
+    var lo = document.getElementById(lonId);
+    var st;
+    if (!ps) return;
+    ps.addEventListener('input', function() {
+        clearTimeout(st);
+        var q = this.value.trim();
+        if (q.length < 2) { pd.style.display = 'none'; return; }
+        st = setTimeout(function() {
+            fetch('/api/search-places?q=' + encodeURIComponent(q))
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    pd.innerHTML = data.length === 0
+                        ? '<div class="no-result">No place found</div>'
+                        : data.map(function(p) {
+                            return '<div class="place-item" onclick="selectPlace(\'' +
+                                p.name.replace(/'/g, "\\'") + '\',' + p.lat + ',' + p.lon + ',\'' +
+                                latId + '\',\'' + lonId + '\',\'' + dropdownId + '\',\'' + searchId + '\')">' +
+                                '<span>📍 ' + p.name + '</span>' +
+                                '<span class="place-coords">' + p.lat.toFixed(4) + ', ' + p.lon.toFixed(4) + '</span></div>';
+                        }).join('');
+                    pd.style.display = 'block';
+                });
+        }, 200);
+    });
+    document.addEventListener('click', function(e) {
+        if (pd && !pd.contains(e.target) && e.target !== ps) pd.style.display = 'none';
+    });
+}
+window.selectPlace = function(name, lat, lon, latId, lonId, ddId, ssId) {
+    document.getElementById(ssId).value = name;
+    document.getElementById(latId).value = lat;
+    document.getElementById(lonId).value = lon;
+    document.getElementById(ddId).style.display = 'none';
+};
+setupPlaceSearch('propPlaceSearch', 'propPlaceDropdown', 'propLatInput', 'propLonInput');
+setupPlaceSearch('rectPlaceSearch', 'rectPlaceDropdown', 'rectLatInput', 'rectLonInput');
+</script>
+
+{% else %}
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- RESULTS -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<!-- Ruling Planets -->
+<div class="section-card">
+    <div class="section-title">👑 Ruling Planets at Rectification Time</div>
+    <div class="rp-grid">
+        {% set rp = result.ruling_planets %}
+        <div class="rp-card"><div class="rp-label">Day Lord</div><div class="rp-value">{{ rp.day_lord_local }}</div></div>
+        <div class="rp-card"><div class="rp-label">Moon Sign Lord</div><div class="rp-value">{{ rp.moon_sign_lord_local }}</div></div>
+        <div class="rp-card"><div class="rp-label">Moon Star Lord</div><div class="rp-value">{{ rp.moon_star_lord_local }}</div></div>
+        <div class="rp-card"><div class="rp-label">Asc Sign Lord</div><div class="rp-value">{{ rp.asc_sign_lord_local }}</div></div>
+        <div class="rp-card"><div class="rp-label">Asc Star Lord</div><div class="rp-value">{{ rp.asc_star_lord_local }}</div></div>
+    </div>
+    <p style="font-size:0.8rem;color:var(--text-light);margin-top:8px;text-align:center;">
+        RP Set: {{ rp.rp_set|join(', ') }}
+    </p>
+</div>
+
+<!-- Scan Info -->
+<div class="section-card">
+    <div class="section-title">📊 Rectification Results</div>
+    {% set s = result.scan_params %}
+    <p style="font-size:0.85rem;color:var(--text-light);margin-bottom:16px;">
+        Scanned ±{{ s.range_minutes }} minutes in {{ s.step_seconds }}-second steps
+        ({{ s.total_iterations }} iterations). Max possible score: {{ max_score }}.
+    </p>
+
+    {% if result.top_candidates %}
+    <!-- Top 3 Table -->
+    <div class="table-scroll">
+    <table class="kp-table">
+        <thead><tr>
+            <th>Rank</th><th>Rectified Time</th><th>Offset</th>
+            <th>Score</th><th>Confidence</th>
+            <th>Asc Sub-Lord</th><th>Moon Sub-Lord</th><th>RP Matches</th>
+        </tr></thead>
+        <tbody>
+            {% for c in result.top_candidates %}
+            <tr class="{% if loop.first %}best-row{% endif %}">
+                <td><b>#{{ loop.index }}</b></td>
+                <td><b>{{ c.time_str }}</b></td>
+                <td>{{ c.offset_str }}</td>
+                <td>
+                    {{ c.score }}/{{ max_score }}
+                    <div class="score-bar">
+                        <div class="score-bar-fill {% if c.confidence_pct >= 60 %}score-high{% elif c.confidence_pct >= 30 %}score-med{% else %}score-low{% endif %}"
+                             style="width:{{ c.confidence_pct }}%;"></div>
+                    </div>
+                </td>
+                <td><b>{{ c.confidence_pct }}%</b></td>
+                <td class="highlight">{{ c.asc_sub_lord }}</td>
+                <td>{{ c.moon_sub_lord }}</td>
+                <td>
+                    {% for m in c.matches %}
+                    <span class="match-tag {% if 'RP' in m.criterion %}rp{% else %}nak{% endif %}">{{ m.criterion }}</span>
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    <!-- Best Match Detail -->
+    {% set best = result.top_candidates[0] %}
+    <div style="margin-top:20px;background:#E8F5E9;border-radius:10px;padding:16px;">
+        <h4 style="color:var(--green);margin-bottom:8px;">✅ Best Match: {{ best.time_str }} (offset: {{ best.offset_str }})</h4>
+        <p style="font-size:0.85rem;">Score: <b>{{ best.score }}/{{ max_score }}</b> ({{ best.confidence_pct }}% confidence)</p>
+        <p style="font-size:0.85rem;">Asc Sub-Lord: <b>{{ best.asc_sub_lord }}</b> | Moon Sub-Lord: <b>{{ best.moon_sub_lord }}</b></p>
+        <div style="margin-top:8px;">
+            {% for m in best.matches %}
+            <div style="font-size:0.8rem;padding:3px 0;">+{{ m.points }} — {{ m.detail }}</div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <p style="text-align:center;color:var(--red);padding:20px;">No significant RP alignment found in scan range.</p>
+    {% endif %}
+</div>
+
+{% endif %}
+
+</div><!-- /container -->
+
+<script src="/static/kp_i18n.js"></script>
+<script>
+function toggleMobileMenu() {
+    var nav = document.getElementById('navActions');
+    if (nav) nav.classList.toggle('open');
+}
+KPI18n.init({ defaultLang: '{{ lang }}' }).then(function() {
+    document.getElementById('langSelect').value = KPI18n.getCurrentLanguage();
+});
+
+// ── Open Kundli Viewer (Janma + Cuspal, all styles) ──
+function openKundliViewer() {
+    var dobEl = document.querySelector('input[name="dob"]');
+    var tobEl = document.querySelector('input[name="tob"]');
+    var placeEl = document.querySelector('input[name="place"]');
+    var latEl = document.querySelector('input[name="lat"]');
+    var lonEl = document.querySelector('input[name="lon"]');
+    var tzEl = document.querySelector('select[name="timezone"]');
+
+    var url = new URL('/kundli-view', window.location.origin);
+    url.searchParams.set('chart_type', 'janma');
+    url.searchParams.set('style', 'all');
+    url.searchParams.set('lang', KPI18n.getCurrentLanguage ? KPI18n.getCurrentLanguage() : 'en');
+    if (dobEl) url.searchParams.set('dob', dobEl.value);
+    if (tobEl) url.searchParams.set('tob', tobEl.value);
+    if (placeEl) url.searchParams.set('place', placeEl.value);
+    if (latEl) url.searchParams.set('lat', latEl.value);
+    if (lonEl) url.searchParams.set('lon', lonEl.value);
+    if (tzEl) url.searchParams.set('tz', tzEl.value);
+    else url.searchParams.set('tz', '5.5');
+    window.open(url.toString(), '_blank');
+}
+</script>
+</body>
+</html>

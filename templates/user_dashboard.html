@@ -178,6 +178,8 @@
         <!-- Quick Actions -->
         <div style="text-align:center;margin-bottom:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
             <a href="/kundli" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;">✨ কুণ্ডলী প্ৰস্তুত কৰক</a>
+            <a href="/lal-kitab" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;background:linear-gradient(135deg, #C62828, #B71C1C);">📕 লাল কিতাব</a>
+            <a href="/kp-astrology" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;background:linear-gradient(135deg, #1a237e, #283593);">🔮 KP জ্যোতিষ</a>
             <a href="/jotok-milan" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;background:linear-gradient(135deg, #E91E63, #C2185B);">💍 যোটক মিলন</a>
             <a href="/rashifal" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;background:linear-gradient(135deg, #FF6600, #D4A017);">⭐ ৰাশিফল</a>
             {% if user_features.get('numerology') %}
@@ -218,6 +220,14 @@
         <!-- Features -->
         <div class="section-title">🔮 আপোনাৰ বৈশিষ্ট্যসমূহ</div>
         <div class="feature-grid">
+            <!-- Lal Kitab Feature Card -->
+            <a href="/lal-kitab" class="feature-card">
+                <div class="f-icon">📕</div>
+                <div class="f-info">
+                    <div class="f-name">{{ _('lk_feature_name') }}</div>
+                    <div class="f-desc">{{ _('lk_feature_desc') }}</div>
+                </div>
+            </a>
             {% for f in feature_defs %}
                 {% if f.feature_key in user_features and user_features[f.feature_key] %}
                     {% if f.feature_key == 'numerology' %}

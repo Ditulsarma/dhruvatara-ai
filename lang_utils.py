@@ -99,9 +99,14 @@ def register_template_helpers(app):
     def inject_language():
         """Inject language-related variables into all templates."""
         lang = get_current_language()
+        def _(key, default=None):
+            text = get_text(key, lang)
+            if text == key and default is not None:
+                return default
+            return text
         return {
             'lang': lang,
-            '_': lambda key: get_text(key, lang),
+            '_': _,
             'supported_languages': SUPPORTED_LANGUAGES,
             'current_language': SUPPORTED_LANGUAGES.get(lang, SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
             'all_texts': get_all_texts(lang),
@@ -123,7 +128,94 @@ def register_template_helpers(app):
             )
         return response
 
-    # Add the _() function as a global Jinja function
-    app.jinja_env.globals['_'] = lambda key: get_text(key, get_current_language())
+    # Add the _() function as a global Jinja function (with optional default)
+    def _global(key, default=None):
+        text = get_text(key, get_current_language())
+        if text == key and default is not None:
+            return default
+        return text
+    app.jinja_env.globals['_'] = _global
     app.jinja_env.globals['get_text'] = get_text
     app.jinja_env.globals['supported_languages'] = SUPPORTED_LANGUAGES
+    # Add DMS formatter as a Jinja filter
+    app.jinja_env.filters['dms'] = format_dms
+
+
+# ═══════════════════════════════════════════════════════════════
+# DMS (Degree-Minute-Second) Formatter
+# ═══════════════════════════════════════════════════════════════
+
+def format_dms(decimal_deg: float, precision: int = 0) -> str:
+    """
+    Convert a decimal degree value to D°M'S\" format.
+
+    Standard Vedic/KP astrology displays degrees in Degree:Minute:Second
+    format (e.g., 21°47'23" instead of 21.79°).
+
+    Args:
+        decimal_deg: Decimal degree value (e.g., 21.7897)
+        precision: Seconds decimal places (0 = integer seconds, default)
+
+    Returns:
+        Formatted string like "21°47'23\""
+
+    Examples:
+        >>> format_dms(21.7897)    # "21°47'23\""
+        >>> format_dms(0.5)        # "0°30'00\""
+        >>> format_dms(287.628795) # "287°37'44\""
+    """
+    if decimal_deg is None:
+        return "—"
+
+    total_deg = float(decimal_deg)
+    # Handle negative degrees (shouldn't happen in 0-360 range, but be safe)
+    if total_deg < 0:
+        total_deg += 360.0
+
+    d = int(total_deg)
+    remainder_m = (total_deg - d) * 60.0
+    m = int(remainder_m)
+    remainder_s = (remainder_m - m) * 60.0
+
+    if precision == 0:
+        s = int(round(remainder_s))
+        # Handle rounding overflow (e.g., 59.9 → 60)
+        if s >= 60:
+            s = 0
+            m += 1
+        if m >= 60:
+            m = 0
+            d += 1
+        return f"{d}°{m:02d}'{s:02d}\""
+    else:
+        s = round(remainder_s, precision)
+        if s >= 60.0:
+            s = 0.0
+            m += 1
+        if m >= 60:
+            m = 0
+            d += 1
+        fmt = f"{d}°{m:02d}'{s:0{precision+3}.{precision}f}\""
+        return fmt
+
+
+def format_dms_rasi(decimal_deg: float, precision: int = 0) -> str:
+    """
+    Convert a decimal degree to D°M'S\" within its rasi (0-30° range).
+
+    This is the standard KP display format: degree within the sign,
+    not the absolute 0-360° longitude.
+
+    Args:
+        decimal_deg: Decimal degree (absolute 0-360 or already within rasi)
+        precision: Seconds decimal places
+
+    Returns:
+        Formatted string like "17°47'23\""
+
+    Examples:
+        >>> format_dms_rasi(287.628795)  # "17°37'44\"" (within Capricorn)
+        >>> format_dms_rasi(17.7897)     # "17°47'23\""
+    """
+    deg_in_rasi = float(decimal_deg) % 30.0
+    return format_dms(deg_in_rasi, precision)

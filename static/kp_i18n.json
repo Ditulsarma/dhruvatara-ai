@@ -1,0 +1,964 @@
+{
+    "_meta": {
+        "description": "KP Astrology i18n Dictionary — English, Assamese, Bengali, Hindi",
+        "version": "1.0.0",
+        "supported_languages": [
+            "en",
+            "as",
+            "bn",
+            "hi"
+        ],
+        "language_names": {
+            "en": {
+                "native": "English",
+                "flag": "🇬🇧"
+            },
+            "as": {
+                "native": "অসমীয়া",
+                "flag": "🇮🇳"
+            },
+            "bn": {
+                "native": "বাংলা",
+                "flag": "🇧🇩"
+            },
+            "hi": {
+                "native": "हिन्दी",
+                "flag": "🇮🇳"
+            }
+        }
+    },
+    "zodiac_signs": {
+        "en": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+        ],
+        "as": [
+            "মেষ",
+            "বৃষ",
+            "মিথুন",
+            "কৰ্কট",
+            "সিংহ",
+            "কন্যা",
+            "তুলা",
+            "বৃশ্চিক",
+            "ধনু",
+            "মকৰ",
+            "কুম্ভ",
+            "মীন"
+        ],
+        "bn": [
+            "মেষ",
+            "বৃষ",
+            "মিথুন",
+            "কর্কট",
+            "সিংহ",
+            "কন্যা",
+            "তুলা",
+            "বৃশ্চিক",
+            "ধনু",
+            "মকর",
+            "কুম্ভ",
+            "মীন"
+        ],
+        "hi": [
+            "मेष",
+            "वृषभ",
+            "मिथुन",
+            "कर्क",
+            "सिंह",
+            "कन्या",
+            "तुला",
+            "वृश्चिक",
+            "धनु",
+            "मकर",
+            "कुम्भ",
+            "मीन"
+        ]
+    },
+    "nakshatras": {
+        "en": [
+            "Ashwini",
+            "Bharani",
+            "Krittika",
+            "Rohini",
+            "Mrigashira",
+            "Ardra",
+            "Punarvasu",
+            "Pushya",
+            "Ashlesha",
+            "Magha",
+            "Purva Phalguni",
+            "Uttara Phalguni",
+            "Hasta",
+            "Chitra",
+            "Swati",
+            "Vishakha",
+            "Anuradha",
+            "Jyeshtha",
+            "Mula",
+            "Purva Ashadha",
+            "Uttara Ashadha",
+            "Shravana",
+            "Dhanishta",
+            "Shatabhisha",
+            "Purva Bhadrapada",
+            "Uttara Bhadrapada",
+            "Revati"
+        ],
+        "as": [
+            "অশ্বিনী",
+            "ভৰণী",
+            "কৃত্তিকা",
+            "ৰোহিণী",
+            "মৃগশিৰা",
+            "আৰ্দ্ৰা",
+            "পুনৰ্বসু",
+            "পুষ্যা",
+            "অশ্লেষা",
+            "মঘা",
+            "পূৰ্বা ফাল্গুনী",
+            "উত্তৰা ফাল্গুনী",
+            "হস্তা",
+            "চিত্ৰা",
+            "স্বাতী",
+            "বিশাখা",
+            "অনুৰাধা",
+            "জ্যেষ্ঠা",
+            "মূলা",
+            "পূৰ্বাষাঢ়া",
+            "উত্তৰাষাঢ়া",
+            "শ্ৰৱণা",
+            "ধনিষ্ঠা",
+            "শতভিষা",
+            "পূৰ্বা ভাদ্ৰপদ",
+            "উত্তৰা ভাদ্ৰপদ",
+            "ৰেৱতী"
+        ],
+        "bn": [
+            "অশ্বিনী",
+            "ভরণী",
+            "কৃত্তিকা",
+            "রোহিণী",
+            "মৃগশিরা",
+            "আর্দ্রা",
+            "পুনর্বসু",
+            "পুষ্যা",
+            "অশ্লেষা",
+            "মঘা",
+            "পূর্বা ফাল্গুনী",
+            "উত্তরা ফাল্গুনী",
+            "হস্তা",
+            "চিত্রা",
+            "স্বাতী",
+            "বিশাখা",
+            "অনুরাধা",
+            "জ্যেষ্ঠা",
+            "মূলা",
+            "পূর্বাষাঢ়া",
+            "উত্তরাষাঢ়া",
+            "শ্রবণা",
+            "ধনিষ্ঠা",
+            "শতভিষা",
+            "পূর্বা ভাদ্রপদ",
+            "উত্তরা ভাদ্রপদ",
+            "রেবতী"
+        ],
+        "hi": [
+            "अश्विनी",
+            "भरणी",
+            "कृत्तिका",
+            "रोहिणी",
+            "मृगशिरा",
+            "आर्द्रा",
+            "पुनर्वसु",
+            "पुष्य",
+            "अश्लेषा",
+            "मघा",
+            "पूर्वा फाल्गुनी",
+            "उत्तरा फाल्गुनी",
+            "हस्त",
+            "चित्रा",
+            "स्वाती",
+            "विशाखा",
+            "अनुराधा",
+            "ज्येष्ठा",
+            "मूल",
+            "पूर्वाषाढ़ा",
+            "उत्तराषाढ़ा",
+            "श्रवण",
+            "धनिष्ठा",
+            "शतभिषा",
+            "पूर्वा भाद्रपद",
+            "उत्तरा भाद्रपद",
+            "रेवती"
+        ]
+    },
+    "planets": {
+        "en": {
+            "Sun": "Sun",
+            "Moon": "Moon",
+            "Mars": "Mars",
+            "Mercury": "Mercury",
+            "Jupiter": "Jupiter",
+            "Venus": "Venus",
+            "Saturn": "Saturn",
+            "Rahu": "Rahu",
+            "Ketu": "Ketu"
+        },
+        "as": {
+            "Sun": "ৰবি",
+            "Moon": "চন্দ্ৰ",
+            "Mars": "মংগল",
+            "Mercury": "বুধ",
+            "Jupiter": "বৃহস্পতি",
+            "Venus": "শুক্ৰ",
+            "Saturn": "শনি",
+            "Rahu": "ৰাহু",
+            "Ketu": "কেতু"
+        },
+        "bn": {
+            "Sun": "সূর্য",
+            "Moon": "চন্দ্র",
+            "Mars": "মঙ্গল",
+            "Mercury": "বুধ",
+            "Jupiter": "বৃহস্পতি",
+            "Venus": "শুক্র",
+            "Saturn": "শনি",
+            "Rahu": "রাহু",
+            "Ketu": "কেতু"
+        },
+        "hi": {
+            "Sun": "सूर्य",
+            "Moon": "चंद्र",
+            "Mars": "मंगल",
+            "Mercury": "बुध",
+            "Jupiter": "बृहस्पति",
+            "Venus": "शुक्र",
+            "Saturn": "शनि",
+            "Rahu": "राहु",
+            "Ketu": "केतु"
+        }
+    },
+    "houses": {
+        "en": [
+            "1st House (Lagna/Body)",
+            "2nd House (Wealth)",
+            "3rd House (Siblings)",
+            "4th House (Mother/Home)",
+            "5th House (Children)",
+            "6th House (Disease/Enemy)",
+            "7th House (Spouse)",
+            "8th House (Longevity)",
+            "9th House (Fortune)",
+            "10th House (Career)",
+            "11th House (Gains)",
+            "12th House (Expenditure)"
+        ],
+        "as": [
+            "প্ৰথম ভাব (লগ্ন/শৰীৰ)",
+            "দ্বিতীয় ভাব (ধন)",
+            "তৃতীয় ভাব (সহোদৰ)",
+            "চতুৰ্থ ভাব (মাতৃ/গৃহ)",
+            "পঞ্চম ভাব (সন্তান)",
+            "ষষ্ঠ ভাব (ৰোগ/শত্ৰু)",
+            "সপ্তম ভাব (দাম্পত্য)",
+            "অষ্টম ভাব (আয়ুস)",
+            "নৱম ভাব (ভাগ্য)",
+            "দশম ভাব (কৰ্ম)",
+            "একাদশ ভাব (লাভ)",
+            "দ্বাদশ ভাব (ব্যয়)"
+        ],
+        "bn": [
+            "প্রথম ভাব (লগ্ন/শরীর)",
+            "দ্বিতীয় ভাব (ধন)",
+            "তৃতীয় ভাব (সহোদর)",
+            "চতুর্থ ভাব (মাতৃ/গৃহ)",
+            "পঞ্চম ভাব (সন্তান)",
+            "ষষ্ঠ ভাব (রোগ/শত্রু)",
+            "সপ্তম ভাব (দাম্পত্য)",
+            "অষ্টম ভাব (আয়ু)",
+            "নবম ভাব (ভাগ্য)",
+            "দশম ভাব (কর্ম)",
+            "একাদশ ভাব (লাভ)",
+            "দ্বাদশ ভাব (ব্যয়)"
+        ],
+        "hi": [
+            "प्रथम भाव (लग्न/शरीर)",
+            "द्वितीय भाव (धन)",
+            "तृतीय भाव (सहोदर)",
+            "चतुर्थ भाव (माता/गृह)",
+            "पंचम भाव (संतान)",
+            "षष्ठ भाव (रोग/शत्रु)",
+            "सप्तम भाव (दांपत्य)",
+            "अष्टम भाव (आयु)",
+            "नवम भाव (भाग्य)",
+            "दशम भाव (कर्म)",
+            "एकादश भाव (लाभ)",
+            "द्वादश भाव (व्यय)"
+        ]
+    },
+    "house_meanings": {
+        "en": {
+            "1": "self, body, personality, health, vitality",
+            "2": "wealth, family, speech, assets, savings",
+            "3": "siblings, courage, short journeys, communication",
+            "4": "mother, home, property, vehicle, education, comfort",
+            "5": "children, creativity, intelligence, romance, speculation",
+            "6": "disease, debt, enemies, service, employment, competition",
+            "7": "marriage, spouse, partnership, business, public relations",
+            "8": "longevity, obstacles, secrets, inheritance, surgery, transformation",
+            "9": "fortune, father, guru, higher education, long journeys, dharma",
+            "10": "career, profession, status, authority, karma, reputation",
+            "11": "gains, income, fulfillment of desires, elder siblings, friends",
+            "12": "expenditure, loss, foreign lands, isolation, hospitalization, moksha"
+        },
+        "as": {
+            "1": "নিজস্ব, শৰীৰ, ব্যক্তিত্ব, স্বাস্থ্য, জীৱনীশক্তি",
+            "2": "ধন, পৰিয়াল, বাণী, সম্পত্তি, সঞ্চয়",
+            "3": "ভাতৃ-ভগ্নী, সাহস, চুটি যাত্ৰা, যোগাযোগ",
+            "4": "মাতৃ, ঘৰ, সম্পত্তি, বাহন, শিক্ষা, সুখ-শান্তি",
+            "5": "সন্তান, সৃষ্টিশীলতা, বুদ্ধি, প্ৰেম, অনুমান",
+            "6": "ৰোগ, ঋণ, শত্ৰু, সেৱা, চাকৰি, প্ৰতিযোগিতা",
+            "7": "বিবাহ, স্বামী/স্ত্ৰী, অংশীদাৰিত্ব, ব্যৱসায়, জনসম্পৰ্ক",
+            "8": "আয়ুস, বাধা, গোপন কথা, উত্তৰাধিকাৰ, অস্ত্ৰোপচাৰ, ৰূপান্তৰ",
+            "9": "ভাগ্য, পিতৃ, গুৰু, উচ্চ শিক্ষা, দীঘল যাত্ৰা, ধৰ্ম",
+            "10": "কৰ্ম, বৃত্তি, সন্মান, কৰ্তৃত্ব, কৰ্মফল, সুনাম",
+            "11": "লাভ, আয়, ইচ্ছাপূৰণ, ডাঙৰ ভাতৃ-ভগ্নী, বন্ধু",
+            "12": "ব্যয়, লোকচান, বিদেশ, নিসংগতা, চিকিৎসালয়, মোক্ষ"
+        },
+        "bn": {
+            "1": "নিজস্ব, শরীর, ব্যক্তিত্ব, স্বাস্থ্য, জীবনীশক্তি",
+            "2": "ধন, পরিবার, বাণী, সম্পত্তি, সঞ্চয়",
+            "3": "ভ্রাতা-ভগ্নী, সাহস, ছোট যাত্রা, যোগাযোগ",
+            "4": "মাতা, গৃহ, সম্পত্তি, বাহন, শিক্ষা, সুখ-শান্তি",
+            "5": "সন্তান, সৃজনশীলতা, বুদ্ধি, প্রেম, অনুমান",
+            "6": "রোগ, ঋণ, শত্রু, সেবা, চাকরি, প্রতিযোগিতা",
+            "7": "বিবাহ, স্বামী/স্ত্রী, অংশীদারিত্ব, ব্যবসা, জনসম্পর্ক",
+            "8": "আয়ু, বাধা, গোপন কথা, উত্তরাধিকার, অস্ত্রোপচার, রূপান্তর",
+            "9": "ভাগ্য, পিতা, গুরু, উচ্চ শিক্ষা, দীর্ঘ যাত্রা, ধর্ম",
+            "10": "কর্ম, বৃত্তি, সম্মান, কর্তৃত্ব, কর্মফল, সুনাম",
+            "11": "লাভ, আয়, ইচ্ছাপূরণ, বড় ভাই-বোন, বন্ধু",
+            "12": "ব্যয়, লোকসান, বিদেশ, নিঃসঙ্গতা, হাসপাতাল, মোক্ষ"
+        },
+        "hi": {
+            "1": "स्वयं, शरीर, व्यक्तित्व, स्वास्थ्य, जीवन शक्ति",
+            "2": "धन, परिवार, वाणी, संपत्ति, बचत",
+            "3": "भाई-बहन, साहस, छोटी यात्रा, संचार",
+            "4": "माता, घर, संपत्ति, वाहन, शिक्षा, सुख-शांति",
+            "5": "संतान, रचनात्मकता, बुद्धि, प्रेम, सट्टा",
+            "6": "रोग, ऋण, शत्रु, सेवा, नौकरी, प्रतियोगिता",
+            "7": "विवाह, पति/पत्नी, साझेदारी, व्यवसाय, जनसंपर्क",
+            "8": "आयु, बाधा, रहस्य, उत्तराधिकार, शल्य चिकित्सा, रूपांतरण",
+            "9": "भाग्य, पिता, गुरु, उच्च शिक्षा, लंबी यात्रा, धर्म",
+            "10": "कर्म, व्यवसाय, सम्मान, अधिकार, कर्मफल, प्रतिष्ठा",
+            "11": "लाभ, आय, इच्छापूर्ति, बड़े भाई-बहन, मित्र",
+            "12": "व्यय, हानि, विदेश, अकेलापन, अस्पताल, मोक्ष"
+        }
+    },
+    "ui": {
+        "page_title": {
+            "en": "KP Astrology — Krishnamurti Paddhati",
+            "as": "KP জ্যোতিষ — কৃষ্ণমূৰ্তি পদ্ধতি",
+            "bn": "KP জ্যোতিষ — কৃষ্ণমূর্তি পদ্ধতি",
+            "hi": "KP ज्योतिष — कृष्णमूर्ति पद्धति"
+        },
+        "page_subtitle": {
+            "en": "Advanced Cuspal Sub-Lord Analysis",
+            "as": "উন্নত কাস্পাল উপ-অধিপতি বিশ্লেষণ",
+            "bn": "উন্নত কাস্পাল উপ-অধিপতি বিশ্লেষণ",
+            "hi": "उन्नत कस्पल उप-स्वामी विश्लेषण"
+        },
+        "birth_details": {
+            "en": "Birth Details",
+            "as": "জন্মৰ তথ্য",
+            "bn": "জন্মের তথ্য",
+            "hi": "जन्म विवरण"
+        },
+        "name": {
+            "en": "Name",
+            "as": "নাম",
+            "bn": "নাম",
+            "hi": "नाम"
+        },
+        "date_of_birth": {
+            "en": "Date of Birth",
+            "as": "জন্ম তাৰিখ",
+            "bn": "জন্ম তারিখ",
+            "hi": "जन्म तिथि"
+        },
+        "time_of_birth": {
+            "en": "Time of Birth",
+            "as": "জন্ম সময়",
+            "bn": "জন্ম সময়",
+            "hi": "जन्म समय"
+        },
+        "place_of_birth": {
+            "en": "Place of Birth",
+            "as": "জন্ম স্থান",
+            "bn": "জন্ম স্থান",
+            "hi": "जन्म स्थान"
+        },
+        "latitude": {
+            "en": "Latitude",
+            "as": "অক্ষাংশ",
+            "bn": "অক্ষাংশ",
+            "hi": "अक्षांश"
+        },
+        "longitude": {
+            "en": "Longitude",
+            "as": "দ্ৰাঘিমাংশ",
+            "bn": "দ্রাঘিমাংশ",
+            "hi": "देशांतर"
+        },
+        "timezone": {
+            "en": "Timezone",
+            "as": "সময় অঞ্চল",
+            "bn": "সময় অঞ্চল",
+            "hi": "समय क्षेत्र"
+        },
+        "calculate": {
+            "en": "Calculate KP Chart",
+            "as": "KP কুণ্ডলী গণনা কৰক",
+            "bn": "KP কুণ্ডলী গণনা করুন",
+            "hi": "KP कुंडली की गणना करें"
+        },
+        "loading": {
+            "en": "Calculating... Please wait",
+            "as": "গণনা কৰি আছে... অনুগ্ৰহ কৰি অপেক্ষা কৰক",
+            "bn": "গণনা করা হচ্ছে... অনুগ্রহ করে অপেক্ষা করুন",
+            "hi": "गणना हो रही है... कृपया प्रतीक्षा करें"
+        },
+        "tab_planets": {
+            "en": "Planets & Cusps",
+            "as": "গ্ৰহ আৰু কাস্প",
+            "bn": "গ্রহ এবং কাস্প",
+            "hi": "ग्रह और कस्प"
+        },
+        "tab_cusps": {
+            "en": "Cuspal Lords",
+            "as": "কাস্পাল অধিপতি",
+            "bn": "কাস্পাল অধিপতি",
+            "hi": "कस्पल स्वामी"
+        },
+        "tab_significators": {
+            "en": "Significators",
+            "as": "সূচক গ্ৰহ",
+            "bn": "সূচক গ্রহ",
+            "hi": "सूचक ग्रह"
+        },
+        "tab_predictions": {
+            "en": "Predictions",
+            "as": "ভৱিষ্যবাণী",
+            "bn": "ভবিষ্যদ্বাণী",
+            "hi": "भविष्यवाणी"
+        },
+        "tab_dasha": {
+            "en": "Dasha Timeline",
+            "as": "দশা সময়ৰেখা",
+            "bn": "দশা সময়রেখা",
+            "hi": "दशा समयरेखा"
+        },
+        "tab_ruling_planets": {
+            "en": "Ruling Planets",
+            "as": "শাসক গ্ৰহ",
+            "bn": "শাসক গ্রহ",
+            "hi": "शासक ग्रह"
+        },
+        "section_planet_positions": {
+            "en": "Planet Positions (KP Sidereal)",
+            "as": "গ্ৰহ অৱস্থান (KP নিৰয়ণ)",
+            "bn": "গ্রহ অবস্থান (KP নিরয়ণ)",
+            "hi": "ग्रह स्थिति (KP निरयण)"
+        },
+        "section_cuspal_lords": {
+            "en": "Cuspal Sub-Lords (CSL)",
+            "as": "কাস্পাল উপ-অধিপতি (CSL)",
+            "bn": "কাস্পাল উপ-অধিপতি (CSL)",
+            "hi": "कस्पल उप-स्वामी (CSL)"
+        },
+        "section_significators": {
+            "en": "4-Level KP Significators",
+            "as": "৪-স্তৰীয় KP সূচক",
+            "bn": "৪-স্তরীয় KP সূচক",
+            "hi": "४-स्तरीय KP सूचक"
+        },
+        "section_predictions": {
+            "en": "KP Predictions by Cuspal Sub-Lord",
+            "as": "কাস্পাল উপ-অধিপতিৰ দ্বাৰা KP ভৱিষ্যবাণী",
+            "bn": "কাস্পাল উপ-অধিপতির দ্বারা KP ভবিষ্যদ্বাণী",
+            "hi": "कस्पल उप-स्वामी द्वारा KP भविष्यवाणी"
+        },
+        "section_dasha": {
+            "en": "Vimshottari Dasha (4-Level)",
+            "as": "বিংশোত্তৰী দশা (৪-স্তৰীয়)",
+            "bn": "বিংশোত্তরী দশা (৪-স্তরীয়)",
+            "hi": "विंशोत्तरी दशा (४-स्तरीय)"
+        },
+        "section_ruling_planets": {
+            "en": "Ruling Planets (RP)",
+            "as": "শাসক গ্ৰহ (RP)",
+            "bn": "শাসক গ্রহ (RP)",
+            "hi": "शासक ग्रह (RP)"
+        },
+        "col_planet": {
+            "en": "Planet",
+            "as": "গ্ৰহ",
+            "bn": "গ্রহ",
+            "hi": "ग्रह"
+        },
+        "col_rasi": {
+            "en": "Sign",
+            "as": "ৰাশি",
+            "bn": "রাশি",
+            "hi": "राशि"
+        },
+        "col_degree": {
+            "en": "Degree",
+            "as": "ডিগ্ৰী",
+            "bn": "ডিগ্রী",
+            "hi": "अंश"
+        },
+        "col_house": {
+            "en": "House",
+            "as": "ঘৰ",
+            "bn": "ঘর",
+            "hi": "भाव"
+        },
+        "col_star_lord": {
+            "en": "Star Lord",
+            "as": "নক্ষত্ৰপতি",
+            "bn": "নক্ষত্রপতি",
+            "hi": "नक्षत्र स्वामी"
+        },
+        "col_sub_lord": {
+            "en": "Sub Lord",
+            "as": "উপ-অধিপতি",
+            "bn": "উপ-অধিপতি",
+            "hi": "उप-स्वामी"
+        },
+        "col_sub_sub_lord": {
+            "en": "Sub-Sub Lord",
+            "as": "উপ-উপ-অধিপতি",
+            "bn": "উপ-উপ-অধিপতি",
+            "hi": "प्रति-उप-स्वामी"
+        },
+        "col_retrograde": {
+            "en": "Retro",
+            "as": "বক্ৰী",
+            "bn": "বক্রী",
+            "hi": "वक्री"
+        },
+        "col_cusp_degree": {
+            "en": "Cusp Deg",
+            "as": "কাস্প ডিগ্ৰী",
+            "bn": "কাস্প ডিগ্রী",
+            "hi": "कस्प अंश"
+        },
+        "col_house_num": {
+            "en": "House",
+            "as": "ঘৰ নং",
+            "bn": "ঘর নং",
+            "hi": "भाव सं."
+        },
+        "level1_label": {
+            "en": "Level 1: Nak of Occupant",
+            "as": "স্তৰ ১: অধিবাসীৰ নক্ষত্ৰ",
+            "bn": "স্তর ১: অধিবাসীর নক্ষত্র",
+            "hi": "स्तर १: अधिवासी का नक्षत्र"
+        },
+        "level2_label": {
+            "en": "Level 2: Occupant",
+            "as": "স্তৰ ২: অধিবাসী",
+            "bn": "স্তর ২: অধিবাসী",
+            "hi": "स्तर २: अधिवासी"
+        },
+        "level3_label": {
+            "en": "Level 3: Nak of House Lord",
+            "as": "স্তৰ ৩: ঘৰপতিৰ নক্ষত্ৰ",
+            "bn": "স্তর ৩: ঘরপতির নক্ষত্র",
+            "hi": "स्तर ३: भावेश का नक्षत्र"
+        },
+        "level4_label": {
+            "en": "Level 4: House Lord",
+            "as": "স্তৰ ৪: ঘৰপতি",
+            "bn": "স্তর ৪: ঘরপতি",
+            "hi": "स्तर ४: भावेश"
+        },
+        "ayanamsa_label": {
+            "en": "KP Ayanamsa",
+            "as": "KP অয়নাংশ",
+            "bn": "KP অয়নাংশ",
+            "hi": "KP अयनांश"
+        },
+        "ascendant_label": {
+            "en": "Ascendant (Lagna)",
+            "as": "লগ্ন",
+            "bn": "লগ্ন",
+            "hi": "लग्न"
+        },
+        "mc_label": {
+            "en": "Midheaven (MC)",
+            "as": "মধ্যাকাশ (MC)",
+            "bn": "মধ্যাকাশ (MC)",
+            "hi": "मध्याकाश (MC)"
+        },
+        "moon_nakshatra_label": {
+            "en": "Moon Nakshatra",
+            "as": "চন্দ্ৰ নক্ষত্ৰ",
+            "bn": "চন্দ্র নক্ষত্র",
+            "hi": "चंद्र नक्षत्र"
+        },
+        "birth_dasha_label": {
+            "en": "Birth Dasha",
+            "as": "জন্ম দশা",
+            "bn": "জন্ম দশা",
+            "hi": "जन्म दशा"
+        },
+        "balance_dasha_label": {
+            "en": "Balance at Birth",
+            "as": "জন্মৰ সময়ত অৱশিষ্ট",
+            "bn": "জন্মের সময় অবশিষ্ট",
+            "hi": "जन्म के समय शेष"
+        },
+        "dasha_mahadasha": {
+            "en": "Mahadasha",
+            "as": "মহাদশা",
+            "bn": "মহাদশা",
+            "hi": "महादशा"
+        },
+        "dasha_bhukti": {
+            "en": "Bhukti (Antardasha)",
+            "as": "ভুক্তি (অন্তৰ্দশা)",
+            "bn": "ভুক্তি (অন্তর্দশা)",
+            "hi": "भुक्ति (अंतर्दशा)"
+        },
+        "dasha_antara": {
+            "en": "Antara (Pratyantar)",
+            "as": "অন্তৰ (প্ৰত্যন্তৰ)",
+            "bn": "অন্তর (প্রত্যন্তর)",
+            "hi": "अंतर (प्रत्यंतर)"
+        },
+        "dasha_sookshma": {
+            "en": "Sookshma",
+            "as": "সূক্ষ্ম",
+            "bn": "সূক্ষ্ম",
+            "hi": "सूक्ष्म"
+        },
+        "dasha_start": {
+            "en": "Start",
+            "as": "আৰম্ভ",
+            "bn": "আরম্ভ",
+            "hi": "प्रारंभ"
+        },
+        "dasha_end": {
+            "en": "End",
+            "as": "শেষ",
+            "bn": "শেষ",
+            "hi": "समाप्त"
+        },
+        "dasha_duration": {
+            "en": "Duration",
+            "as": "সময়কাল",
+            "bn": "সময়কাল",
+            "hi": "अवधि"
+        },
+        "rp_day_lord": {
+            "en": "Day Lord",
+            "as": "বাৰপতি",
+            "bn": "বারপতি",
+            "hi": "वारेश"
+        },
+        "rp_lagna_star_lord": {
+            "en": "Lagna Star Lord",
+            "as": "লগ্ন নক্ষত্ৰপতি",
+            "bn": "লগ্ন নক্ষত্রপতি",
+            "hi": "लग्न नक्षत्र स्वामी"
+        },
+        "rp_lagna_rasi_lord": {
+            "en": "Lagna Sign Lord",
+            "as": "লগ্ন ৰাশিপতি",
+            "bn": "লগ্ন রাশিপতি",
+            "hi": "लग्न राशि स्वामी"
+        },
+        "rp_moon_star_lord": {
+            "en": "Moon Star Lord",
+            "as": "চন্দ্ৰ নক্ষত্ৰপতি",
+            "bn": "চন্দ্র নক্ষত্রপতি",
+            "hi": "चंद्र नक्षत्र स्वामी"
+        },
+        "rp_moon_rasi_lord": {
+            "en": "Moon Sign Lord",
+            "as": "চন্দ্ৰ ৰাশিপতি",
+            "bn": "চন্দ্র রাশিপতি",
+            "hi": "चंद्र राशि स्वामी"
+        },
+        "verdict_promised": {
+            "en": "Strongly Promised",
+            "as": "দৃঢ়ভাৱে সম্ভৱ",
+            "bn": "দৃঢ়ভাবে সম্ভব",
+            "hi": "दृढ़ता से संभव"
+        },
+        "verdict_likely": {
+            "en": "Likely Promised",
+            "as": "সম্ভাৱনা প্ৰবল",
+            "bn": "সম্ভাবনা প্রবল",
+            "hi": "संभावना प्रबल"
+        },
+        "verdict_delayed": {
+            "en": "Delayed but Possible",
+            "as": "বিলম্বিত কিন্তু সম্ভৱ",
+            "bn": "বিলম্বিত কিন্তু সম্ভব",
+            "hi": "विलंबित किंतु संभव"
+        },
+        "verdict_denied": {
+            "en": "Denied / Challenging",
+            "as": "অস্বীকৃত / কঠিন",
+            "bn": "অস্বীকৃত / কঠিন",
+            "hi": "अस्वीकृत / कठिन"
+        },
+        "verdict_mixed": {
+            "en": "Mixed Indications",
+            "as": "মিশ্ৰিত ইংগিত",
+            "bn": "মিশ্রিত ইঙ্গিত",
+            "hi": "मिश्रित संकेत"
+        },
+        "confidence_high": {
+            "en": "High Confidence",
+            "as": "উচ্চ বিশ্বাসযোগ্যতা",
+            "bn": "উচ্চ বিশ্বাসযোগ্যতা",
+            "hi": "उच्च विश्वसनीयता"
+        },
+        "confidence_medium": {
+            "en": "Medium Confidence",
+            "as": "মধ্যম বিশ্বাসযোগ্যতা",
+            "bn": "মধ্যম বিশ্বাসযোগ্যতা",
+            "hi": "मध्यम विश्वसनीयता"
+        },
+        "confidence_low": {
+            "en": "Low Confidence",
+            "as": "নিম্ন বিশ্বাসযোগ্যতা",
+            "bn": "নিম্ন বিশ্বাসযোগ্যতা",
+            "hi": "निम्न विश्वसनीयता"
+        },
+        "btn_download_pdf": {
+            "en": "Download Janmakundali (PDF)",
+            "as": "জন্মকুণ্ডলী ডাউনলোড কৰক (PDF)",
+            "bn": "জন্মকুণ্ডলী ডাউনলোড করুন (PDF)",
+            "hi": "जन्मकुंडली डाउनलोड करें (PDF)"
+        },
+        "btn_print": {
+            "en": "Print Chart",
+            "as": "কুণ্ডলী প্ৰিণ্ট কৰক",
+            "bn": "কুণ্ডলী প্রিন্ট করুন",
+            "hi": "कुंडली प्रिंट करें"
+        },
+        "btn_share": {
+            "en": "Share",
+            "as": "শ্বেয়াৰ কৰক",
+            "bn": "শেয়ার করুন",
+            "hi": "साझा करें"
+        },
+        "no_data": {
+            "en": "No data available",
+            "as": "কোনো তথ্য উপলব্ধ নাই",
+            "bn": "কোনো তথ্য উপলব্ধ নেই",
+            "hi": "कोई डेटा उपलब्ध नहीं"
+        },
+        "error_calculation": {
+            "en": "Error in calculation. Please check your inputs.",
+            "as": "গণনাত ত্ৰুটি। অনুগ্ৰহ কৰি আপোনাৰ ইনপুট পৰীক্ষা কৰক।",
+            "bn": "গণনায় ত্রুটি। অনুগ্রহ করে আপনার ইনপুট পরীক্ষা করুন।",
+            "hi": "गणना में त्रुटि। कृपया अपने इनपुट की जाँच करें।"
+        }
+    },
+    "prediction_templates": {
+        "csl_signifies": {
+            "en": "The {cusp_label} Cusp Sub-Lord is {sub_lord}. {sub_lord} signifies houses: {houses}.",
+            "as": "{cusp_label} কাস্পৰ উপ-অধিপতি হৈছে {sub_lord}। {sub_lord}-এ এই ঘৰসমূহ সূচিত কৰে: {houses}।",
+            "bn": "{cusp_label} কাস্পের উপ-অধিপতি হল {sub_lord}। {sub_lord} এই ঘরগুলি সূচিত করে: {houses}।",
+            "hi": "{cusp_label} कस्प का उप-स्वामी {sub_lord} है। {sub_lord} इन भावों को सूचित करता है: {houses}।"
+        },
+        "positive_factor": {
+            "en": "✓ Positive: {sub_lord} signifies house {house} ({meaning}), which supports {event}.",
+            "as": "✓ ইতিবাচক: {sub_lord}-এ {house} নং ঘৰ ({meaning}) সূচিত কৰে, যি {event}-ৰ বাবে সহায়ক।",
+            "bn": "✓ ইতিবাচক: {sub_lord} {house} নং ঘর ({meaning}) সূচিত করে, যা {event}-এর জন্য সহায়ক।",
+            "hi": "✓ सकारात्मक: {sub_lord} भाव {house} ({meaning}) को सूचित करता है, जो {event} के लिए सहायक है।"
+        },
+        "negative_factor": {
+            "en": "✗ Negative: {sub_lord} signifies house {house} ({meaning}), which obstructs {event}.",
+            "as": "✗ নেতিবাচক: {sub_lord}-এ {house} নং ঘৰ ({meaning}) সূচিত কৰে, যি {event}-ত বাধা দিয়ে।",
+            "bn": "✗ নেতিবাচক: {sub_lord} {house} নং ঘর ({meaning}) সূচিত করে, যা {event}-এ বাধা দেয়।",
+            "hi": "✗ नकारात्मक: {sub_lord} भाव {house} ({meaning}) को सूचित करता है, जो {event} में बाधा डालता है।"
+        },
+        "neutral_factor": {
+            "en": "○ Neutral: {sub_lord} signifies house {house} ({meaning}).",
+            "as": "○ নিৰপেক্ষ: {sub_lord}-এ {house} নং ঘৰ ({meaning}) সূচিত কৰে।",
+            "bn": "○ নিরপেক্ষ: {sub_lord} {house} নং ঘর ({meaning}) সূচিত করে।",
+            "hi": "○ तटस्थ: {sub_lord} भाव {house} ({meaning}) को सूचित करता है।"
+        },
+        "favorable_lord": {
+            "en": "✓ {sub_lord} is a naturally favorable planet for {event}.",
+            "as": "✓ {sub_lord} {event}-ৰ বাবে স্বাভাৱিকভাৱে অনুকূল গ্ৰহ।",
+            "bn": "✓ {sub_lord} {event}-এর জন্য স্বাভাবিকভাবে অনুকূল গ্রহ।",
+            "hi": "✓ {sub_lord} {event} के लिए स्वाभाविक रूप से अनुकूल ग्रह है।"
+        },
+        "unfavorable_lord": {
+            "en": "✗ {sub_lord} is a naturally unfavorable planet for {event}.",
+            "as": "✗ {sub_lord} {event}-ৰ বাবে স্বাভাৱিকভাৱে প্ৰতিকূল গ্ৰহ।",
+            "bn": "✗ {sub_lord} {event}-এর জন্য স্বাভাবিকভাবে প্রতিকূল গ্রহ।",
+            "hi": "✗ {sub_lord} {event} के लिए स्वाभाविक रूप से प्रतिकूल ग्रह है।"
+        },
+        "secondary_csl": {
+            "en": "The {cusp_label} Cusp Sub-Lord is {sub_lord}. {sub_lord} signifies houses: {houses}.",
+            "as": "{cusp_label} কাস্পৰ উপ-অধিপতি হৈছে {sub_lord}। {sub_lord}-এ এই ঘৰসমূহ সূচিত কৰে: {houses}।",
+            "bn": "{cusp_label} কাস্পের উপ-অধিপতি হল {sub_lord}। {sub_lord} এই ঘরগুলি সূচিত করে: {houses}।",
+            "hi": "{cusp_label} कस्प का उप-स्वामी {sub_lord} है। {sub_lord} इन भावों को सूचित करता है: {houses}।"
+        },
+        "overall_positive": {
+            "en": "Overall, {event} is PROMISED because the {cusp_label} CSL {sub_lord} strongly signifies the supporting houses {pos_houses}.",
+            "as": "সামগ্ৰিকভাৱে, {event} সম্ভৱ কাৰণ {cusp_label} কাস্পৰ উপ-অধিপতি {sub_lord}-এ সহায়ক ঘৰ {pos_houses} দৃঢ়ভাৱে সূচিত কৰে।",
+            "bn": "সামগ্রিকভাবে, {event} সম্ভব কারণ {cusp_label} কাস্পের উপ-অধিপতি {sub_lord} সহায়ক ঘর {pos_houses} দৃঢ়ভাবে সূচিত করে।",
+            "hi": "कुल मिलाकर, {event} संभव है क्योंकि {cusp_label} कस्प का उप-स्वामी {sub_lord} सहायक भाव {pos_houses} को दृढ़ता से सूचित करता है।"
+        },
+        "overall_negative": {
+            "en": "Overall, {event} faces DENIAL/OBSTACLES because the {cusp_label} CSL {sub_lord} predominantly signifies the obstructing houses {neg_houses}.",
+            "as": "সামগ্ৰিকভাৱে, {event}-ত অস্বীকৃতি/বাধা আছে কাৰণ {cusp_label} কাস্পৰ উপ-অধিপতি {sub_lord}-এ প্ৰধানকৈ বাধাজনক ঘৰ {neg_houses} সূচিত কৰে।",
+            "bn": "সামগ্রিকভাবে, {event}-এ অস্বীকৃতি/বাধা আছে কারণ {cusp_label} কাস্পের উপ-অধিপতি {sub_lord} প্রধানত বাধাজনক ঘর {neg_houses} সূচিত করে।",
+            "hi": "कुल मिलाकर, {event} में अस्वीकृति/बाधा है क्योंकि {cusp_label} कस्प का उप-स्वामी {sub_lord} मुख्यतः बाधाजनक भाव {neg_houses} को सूचित करता है।"
+        },
+        "overall_delayed": {
+            "en": "Overall, {event} is DELAYED but possible. The {cusp_label} CSL {sub_lord} has mixed significations. It may manifest during the favorable Dasha period.",
+            "as": "সামগ্ৰিকভাৱে, {event} বিলম্বিত কিন্তু সম্ভৱ। {cusp_label} কাস্পৰ উপ-অধিপতি {sub_lord}-ৰ মিশ্ৰিত সূচনা আছে। অনুকূল দশা কালত ই ফলৱতী হ'ব পাৰে।",
+            "bn": "সামগ্রিকভাবে, {event} বিলম্বিত কিন্তু সম্ভব। {cusp_label} কাস্পের উপ-অধিপতি {sub_lord}-এর মিশ্রিত সূচনা আছে। অনুকূল দশা কালে এটি ফলবতী হতে পারে।",
+            "hi": "कुल मिलाकर, {event} विलंबित किंतु संभव है। {cusp_label} कस्प के उप-स्वामी {sub_lord} के मिश्रित संकेत हैं। अनुकूल दशा काल में यह फलित हो सकता है।"
+        },
+        "overall_mixed": {
+            "en": "Overall, {event} shows MIXED indications. The {cusp_label} CSL {sub_lord} signifies both supporting and obstructing houses. The outcome depends on the running Dasha and transit.",
+            "as": "সামগ্ৰিকভাৱে, {event}-ত মিশ্ৰিত ইংগিত আছে। {cusp_label} কাস্পৰ উপ-অধিপতি {sub_lord}-এ সহায়ক আৰু বাধাজনক দুয়োটা ঘৰ সূচিত কৰে। ফলাফল চলি থকা দশা আৰু গোচৰৰ ওপৰত নিৰ্ভৰ কৰিব।",
+            "bn": "সামগ্রিকভাবে, {event}-এ মিশ্রিত ইঙ্গিত আছে। {cusp_label} কাস্পের উপ-অধিপতি {sub_lord} সহায়ক এবং বাধাজনক উভয় ঘর সূচিত করে। ফলাফল চলমান দশা এবং গোচরের উপর নির্ভর করবে।",
+            "hi": "कुल मिलाकर, {event} में मिश्रित संकेत हैं। {cusp_label} कस्प का उप-स्वामी {sub_lord} सहायक और बाधाजनक दोनों भावों को सूचित करता है। परिणाम चल रही दशा और गोचर पर निर्भर करेगा।"
+        },
+        "dasha_timing": {
+            "en": "This event is most likely to manifest during the Mahadasha/Bhukti of {lord}.",
+            "as": "এই ঘটনা {lord}-ৰ মহাদশা/ভুক্তি কালত সংঘটিত হোৱাৰ সম্ভাৱনা সৰ্বাধিক।",
+            "bn": "এই ঘটনা {lord}-এর মহাদশা/ভুক্তি কালে সংঘটিত হওয়ার সম্ভাবনা সর্বাধিক।",
+            "hi": "यह घटना {lord} की महादशा/भुक्ति काल में घटित होने की सर्वाधिक संभावना है।"
+        },
+        "remedy_note": {
+            "en": "Remedial measures such as gemstone therapy, mantra chanting, or charity may help mitigate negative influences.",
+            "as": "ৰত্ন ধাৰণ, মন্ত্ৰ জপ, বা দান-দক্ষিণাৰ দৰে প্ৰতিকাৰমূলক ব্যৱস্থাই নেতিবাচক প্ৰভাৱ কমাব পাৰে।",
+            "bn": "রত্ন ধারণ, মন্ত্র জপ, বা দান-দক্ষিণার মতো প্রতিকারমূলক ব্যবস্থা নেতিবাচক প্রভাব কমাতে পারে।",
+            "hi": "रत्न धारण, मंत्र जप, या दान-दक्षिणा जैसे प्रतिकारात्मक उपाय नकारात्मक प्रभाव को कम कर सकते हैं।"
+        }
+    },
+    "event_labels": {
+        "marriage": {
+            "en": "Marriage",
+            "as": "বিবাহ",
+            "bn": "বিবাহ",
+            "hi": "विवाह"
+        },
+        "career": {
+            "en": "Career & Profession",
+            "as": "কৰ্মজীৱন আৰু বৃত্তি",
+            "bn": "কর্মজীবন ও বৃত্তি",
+            "hi": "करियर और व्यवसाय"
+        },
+        "health": {
+            "en": "Health & Vitality",
+            "as": "স্বাস্থ্য আৰু জীৱনীশক্তি",
+            "bn": "স্বাস্থ্য ও জীবনীশক্তি",
+            "hi": "स्वास्थ्य और जीवन शक्ति"
+        },
+        "childbirth": {
+            "en": "Childbirth & Progeny",
+            "as": "সন্তান আৰু বংশবৃদ্ধি",
+            "bn": "সন্তান ও বংশবৃদ্ধি",
+            "hi": "संतान और वंश वृद्धि"
+        },
+        "finance": {
+            "en": "Finance & Wealth",
+            "as": "অৰ্থ আৰু ধন-সম্পত্তি",
+            "bn": "অর্থ ও ধন-সম্পত্তি",
+            "hi": "वित्त और धन-संपत्ति"
+        },
+        "education": {
+            "en": "Education & Learning",
+            "as": "শিক্ষা আৰু জ্ঞান",
+            "bn": "শিক্ষা ও জ্ঞান",
+            "hi": "शिक्षा और ज्ञान"
+        },
+        "property": {
+            "en": "Property & Vehicle",
+            "as": "সম্পত্তি আৰু বাহন",
+            "bn": "সম্পত্তি ও বাহন",
+            "hi": "संपत्ति और वाहन"
+        },
+        "foreign_travel": {
+            "en": "Foreign Travel & Settlement",
+            "as": "বিদেশ ভ্ৰমণ আৰু বসতি",
+            "bn": "বিদেশ ভ্রমণ ও বসতি",
+            "hi": "विदेश यात्रा और निवास"
+        }
+    },
+    "event_sections": {
+        "marriage": {
+            "en": "MARRIAGE & RELATIONSHIP",
+            "as": "বিবাহ আৰু সম্পৰ্ক",
+            "bn": "বিবাহ ও সম্পর্ক",
+            "hi": "विवाह और संबंध"
+        },
+        "career": {
+            "en": "CAREER & PROFESSION",
+            "as": "কৰ্মজীৱন আৰু বৃত্তি",
+            "bn": "কর্মজীবন ও বৃত্তি",
+            "hi": "करियर और व्यवसाय"
+        },
+        "health": {
+            "en": "HEALTH & VITALITY",
+            "as": "স্বাস্থ্য আৰু জীৱনীশক্তি",
+            "bn": "স্বাস্থ্য ও জীবনীশক্তি",
+            "hi": "स्वास्थ्य और जीवन शक्ति"
+        },
+        "childbirth": {
+            "en": "CHILDBIRTH & PROGENY",
+            "as": "সন্তান আৰু বংশবৃদ্ধি",
+            "bn": "সন্তান ও বংশবৃদ্ধি",
+            "hi": "संतान और वंश वृद्धि"
+        },
+        "finance": {
+            "en": "FINANCE & WEALTH",
+            "as": "অৰ্থ আৰু ধন-সম্পত্তি",
+            "bn": "অর্থ ও ধন-সম্পত্তি",
+            "hi": "वित्त और धन-संपत्ति"
+        },
+        "education": {
+            "en": "EDUCATION & LEARNING",
+            "as": "শিক্ষা আৰু জ্ঞান",
+            "bn": "শিক্ষা ও জ্ঞান",
+            "hi": "शिक्षा और ज्ञान"
+        },
+        "property": {
+            "en": "PROPERTY & VEHICLE",
+            "as": "সম্পত্তি আৰু বাহন",
+            "bn": "সম্পত্তি ও বাহন",
+            "hi": "संपत्ति और वाहन"
+        },
+        "foreign_travel": {
+            "en": "FOREIGN TRAVEL & SETTLEMENT",
+            "as": "বিদেশ ভ্ৰমণ আৰু বসতি",
+            "bn": "বিদেশ ভ্রমণ ও বসতি",
+            "hi": "विदेश यात्रा और निवास"
+        }
+    }
+}
