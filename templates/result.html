@@ -3482,23 +3482,19 @@
 
             <h4 style="margin-top:16px;margin-bottom:8px;color:var(--deep-blue);">{{ _('tripap_full_table') }} ({{ tripap_data.nakshatra }})</h4>
             <div class="table-scroll-wrap">
-                <table style="font-size:0.82rem;min-width:780px;">
+                <table style="font-size:0.82rem;min-width:600px;text-align:center;">
                     <thead>
                         <tr>
-                            <th>{{ tripap_data.row_labels.row_label }}</th>
-                            <th>{{ tripap_data.row_labels.col_desc }}</th>
                             {% for h in range(1,13) %}
-                            <th>{{ tripap_data.row_labels.col_house.format(h) }}</th>
+                            <th style="text-align:center;">{{ tripap_data.row_labels.col_house.format(h) }}</th>
                             {% endfor %}
                         </tr>
                     </thead>
                     <tbody>
                         {% for rk in ['r1','r2','r3','r4','r5','r6','r7','r8','r9','r10','r11','r12','r13','r14','r15'] %}
                         <tr>
-                            <td><b>{{ rk }}</b></td>
-                            <td>{{ tripap_data.row_labels[rk] }}</td>
                             {% for val in tripap_data.rows[rk] %}
-                            <td style="{% if tripap_data.row_categories[rk] == 'planet' %}color:#c62828;font-weight:600;{% endif %}">
+                            <td style="text-align:center;{% if tripap_data.row_categories[rk] == 'planet' %}color:#c62828;font-weight:600;{% endif %}">
                                 {% if tripap_data.row_categories[rk] == 'planet' and val in tripap_data.planet_map %}
                                     {{ tripap_data.planet_map[val] }}
                                 {% else %}

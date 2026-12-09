@@ -208,13 +208,37 @@ def _translate_planet(eng_name: str, lang: str) -> str:
     return mapping.get(lang, mapping["en"]).get(eng_name, eng_name)
 
 
+def _parse_degree_float(degree) -> float:
+    """Parse degree (float, int, numeric string, or DMS string like 3°47'14\") into 0..30 float."""
+    if isinstance(degree, (int, float)):
+        return float(degree) % 30.0
+    if isinstance(degree, str):
+        s = degree.strip()
+        if not s:
+            return 0.0
+        try:
+            return float(s) % 30.0
+        except ValueError:
+            pass
+        import re
+        m = re.search(r"(-?\d+(?:\.\d+)?)\s*°(?:\s*(\d+(?:\.\d+)?)\s*['′]?)?(?:\s*(\d+(?:\.\d+)?)\s*[\"″]?)?", s)
+        if m:
+            d_val = abs(float(m.group(1)))
+            m_val = float(m.group(2)) if m.group(2) else 0.0
+            s_val = float(m.group(3)) if m.group(3) else 0.0
+            val = d_val + m_val / 60.0 + s_val / 3600.0
+            return val % 30.0
+    return 0.0
+
+
 def get_hora_lord(rasi_index: int, degree: float, lang: str = "as") -> str:
     """
     Get Hora (D2) lord based on rasi and degree.
     Returns the localized name.
     """
+    deg_val = _parse_degree_float(degree)
     is_odd_rasi = (rasi_index % 2 == 0)
-    first_half = (degree < 15.0)
+    first_half = (deg_val < 15.0)
     lord_en = "Sun" if (is_odd_rasi == first_half) else "Moon"
     return _translate_planet(lord_en, lang)
 
@@ -224,7 +248,8 @@ def get_drekkana_lord(rasi_index: int, degree: float, lang: str = "as") -> str:
     Get Drekkana (D3) lord based on rasi and degree.
     Returns the localized name.
     """
-    drek_index = int(degree / 10.0)  # 0, 1, or 2
+    deg_val = _parse_degree_float(degree)
+    drek_index = min(2, max(0, int(deg_val / 10.0)))  # 0, 1, or 2
     drekkana_rasi = (rasi_index + drek_index * 4) % 12
     return RASHI_LORDS.get(lang, RASHI_LORDS_LIST_EN)[drekkana_rasi]
 
@@ -234,7 +259,8 @@ def get_navamsa_lord(rasi_index: int, degree: float, lang: str = "as") -> str:
     Get Navamsa (D9) lord based on rasi and degree.
     Returns the localized name.
     """
-    nav_index = int(degree / 3.333333)  # 0-8
+    deg_val = _parse_degree_float(degree)
+    nav_index = min(8, max(0, int(deg_val / (30.0 / 9.0))))  # 0-8
 
     # Determine starting rashi for navamsa based on element
     element = rasi_index % 4
@@ -392,9 +418,10 @@ def generate_patrika_text(
         sunrise_hour = 6.0
 
     # Calculate derived values (localized)
-    hora_lord = get_hora_lord(asc_rasi_idx, asc_degree, lang)
-    drekkana_lord = get_drekkana_lord(asc_rasi_idx, asc_degree, lang)
-    navamsa_lord = get_navamsa_lord(asc_rasi_idx, asc_degree, lang)
+    asc_deg_val = _parse_degree_float(asc_degree)
+    hora_lord = get_hora_lord(asc_rasi_idx, asc_deg_val, lang)
+    drekkana_lord = get_drekkana_lord(asc_rasi_idx, asc_deg_val, lang)
+    navamsa_lord = get_navamsa_lord(asc_rasi_idx, asc_deg_val, lang)
 
     if not vimshottari_lord:
         vimshottari_lord = get_vimshottari_lord(nakshatra_idx, lang)

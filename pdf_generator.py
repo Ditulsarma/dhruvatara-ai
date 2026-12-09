@@ -706,12 +706,12 @@ def _build_html(
             <b>🌙 {t('pdf_tripap_moon_nak')}:</b> {tripap_data.get('nakshatra', '—')} ({no_prefix} {tripap_data.get('nakshatra_index', '—')})
         </div>
         <table class="small-table tripap-table">
-            <thead><tr><th>{tripap_data.get('row_labels', {}).get('row_label', 'Row')}</th><th>{tripap_data.get('row_labels', {}).get('col_desc', 'Desc')}</th>"""
+            <thead><tr>"""
         for h in range(1, 13):
             tripap_html += f"<th>{tripap_data.get('row_labels', {}).get('col_house', 'House {}').format(h)}</th>"
         tripap_html += "</tr></thead><tbody>"
         for rk in ['r1','r2','r3','r4','r5','r6','r7','r8','r9','r10','r11','r12','r13','r14','r15']:
-            tripap_html += f"<tr><td><b>{rk}</b></td><td>{tripap_data.get('row_labels', {}).get(rk, '')}</td>"
+            tripap_html += "<tr>"
             for val in tripap_data.get('rows', {}).get(rk, []):
                 cat = tripap_data.get('row_categories', {}).get(rk, '')
                 if cat == 'planet' and val in tripap_data.get('planet_map', {}):
@@ -1119,9 +1119,9 @@ def _build_html(
         font-size: 9pt; padding: 8px 12px; background: #FFF3E0;
         border-radius: 4px; margin-bottom: 8px; border: 1px solid #FFCC80;
     }}
-    .tripap-table {{ font-size: 6pt; }}
-    .tripap-table th {{ font-size: 6pt; padding: 2px 3px; }}
-    .tripap-table td {{ font-size: 6pt; padding: 2px 3px; }}
+    .tripap-table {{ font-size: 6.5pt; }}
+    .tripap-table th {{ font-size: 6.5pt; padding: 2px 3px; text-align: center; }}
+    .tripap-table td {{ font-size: 6.5pt; padding: 2px 3px; text-align: center; }}
     .planet-cell {{ color: {RED}; font-weight: 600; }}
     .tripap-ages {{
         margin-top: 10px; padding: 10px 14px;
