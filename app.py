@@ -5,7 +5,7 @@ Powered by DhrubataraAi for high-precision calculations.
 With Subscription-based User & Admin Panel.
 """
 
-from flask import Flask, render_template, request, send_file, jsonify, redirect, url_for, session, flash, g
+from flask import Flask, Response, render_template, request, send_file, jsonify, redirect, url_for, session, flash, g
 import sqlite3
 import swisseph as swe
 from datetime import datetime, timedelta
