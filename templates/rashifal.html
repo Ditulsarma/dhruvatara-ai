@@ -314,7 +314,11 @@
 <!-- ─── Navigation ─── -->
 <div class="nav-bar">
     {% include 'lang_selector.html' %}
+    {% if session.get('user_id') %}
     <a href="/dashboard">🏠 {{ _('nav_dashboard') }}</a>
+    {% else %}
+    <a href="/">🏠 {{ _('nav_home', 'মূল পৃষ্ঠা') }}</a>
+    {% endif %}
     <a href="/kundli">🔮 {{ _('kundli_title') }}</a>
     <a href="/rashifal" class="active">⭐ {{ _('rashifal_daily') }}</a>
     {% if user_sub_info %}
@@ -322,7 +326,11 @@
         {{ _('pro_badge') if user_sub_info.is_pro else _('free_badge') }}
     </span>
     {% endif %}
+    {% if session.get('user_id') %}
     <a href="/logout">🚪 {{ _('nav_logout') }}</a>
+    {% else %}
+    <a href="/login">🔐 {{ _('login_btn', 'লগইন') }}</a>
+    {% endif %}
 </div>
 
 <!-- ─── Main Container ─── -->

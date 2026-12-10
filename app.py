@@ -2082,12 +2082,13 @@ def api_prastara_ashtakavarga_report():
 # ═══════════════════════════════════════════
 
 @app.route("/graha-maitri")
-@login_required
 def graha_maitri_page():
-    """Graha Maitri page - shows planetary friendship charts."""
+    """Graha Maitri page - shows planetary friendship charts publicly."""
     lang = get_current_language()
-    user_features = get_user_features(session['user_id'])
-    feature_defs = get_all_feature_definitions()
+    user_id = session.get('user_id')
+    user_features = get_user_features(user_id) if user_id else None
+    feature_defs = get_all_feature_definitions() if user_id else []
+    user_sub_info = get_user_sub_info(user_id) if user_id else None
     sidebar_images = get_images_by_placement('sidebar')
     footer_images = get_images_by_placement('footer')
     plans_images = get_images_by_placement('plans')
@@ -2098,14 +2099,15 @@ def graha_maitri_page():
                            lang=lang,
                            user_features=user_features,
                            feature_defs=feature_defs,
-                           user_sub_info=get_user_sub_info(session['user_id']),
+                           user_sub_info=user_sub_info,
                            all_footer_images=all_footer_images)
 
 
 @app.route("/api/graha-maitri", methods=["POST"])
-@login_required
 def api_graha_maitri():
     """API endpoint to calculate Graha Maitri from planet house positions."""
+    if 'user_id' not in session:
+        return jsonify({'success': False, 'require_login': True, 'message': 'লগইন কৰা আৱশ্যক।'}), 401
     try:
         data = request.get_json(silent=True) or {}
         planet_houses = data.get('planet_houses', {})
@@ -2125,12 +2127,13 @@ def api_graha_maitri():
 # ═══════════════════════════════════════════
 
 @app.route("/ratna")
-@login_required
 def ratna_page():
-    """Ratna page - shows gemstone recommendations based on Lagna."""
+    """Ratna page - shows gemstone recommendations based on Lagna publicly."""
     lang = get_current_language()
-    user_features = get_user_features(session['user_id'])
-    feature_defs = get_all_feature_definitions()
+    user_id = session.get('user_id')
+    user_features = get_user_features(user_id) if user_id else None
+    feature_defs = get_all_feature_definitions() if user_id else []
+    user_sub_info = get_user_sub_info(user_id) if user_id else None
     sidebar_images = get_images_by_placement('sidebar')
     footer_images = get_images_by_placement('footer')
     plans_images = get_images_by_placement('plans')
@@ -2151,15 +2154,16 @@ def ratna_page():
                            lang=lang,
                            user_features=user_features,
                            feature_defs=feature_defs,
-                           user_sub_info=get_user_sub_info(session['user_id']),
+                           user_sub_info=user_sub_info,
                            all_footer_images=all_footer_images,
                            ratna_data=ratna_data)
 
 
 @app.route("/api/ratna", methods=["POST"])
-@login_required
 def api_ratna():
     """API endpoint to get Ratna (gemstone) data from ascendant rashi index."""
+    if 'user_id' not in session:
+        return jsonify({'success': False, 'require_login': True, 'message': 'লগইন কৰা আৱশ্যক।'}), 401
     try:
         data = request.get_json(silent=True) or {}
         asc_rasi_idx = data.get('asc_rasi_idx', None)
@@ -4117,17 +4121,18 @@ def user_dashboard():
 
 
 @app.route("/kundli")
-@login_required
 def kundli_page():
-    """Kundli calculation page (requires kundli_calculate feature)."""
-    if not check_feature_access(session['user_id'], 'kundli_calculate'):
+    """Kundli calculation page (renders publicly for guests/SEO; honors logged-in feature gating)."""
+    user_id = session.get('user_id')
+    if user_id and not check_feature_access(user_id, 'kundli_calculate'):
         return render_template('feature_locked.html', feature='kundli_calculate'), 403
 
     places = get_locations()
 
     timezones = get_all_timezones()
-    user_features = get_user_features(session['user_id'])
-    feature_defs = get_all_feature_definitions()
+    user_features = get_user_features(user_id) if user_id else None
+    feature_defs = get_all_feature_definitions() if user_id else []
+    user_sub_info = get_user_sub_info(user_id) if user_id else None
 
     # Compute today's panchanga for Dispur, Guwahati, Assam (default)
     from panchanga_data import get_panchanga_with_times
@@ -4142,7 +4147,7 @@ def kundli_page():
                            panchanga=panchanga,
                            lat=default_lat, lon=default_lon, tz=default_tz,
                            default_place=default_place,
-                           user_sub_info=get_user_sub_info(session['user_id']))
+                           user_sub_info=user_sub_info)
 
 
 # ═══════════════════════════════════════════
@@ -4151,30 +4156,26 @@ def kundli_page():
 
 @app.route("/rashifal")
 def rashifal_page():
-    """Rashifal (horoscope) page — login required. Free users get 1 per day."""
-    if 'user_id' not in session:
-        flash(get_text('rashifal_login_required', get_current_language()), 'error')
-        return redirect(url_for('login_page'))
-
-    user_id = session['user_id']
-    # Check if user has rashi_phala feature access (paid users)
-    has_full_access = check_feature_access(user_id, 'rashi_phala')
-
-    # Get today's usage for free users
+    """Rashifal (horoscope) page — publicly indexable; login checked on /api/rashifal generation."""
+    user_id = session.get('user_id')
+    has_full_access = False
     today_used_rashis = []
     today_count = 0
-    if not has_full_access:
-        today_count = get_user_rashifal_usage_today(user_id)
-        today_used_rashis = get_user_rashifal_used_rashis_today(user_id)
+    user_sub_info = None
 
-    # Log page visit
-    log_page_visit(user_id, 'rashifal', 'ৰাশিফল', '/rashifal')
+    if user_id:
+        has_full_access = check_feature_access(user_id, 'rashi_phala')
+        if not has_full_access:
+            today_count = get_user_rashifal_usage_today(user_id)
+            today_used_rashis = get_user_rashifal_used_rashis_today(user_id)
+        log_page_visit(user_id, 'rashifal', 'ৰাশিফল', '/rashifal')
+        user_sub_info = get_user_sub_info(user_id)
 
     return render_template("rashifal.html",
                            has_full_access=has_full_access,
                            today_count=today_count,
                            today_used_rashis=today_used_rashis,
-                           user_sub_info=get_user_sub_info(user_id))
+                           user_sub_info=user_sub_info)
 
 
 @app.route("/api/rashifal", methods=["POST"])
@@ -5160,28 +5161,30 @@ def set_admin_feature_toggle(feature_key: str, is_enabled: bool) -> bool:
 
 
 @app.route("/numerology")
-@login_required
 def numerology_page():
-    """Numerology input form page."""
-    if not check_feature_access(session['user_id'], 'numerology'):
+    """Numerology input form page (publicly indexable)."""
+    user_id = session.get('user_id')
+    if user_id and not check_feature_access(user_id, 'numerology'):
         return render_template('feature_locked.html', feature='numerology'), 403
 
-    user_features = get_user_features(session['user_id'])
-    feature_defs = get_all_feature_definitions()
+    user_features = get_user_features(user_id) if user_id else None
+    feature_defs = get_all_feature_definitions() if user_id else []
     admin_toggles = get_admin_feature_toggles('numerology')
+    user_sub_info = get_user_sub_info(user_id) if user_id else None
 
     return render_template("numerology.html",
                            user_features=user_features,
                            feature_defs=feature_defs,
                            admin_toggles=admin_toggles,
                            user_name=session.get('user_name', ''),
-                           user_sub_info=get_user_sub_info(session['user_id']))
+                           user_sub_info=user_sub_info)
 
 
 @app.route("/numerology/calculate", methods=["POST"])
-@login_required
 def numerology_calculate():
     """Calculate numerology report."""
+    if 'user_id' not in session:
+        return jsonify({"success": False, "require_login": True, "message": "অংক জ্যোতিষ গণনা কৰিবলৈ প্ৰথমে লগইন কৰক।"}), 401
     if not check_feature_access(session['user_id'], 'numerology'):
         return jsonify({"success": False, "message": "অংক জ্যোতিষ ফিচাৰ আপোনাৰ বাবে উপলব্ধ নহয়।"}), 403
 
@@ -5260,16 +5263,16 @@ def numerology_download_pdf():
 
 
 @app.route("/numerology/chat")
-@login_required
 def numerology_chat_page():
-    """Numerology AI Chat page."""
-    if not check_feature_access(session['user_id'], 'numerology_chat'):
+    """Numerology AI Chat page (publicly indexable)."""
+    user_id = session.get('user_id')
+    if user_id and not check_feature_access(user_id, 'numerology_chat'):
         return render_template('feature_locked.html', feature='numerology_chat'), 403
 
     return render_template("numerology_chat.html",
                            questions=NUMEROLOGY_QUESTIONS,
-                           user_features=get_user_features(session.get('user_id', 0)),
-                           user_sub_info=get_user_sub_info(session.get('user_id', 0)))
+                           user_features=get_user_features(user_id) if user_id else None,
+                           user_sub_info=get_user_sub_info(user_id) if user_id else None)
 
 
 @app.route("/api/numerology/chat", methods=["POST"])
@@ -6665,20 +6668,21 @@ def kp_event_timing():
 # ═══════════════════════════════════════════
 
 @app.route("/lal-kitab")
-@login_required
 def lal_kitab_page():
-    """Lal Kitab input form page."""
+    """Lal Kitab input form page (publicly indexable)."""
     places = get_locations()
 
     timezones = get_all_timezones()
-    user_features = get_user_features(session['user_id'])
-    feature_defs = get_all_feature_definitions()
+    user_id = session.get('user_id')
+    user_features = get_user_features(user_id) if user_id else None
+    feature_defs = get_all_feature_definitions() if user_id else []
+    user_sub_info = get_user_sub_info(user_id) if user_id else None
 
     return render_template("lal_kitab_input.html",
                            places=places, timezones=timezones,
                            user_features=user_features,
                            feature_defs=feature_defs,
-                           user_sub_info=get_user_sub_info(session['user_id']))
+                           user_sub_info=user_sub_info)
 
 
 @app.route("/lal-kitab/calculate", methods=["POST"])

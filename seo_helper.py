@@ -30,23 +30,29 @@ SITE_NAMES = {
 # Routes allowed in public sitemap (HTTP 200 GET pages without auth wall)
 PUBLIC_SITEMAP_ROUTES = [
     {"path": "/", "changefreq": "daily", "priority": "1.0", "multilang": True},
+    {"path": "/rashifal", "changefreq": "daily", "priority": "0.95", "multilang": True},
+    {"path": "/kundli", "changefreq": "weekly", "priority": "0.95", "multilang": True},
     {"path": "/jotok-milan", "changefreq": "weekly", "priority": "0.9", "multilang": True},
+    {"path": "/numerology", "changefreq": "weekly", "priority": "0.9", "multilang": True},
+    {"path": "/lal-kitab", "changefreq": "weekly", "priority": "0.9", "multilang": True},
     {"path": "/kp-astrology", "changefreq": "weekly", "priority": "0.9", "multilang": True},
     {"path": "/kp-horary", "changefreq": "weekly", "priority": "0.85", "multilang": True},
     {"path": "/kp-btr", "changefreq": "weekly", "priority": "0.85", "multilang": True},
     {"path": "/kp-event-timing", "changefreq": "weekly", "priority": "0.85", "multilang": True},
     {"path": "/marriage-timing", "changefreq": "weekly", "priority": "0.85", "multilang": True},
+    {"path": "/graha-maitri", "changefreq": "weekly", "priority": "0.8", "multilang": True},
+    {"path": "/ratna", "changefreq": "weekly", "priority": "0.8", "multilang": True},
     {"path": "/chat", "changefreq": "weekly", "priority": "0.8", "multilang": True},
     {"path": "/kp-chat", "changefreq": "weekly", "priority": "0.8", "multilang": True},
+    {"path": "/numerology/chat", "changefreq": "weekly", "priority": "0.8", "multilang": True},
     {"path": "/subscription", "changefreq": "monthly", "priority": "0.75", "multilang": True},
 ]
 
-# Paths that must not be indexed by search engines
+# Paths that must not be indexed by search engines (private/admin/auth/dashboard only)
 NOINDEX_PATHS = {
     "/login", "/register", "/verify", "/logout", "/dashboard",
     "/admin", "/admin/login", "/traceback", "/pratyantar-editor",
-    "/kundli-view", "/calculate", "/jotok-milan/calculate",
-    "/numerology/calculate", "/lal-kitab/calculate",
+    "/feature-locked",
 }
 
 # Per-route multilingual SEO definitions
@@ -616,26 +622,24 @@ def generate_robots_txt() -> str:
         "Disallow: /admin",
         "Disallow: /admin/",
         "Disallow: /api/",
-        "Disallow: /dashboard",
+        "Disallow: /login",
+        "Disallow: /register",
         "Disallow: /verify",
         "Disallow: /logout",
-        "Disallow: /register",
+        "Disallow: /dashboard",
         "Disallow: /forgot-password",
         "Disallow: /traceback",
         "Disallow: /set-language/",
-        "Disallow: /calculate",
         "Disallow: /download-",
         "Disallow: /custom-pdf",
         "Disallow: /kp-download-",
         "Disallow: /kp-predict-query",
-        "Disallow: /jotok-milan/calculate",
         "Disallow: /jotok-milan/download-pdf",
-        "Disallow: /numerology/calculate",
         "Disallow: /numerology/download-pdf",
-        "Disallow: /lal-kitab/calculate",
         "Disallow: /lal-kitab/chart",
         "Disallow: /generate-patrika",
         "Disallow: /pratyantar-editor",
+        "Disallow: /feature-locked",
         "",
         f"Sitemap: {SITE_URL}/sitemap.xml",
     ]) + "\n"

@@ -157,7 +157,12 @@
         <div class="brand">📕 <span>লাল কিতাব</span></div>
         <div class="nav-actions">
             {% include 'lang_selector.html' %}
+            {% if session.get('user_id') %}
             <a href="/dashboard" class="btn btn-outline">{{ _('lk_back_to_dashboard') }}</a>
+            {% else %}
+            <a href="/" class="btn btn-outline">🏠 {{ _('nav_home', 'মূল পৃষ্ঠা') }}</a>
+            <a href="/login" class="btn btn-outline">🔐 {{ _('login_btn', 'লগইন') }}</a>
+            {% endif %}
         </div>
     </nav>
 

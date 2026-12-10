@@ -301,9 +301,15 @@
             {{ _('pro_badge') if user_sub_info.is_pro else _('free_badge') }}
         </span>
         {% endif %}
+        {% if session.get('user_id') %}
         <a href="/dashboard" class="btn btn-outline">📊 {{ _('nav_dashboard') }}</a>
         <a href="/kundli" class="btn btn-outline">🔮 {{ _('vedic_astrology_platform') }}</a>
         <a href="/logout" class="btn btn-outline">🚪 {{ _('nav_logout') }}</a>
+        {% else %}
+        <a href="/" class="btn btn-outline">🏠 {{ _('nav_home', 'মূল পৃষ্ঠা') }}</a>
+        <a href="/kundli" class="btn btn-outline">🔮 {{ _('vedic_astrology_platform') }}</a>
+        <a href="/login" class="btn btn-outline">🔐 {{ _('login_btn', 'লগইন') }}</a>
+        {% endif %}
     </div>
 </nav>
 
@@ -609,6 +615,10 @@ async function calculateNumerology() {
         const resp = await fetch('/numerology/calculate', { method: 'POST', body: formData });
         const data = await resp.json();
 
+        if (data.require_login) {
+            window.location.href = '/login';
+            return;
+        }
         if (!data.success) {
             showToast(data.message || 'গণনা ত্ৰুটি', 'error');
             return;

@@ -401,8 +401,13 @@
             {{ _('pro_badge') if user_sub_info.is_pro else _('free_badge') }}
         </span>
         {% endif %}
+        {% if session.get('user_id') %}
         <a href="/dashboard" class="btn btn-outline">📋 {{ _('nav_dashboard') }}</a>
         <a href="/logout" class="btn btn-outline">🚪 {{ _('nav_logout') }}</a>
+        {% else %}
+        <a href="/" class="btn btn-outline">🏠 {{ _('nav_home', 'মূল পৃষ্ঠা') }}</a>
+        <a href="/login" class="btn btn-outline">🔐 {{ _('login_btn', 'লগইন') }}</a>
+        {% endif %}
     </div>
 </nav>
 
@@ -635,6 +640,10 @@
                 body: JSON.stringify({ planet_houses: planetHouses, lang: lang })
             });
             const result = await response.json();
+            if (result.require_login) {
+                window.location.href = '/login';
+                return;
+            }
             if (result.success) {
                 currentData = result.data;
                 renderAllCharts(result.data);
