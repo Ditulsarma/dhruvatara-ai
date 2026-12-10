@@ -2706,6 +2706,199 @@
             max-width: 100%;
             height: auto !important;
         }
+
+        /* ─── PDF Download Waiting Overlay ─── */
+        .pdf-wait-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            opacity: 0;
+            transition: opacity 0.24s ease;
+        }
+        .pdf-wait-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+        .pdf-wait-card {
+            width: 100%;
+            max-width: 410px;
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 102, 0, 0.22);
+            box-shadow: 0 24px 64px rgba(15, 27, 102, 0.28);
+            overflow: hidden;
+            text-align: center;
+            transform: translateY(10px) scale(0.97);
+            animation: pdfWaitPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes pdfWaitPop {
+            to { transform: translateY(0) scale(1); }
+        }
+        .pdf-wait-top-bar {
+            height: 5px;
+            background: linear-gradient(90deg, var(--deep-blue), var(--orange), var(--gold));
+        }
+        .pdf-wait-body {
+            padding: 26px 24px 22px;
+        }
+        .pdf-wait-spinner-wrap {
+            position: relative;
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pdf-wait-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 4px solid #FFE8CC;
+            border-top-color: var(--orange);
+            border-right-color: var(--deep-blue);
+            animation: pdfWaitSpin 0.95s linear infinite;
+        }
+        @keyframes pdfWaitSpin {
+            to { transform: rotate(360deg); }
+        }
+        .pdf-wait-overlay.is-success .pdf-wait-ring {
+            animation: none;
+            border-color: #2E7D32;
+            background: #ECFDF5;
+        }
+        .pdf-wait-overlay.is-error .pdf-wait-ring {
+            animation: none;
+            border-color: #C62828;
+            background: #FEF2F2;
+        }
+        .pdf-wait-icon {
+            position: relative;
+            z-index: 1;
+            font-size: 1.75rem;
+            line-height: 1;
+        }
+        .pdf-wait-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: #FFF3E0;
+            color: #C2410C;
+            border: 1px solid #FDBA74;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            margin-bottom: 10px;
+        }
+        .pdf-wait-overlay.is-success .pdf-wait-pill {
+            background: #DCFCE7;
+            color: #14532D;
+            border-color: #86EFAC;
+        }
+        .pdf-wait-overlay.is-error .pdf-wait-pill {
+            background: #FEE2E2;
+            color: #991B1B;
+            border-color: #FCA5A5;
+        }
+        .pdf-wait-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--deep-blue);
+            margin-bottom: 6px;
+            line-height: 1.35;
+        }
+        .pdf-wait-subtitle {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+        .pdf-wait-progress-box {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+        .pdf-wait-progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #1E293B;
+            margin-bottom: 8px;
+        }
+        .pdf-wait-timer {
+            color: var(--orange-dark);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .pdf-wait-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: #E2E8F0;
+            overflow: hidden;
+        }
+        .pdf-wait-bar {
+            width: 38%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--deep-blue), var(--orange));
+            animation: pdfWaitBarMove 1.45s ease-in-out infinite;
+        }
+        @keyframes pdfWaitBarMove {
+            0% { transform: translateX(-110%); width: 36%; }
+            50% { width: 55%; }
+            100% { transform: translateX(290%); width: 36%; }
+        }
+        .pdf-wait-overlay.is-success .pdf-wait-bar {
+            width: 100%;
+            animation: none;
+            transform: none;
+            background: linear-gradient(90deg, #16A34A, #2E7D32);
+        }
+        .pdf-wait-overlay.is-error .pdf-wait-bar {
+            width: 100%;
+            animation: none;
+            transform: none;
+            background: #DC2626;
+        }
+        .pdf-wait-cancel {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 8px 20px;
+            border-radius: 10px;
+            border: 1.5px solid #CBD5E1;
+            background: #ffffff;
+            color: #334155;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+        .pdf-wait-cancel:hover {
+            background: #F1F5F9;
+        }
+        .pdf-wait-cancel:active {
+            transform: scale(0.97);
+        }
     </style>
 </head>
 <body>
@@ -3986,6 +4179,32 @@
     </div>
 </div>
 
+<!-- Waiting for PDF Download Modal -->
+<div id="pdfWaitingOverlay" class="pdf-wait-overlay" role="dialog" aria-modal="true" aria-labelledby="pdfWaitTitle" aria-live="polite" aria-hidden="true">
+    <div class="pdf-wait-card">
+        <div class="pdf-wait-top-bar"></div>
+        <div class="pdf-wait-body">
+            <div class="pdf-wait-spinner-wrap">
+                <div class="pdf-wait-ring"></div>
+                <span class="pdf-wait-icon" id="pdfWaitIcon">📄</span>
+            </div>
+            <div class="pdf-wait-pill" id="pdfWaitPill">⏳ Waiting for download...</div>
+            <h3 class="pdf-wait-title" id="pdfWaitTitle">PDF ফাইল তৈয়াৰ কৰি থকা হৈছে...</h3>
+            <p class="pdf-wait-subtitle" id="pdfWaitSubtitle">অনুগ্ৰহ কৰি কিছু সময় অপেক্ষা কৰক, ফাইল তৈয়াৰ হ'লেই ডাউনলোড আৰম্ভ হ'ব।</p>
+            <div class="pdf-wait-progress-box">
+                <div class="pdf-wait-progress-meta">
+                    <span id="pdfWaitStep">⚙️ গণনা আৰু তথ্য সংগ্ৰহ কৰি আছে...</span>
+                    <span class="pdf-wait-timer" id="pdfWaitTimer">0s</span>
+                </div>
+                <div class="pdf-wait-track">
+                    <div class="pdf-wait-bar"></div>
+                </div>
+            </div>
+            <button type="button" class="pdf-wait-cancel" id="pdfWaitCancelBtn" onclick="cancelPdfDownload()">✕ বাতিল কৰক</button>
+        </div>
+    </div>
+</div>
+
 <script>
     // ─── Copy Protection ───
     // Disable right-click on prediction content
@@ -4055,15 +4274,280 @@
         if (restoreFocus && toggle) toggle.focus();
     }
 
+    const PDF_WAIT_I18N = {
+        as: {
+            pill: '⏳ Waiting for download...',
+            title: 'PDF ফাইল তৈয়াৰ কৰি থকা হৈছে...',
+            subtitle: 'অনুগ্ৰহ কৰি অপেক্ষা কৰক, PDF ফাইল সৃষ্টি হ\'লেই স্বয়ংক্ৰিয়ভাৱে ডাউনলোড আৰম্ভ হ\'ব।',
+            steps: [
+                '⚙️ গণনা আৰু তথ্য সংগ্ৰহ কৰি আছে...',
+                '📜 কুণ্ডলী চাৰ্ট আৰু পৃষ্ঠাসমূহ সাজু কৰি আছে...',
+                '📥 PDF ফাইল সৃষ্টি হৈ আছে — অনুগ্ৰহ কৰি অপেক্ষা কৰক...'
+            ],
+            successPill: '✅ ডাউনলোড আৰম্ভ হৈছে',
+            successTitle: 'PDF ফাইল সাজু হৈছে!',
+            successSubtitle: 'আপোনাৰ PDF ফাইল ডাউনলোড ফোল্ডাৰত সংৰক্ষিত হৈছে।',
+            errorPill: '⚠️ ত্ৰুটি',
+            errorTitle: 'PDF নিৰ্মাণত সমস্যা',
+            errorGeneric: 'PDF সৃষ্টি কৰাত সমস্যা হৈছে। পুনৰ চেষ্টা কৰক।',
+            cancel: '✕ বাতিল কৰক',
+            close: 'বন্ধ কৰক'
+        },
+        bn: {
+            pill: '⏳ Waiting for download...',
+            title: 'PDF ফাইল তৈরি করা হচ্ছে...',
+            subtitle: 'অনুগ্রহ করে অপেক্ষা করুন, ফাইল তৈরি হয়ে গেলেই স্বয়ংক্রিয়ভাবে ডাউনলোড শুরু হবে।',
+            steps: [
+                '⚙️ গণনা ও তথ্য সংগ্রহ করা হচ্ছে...',
+                '📜 কুণ্ডলী চার্ট ও পৃষ্ঠাগুলি সাজানো হচ্ছে...',
+                '📥 PDF ফাইল তৈরি হচ্ছে — অনুগ্রহ করে অপেক্ষা করুন...'
+            ],
+            successPill: '✅ ডাউনলোড শুরু হয়েছে',
+            successTitle: 'PDF ফাইল প্রস্তুত!',
+            successSubtitle: 'আপনার PDF ফাইল ডাউনলোড শুরু হয়েছে।',
+            errorPill: '⚠️ ত্রুটি',
+            errorTitle: 'PDF তৈরিতে সমস্যা',
+            errorGeneric: 'PDF তৈরি করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।',
+            cancel: '✕ বাতিল করুন',
+            close: 'বন্ধ করুন'
+        },
+        hi: {
+            pill: '⏳ Waiting for download...',
+            title: 'PDF फ़ाइल तैयार की जा रही है...',
+            subtitle: 'कृपया प्रतीक्षा करें, फ़ाइल बनते ही डाउनलोड अपने आप शुरू हो जाएगा।',
+            steps: [
+                '⚙️ गणना और विवरण एकत्रित किया जा रहा है...',
+                '📜 कुंडली चार्ट और पृष्ठ तैयार किए जा रहे हैं...',
+                '📥 PDF फ़ाइल बन रही है — कृपया प्रतीक्षा करें...'
+            ],
+            successPill: '✅ डाउनलोड शुरू हो गया',
+            successTitle: 'PDF फ़ाइल तैयार है!',
+            successSubtitle: 'आपकी PDF फ़ाइल डाउनलोड होनी शुरू हो गई है।',
+            errorPill: '⚠️ त्रुटि',
+            errorTitle: 'PDF बनाने में समस्या',
+            errorGeneric: 'PDF बनाने में समस्या हुई। कृपया पुनः प्रयास करें।',
+            cancel: '✕ रद्द करें',
+            close: 'बंद करें'
+        },
+        en: {
+            pill: '⏳ Waiting for download...',
+            title: 'Generating your Vedic Kundli PDF...',
+            subtitle: 'Please wait while your PDF file is being created. Download will start automatically.',
+            steps: [
+                '⚙️ Gathering astrological calculations...',
+                '📜 Formatting charts, tables & pages...',
+                '📥 Creating PDF file — waiting for download...'
+            ],
+            successPill: '✅ Download Started',
+            successTitle: 'PDF File Ready!',
+            successSubtitle: 'Your download has started automatically.',
+            errorPill: '⚠️ Error',
+            errorTitle: 'PDF Generation Failed',
+            errorGeneric: 'Unable to create PDF file. Please try again.',
+            cancel: '✕ Cancel',
+            close: 'Close'
+        }
+    };
+
+    const _pdfLang = {{ lang | tojson }};
+    let _pdfAbortController = null;
+    let _pdfStepTimer = null;
+    let _pdfElapsedTimer = null;
+    let _pdfCloseTimer = null;
+
+    function _getPdfCopy() {
+        return PDF_WAIT_I18N[_pdfLang] || PDF_WAIT_I18N.en;
+    }
+
+    function _clearPdfTimers() {
+        if (_pdfStepTimer) { clearInterval(_pdfStepTimer); _pdfStepTimer = null; }
+        if (_pdfElapsedTimer) { clearInterval(_pdfElapsedTimer); _pdfElapsedTimer = null; }
+        if (_pdfCloseTimer) { clearTimeout(_pdfCloseTimer); _pdfCloseTimer = null; }
+    }
+
+    function showPdfWaitingModal() {
+        const copy = _getPdfCopy();
+        const overlay = document.getElementById('pdfWaitingOverlay');
+        if (!overlay) return;
+        _clearPdfTimers();
+        overlay.classList.remove('is-success', 'is-error');
+        document.getElementById('pdfWaitIcon').textContent = '📄';
+        document.getElementById('pdfWaitPill').textContent = copy.pill;
+        document.getElementById('pdfWaitTitle').textContent = copy.title;
+        document.getElementById('pdfWaitSubtitle').textContent = copy.subtitle;
+        document.getElementById('pdfWaitStep').textContent = copy.steps[0];
+        document.getElementById('pdfWaitTimer').textContent = '0s';
+        document.getElementById('pdfWaitCancelBtn').style.display = 'inline-flex';
+        document.getElementById('pdfWaitCancelBtn').textContent = copy.cancel;
+        overlay.classList.add('active');
+        overlay.setAttribute('aria-hidden', 'false');
+
+        let stepIdx = 0;
+        let secs = 0;
+        _pdfElapsedTimer = setInterval(() => {
+            secs += 1;
+            const timerEl = document.getElementById('pdfWaitTimer');
+            if (timerEl) timerEl.textContent = secs + 's';
+        }, 1000);
+        _pdfStepTimer = setInterval(() => {
+            if (stepIdx < copy.steps.length - 1) {
+                stepIdx += 1;
+                const stepEl = document.getElementById('pdfWaitStep');
+                if (stepEl) stepEl.textContent = copy.steps[stepIdx];
+            }
+        }, 2500);
+    }
+
+    function showPdfSuccessAndClose(onAfterClose) {
+        const copy = _getPdfCopy();
+        const overlay = document.getElementById('pdfWaitingOverlay');
+        _clearPdfTimers();
+        if (!overlay) {
+            if (onAfterClose) onAfterClose();
+            return;
+        }
+        overlay.classList.remove('is-error');
+        overlay.classList.add('is-success');
+        document.getElementById('pdfWaitIcon').textContent = '✅';
+        document.getElementById('pdfWaitPill').textContent = copy.successPill;
+        document.getElementById('pdfWaitTitle').textContent = copy.successTitle;
+        document.getElementById('pdfWaitSubtitle').textContent = copy.successSubtitle;
+        document.getElementById('pdfWaitStep').textContent = copy.successPill;
+        document.getElementById('pdfWaitCancelBtn').style.display = 'none';
+        _pdfCloseTimer = setTimeout(() => {
+            hidePdfWaitingModal();
+            if (onAfterClose) onAfterClose();
+        }, 900);
+    }
+
+    function showPdfErrorModal(msg) {
+        const copy = _getPdfCopy();
+        const overlay = document.getElementById('pdfWaitingOverlay');
+        _clearPdfTimers();
+        if (!overlay) {
+            alert(msg || copy.errorGeneric);
+            return;
+        }
+        overlay.classList.remove('is-success');
+        overlay.classList.add('is-error');
+        document.getElementById('pdfWaitIcon').textContent = '⚠️';
+        document.getElementById('pdfWaitPill').textContent = copy.errorPill;
+        document.getElementById('pdfWaitTitle').textContent = copy.errorTitle;
+        document.getElementById('pdfWaitSubtitle').textContent = msg || copy.errorGeneric;
+        document.getElementById('pdfWaitStep').textContent = copy.errorPill;
+        document.getElementById('pdfWaitCancelBtn').style.display = 'inline-flex';
+        document.getElementById('pdfWaitCancelBtn').textContent = copy.close;
+    }
+
+    function hidePdfWaitingModal() {
+        _clearPdfTimers();
+        const overlay = document.getElementById('pdfWaitingOverlay');
+        if (overlay) {
+            overlay.classList.remove('active', 'is-success', 'is-error');
+            overlay.setAttribute('aria-hidden', 'true');
+        }
+    }
+
+    function cancelPdfDownload() {
+        if (_pdfAbortController) {
+            try { _pdfAbortController.abort(); } catch (e) {}
+            _pdfAbortController = null;
+        }
+        hidePdfWaitingModal();
+    }
+
+    function _extractDownloadFilename(contentDisposition, fallbackName) {
+        if (!contentDisposition) return fallbackName;
+        const utfMatch = contentDisposition.match(/filename\*=UTF-8''([^;\n]+)/i);
+        if (utfMatch && utfMatch[1]) {
+            try { return decodeURIComponent(utfMatch[1].replace(/["']/g, '').trim()); } catch (e) {}
+        }
+        const plainMatch = contentDisposition.match(/filename=["']?([^"';\n]+)["']?/i);
+        if (plainMatch && plainMatch[1]) return plainMatch[1].trim();
+        return fallbackName;
+    }
+
+    function fetchPdfWithWaiting(url, formData, opts = {}) {
+        const copy = _getPdfCopy();
+        const triggerBtn = opts.triggerBtn || null;
+        const origBtnText = triggerBtn ? triggerBtn.textContent : '';
+        const defaultFilename = opts.defaultFilename || 'Vedic_Kundli.pdf';
+
+        if (_pdfAbortController) {
+            return; // Prevent duplicate concurrent PDF generation requests
+        }
+        _pdfAbortController = new AbortController();
+
+        if (triggerBtn) {
+            triggerBtn.disabled = true;
+            if (opts.busyBtnText) triggerBtn.textContent = opts.busyBtnText;
+        }
+
+        showPdfWaitingModal();
+
+        return fetch(url, {
+            method: 'POST',
+            body: formData,
+            signal: _pdfAbortController.signal
+        })
+        .then(async (response) => {
+            const ct = (response.headers.get('content-type') || '').toLowerCase();
+            if (!response.ok || !ct.includes('application/pdf')) {
+                let errMsg = copy.errorGeneric;
+                try {
+                    const txt = await response.text();
+                    const tmp = document.createElement('div');
+                    tmp.innerHTML = txt;
+                    const clean = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+                    if (clean) errMsg = clean.slice(0, 220);
+                } catch (e) {}
+                throw new Error(errMsg);
+            }
+            const blob = await response.blob();
+            const filename = _extractDownloadFilename(response.headers.get('content-disposition'), defaultFilename);
+            return { blob, filename };
+        })
+        .then(({ blob, filename }) => {
+            const blobUrl = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => window.URL.revokeObjectURL(blobUrl), 2500);
+            a.remove();
+
+            _pdfAbortController = null;
+            if (triggerBtn) {
+                triggerBtn.disabled = false;
+                if (origBtnText) triggerBtn.textContent = origBtnText;
+            }
+            showPdfSuccessAndClose(opts.onSuccess);
+        })
+        .catch((err) => {
+            _pdfAbortController = null;
+            if (triggerBtn) {
+                triggerBtn.disabled = false;
+                if (origBtnText) triggerBtn.textContent = origBtnText;
+            }
+            if (err && err.name === 'AbortError') {
+                hidePdfWaitingModal();
+                return;
+            }
+            console.error('PDF Download error:', err);
+            showPdfErrorModal((err && err.message) ? err.message : copy.errorGeneric);
+        });
+    }
+
     function triggerPdfDownload() {
         populatePatrikaHiddenFields();
         const form = document.getElementById('downloadPdfForm');
         if (!form) return;
-        if (typeof form.requestSubmit === 'function') {
-            form.requestSubmit();
-        } else {
-            form.submit();
-        }
+        const formData = new FormData(form);
+        const safeName = ({{ user_name | tojson }} || 'Kundli').replace(/\s+/g, '_');
+        fetchPdfWithWaiting(form.getAttribute('action') || '/download-pdf', formData, {
+            defaultFilename: `Dhruvatara_AI_${safeName}.pdf`
+        });
     }
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -4072,6 +4556,14 @@
         const navBackdrop = document.getElementById('navBackdrop');
         const kartariModal = document.getElementById('kartariModal');
         const ashtakModal = document.getElementById('ashtakavargaModal');
+
+        const downloadForm = document.getElementById('downloadPdfForm');
+        if (downloadForm) {
+            downloadForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                triggerPdfDownload();
+            });
+        }
 
         if (drawerToggle) {
             drawerToggle.addEventListener('click', function() {
@@ -4808,38 +5300,15 @@
         populatePatrikaHiddenFields();
 
         const btn = document.getElementById('btnGeneratePdf');
-        btn.disabled = true;
-        btn.textContent = '⏳ সৃষ্টি কৰি আছে...';
-
         const form = document.getElementById('customPdfForm');
+        if (!form) return;
         const formData = new FormData(form);
 
-        fetch('/custom-pdf', {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => {
-            if (!response.ok) throw new Error('PDF creation failed');
-            return response.blob();
-        })
-        .then(blob => {
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'Dhruvatara_AI_Custom.pdf';
-            document.body.appendChild(a);
-            a.click();
-            window.URL.revokeObjectURL(url);
-            a.remove();
-            btn.disabled = false;
-            btn.textContent = '📥 PDF সৃষ্টি কৰক';
-            closeCustomPdfModal();
-        })
-        .catch(err => {
-            alert('PDF সৃষ্টি কৰাত সমস্যা হৈছে। পুনৰ চেষ্টা কৰক।');
-            console.error(err);
-            btn.disabled = false;
-            btn.textContent = '📥 PDF সৃষ্টি কৰক';
+        fetchPdfWithWaiting('/custom-pdf', formData, {
+            triggerBtn: btn,
+            busyBtnText: '⏳ সৃষ্টি কৰি আছে...',
+            defaultFilename: 'Dhruvatara_AI_Custom.pdf',
+            onSuccess: () => closeCustomPdfModal()
         });
     }
 
@@ -5275,20 +5744,15 @@
             gender: '{{ gender }}'
         };
 
-        // Build form and submit to download-pdf
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '/download-patrika-pdf';
+        // Build FormData and submit via fetch with waiting modal
+        const formData = new FormData();
         for (const [key, value] of Object.entries(data)) {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = key;
-            input.value = value;
-            form.appendChild(input);
+            formData.append(key, value != null ? value : '');
         }
-        document.body.appendChild(form);
-        form.submit();
-        document.body.removeChild(form);
+        const safeName = ({{ user_name | tojson }} || 'Patrika').replace(/\s+/g, '_');
+        fetchPdfWithWaiting('/download-patrika-pdf', formData, {
+            defaultFilename: `Dhruvatara_AI_Patrika_${safeName}.pdf`
+        });
     }
 
     function downloadPratyantarPDF() {
@@ -5326,19 +5790,14 @@
             }
         } catch(e) {}
 
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '/download-pratyantar-pdf';
+        const formData = new FormData();
         for (const [key, value] of Object.entries(data)) {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = key;
-            input.value = value;
-            form.appendChild(input);
+            formData.append(key, value != null ? value : '');
         }
-        document.body.appendChild(form);
-        form.submit();
-        document.body.removeChild(form);
+        const safeName = ({{ user_name | tojson }} || 'Pratyantar').replace(/\s+/g, '_');
+        fetchPdfWithWaiting('/download-pratyantar-pdf', formData, {
+            defaultFilename: `Dhruvatara_AI_Pratyantar_${safeName}.pdf`
+        });
     }
 
     function openPratyantarEditor() {

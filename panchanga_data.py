@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from panchanga import (
     get_full_panchanga, calculate_sun_moon, calculate_tithi, calculate_nakshatra,
     calculate_yoga, calculate_karana, calculate_vaar, calculate_ritu, calculate_masa,
-    calculate_ayanamsa, calculate_sunrise, calculate_sunset,
+    calculate_ayanamsa, calculate_sunrise, calculate_sunset, format_time_12h,
     get_rahu_kalam, get_yama_gandam, get_gulika_kalam,
     get_abhijit_muhurta, get_yama_kaal, get_kaal_bela, get_rar_bela, get_bara_bela,
     get_divaman, get_ratriman, get_nakshatra_attributes, get_rashi_lord,
@@ -191,28 +191,25 @@ def get_maran_dosh(vaar_index: int, tithi_num_full: int, nak_num_full: int) -> d
 
 def _find_element_boundary(dt, lat, lon, tz_offset, calc_func, current_idx, direction='forward'):
     """
-    Find when an element (tithi/nakshatra/yoga/karana) changes.
-    Uses binary search for precision.
-    direction: 'forward' to find end, 'backward' to find start
+    Find exact local datetime when an element (tithi/nakshatra/yoga/karana) changes.
+    Uses local-to-UT conversion (-tz_offset) + binary search for sub-second precision.
     """
-    step_minutes = 60  # Start with 1-hour steps
-    max_iterations = 200
+    step_minutes = 30
+    max_iterations = 400
     current = dt
 
-    # Coarse search - step until index changes
     for _ in range(max_iterations):
         if direction == 'forward':
             current = current + timedelta(minutes=step_minutes)
         else:
             current = current - timedelta(minutes=step_minutes)
 
-        jd = get_julian_day(current)
+        jd = get_julian_day(current, -tz_offset)
         sun_lon, moon_lon = calculate_sun_moon(jd)
         result = calc_func(sun_lon, moon_lon)
         new_idx = result["index"] if isinstance(result, dict) else result
 
         if new_idx != current_idx:
-            # Found the boundary, now refine with binary search
             if direction == 'forward':
                 lo = current - timedelta(minutes=step_minutes)
                 hi = current
@@ -220,10 +217,9 @@ def _find_element_boundary(dt, lat, lon, tz_offset, calc_func, current_idx, dire
                 lo = current
                 hi = current + timedelta(minutes=step_minutes)
 
-            # Binary search for precision (down to ~1 second)
             for _ in range(30):
                 mid = lo + (hi - lo) / 2
-                jd_mid = get_julian_day(mid)
+                jd_mid = get_julian_day(mid, -tz_offset)
                 sun_lon_mid, moon_lon_mid = calculate_sun_moon(jd_mid)
                 mid_result = calc_func(sun_lon_mid, moon_lon_mid)
                 mid_idx = mid_result["index"] if isinstance(mid_result, dict) else mid_result
@@ -241,11 +237,9 @@ def _find_element_boundary(dt, lat, lon, tz_offset, calc_func, current_idx, dire
 
             return lo + (hi - lo) / 2
 
-    # Fallback: estimate based on average duration
     if direction == 'forward':
         return dt + timedelta(hours=12)
-    else:
-        return dt - timedelta(hours=12)
+    return dt - timedelta(hours=12)
 
 
 def _find_tithi_boundary(dt, lat, lon, tz_offset, current_idx, direction='forward', lang='as'):
@@ -270,12 +264,102 @@ def _find_yoga_boundary(dt, lat, lon, tz_offset, current_idx, direction='forward
 
 
 def _find_karana_boundary(dt, lat, lon, tz_offset, current_idx, direction='forward', lang='as'):
-    """Find karana boundary time."""
+    """Find karana boundary time using unrounded half-tithi angular position."""
     def calc_karana_idx(sun_lon, moon_lon):
-        tithi = calculate_tithi(sun_lon, moon_lon, lang)
-        karana = calculate_karana(tithi["index"], tithi["remaining_pct"], lang)
-        return karana
+        diff = (moon_lon - sun_lon) % 360
+        tithi_idx = int(diff / 12.0)
+        unrounded_rem = 75.0 if (diff % 12.0) < 6.0 else 25.0
+        return calculate_karana(tithi_idx, unrounded_rem, lang)
     return _find_element_boundary(dt, lat, lon, tz_offset, calc_karana_idx, current_idx, direction)
+
+
+def _format_12h_with_day_tag(boundary_dt: datetime, ref_dt: datetime, lang: str = 'as') -> str:
+    """Format boundary datetime to 12-hour HH:MM AM/PM with localized Prev/Next Day note."""
+    rounded = boundary_dt + timedelta(seconds=30)
+    h24 = rounded.hour
+    ampm = "AM" if h24 < 12 else "PM"
+    h12 = 12 if (h24 % 12) == 0 else (h24 % 12)
+    t_str = f"{h12:02d}:{rounded.minute:02d} {ampm}"
+
+    day_tags = {
+        'as': (' (আগৰ দিন)', ' (পৰদিন)'),
+        'bn': (' (গত দিন)', ' (পরদিন)'),
+        'hi': (' (पिछला दिन)', ' (अगला दिन)'),
+        'en': (' (Prev Day)', ' (Next Day)'),
+    }
+    prev_tag, next_tag = day_tags.get(lang, day_tags['as'])
+    if rounded.date() < ref_dt.date():
+        return t_str + prev_tag
+    if rounded.date() > ref_dt.date():
+        return t_str + next_tag
+    return t_str
+
+
+def get_daily_panchanga_for_pdf(birth_dt: datetime, lat: float, lon: float, tz_offset: float = 5.5, lang: str = 'as') -> dict:
+    """
+    Compute global, 12-hour AM/PM Day 1 (Birth Date) & Day 2 (Next Day / Udaya) Panchanga
+    details with exact start-to-end times for Tithi, Nakshatra, Yoga, Karana, plus Sunrise, Sunset & Vaar.
+    """
+    def _build_day(target_dt: datetime) -> dict:
+        jd = get_julian_day(target_dt, -tz_offset)
+        sun_lon, moon_lon = calculate_sun_moon(jd)
+        tithi = calculate_tithi(sun_lon, moon_lon, lang)
+        nakshatra = calculate_nakshatra(moon_lon, lang)
+        yoga = calculate_yoga(sun_lon, moon_lon, lang)
+        diff = (moon_lon - sun_lon) % 360
+        unrounded_rem = 75.0 if (diff % 12.0) < 6.0 else 25.0
+        karana = calculate_karana(tithi["index"], unrounded_rem, lang)
+        vaar = calculate_vaar(jd, lang, tz_offset)
+
+        sr_24 = calculate_sunrise(jd, lat, lon, tz_offset)
+        ss_24 = calculate_sunset(jd, lat, lon, tz_offset)
+
+        def _range(finder, idx):
+            try:
+                st = finder(target_dt, lat, lon, tz_offset, idx, 'backward', lang)
+                en = finder(target_dt, lat, lon, tz_offset, idx, 'forward', lang)
+                return _format_12h_with_day_tag(st, target_dt, lang), _format_12h_with_day_tag(en, target_dt, lang)
+            except Exception:
+                return "--:--", "--:--"
+
+        t_from, t_to = _range(_find_tithi_boundary, tithi["index"])
+        n_from, n_to = _range(_find_nakshatra_boundary, nakshatra["index"])
+        y_from, y_to = _range(_find_yoga_boundary, yoga["index"])
+        k_from, k_to = _range(_find_karana_boundary, karana["index"])
+
+        return {
+            "date_str": target_dt.strftime("%d-%m-%Y"),
+            "sunrise": format_time_12h(sr_24),
+            "sunset": format_time_12h(ss_24),
+            "vaar": vaar["name"],
+            "tithi_name": f"{tithi['name']} ({tithi['paksha']})",
+            "tithi_from": t_from,
+            "tithi_to": t_to,
+            "nak_name": nakshatra["name"],
+            "nak_from": n_from,
+            "nak_to": n_to,
+            "yoga_name": yoga["name"],
+            "yoga_from": y_from,
+            "yoga_to": y_to,
+            "karana_name": karana["name"],
+            "karana_from": k_from,
+            "karana_to": k_to,
+        }
+
+    today_info = _build_day(birth_dt)
+
+    # Day 2 (Next calendar day evaluated at Day 2 local Udaya / Sunrise)
+    next_date = birth_dt.date() + timedelta(days=1)
+    jd_next_noon = get_julian_day(datetime(next_date.year, next_date.month, next_date.day, 12, 0), -tz_offset)
+    sr_next_str = calculate_sunrise(jd_next_noon, lat, lon, tz_offset)
+    try:
+        sr_h, sr_m = map(int, sr_next_str.split(":")[:2])
+    except Exception:
+        sr_h, sr_m = 6, 0
+    tomorrow_dt = datetime(next_date.year, next_date.month, next_date.day, sr_h, sr_m)
+    tomorrow_info = _build_day(tomorrow_dt)
+
+    return {"today": today_info, "tomorrow": tomorrow_info}
 
 
 def _format_boundary_time(boundary_dt, tz_offset):

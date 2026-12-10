@@ -157,16 +157,6 @@ def generate_ai_interpretation_i18n(
         lines.append(generate_gemstone_recommendation_compact_i18n(asc_rasi_idx, planet_signs, lang))
     lines.append("")
     lines.append(f"{SUMMARY_HEADER.get(lang, SUMMARY_HEADER['as'])} {generate_overall_summary_i18n(planets_data, asc_rasi, len(present_doshas), len(yoga_results), lang)}")
-    lines.append("")
-
-    # Closing signature
-    closing_text_map = {
-        'as': "— ধ্ৰুৱতৰা AI, আপোনাৰ বিশ্বাসযোগ্য জ্যোতিষ সহায়ক",
-        'bn': "— ধ্রুবতারা AI, আপনার বিশ্বস্ত জ্যোতিষ সহায়ক",
-        'hi': "— ध्रुवतारा AI, आपका विश्वसनीय ज्योतिष सहायक",
-        'en': "— Dhrubatara AI, your trusted astrology assistant",
-    }
-    lines.append(closing_text_map.get(lang, closing_text_map['as']))
 
     return '\n'.join(lines)
 

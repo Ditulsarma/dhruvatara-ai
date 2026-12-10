@@ -315,7 +315,7 @@ def generate_ai_interpretation(
     lines = []
     lines.append(f"প্ৰিয় {user_name},")
     lines.append("")
-    lines.append("আপোনাৰ জন্মকুণ্ডলীৰ বৈদিক জ্যোতিষ শাস্ত্ৰৰ শুদ্ধ গণনাৰ আধাৰত এই AI বিশ্লেষণ প্ৰস্তুত কৰা হৈছে।")
+    lines.append("আপোনাৰ জন্মকুণ্ডলীৰ বৈদিক জ্যোতিষ শাস্ত্ৰৰ শুদ্ধ গণনাৰ আধাৰত এই বিশ্লেষণ প্ৰস্তুত কৰা হৈছে।")
     lines.append("")
 
     # ── ১। লগ্ন + লগ্নফল (merged) ──
@@ -407,8 +407,6 @@ def generate_ai_interpretation(
         lines.append(generate_gemstone_recommendation_compact(asc_rasi_idx, planet_signs))
     lines.append("")
     lines.append(f"**সাৰাংশ:** {generate_overall_summary(planets_data, asc_rasi, len(present_doshas), len(yoga_results))}")
-    lines.append("")
-    lines.append("— ধ্ৰুৱতৰা AI, আপোনাৰ বিশ্বাসযোগ্য জ্যোতিষ সহায়ক")
 
     return '\n'.join(lines)
 

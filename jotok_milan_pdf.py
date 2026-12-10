@@ -11,15 +11,16 @@ import tempfile
 import io
 
 # ─── Colors ─────────────────────────────────────────────────────
-ORANGE = '#FF6600'
-DEEP_BLUE = '#1a237e'
-DARK_GREY = '#333333'
-LIGHT_BG = '#FFF8F0'
+ORANGE = '#D84315'
+DEEP_BLUE = '#0F1B66'
+DARK_GREY = '#0F172A'
+SLATE_INK = '#1E293B'
+LIGHT_BG = '#FFF8EE'
 WHITE = '#FFFFFF'
-RED = '#C62828'
-GREEN = '#2E7D32'
-PINK = '#E91E63'
-GOLD = '#D4A017'
+RED = '#B71C1C'
+GREEN = '#14532D'
+PINK = '#AD1457'
+GOLD = '#9A6700'
 
 
 def generate_jotok_milan_pdf(result: dict, boy: dict, girl: dict,
@@ -117,15 +118,16 @@ def _build_jotok_html(result: dict, boy: dict, girl: dict,
 
     # ─── Koota Summary Table ───
     koota_rows = ""
-    for key in koota_order:
+    for idx, key in enumerate(koota_order, 1):
         k = kootas[key]
-        score_color = GREEN if k['score'] >= k['max_score'] * 0.7 else (RED if k['score'] == 0 else '#E65100')
+        score_color = GREEN if k['score'] >= k['max_score'] * 0.7 else (RED if k['score'] == 0 else '#C2410C')
         koota_rows += f"""
         <tr>
+            <td style="font-weight:700;">{idx}</td>
             <td style="text-align:left;font-weight:700;">{koota_icons.get(key,'')} {koota_names.get(key,key)}</td>
             <td style="font-weight:800;color:{score_color};">{k['score']}</td>
             <td>{k['max_score']}</td>
-            <td style="font-size:7pt;">{k['result']}</td>
+            <td style="font-size:7.5pt;font-weight:700;">{k['result']}</td>
         </tr>"""
 
     # ─── Detailed Koota Analysis ───
@@ -250,58 +252,61 @@ def _build_jotok_html(result: dict, boy: dict, girl: dict,
 <html lang="as">
 <head>
 <meta charset="UTF-8">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@500;600;700;800;900&family=Noto+Sans+Devanagari:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
     @page {{ size: A4; margin: 12mm 16mm; }}
     * {{ margin: 0; padding: 0; box-sizing: border-box; }}
     body {{
-        font-family: 'Noto Sans Bengali', 'Nirmala UI', 'Vrinda', sans-serif;
-        color: {DARK_GREY}; font-size: 8pt; line-height: 1.5;
+        font-family: 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Nirmala UI', 'Vrinda', sans-serif;
+        color: {DARK_GREY}; font-size: 8.6pt; font-weight: 600; line-height: 1.52;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }}
 
     /* ─── Astrologer Header (Top Center) ─── */
     .astro-header {{
         text-align: center; margin-bottom: 14px;
         padding: 12px 16px;
-        background: linear-gradient(135deg, #FFF8F0, #FFF3E0);
+        background: linear-gradient(135deg, #FFF8EE, #FFF0DC);
         border: 2px solid {ORANGE}; border-radius: 8px;
     }}
     .astro-title {{
-        font-size: 11pt; font-weight: 800; color: {ORANGE};
-        margin-bottom: 6px; letter-spacing: 1px;
+        font-size: 11.5pt; font-weight: 900; color: {ORANGE};
+        margin-bottom: 6px; letter-spacing: 0.8px;
     }}
-    .astro-inst {{ font-weight: 700; color: {DEEP_BLUE}; font-size: 9pt; }}
-    .astro-name {{ font-weight: 600; color: {ORANGE}; font-size: 8.5pt; }}
-    .astro-bio {{ color: #666; font-size: 7pt; font-style: italic; }}
-    .astro-addr {{ color: #777; font-size: 7pt; }}
-    .astro-mob {{ color: {DEEP_BLUE}; font-size: 7pt; font-weight: 500; }}
+    .astro-inst {{ font-weight: 800; color: {DEEP_BLUE}; font-size: 9.5pt; }}
+    .astro-name {{ font-weight: 800; color: {ORANGE}; font-size: 9pt; }}
+    .astro-bio {{ color: {SLATE_INK}; font-size: 7.5pt; font-weight: 600; font-style: italic; }}
+    .astro-addr {{ color: {SLATE_INK}; font-size: 7.5pt; font-weight: 600; }}
+    .astro-mob {{ color: {DEEP_BLUE}; font-size: 7.8pt; font-weight: 700; }}
 
     /* ─── Main Title ─── */
     .main-title {{
         text-align: center; margin-bottom: 16px;
         padding: 16px;
-        background: linear-gradient(135deg, {DEEP_BLUE}, #283593);
+        background: linear-gradient(135deg, {DEEP_BLUE}, #1E3A8A);
         color: white; border-radius: 8px;
+        border-bottom: 3px solid {ORANGE};
     }}
-    .main-title h1 {{ font-size: 18pt; font-weight: 800; }}
-    .main-title .couple {{ font-size: 12pt; margin-top: 4px; }}
-    .main-title .heart {{ color: #ff4081; }}
+    .main-title h1 {{ font-size: 18pt; font-weight: 900; }}
+    .main-title .couple {{ font-size: 12.5pt; font-weight: 700; margin-top: 4px; }}
+    .main-title .heart {{ color: #FF80AB; }}
 
     /* ─── Score Circle ─── */
     .score-section {{
         text-align: center; margin: 16px 0;
     }}
     .score-circle {{
-        display: inline-block; width: 90px; height: 90px;
+        display: inline-block; width: 92px; height: 92px;
         border-radius: 50%; border: 4px solid {v_color};
         background: {v_bg}; line-height: 1.2;
-        padding-top: 18px;
+        padding-top: 17px;
     }}
     .score-num {{ font-size: 22pt; font-weight: 900; color: {v_color}; }}
-    .score-max {{ font-size: 8pt; color: #888; }}
+    .score-max {{ font-size: 8.5pt; font-weight: 700; color: {SLATE_INK}; }}
     .verdict-badge {{
         display: inline-block; padding: 6px 20px; border-radius: 20px;
-        font-size: 10pt; font-weight: 700; margin-top: 8px;
+        font-size: 10pt; font-weight: 800; margin-top: 8px;
         background: {v_color}; color: white;
     }}
 
@@ -309,94 +314,96 @@ def _build_jotok_html(result: dict, boy: dict, girl: dict,
     .profile-row {{ display: flex; gap: 12px; margin-bottom: 14px; }}
     .profile-card {{
         flex: 1; border-radius: 6px; padding: 12px 14px;
-        border: 1px solid #e8e0d5; background: white;
+        border: 1.5px solid #D8C8B4; background: white;
     }}
-    .profile-card.boy {{ border-left: 4px solid {DEEP_BLUE}; }}
-    .profile-card.girl {{ border-left: 4px solid {PINK}; }}
-    .profile-card h3 {{ font-size: 10pt; margin-bottom: 6px; }}
+    .profile-card.boy {{ border-left: 5px solid {DEEP_BLUE}; }}
+    .profile-card.girl {{ border-left: 5px solid {PINK}; }}
+    .profile-card h3 {{ font-size: 10.5pt; font-weight: 800; margin-bottom: 6px; }}
     .profile-card.boy h3 {{ color: {DEEP_BLUE}; }}
     .profile-card.girl h3 {{ color: {PINK}; }}
-    .profile-table {{ width: 100%; font-size: 8pt; }}
-    .profile-table td {{ padding: 3px 2px; border-bottom: 1px dotted #eee; }}
-    .profile-table td:first-child {{ font-weight: 600; color: #888; width: 45%; }}
+    .profile-table {{ width: 100%; font-size: 8.5pt; }}
+    .profile-table td {{ padding: 3.5px 2px; border-bottom: 1px solid #E2E8F0; font-weight: 700; color: {DARK_GREY}; }}
+    .profile-table td:first-child {{ font-weight: 700; color: {SLATE_INK}; width: 45%; }}
 
     /* ─── Section Headings ─── */
     h2.section-heading {{
-        font-size: 12pt; color: {ORANGE}; margin: 16px 0 8px;
-        padding-bottom: 3px; border-bottom: 2px solid #e8e0d5;
+        font-size: 12.5pt; font-weight: 800; color: {DEEP_BLUE}; margin: 16px 0 8px;
+        padding: 4px 0 4px 10px; border-bottom: 2.5px solid {ORANGE};
+        border-left: 4px solid {ORANGE};
+        background: linear-gradient(90deg, #FFF3E0 0%, transparent 80%);
     }}
 
     /* ─── Koota Summary Table ─── */
-    .koota-table {{ width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 8pt; }}
-    .koota-table th {{ background: {DEEP_BLUE}; color: white; padding: 6px 8px; font-weight: 700; }}
-    .koota-table td {{ padding: 5px 8px; border: 1px solid #e0e0e0; text-align: center; }}
+    .koota-table {{ width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 8.5pt; }}
+    .koota-table th {{ background: {DEEP_BLUE}; color: white; padding: 7px 8px; font-weight: 800; border: 1px solid #0B144A; }}
+    .koota-table td {{ padding: 5.5px 8px; border: 1px solid #CBD5E1; text-align: center; font-weight: 600; color: {DARK_GREY}; }}
     .koota-table tr:nth-child(even) {{ background: {LIGHT_BG}; }}
     .koota-table .total-row td {{
-        font-weight: 800; font-size: 9pt; background: #FFF3E0;
+        font-weight: 800; font-size: 9.5pt; background: #FFE8CC; color: {DARK_GREY};
         border-top: 2px solid {ORANGE};
     }}
 
     /* ─── Koota Detail Cards ─── */
     .koota-detail {{
-        border: 1px solid #e8e0d5; border-radius: 6px;
+        border: 1.5px solid #D8C8B4; border-radius: 6px;
         padding: 10px 14px; margin-bottom: 8px;
-        background: #fdfdfd;
+        background: #FFFFFF;
     }}
     .kd-header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }}
-    .kd-title {{ font-weight: 700; font-size: 9pt; color: {DEEP_BLUE}; }}
+    .kd-title {{ font-weight: 800; font-size: 9.5pt; color: {DEEP_BLUE}; }}
     .kd-score {{
-        padding: 2px 10px; border-radius: 12px; font-size: 7pt; font-weight: 700;
+        padding: 2.5px 10px; border-radius: 12px; font-size: 7.5pt; font-weight: 800;
     }}
-    .kd-excellent {{ background: #E8F5E9; color: {GREEN}; }}
-    .kd-average {{ background: #FFF3E0; color: #E65100; }}
-    .kd-bad {{ background: #FFEBEE; color: {RED}; }}
-    .kd-desc {{ font-size: 7.5pt; color: #666; margin-bottom: 4px; }}
+    .kd-excellent {{ background: #DCFCE7; color: {GREEN}; border: 1px solid #86EFAC; }}
+    .kd-average {{ background: #FFEDD5; color: #C2410C; border: 1px solid #FDBA74; }}
+    .kd-bad {{ background: #FEE2E2; color: {RED}; border: 1px solid #FCA5A5; }}
+    .kd-desc {{ font-size: 8pt; font-weight: 600; color: {SLATE_INK}; margin-bottom: 5px; }}
     .kd-prediction {{
-        font-size: 8pt; color: {DARK_GREY}; padding: 8px 10px;
+        font-size: 8.5pt; font-weight: 600; color: {DARK_GREY}; padding: 8px 10px;
         background: {LIGHT_BG}; border-radius: 4px;
-        border-left: 3px solid {ORANGE};
+        border-left: 3.5px solid {ORANGE};
     }}
 
     /* ─── Mangalik Section ─── */
     .mangalik-section {{
         background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
-        border: 1px solid #FFCC80; border-radius: 8px;
+        border: 1.5px solid #E65100; border-radius: 8px;
         padding: 14px 16px; margin-bottom: 12px;
     }}
-    .mangalik-section h2 {{ color: #E65100; }}
+    .mangalik-section h2 {{ color: #9A3412; font-weight: 800; }}
     .mangalik-row {{ display: flex; gap: 12px; margin: 10px 0; }}
     .mangalik-item {{
-        flex: 1; background: white; border-radius: 6px;
+        flex: 1; background: white; border-radius: 6px; border: 1px solid #E2E8F0;
         padding: 10px; text-align: center;
     }}
-    .mangalik-item .mi-label {{ font-size: 7pt; color: #888; }}
-    .mangalik-item .mi-value {{ font-size: 9pt; font-weight: 700; margin-top: 2px; }}
+    .mangalik-item .mi-label {{ font-size: 7.8pt; font-weight: 700; color: {SLATE_INK}; }}
+    .mangalik-item .mi-value {{ font-size: 9.5pt; font-weight: 800; margin-top: 2px; }}
     .mi-yes {{ color: {RED}; }}
     .mi-no {{ color: {GREEN}; }}
     .remedies {{ margin-top: 10px; }}
-    .remedies h4 {{ font-size: 9pt; color: #E65100; margin-bottom: 4px; }}
-    .remedies ul {{ margin-left: 16px; font-size: 7.5pt; color: #555; }}
-    .remedies li {{ margin-bottom: 2px; }}
+    .remedies h4 {{ font-size: 9.5pt; font-weight: 800; color: #9A3412; margin-bottom: 4px; }}
+    .remedies ul {{ margin-left: 16px; font-size: 8pt; font-weight: 600; color: {DARK_GREY}; }}
+    .remedies li {{ margin-bottom: 3px; }}
 
     /* ─── Conclusion ─── */
     .conclusion {{
-        background: linear-gradient(135deg, #E8EAF6, #C5CAE9);
+        background: linear-gradient(135deg, #E8EAF6, #D1D9FF);
         border: 2px solid {DEEP_BLUE}; border-radius: 8px;
         padding: 16px 20px; text-align: center; margin: 16px 0;
     }}
-    .conclusion h2 {{ color: {DEEP_BLUE}; border: none; }}
-    .conclusion-text {{ font-size: 9pt; line-height: 1.7; margin: 10px 0; }}
-    .blessing {{ font-size: 10pt; font-weight: 700; color: {ORANGE}; font-style: italic; margin-top: 10px; }}
+    .conclusion h2 {{ color: {DEEP_BLUE}; border: none; font-weight: 800; }}
+    .conclusion-text {{ font-size: 9.2pt; font-weight: 600; color: {DARK_GREY}; line-height: 1.7; margin: 10px 0; }}
+    .blessing {{ font-size: 10.5pt; font-weight: 800; color: {ORANGE}; font-style: italic; margin-top: 10px; }}
 
     .warning-box {{
-        background: #FFEBEE; color: {RED}; border: 1px solid #FFCDD2;
+        background: #FEE2E2; color: {RED}; border: 1.5px solid #F87171;
         border-radius: 4px; padding: 8px 12px; margin: 6px 0;
-        font-size: 8pt; font-weight: 600;
+        font-size: 8.5pt; font-weight: 700;
     }}
 
     .footer-note {{
-        text-align: center; font-size: 7pt; color: #aaa; margin-top: 20px;
-        border-top: 1px solid #e8e0d5; padding-top: 8px;
+        text-align: center; font-size: 7.5pt; font-weight: 600; color: #334155; margin-top: 20px;
+        border-top: 1.5px solid #D8C8B4; padding-top: 8px;
     }}
 </style>
 </head>
@@ -467,12 +474,12 @@ def _build_jotok_html(result: dict, boy: dict, girl: dict,
         <div class="mangalik-item">
             <div class="mi-label">🧑 {L['boy_label']} ({boy['name']})</div>
             <div class="mi-value {'mi-yes' if mangalik['boy_mangalik'] else 'mi-no'}">{boy_mangalik}</div>
-            <div style="font-size:7pt;color:#888;">{L.get('pdf_mars_position', 'মঙ্গল {house}ম ঘৰত').format(house=boy['mars_house'])}</div>
+            <div style="font-size:7.5pt;font-weight:700;color:{SLATE_INK};">{L.get('pdf_mars_position', 'মঙ্গল {house}ম ঘৰত').format(house=boy['mars_house'])}</div>
         </div>
         <div class="mangalik-item">
             <div class="mi-label">👩 {L['girl_label']} ({girl['name']})</div>
             <div class="mi-value {'mi-yes' if mangalik['girl_mangalik'] else 'mi-no'}">{girl_mangalik}</div>
-            <div style="font-size:7pt;color:#888;">{L.get('pdf_mars_position', 'মঙ্গল {house}ম ঘৰত').format(house=girl['mars_house'])}</div>
+            <div style="font-size:7.5pt;font-weight:700;color:{SLATE_INK};">{L.get('pdf_mars_position', 'মঙ্গল {house}ম ঘৰত').format(house=girl['mars_house'])}</div>
         </div>
     </div>
     <div class="kd-prediction" style="margin-top:8px;">{mangalik_analysis}</div>

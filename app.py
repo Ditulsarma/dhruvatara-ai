@@ -1347,7 +1347,7 @@ def calculate():
     # Get lat/lon - either from manual input or from DB
     lat_str = request.form.get("lat", "")
     lon_str = request.form.get("lon", "")
-    tz_str = request.form.get("timezone", "5.5")
+    tz_str = request.form.get("timezone") or request.form.get("tz_offset") or "5.5"
 
     try:
         lat = float(lat_str) if lat_str else None
@@ -1628,7 +1628,7 @@ def download_pdf():
 
     lat_str = request.form.get("lat", "")
     lon_str = request.form.get("lon", "")
-    tz_str = request.form.get("timezone", "5.5")
+    tz_str = request.form.get("timezone") or request.form.get("tz_offset") or "5.5"
 
     try:
         lat = float(lat_str) if lat_str else None
@@ -1884,7 +1884,10 @@ def download_pdf():
             ashtakavarga_html=ashtakavarga_html,
             prastara_ashtakavarga_html=prastara_ashtakavarga_html,
             ratna_html=ratna_html,
-            lang=lang
+            lang=lang,
+            lat=lat,
+            lon=lon,
+            tz_offset=tz_offset
         )
 
         return send_file(
@@ -2150,7 +2153,7 @@ def download_patrika_pdf():
     
     lat_str = request.form.get("lat", "")
     lon_str = request.form.get("lon", "")
-    tz_str = request.form.get("timezone", "5.5")
+    tz_str = request.form.get("timezone") or request.form.get("tz_offset") or "5.5"
     
     try:
         lat = float(lat_str) if lat_str else None
@@ -2369,7 +2372,10 @@ def download_patrika_pdf():
             ashtakavarga_html=ashtakavarga_html,
             prastara_ashtakavarga_html=prastara_ashtakavarga_html,
             ratna_html=ratna_html,
-            lang=lang
+            lang=lang,
+            lat=lat,
+            lon=lon,
+            tz_offset=tz_offset
         )
         
         return send_file(
@@ -2405,7 +2411,7 @@ def download_pratyantar_pdf():
 
     lat_str = request.form.get("lat", "")
     lon_str = request.form.get("lon", "")
-    tz_str = request.form.get("timezone", "5.5")
+    tz_str = request.form.get("timezone") or request.form.get("tz_offset") or "5.5"
 
     try:
         lat = float(lat_str) if lat_str else None
@@ -2634,7 +2640,10 @@ def download_pratyantar_pdf():
             ashtakavarga_html=ashtakavarga_html,
             prastara_ashtakavarga_html=prastara_ashtakavarga_html,
             ratna_html=ratna_html,
-            lang=lang
+            lang=lang,
+            lat=lat,
+            lon=lon,
+            tz_offset=tz_offset
         )
 
         return send_file(
@@ -3068,7 +3077,10 @@ def api_pratyantar_print():
             graha_maitri_html=graha_maitri_html,
             kartari_html=kartari_html,
             ratna_html=ratna_html,
-            lang=lang
+            lang=lang,
+            lat=lat,
+            lon=lon,
+            tz_offset=tz_offset
         )
 
         import base64
@@ -3218,7 +3230,7 @@ def custom_pdf():
 
     lat_str = request.form.get("lat", "")
     lon_str = request.form.get("lon", "")
-    tz_str = request.form.get("timezone", "5.5")
+    tz_str = request.form.get("timezone") or request.form.get("tz_offset") or "5.5"
 
     try:
         lat = float(lat_str) if lat_str else None
@@ -3494,7 +3506,10 @@ def custom_pdf():
             ashtakavarga_html=ashtakavarga_html,
             prastara_ashtakavarga_html=prastara_ashtakavarga_html,
             ratna_html=ratna_html,
-            lang=lang
+            lang=lang,
+            lat=lat,
+            lon=lon,
+            tz_offset=tz_offset
         )
 
         return send_file(
@@ -4588,7 +4603,7 @@ def api_save_kundli():
     gender = request.form.get("gender", "male")
     lat_str = request.form.get("lat", "")
     lon_str = request.form.get("lon", "")
-    tz_str = request.form.get("timezone", "5.5")
+    tz_str = request.form.get("timezone") or request.form.get("tz_offset") or "5.5"
 
     try:
         lat = float(lat_str) if lat_str else 26.1445
@@ -5822,7 +5837,7 @@ def kp_astrology():
 
     lat_str = request.form.get("lat", "")
     lon_str = request.form.get("lon", "")
-    tz_str = request.form.get("timezone", "5.5")
+    tz_str = request.form.get("timezone") or request.form.get("tz_offset") or "5.5"
 
     try:
         lat = float(lat_str) if lat_str else None
@@ -5957,7 +5972,7 @@ def _kp_compute_chart_from_request():
 
     lat_str = request.form.get("lat", "")
     lon_str = request.form.get("lon", "")
-    tz_str = request.form.get("timezone", "5.5")
+    tz_str = request.form.get("timezone") or request.form.get("tz_offset") or "5.5"
 
     try:
         lat = float(lat_str) if lat_str else 26.1445
@@ -6120,7 +6135,7 @@ def kp_predict_query():
 
     lat_str = request.form.get("lat", "")
     lon_str = request.form.get("lon", "")
-    tz_str = request.form.get("timezone", "5.5")
+    tz_str = request.form.get("timezone") or request.form.get("tz_offset") or "5.5"
 
     try:
         lat = float(lat_str) if lat_str else 26.1445
@@ -6184,7 +6199,7 @@ def marriage_timing():
 
     lat_str = request.form.get("lat", "")
     lon_str = request.form.get("lon", "")
-    tz_str = request.form.get("timezone", "5.5")
+    tz_str = request.form.get("timezone") or request.form.get("tz_offset") or "5.5"
 
     try:
         lat = float(lat_str) if lat_str else 26.1445
@@ -6242,7 +6257,7 @@ def api_marriage_timing():
     tob = request.form.get("tob", "")
     lat_str = request.form.get("lat", "")
     lon_str = request.form.get("lon", "")
-    tz_str = request.form.get("timezone", "5.5")
+    tz_str = request.form.get("timezone") or request.form.get("tz_offset") or "5.5"
 
     try:
         lat = float(lat_str) if lat_str else 26.1445
@@ -6309,7 +6324,7 @@ def kp_horary():
 
         lat_str = request.form.get("lat", "")
         lon_str = request.form.get("lon", "")
-        tz_str = request.form.get("timezone", "5.5")
+        tz_str = request.form.get("timezone") or request.form.get("tz_offset") or "5.5"
 
         try:
             lat = float(lat_str) if lat_str else 26.1445

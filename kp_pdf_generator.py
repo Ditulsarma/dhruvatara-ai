@@ -29,15 +29,16 @@ from typing import Dict, List, Optional, Set
 # ═══════════════════════════════════════════════════════════════
 # COLOR CONSTANTS
 # ═══════════════════════════════════════════════════════════════
-ORANGE = '#FF6600'
-DEEP_BLUE = '#1a237e'
-DARK_GREY = '#333333'
-LIGHT_BG = '#FFF8F0'
+ORANGE = '#D84315'
+DEEP_BLUE = '#0F1B66'
+DARK_GREY = '#0F172A'
+SLATE_INK = '#1E293B'
+LIGHT_BG = '#FFF8EE'
 WHITE = '#FFFFFF'
-RED = '#C62828'
-GREEN = '#2E7D32'
-PURPLE = '#6A1B9A'
-GOLD = '#D4A017'
+RED = '#B71C1C'
+GREEN = '#14532D'
+PURPLE = '#4A148C'
+GOLD = '#9A6700'
 
 # ═══════════════════════════════════════════════════════════════
 # FONT FAMILIES BY LANGUAGE
@@ -447,7 +448,7 @@ def _build_kp_pdf_html(chart: Dict, analysis: Dict, user_name: str,
         for f in pred.get('factors', []):
             fc = {'positive': GREEN, 'negative': RED, 'neutral': DARK_GREY,
                   'info': DEEP_BLUE}.get(f.get('type', 'neutral'), DARK_GREY)
-            factors_html += f'<div style="color:{fc};padding:2px 0;font-size:8.5pt;line-height:1.45;">{f["text"]}</div>'
+            factors_html += f'<div style="color:{fc};padding:2px 0;font-size:8.5pt;font-weight:600;line-height:1.45;">{f["text"]}</div>'
 
         pred_cards += f'''
         <div class="pred-card">
@@ -458,7 +459,7 @@ def _build_kp_pdf_html(chart: Dict, analysis: Dict, user_name: str,
             <div class="pred-body">
                 <p style="font-weight:700;margin-bottom:6px;color:{DEEP_BLUE};font-size:9pt;">{L['csl_label']}: {pred['csl_planet']} • {L['col_cusp']} {pred['primary_cusp']}</p>
                 {factors_html}
-                <p style="margin-top:8px;padding-top:6px;border-top:1px dotted #e0d8c8;font-style:italic;color:{DEEP_BLUE};font-size:8.5pt;">{pred['summary']}</p>
+                <p style="margin-top:8px;padding-top:6px;border-top:1px solid #CBD5E1;font-weight:700;font-style:italic;color:{DEEP_BLUE};font-size:8.5pt;">{pred['summary']}</p>
             </div>
             {f'<div class="pred-footer">⏳ {pred["timing_hint"]}</div>' if pred.get('timing_hint') else ''}
         </div>'''
@@ -761,7 +762,7 @@ def _build_kp_pdf_html(chart: Dict, analysis: Dict, user_name: str,
         dasha_3_section = '''
 <div class="page-break"></div>
 <div class="section-title"><span class="section-icon">📅</span> ''' + L['dasha_title'] + ''' (3 Levels)</div>
-<p style="font-size:8pt;color:#666;margin-bottom:8px;font-style:italic;">
+<p style="font-size:8.2pt;font-weight:600;color:{SLATE_INK};margin-bottom:8px;font-style:italic;">
     ✦ Vimshottari: 9 Mahadashas × 9 Bhuktis × 9 Pratyantardashas = 729 sub-periods (no Sookshma shown) ✦
 </p>
 <div class="dasha-legend">
@@ -776,7 +777,7 @@ def _build_kp_pdf_html(chart: Dict, analysis: Dict, user_name: str,
         dasha_4_section = '''
 <div class="page-break"></div>
 <div class="section-title"><span class="section-icon">📅</span> ''' + L['dasha_title'] + ''' (4 Levels)</div>
-<p style="font-size:8pt;color:#666;margin-bottom:8px;font-style:italic;">
+<p style="font-size:8.2pt;font-weight:600;color:{SLATE_INK};margin-bottom:8px;font-style:italic;">
     ✦ Complete Vimshottari timeline: 9 Mahadashas × 9 Bhuktis × 9 Pratyantardashas × 9 Sookshmadashas = 6561 sub-periods over 120 years ✦
 </p>
 <div class="dasha-legend">
@@ -793,12 +794,13 @@ def _build_kp_pdf_html(chart: Dict, analysis: Dict, user_name: str,
 <html lang="{lang}">
 <head>
 <meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@500;600;700;800&family=Noto+Sans+Bengali:wght@500;600;700;800;900&family=Noto+Sans+Devanagari:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
     @page {{ size: A4; margin: 14mm 16mm; }}
     * {{ margin: 0; padding: 0; box-sizing: border-box; }}
     body {{
         font-family: {font};
-        font-size: 10pt; color: {DARK_GREY}; line-height: 1.55;
+        font-size: 10pt; font-weight: 600; color: {DARK_GREY}; line-height: 1.55;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
         position: relative;
@@ -934,32 +936,33 @@ def _build_kp_pdf_html(chart: Dict, analysis: Dict, user_name: str,
         gap: 8px; margin-bottom: 16px;
     }}
     .info-item {{
-        background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 100%);
-        border: 1px solid #f0e0c8;
-        border-left: 4px solid {ORANGE};
+        background: linear-gradient(135deg, #FFF8EE 0%, #FFF0DC 100%);
+        border: 1.5px solid #D8C8B4;
+        border-left: 4.5px solid {ORANGE};
         border-radius: 6px; padding: 8px 10px;
     }}
-    .info-item .ilabel {{ font-size: 7pt; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }}
-    .info-item .ivalue {{ font-size: 9pt; font-weight: 700; color: {DEEP_BLUE}; margin-top: 2px; }}
+    .info-item .ilabel {{ font-size: 7.5pt; font-weight: 700; color: {SLATE_INK}; text-transform: uppercase; letter-spacing: 0.4px; }}
+    .info-item .ivalue {{ font-size: 9.2pt; font-weight: 800; color: {DEEP_BLUE}; margin-top: 2px; }}
 
     /* ── Tables ── */
     .kp-table {{
         width: 100%; border-collapse: collapse; font-size: 8.5pt;
         margin-bottom: 12px;
         border-radius: 8px; overflow: hidden;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        border: 1.5px solid #CBD5E1;
+        box-shadow: 0 1px 4px rgba(15,23,42,0.06);
     }}
     .kp-table th {{
-        background: linear-gradient(135deg, {DEEP_BLUE} 0%, #283593 100%);
+        background: linear-gradient(135deg, {DEEP_BLUE} 0%, #1E3A8A 100%);
         color: white; padding: 8px 9px;
-        text-align: left; font-weight: 700; font-size: 7.5pt;
+        text-align: left; font-weight: 800; font-size: 7.8pt;
         text-transform: uppercase; letter-spacing: 0.4px;
     }}
-    .kp-table td {{ padding: 6px 9px; border-bottom: 1px solid #f0e0c8; }}
-    .kp-table tr:nth-child(even) td {{ background: #FFF8F0; }}
-    .kp-table tr:hover td {{ background: #FFF3E0; }}
-    .kp-table .hl {{ color: {ORANGE}; font-weight: 700; }}
-    .kp-table .retro {{ color: {RED}; font-weight: 700; }}
+    .kp-table td {{ padding: 6px 9px; border-bottom: 1px solid #D8C8B4; font-weight: 600; color: {DARK_GREY}; }}
+    .kp-table tr:nth-child(even) td {{ background: #FFF8EE; }}
+    .kp-table tr:hover td {{ background: #FFF0DC; }}
+    .kp-table .hl {{ color: {ORANGE}; font-weight: 800; }}
+    .kp-table .retro {{ color: {RED}; font-weight: 800; }}
 
     /* ── Prediction Cards ── */
     .pred-grid {{
@@ -967,22 +970,22 @@ def _build_kp_pdf_html(chart: Dict, analysis: Dict, user_name: str,
         gap: 10px;
     }}
     .pred-card {{
-        border: 1px solid #e8e0d5; border-radius: 8px;
+        border: 1.5px solid #D8C8B4; border-radius: 8px;
         overflow: hidden; page-break-inside: avoid;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        box-shadow: 0 1px 4px rgba(15,23,42,0.06);
     }}
     .pred-header {{
-        padding: 9px 12px; font-weight: 700; font-size: 9.5pt;
+        padding: 9px 12px; font-weight: 800; font-size: 9.5pt;
         display: flex; justify-content: space-between; align-items: center;
-        border-bottom: 1px solid rgba(0,0,0,0.08);
+        border-bottom: 1px solid rgba(15,23,42,0.12);
     }}
-    .pred-body {{ padding: 10px 12px; font-size: 8.5pt; line-height: 1.5; }}
+    .pred-body {{ padding: 10px 12px; font-size: 8.5pt; font-weight: 600; color: {DARK_GREY}; line-height: 1.5; }}
     .pred-footer {{
-        padding: 6px 12px; background: linear-gradient(90deg, #FAFAFA, #F5F0E8);
-        border-top: 1px solid #e8e0d5; font-size: 7.5pt; color: #666;
+        padding: 6px 12px; background: linear-gradient(90deg, #F8FAFC, #F1F5F9);
+        border-top: 1px solid #CBD5E1; font-size: 7.8pt; font-weight: 700; color: {SLATE_INK};
     }}
     .conf-badge {{
-        padding: 3px 10px; border-radius: 12px; font-size: 7pt; font-weight: 800;
+        padding: 3px 10px; border-radius: 12px; font-size: 7.2pt; font-weight: 800;
         letter-spacing: 0.5px;
     }}
 
@@ -992,14 +995,14 @@ def _build_kp_pdf_html(chart: Dict, analysis: Dict, user_name: str,
         gap: 8px; margin-bottom: 14px;
     }}
     .rp-card {{
-        background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 100%);
-        border: 1px solid #f0e0c8;
-        border-top: 3px solid {ORANGE};
+        background: linear-gradient(135deg, #FFF8EE 0%, #FFF0DC 100%);
+        border: 1.5px solid #D8C8B4;
+        border-top: 3.5px solid {ORANGE};
         border-radius: 8px; padding: 10px 6px; text-align: center;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        box-shadow: 0 1px 3px rgba(15,23,42,0.06);
     }}
-    .rp-label {{ font-size: 7pt; color: #888; text-transform: uppercase; letter-spacing: 0.4px; }}
-    .rp-value {{ font-size: 10pt; font-weight: 800; color: {DEEP_BLUE}; margin-top: 3px; }}
+    .rp-label {{ font-size: 7.5pt; font-weight: 700; color: {SLATE_INK}; text-transform: uppercase; letter-spacing: 0.4px; }}
+    .rp-value {{ font-size: 10pt; font-weight: 900; color: {DEEP_BLUE}; margin-top: 3px; }}
 
     /* ── Dasha — Compact 4-Level Systematic Tables ── */
     .md-block {{
@@ -1024,62 +1027,62 @@ def _build_kp_pdf_html(chart: Dict, analysis: Dict, user_name: str,
         text-transform: uppercase; letter-spacing: 0.3px;
         border: 1px solid #ddd;
     }}
-    .md-table th.ad-h {{ background: #1565C0; }}
-    .md-table th.pd-h {{ background: #6A1B9A; }}
-    .md-table th.sd-h {{ background: #555; }}
-    .md-table td {{ padding: 2px 5px; border-bottom: 1px solid #eee; vertical-align: middle; line-height: 1.25; }}
+    .md-table th.ad-h {{ background: #0F4C81; }}
+    .md-table th.pd-h {{ background: #4A148C; }}
+    .md-table th.sd-h {{ background: #1E293B; }}
+    .md-table td {{ padding: 2px 5px; border-bottom: 1px solid #CBD5E1; vertical-align: middle; line-height: 1.25; font-weight: 600; color: {DARK_GREY}; }}
 
     /* Antardasha header cell (spans 9 PD rows via rowspan) */
     .md-table tr.pd-row td.ad-cell {{
-        background: linear-gradient(135deg, #1565C0 0%, #1976D2 100%);
-        color: white; font-weight: 700;
+        background: linear-gradient(135deg, #0F4C81 0%, #1565C0 100%);
+        color: white; font-weight: 800;
         font-size: 7pt; text-align: center;
-        border-left: 3px solid #1565C0;
+        border-left: 3px solid #0F4C81;
         padding: 6px 4px !important; line-height: 1.3;
         vertical-align: middle;
     }}
-    .md-table .ad-meta {{ font-size: 5.8pt; opacity: 0.85; font-weight: 500; }}
-    .md-table .ad-dates {{ font-size: 5.8pt; opacity: 0.9; font-family: monospace; }}
+    .md-table .ad-meta {{ font-size: 5.8pt; opacity: 0.92; font-weight: 600; }}
+    .md-table .ad-dates {{ font-size: 5.8pt; opacity: 0.95; font-family: monospace; font-weight: 600; }}
     .md-table tr.ad-row td {{
         background: linear-gradient(90deg, #E3F2FD 0%, #BBDEFB 100%);
-        color: #1565C0; font-weight: 700; font-size: 7pt;
-        border-left: 3px solid #1565C0;
+        color: #0C3B6E; font-weight: 800; font-size: 7pt;
+        border-left: 3px solid #0F4C81;
     }}
     /* Pratyantardasha row */
     .md-table tr.pd-row td {{
-        background: #F3E5F5; color: #6A1B9A;
+        background: #F3E5F5; color: #3B0764; font-weight: 700;
         font-size: 6.5pt;
-        border-left: 2px solid #6A1B9A;
+        border-left: 2px solid #4A148C;
     }}
     /* SD cells */
-    .md-table .sd-range {{ font-family: monospace; font-size: 5.8pt; color: #555; white-space: nowrap; }}
-    .md-table .sd-list {{ font-family: monospace; font-size: 5.5pt; color: #888; font-style: italic; line-height: 1.2; }}
+    .md-table .sd-range {{ font-family: monospace; font-size: 5.8pt; font-weight: 700; color: {SLATE_INK}; white-space: nowrap; }}
+    .md-table .sd-list {{ font-family: monospace; font-size: 5.5pt; font-weight: 600; color: #334155; font-style: italic; line-height: 1.2; }}
 
     /* Compact date format */
-    .dt {{ font-family: monospace; font-size: 5.8pt; }}
-    .dur {{ font-weight: 700; color: {ORANGE}; font-size: 5.8pt; }}
+    .dt {{ font-family: monospace; font-size: 5.8pt; font-weight: 700; }}
+    .dur {{ font-weight: 800; color: {ORANGE}; font-size: 5.8pt; }}
 
     .dasha-legend {{
         display: flex; gap: 10px; margin: 6px 0 8px 0;
-        font-size: 6.5pt; color: #666; flex-wrap: wrap;
+        font-size: 7pt; font-weight: 700; color: {SLATE_INK}; flex-wrap: wrap;
     }}
     .dasha-legend .lg-item {{ display: flex; align-items: center; gap: 4px; }}
     .dasha-legend .lg-box {{
         width: 12px; height: 8px; border-radius: 2px;
     }}
     .lg-md {{ background: {ORANGE}; }}
-    .lg-ad {{ background: #1565C0; }}
-    .lg-pd {{ background: #6A1B9A; }}
-    .lg-sd {{ background: #555; }}
+    .lg-ad {{ background: #0F4C81; }}
+    .lg-pd {{ background: #4A148C; }}
+    .lg-sd {{ background: #1E293B; }}
 
     /* ── Footer ── */
     .pdf-footer {{
-        text-align: center; font-size: 7.5pt; color: #888;
+        text-align: center; font-size: 8pt; font-weight: 700; color: #334155;
         margin-top: 24px; padding-top: 10px;
-        border-top: 2px solid #f0e0c8;
+        border-top: 2px solid #D8C8B4;
     }}
     .pdf-footer .brand-line {{
-        font-weight: 700; color: {ORANGE}; margin-bottom: 2px;
+        font-weight: 800; color: {ORANGE}; margin-bottom: 2px;
     }}
 
     /* ── Section accent strip ── */
@@ -1188,7 +1191,7 @@ def generate_kp_pdf(chart: Dict, analysis: Dict,
     # Build a Playwright footer template that shows only page numbers (no branding)
     # Use the same Unicode font stack as the body for Assamese/Bengali/Hindi
     footer_html_str = (
-        '<div style="width:100%;font-size:7.5pt;color:#888;padding:0 16mm;'
+        '<div style="width:100%;font-size:8pt;font-weight:600;color:#334155;padding:0 16mm;'
         'display:flex;justify-content:flex-end;align-items:center;'
         'font-family:\'Noto Sans\',\'Noto Sans Bengali\',\'Noto Sans Devanagari\',sans-serif;">'
         '<span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>'

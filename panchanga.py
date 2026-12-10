@@ -68,9 +68,9 @@ BARA_BELA_PART = [1, 1, 2, 6, 2, 5, 3]
 
 
 def get_julian_day(dt: datetime, offset_hours: float = -5.5) -> float:
-    """Convert datetime to Julian Day (IST offset by default)"""
-    return swe.julday(dt.year, dt.month, dt.day,
-                      dt.hour + dt.minute / 60.0 + offset_hours)
+    """Convert datetime to Julian Day (accepts offset_hours = -tz_offset for UT)."""
+    frac_hours = dt.hour + dt.minute / 60.0 + dt.second / 3600.0 + dt.microsecond / 3_600_000_000.0
+    return swe.julday(dt.year, dt.month, dt.day, frac_hours + offset_hours)
 
 
 def calculate_sun_moon(jd: float):
@@ -168,11 +168,11 @@ def calculate_karana(tithi_idx: int, remaining_pct: float = 50.0, lang: str = 'a
     return {"name": KARANA_NAMES[karana_idx], "index": karana_idx, "half": half}
 
 
-def calculate_vaar(jd: float, lang: str = 'as') -> dict:
-    """Calculate day of week (Vaar)"""
+def calculate_vaar(jd: float, lang: str = 'as', tz_offset: float = 0.0) -> dict:
+    """Calculate local day of week (Vaar) using tz_offset from UT."""
     names = get_panchanga_names_i18n(lang)
     VAAR_NAMES = names['VAAR_NAMES']
-    weekday = int(jd + 0.5) % 7
+    weekday = int(jd + (tz_offset / 24.0) + 0.5) % 7
     return {"name": VAAR_NAMES[weekday], "index": weekday}
 
 
@@ -198,44 +198,42 @@ def calculate_ayanamsa(jd: float) -> float:
     return swe.get_ayanamsa(jd)
 
 
-def calculate_sunrise(jd: float, lat: float, lon: float, tz_offset: float = 5.5) -> str:
-    """Calculate sunrise time for given location using Swiss Ephemeris.
-    Returns local time as HH:MM string in the given timezone.
-    Note: JD .0 = noon UT, so frac*24 gives hours from noon. Add 12 for UT hours."""
+def _calc_sun_event_local(jd: float, lat: float, lon: float, tz_offset: float, event_flag: int, fallback: str) -> str:
+    """Compute exact global sunrise or sunset on the local calendar date using Swiss Ephemeris."""
     try:
-        geopos = (lon, lat, 0)  # longitude, latitude, altitude
-        # Search from 1.5 days before to catch today's sunrise
-        rise_jd = swe.rise_trans(jd - 1.5, swe.SUN, swe.CALC_RISE, geopos)[1][0]
-        frac = rise_jd - int(rise_jd)
-        # JD .0 = noon UT, so convert: frac*24 = hours from noon, +12 = UT hours
-        ut_hours = (frac * 24 + 12) % 24
-        # Convert UT to local time using the user's timezone offset
-        local_hours = (ut_hours + tz_offset) % 24
-        hour = int(local_hours)
-        minute = int((local_hours - hour) * 60)
+        geopos = (lon, lat, 0)
+        # Resolve local calendar date from UT JD + tz_offset
+        y, m, d, _ = swe.revjul(jd + tz_offset / 24.0)
+        jd_local_midnight = swe.julday(y, m, d, 0.0) - tz_offset / 24.0
+        event_jd = swe.rise_trans(jd_local_midnight, swe.SUN, event_flag, geopos)[1][0]
+        _, _, _, local_hour = swe.revjul(event_jd + tz_offset / 24.0)
+        tot_min = round(local_hour * 60)
+        hour = (tot_min // 60) % 24
+        minute = tot_min % 60
         return f"{hour:02d}:{minute:02d}"
-    except:
-        return "06:00"
+    except Exception:
+        return fallback
+
+
+def calculate_sunrise(jd: float, lat: float, lon: float, tz_offset: float = 5.5) -> str:
+    """Calculate sunrise time for given global location & timezone as local HH:MM."""
+    return _calc_sun_event_local(jd, lat, lon, tz_offset, swe.CALC_RISE, "06:00")
 
 
 def calculate_sunset(jd: float, lat: float, lon: float, tz_offset: float = 5.5) -> str:
-    """Calculate sunset time for given location using Swiss Ephemeris.
-    Returns local time as HH:MM string in the given timezone.
-    Note: JD .0 = noon UT, so frac*24 gives hours from noon. Add 12 for UT hours."""
+    """Calculate sunset time for given global location & timezone as local HH:MM."""
+    return _calc_sun_event_local(jd, lat, lon, tz_offset, swe.CALC_SET, "18:00")
+
+
+def format_time_12h(hhmm_str: str) -> str:
+    """Format an HH:MM string cleanly into 12-hour HH:MM AM/PM."""
     try:
-        geopos = (lon, lat, 0)  # longitude, latitude, altitude
-        # Search from 1.5 days before to catch today's sunset
-        set_jd = swe.rise_trans(jd - 1.5, swe.SUN, swe.CALC_SET, geopos)[1][0]
-        frac = set_jd - int(set_jd)
-        # JD .0 = noon UT, so convert: frac*24 = hours from noon, +12 = UT hours
-        ut_hours = (frac * 24 + 12) % 24
-        # Convert UT to local time using the user's timezone offset
-        local_hours = (ut_hours + tz_offset) % 24
-        hour = int(local_hours)
-        minute = int((local_hours - hour) * 60)
-        return f"{hour:02d}:{minute:02d}"
-    except:
-        return "18:00"
+        h, m = map(int, hhmm_str.strip().split(":")[:2])
+        ampm = "AM" if h < 12 else "PM"
+        h12 = 12 if (h % 12) == 0 else (h % 12)
+        return f"{h12:02d}:{m:02d} {ampm}"
+    except Exception:
+        return hhmm_str
 
 
 def _time_to_minutes(time_str: str) -> int:
@@ -422,14 +420,14 @@ def get_full_panchanga(dt: datetime, lat: float, lon: float, tz_offset: float = 
     tz_offset: timezone offset from UTC in hours (e.g., 5.5 for IST)
     lang: language code ('as', 'bn', 'hi', 'en')
     """
-    jd = get_julian_day(dt)
+    jd = get_julian_day(dt, -tz_offset)
     sun_lon, moon_lon = calculate_sun_moon(jd)
 
     tithi = calculate_tithi(sun_lon, moon_lon, lang)
     nakshatra = calculate_nakshatra(moon_lon, lang)
     yoga = calculate_yoga(sun_lon, moon_lon, lang)
     karana = calculate_karana(tithi["index"], tithi["remaining_pct"], lang)
-    vaar = calculate_vaar(jd, lang)
+    vaar = calculate_vaar(jd, lang, tz_offset)
     ritu = calculate_ritu(sun_lon, lang)
     masa = calculate_masa(sun_lon, lang)
     ayanamsa = calculate_ayanamsa(jd)

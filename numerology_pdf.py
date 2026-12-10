@@ -48,83 +48,89 @@ def _build_numerology_html(report: dict, selected_sections: list = None,
 <head>
     <meta charset="UTF-8">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@500;600;700;800;900&family=Noto+Sans+Devanagari:wght@500;600;700;800;900&display=swap');
         * {{ margin: 0; padding: 0; box-sizing: border-box; }}
         body {{
-            font-family: 'Noto Sans Bengali', 'Nirmala UI', sans-serif;
-            color: #2c3e50; background: #FFF8F0; font-size: 11px;
-            line-height: 1.8; padding: 0;
+            font-family: 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Nirmala UI', sans-serif;
+            color: #0F172A; background: #FFF8EE; font-size: 11.5px; font-weight: 600;
+            line-height: 1.75; padding: 0;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }}
         .cover {{
-            background: linear-gradient(135deg, #1a237e, #283593);
-            color: white; padding: 40px 30px; text-align: center;
-            border-radius: 0 0 30px 30px; margin-bottom: 20px;
+            background: linear-gradient(135deg, #0F1B66, #1E3A8A);
+            color: white; padding: 38px 30px; text-align: center;
+            border-radius: 0 0 28px 28px; margin-bottom: 20px;
+            border-bottom: 4px solid #D84315;
         }}
-        .cover h1 {{ font-size: 24px; font-weight: 800; margin-bottom: 4px; }}
-        .cover .subtitle {{ font-size: 13px; opacity: 0.85; }}
-        .cover .info {{ margin-top: 16px; font-size: 12px; }}
+        .cover h1 {{ font-size: 24px; font-weight: 900; margin-bottom: 4px; }}
+        .cover .subtitle {{ font-size: 13.5px; font-weight: 700; opacity: 0.95; }}
+        .cover .info {{ margin-top: 16px; font-size: 12.5px; font-weight: 700; }}
         .cover .info span {{ display: inline-block; margin: 0 12px; }}
         .section {{
             background: white; border-radius: 12px; padding: 18px 20px;
-            margin: 12px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-            border: 1px solid #e8e0d5; page-break-inside: avoid;
+            margin: 12px 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+            border: 1.5px solid #D8C8B4; page-break-inside: avoid;
         }}
         .section h2 {{
-            font-size: 15px; color: #1a237e; margin-bottom: 10px;
-            border-bottom: 2px solid #FF6600; padding-bottom: 6px;
+            font-size: 15.5px; font-weight: 800; color: #0F1B66; margin-bottom: 10px;
+            border-bottom: 2.5px solid #D84315; padding-bottom: 6px;
             display: flex; align-items: center; gap: 8px;
         }}
         .section h3 {{
-            font-size: 13px; color: #FF6600; margin: 10px 0 6px;
+            font-size: 13.5px; font-weight: 800; color: #D84315; margin: 10px 0 6px;
         }}
         .grid-table {{
             border-collapse: collapse; margin: 10px auto; width: 280px;
         }}
         .grid-table td {{
-            border: 2px solid #1a237e; width: 80px; height: 80px;
+            border: 2.5px solid #0F1B66; width: 80px; height: 80px;
             text-align: center; vertical-align: middle; font-size: 28px;
-            font-weight: 800; color: #1a237e; border-radius: 4px;
+            font-weight: 900; color: #0F1B66; border-radius: 4px;
         }}
-        .grid-table td.empty {{ color: #ccc; font-size: 18px; }}
-        .grid-table td.highlight {{ background: #FFF3E0; }}
+        .grid-table td.empty {{ color: #64748B; font-weight: 700; font-size: 18px; }}
+        .grid-table td.highlight {{ background: #FFEDD5; }}
         .number-card {{
-            display: inline-block; background: #FFF8F0; border-radius: 8px;
-            padding: 8px 14px; margin: 4px; border-left: 3px solid #FF6600;
-            font-size: 10px;
+            display: inline-block; background: #FFF8EE; border-radius: 8px;
+            padding: 8px 14px; margin: 4px; border-left: 4px solid #D84315;
+            border-top: 1px solid #FDBA74; border-right: 1px solid #FDBA74; border-bottom: 1px solid #FDBA74;
+            font-size: 10.5px; font-weight: 600; color: #0F172A;
         }}
-        .number-card .num {{ font-size: 18px; font-weight: 800; color: #FF6600; }}
+        .number-card .num {{ font-size: 18px; font-weight: 900; color: #D84315; }}
         .remedy-box {{
-            background: #E8F5E9; border-radius: 8px; padding: 12px 16px;
-            margin: 8px 0; border-left: 3px solid #2E7D32;
+            background: #ECFDF5; border-radius: 8px; padding: 12px 16px;
+            margin: 8px 0; border-left: 4px solid #14532D; border-top: 1px solid #86EFAC;
+            color: #0F172A; font-weight: 600;
         }}
-        .remedy-box h4 {{ color: #2E7D32; font-size: 12px; margin-bottom: 4px; }}
+        .remedy-box h4 {{ color: #14532D; font-size: 12.5px; font-weight: 800; margin-bottom: 4px; }}
         .warn-box {{
-            background: #FFF3E0; border-radius: 8px; padding: 12px 16px;
-            margin: 8px 0; border-left: 3px solid #E65100;
+            background: #FFF7ED; border-radius: 8px; padding: 12px 16px;
+            margin: 8px 0; border-left: 4px solid #B71C1C; border-top: 1px solid #FDBA74;
+            color: #0F172A; font-weight: 600;
         }}
         .info-row {{
             display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0;
         }}
         .info-chip {{
-            background: #E3F2FD; border-radius: 20px; padding: 6px 14px;
-            font-size: 10px; font-weight: 600; color: #1565C0;
+            background: #EFF6FF; border-radius: 20px; padding: 6px 14px;
+            font-size: 10.5px; font-weight: 700; color: #0F1B66; border: 1px solid #93C5FD;
         }}
         .year-row {{
             display: flex; justify-content: space-between; padding: 6px 10px;
-            border-bottom: 1px dotted #ddd; font-size: 10px;
+            border-bottom: 1px solid #E2E8F0; font-size: 10.5px; font-weight: 600; color: #0F172A;
         }}
-        .year-row:nth-child(odd) {{ background: #fafafa; }}
-        .year-num {{ font-weight: 700; color: #FF6600; min-width: 50px; }}
+        .year-row:nth-child(odd) {{ background: #F8FAFC; }}
+        .year-num {{ font-weight: 800; color: #D84315; min-width: 50px; }}
         .footer {{
-            text-align: center; padding: 16px; font-size: 9px;
-            color: #999; border-top: 1px solid #e8e0d5; margin-top: 20px;
+            text-align: center; padding: 16px; font-size: 9.5px; font-weight: 600;
+            color: #334155; border-top: 1.5px solid #D8C8B4; margin-top: 20px;
         }}
         .astro-footer {{
-            text-align: center; padding: 8px 16px; font-size: 9px;
-            color: #555;
+            text-align: center; padding: 8px 16px; font-size: 9.5px; font-weight: 600;
+            color: #1E293B;
         }}
-        .astro-footer .astro-name {{ font-weight: 700; font-size: 10px; color: #1a237e; }}
-        .astro-footer .astro-inst {{ font-size: 10px; color: #FF6600; font-weight: 600; }}
+        .astro-footer .astro-name {{ font-weight: 800; font-size: 10.5px; color: #0F1B66; }}
+        .astro-footer .astro-inst {{ font-size: 10.5px; color: #D84315; font-weight: 700; }}
     </style>
 </head>
 <body>
@@ -157,7 +163,7 @@ def _build_numerology_html(report: dict, selected_sections: list = None,
             html += '</tr>'
         html += '''
     </table>
-    <p style="text-align:center;font-size:10px;color:#888;margin-top:6px;">ল' চু গ্ৰীড আপোনাৰ জন্ম তাৰিখৰ সংখ্যাৰ ওপৰত আধাৰিত।</p>
+    <p style="text-align:center;font-size:10.5px;font-weight:600;color:#334155;margin-top:6px;">ল' চু গ্ৰীড আপোনাৰ জন্ম তাৰিখৰ সংখ্যাৰ ওপৰত আধাৰিত।</p>
 </div>
 '''
 
@@ -266,7 +272,7 @@ def _build_numerology_html(report: dict, selected_sections: list = None,
                 html += f'''
 <div class="year-row">
     <span class="year-num">{v['year']}</span>
-    <span style="color:#888;">ব্যক্তিগত বৰ্ষ: {v['personal_year_number']}</span>
+    <span style="color:#1E293B;font-weight:700;">ব্যক্তিগত বৰ্ষ: {v['personal_year_number']}</span>
     <span style="flex:1;margin-left:10px;white-space:pre-line;">{v['prediction']}</span>
 </div>'''
             html += '</div>'
@@ -279,20 +285,20 @@ def _build_numerology_html(report: dict, selected_sections: list = None,
             for p in planes:
                 status_icon = {'complete': '✅', 'partial': '🟡', 'weak': '🟠', 'missing': '❌'}.get(p.get('status_class', ''), '❌')
                 html += f'''
-<div style="margin-bottom:14px;padding:12px 16px;background:#fafafa;border-left:4px solid #1a237e;border-radius:6px;">
-    <strong style="font-size:12px;color:#1a237e;">{p.get('name_short', '')}</strong>
-    <span style="font-size:10px;margin-left:8px;">{status_icon} {p.get('status_text', '')}</span>
-    <div style="font-size:10px;color:#666;">সংখ্যা: {' — '.join([str(n) for n in p.get('numbers', [])])}</div>
-    <p style="font-size:10px;line-height:1.6;">{p.get('description', '')}</p>'''
+<div style="margin-bottom:14px;padding:12px 16px;background:#F8FAFC;border:1px solid #E2E8F0;border-left:4.5px solid #0F1B66;border-radius:6px;">
+    <strong style="font-size:12.5px;font-weight:800;color:#0F1B66;">{p.get('name_short', '')}</strong>
+    <span style="font-size:10.5px;font-weight:700;margin-left:8px;">{status_icon} {p.get('status_text', '')}</span>
+    <div style="font-size:10.5px;font-weight:700;color:#1E293B;">সংখ্যা: {' — '.join([str(n) for n in p.get('numbers', [])])}</div>
+    <p style="font-size:10.5px;font-weight:600;color:#0F172A;line-height:1.6;">{p.get('description', '')}</p>'''
                 if p.get('status') == 'complete':
                     html += f'''
-    <p style="font-size:10px;"><strong>✅ শুভ প্ৰভাৱ (Good Effect):</strong> {p.get('personality', '')}</p>
-    <p style="font-size:10px;"><strong>💼 উপযুক্ত পেচা:</strong> {p.get('career', '')}</p>'''
+    <p style="font-size:10.5px;font-weight:600;color:#0F172A;"><strong>✅ শুভ প্ৰভাৱ (Good Effect):</strong> {p.get('personality', '')}</p>
+    <p style="font-size:10.5px;font-weight:600;color:#0F172A;"><strong>💼 উপযুক্ত পেচা:</strong> {p.get('career', '')}</p>'''
                 else:
                     html += f'''
-    <p style="font-size:10px;color:#C62828;"><strong>⚠️ কুপ্ৰভাৱ (Bad Effect):</strong> {p.get('bad_effects', '')}</p>'''
+    <p style="font-size:10.5px;font-weight:600;color:#B71C1C;"><strong>⚠️ কুপ্ৰভাৱ (Bad Effect):</strong> {p.get('bad_effects', '')}</p>'''
                 if p.get('partial_note'):
-                    html += f'<p style="font-size:9px;color:#888;">{p.get("partial_note", "")}</p>'
+                    html += f'<p style="font-size:9.5px;font-weight:600;color:#334155;">{p.get("partial_note", "")}</p>'
                 html += '</div>'
             html += '</div>'
 
