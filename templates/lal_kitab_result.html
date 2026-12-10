@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ _('lk_title') }} - {{ native_name }} - {{ _('app_name') }}</title>
+    {% set seo_title = _('lk_title') ~ ' — ' ~ native_name ~ ' | ' ~ _('app_name') %}
+    {% set seo_robots = 'noindex, follow' %}
+    {% include 'seo_head.html' %}
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -787,7 +790,7 @@
 
                 <!-- Chart Image -->
                 <div style="text-align:center;background:var(--bg);border-radius:var(--radius);padding:16px;min-height:400px;">
-                    <img id="lkChartImg" src="/lal-kitab/chart/bengali?lang={{ lang }}" alt="Lal Kitab Chart" style="max-width:100%;height:auto;border-radius:8px;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22><rect fill=%22%23FFF8F0%22 width=%22400%22 height=%22400%22/><text x=%22120%22 y=%22200%22 fill=%22%23C62828%22>Chart Loading...</text></svg>';">
+                    <img id="lkChartImg" src="/lal-kitab/chart/bengali?lang={{ lang }}" alt="Lal Kitab Kundali Chart — {{ native_name }}" loading="lazy" decoding="async" style="max-width:100%;height:auto;border-radius:8px;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22><rect fill=%22%23FFF8F0%22 width=%22400%22 height=%22400%22/><text x=%22120%22 y=%22200%22 fill=%22%23C62828%22>Chart Loading...</text></svg>';">
                 </div>
             </div>
         </div>

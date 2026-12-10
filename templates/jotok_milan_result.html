@@ -4,14 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ _('jotok_match') }} — {{ boy.name }} & {{ girl.name }} | {{ _('app_name') }}</title>
-    <meta name="description" content="{{ boy.name }} আৰু {{ girl.name }}ৰ বিবাহ যোটক মিলনৰ সম্পূৰ্ণ ফলাফল — অষ্টকূট গুণ মিলন, মাংগলিক দোষ বিচাৰ, আৰু বিবাহ সামঞ্জস্য বিশ্লেষণ। ধ্ৰুৱতৰা AI, দিতুল শৰ্মাৰ দ্বাৰা নিৰ্মিত প্ৰথম অসমীয়া জ্যোতিষ চফ্টৱেৰ।" />
-    <meta name="keywords" content="যোটক মিলন, Jotok Milan, বিবাহ মিলন, Marriage Matching, অষ্টকূট মিলন, Ashtakoot Milan, গুণ মিলন, Guna Milan, ধ্ৰুৱতৰা AI, Dhrubatara AI, দিতুল শৰ্মা, Ditul Sarma" />
-    <meta name="author" content="দিতুল শৰ্মা, Ditul Sarma" />
-    <meta name="robots" content="index, follow" />
-    <meta name="language" content="Assamese" />
-    <meta property="og:title" content="যোটক মিলন ফলাফল — {{ boy.name }} আৰু {{ girl.name }}" />
-    <meta property="og:description" content="{{ boy.name }} আৰু {{ girl.name }}ৰ বিবাহ যোটক মিলনৰ সম্পূৰ্ণ ফলাফল — ধ্ৰুৱতৰা AI ত।" />
-    <link rel="canonical" href="https://dhrubataraai.com/jotok-milan" />
+    {% set seo_title = _('jotok_match') ~ ' — ' ~ boy.name ~ ' & ' ~ girl.name ~ ' | ' ~ _('app_name') %}
+    {% set seo_description = boy.name ~ ' & ' ~ girl.name ~ ' Ashtakoot Guna Milan & Mangalik Dosha Marriage Matching Report on Dhrubatara AI.' %}
+    {% set seo_robots = 'noindex, follow' %}
+    {% include 'seo_head.html' %}
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -251,9 +247,9 @@
 
     <!-- ═══════════ SCORE HERO ═══════════ -->
     <div class="score-hero">
-        <div class="couple-names">
+        <h1 class="couple-names" style="margin-top:0;">
             {{ boy.name }} <span class="heart">💖</span> {{ girl.name }}
-        </div>
+        </h1>
         <div class="score-circle">
             <span class="score-number">{{ "%.1f"|format(result.total_score) }}</span>
             <span class="score-max">/ {{ result.max_score }} গুণ</span>

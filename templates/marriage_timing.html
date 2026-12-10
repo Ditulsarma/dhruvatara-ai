@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ _('app_name') }} — {{ _('marriage_timing_title', 'বিবাহৰ সময় নিৰ্ণয়') }}</title>
+    {% include 'seo_head.html' %}
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -219,10 +220,10 @@
 
     <!-- Input Form -->
     <div class="section-card">
-        <div class="section-title">
+        <h1 class="section-title" style="margin-top:0;">
             <span class="st-icon">💍</span>
             <span>{{ _('marriage_timing_title', 'বিবাহৰ সময় নিৰ্ণয় — KP বিশেষ নিয়ম অনুসৰি') }}</span>
-        </div>
+        </h1>
 
         <form method="POST" action="/marriage-timing">
             <div class="form-grid">
@@ -278,10 +279,10 @@
 
     <!-- CSL Info -->
     <div class="section-card">
-        <div class="section-title">
+        <h2 class="section-title" style="margin-top:0;">
             <span class="st-icon">🏠</span>
             <span>{{ _('csl_7th_info_title', '৭ম ঘৰৰ কাস্পৰ উপ-অধিপতি (CSL) তথ্য') }}</span>
-        </div>
+        </h2>
         <div class="csl-info-grid">
             <div class="csl-info-item highlight">
                 <div class="ci-label">{{ _('csl_7th_label', '৭ম ঘৰৰ CSL') }}</div>
@@ -312,10 +313,10 @@
 
     <!-- Three Rules -->
     <div class="section-card">
-        <div class="section-title">
+        <h2 class="section-title" style="margin-top:0;">
             <span class="st-icon">📜</span>
             <span>{{ _('rules_title', 'KP বিশেষ নিয়মসমূহ') }}</span>
-        </div>
+        </h2>
 
         <div class="rule-card rule-1">
             <div class="rule-header">
@@ -364,10 +365,10 @@
     <!-- Best Window -->
     {% if result.best_window %}
     <div class="section-card">
-        <div class="section-title">
+        <h2 class="section-title" style="margin-top:0;">
             <span class="st-icon">⭐</span>
             <span>{{ _('best_window_title', 'সৰ্বোত্তম সম্ভাৱ্য সময়চোৱা') }}</span>
-        </div>
+        </h2>
         {% set bw = result.best_window %}
         <div class="window-card best-window">
             <div class="window-header">
@@ -401,10 +402,10 @@
     <!-- Merged Windows -->
     {% if result.merged_windows %}
     <div class="section-card">
-        <div class="section-title">
+        <h2 class="section-title" style="margin-top:0;">
             <span class="st-icon">🔗</span>
             <span>{{ _('merged_windows_title', 'একত্ৰিত (Merged) সময়চোৱাসমূহ') }}</span>
-        </div>
+        </h2>
         {% for mw in result.merged_windows %}
         <div class="merged-card">
             <div class="merged-header">
@@ -424,10 +425,10 @@
     <!-- All Windows (Detailed) -->
     {% if result.all_windows %}
     <div class="section-card">
-        <div class="section-title">
+        <h2 class="section-title" style="margin-top:0;">
             <span class="st-icon">📅</span>
             <span>{{ _('all_windows_title', 'সকলো সম্ভাৱ্য সময়চোৱা (সবিশেষ)') }}</span>
-        </div>
+        </h2>
         {% for w in result.all_windows %}
         <div class="window-card">
             <div class="window-header">

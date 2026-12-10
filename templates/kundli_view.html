@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% if chart_type == 'cuspal' %}{{ _('kundli_cuspal_title') }}{% else %}{{ _('kundli_janma_title') }}{% endif %} — Dhrubatara AI</title>
+    {% include 'seo_head.html' %}
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -265,7 +266,7 @@
 
     <!-- Chart display -->
     <div class="chart-card">
-        <div class="chart-title">
+        <h1 class="chart-title" style="margin-top:0;">
             {% if chart_type == 'cuspal' %}
                 🏠 {% if lang == 'as' %}কাস্পাল কুণ্ডলী (চলিত কুণ্ডলী){% elif lang == 'bn' %}কাস্পাল কুণ্ডলী (চলিত){% elif lang == 'hi' %}कस्पल कुंडली (चलित){% else %}Cuspal Kundali (Chalit){% endif %}
             {% else %}
@@ -274,7 +275,7 @@
             <span style="font-size:0.85rem;color:var(--text-light);font-weight:500;margin-left:auto;">
                 {{ style_label }} · {{ varga_label }}
             </span>
-        </div>
+        </h1>
         <div class="chart-img-wrap" id="chartImgWrap">
             <div class="loading">
                 <div class="spinner"></div>
@@ -325,7 +326,7 @@ function updateChart() {
         })
         .then(blob => {
             const imgUrl = URL.createObjectURL(blob);
-            wrap.innerHTML = `<img src="${imgUrl}" alt="Kundli Chart" id="chartImg">`;
+            wrap.innerHTML = `<img src="${imgUrl}" alt="Vedic & KP Birth Chart — Dhrubatara AI" id="chartImg" decoding="async">`;
         })
         .catch(err => {
             wrap.innerHTML = `<div class="loading" style="color:var(--red);">❌ Error loading chart. Please try again.</div>`;

@@ -1,0 +1,36 @@
+{# Centralized SEO Meta Tags, Canonical, Hreflang, Open Graph, Twitter Cards & JSON-LD #}
+{% set _seo_overrides = {
+    'title': seo_title if seo_title is defined else None,
+    'description': seo_description if seo_description is defined else None,
+    'keywords': seo_keywords if seo_keywords is defined else None,
+    'canonical_url': seo_canonical if seo_canonical is defined else None,
+    'og_image': seo_og_image if seo_og_image is defined else None,
+    'og_type': seo_og_type if seo_og_type is defined else None,
+    'robots': seo_robots if seo_robots is defined else None,
+    'article': seo_article if seo_article is defined else None,
+    'faqs': seo_faqs if seo_faqs is defined else None
+} %}
+{% set _seo = build_seo_context(request.path, lang, request.args.get('lang'), _seo_overrides) %}
+<meta name="description" content="{{ _seo.description }}" />
+<meta name="keywords" content="{{ _seo.keywords }}" />
+<meta name="author" content="{{ _('meta_author', 'দিতুল শৰ্মা, Ditul Sarma') }}" />
+<meta name="robots" content="{{ _seo.robots }}" />
+<link rel="canonical" href="{{ _seo.canonical_url }}" />
+{% for alt in _seo.hreflang_links %}
+<link rel="alternate" hreflang="{{ alt.hreflang }}" href="{{ alt.href }}" />
+{% endfor %}
+<meta property="og:title" content="{{ _seo.title }}" />
+<meta property="og:description" content="{{ _seo.description }}" />
+<meta property="og:type" content="{{ _seo.og_type }}" />
+<meta property="og:url" content="{{ _seo.canonical_url }}" />
+<meta property="og:image" content="{{ _seo.og_image }}" />
+<meta property="og:image:alt" content="{{ _seo.site_name }} Logo" />
+<meta property="og:site_name" content="{{ _seo.site_name }}" />
+<meta property="og:locale" content="{{ _seo.og_locale }}" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="{{ _seo.title }}" />
+<meta name="twitter:description" content="{{ _seo.description }}" />
+<meta name="twitter:image" content="{{ _seo.og_image }}" />
+{% for schema in _seo.jsonld_schemas %}
+<script type="application/ld+json">{{ schema | tojson }}</script>
+{% endfor %}

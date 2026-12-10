@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default('as') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    {% set seo_title %}{% block title %}{{ seo.title if seo is defined else _('app_name') }}{% endblock %}{% endset %}
+    {% set seo_description %}{% block meta_description %}{% endblock %}{% endset %}
+    {% set seo_keywords %}{% block meta_keywords %}{% endblock %}{% endset %}
+    {% set seo_canonical %}{% block canonical_url %}{% endblock %}{% endset %}
+    {% set seo_og_image %}{% block og_image %}{% endblock %}{% endset %}
+    {% set seo_robots %}{% block robots_meta %}{% endblock %}{% endset %}
+    <title>{{ seo_title | trim }}</title>
+    {% include 'seo_head.html' %}
+    {% include 'pwa_head.html' %}
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+    {% block styles %}{% endblock %}
+</head>
+<body>
+    {% block content %}{% endblock %}
+    {% block scripts %}{% endblock %}
+</body>
+</html>

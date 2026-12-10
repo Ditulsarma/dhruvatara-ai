@@ -4,14 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ _('numerology_title') }} {{ _('chat_title') }}</title>
-    <meta name="description" content="ধ্ৰুৱতৰা AI ত অংক জ্যোতিষ AI চেট — অসমীয়াত AI ৰ সৈতে অংক জ্যোতিষ সম্পৰ্কীয় কথা। মূলাংক, ভাগ্যাংক, নামাংক। দিতুল শৰ্মাৰ দ্বাৰা নিৰ্মিত প্ৰথম অসমীয়া জ্যোতিষ চফ্টৱেৰ। dhrubataraai.com" />
-    <meta name="keywords" content="অংক জ্যোতিষ চেট, Numerology Chat, ধ্ৰুৱতৰা AI, Dhrubatara AI, দিতুল শৰ্মা, Ditul Sarma, AI অংক জ্যোতিষ, AI Numerology, অসমীয়া জ্যোতিষ, Assamese Astrology, dhrubataraai.com" />
-    <meta name="author" content="দিতুল শৰ্মা, Ditul Sarma" />
-    <meta name="robots" content="index, follow" />
-    <meta property="og:title" content="অংক জ্যোতিষ AI চেট | ধ্ৰুৱতৰা AI" />
-    <meta property="og:description" content="অসমীয়াত AI ৰ সৈতে অংক জ্যোতিষ সম্পৰ্কীয় কথা। দিতুল শৰ্মাৰ দ্বাৰা নিৰ্মিত প্ৰথম অসমীয়া জ্যোতিষ চফ্টৱেৰ।" />
-    <meta property="og:url" content="https://dhrubataraai.com" />
-    <link rel="canonical" href="https://dhrubataraai.com" />
+    {% include 'seo_head.html' %}
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -237,7 +230,7 @@
         <!-- Right: Chat Messages -->
         <div>
             <div class="card">
-                <div class="card-header">💬 AI অংক জ্যোতিষীৰ সৈতে কথা পাতক</div>
+                <h1 class="card-header" style="margin:0;">💬 AI অংক জ্যোতিষীৰ সৈতে কথা পাতক</h1>
                 <div class="card-body">
                     <div class="chat-messages" id="chatMessages">
                         <div class="empty-chat" id="emptyChat">

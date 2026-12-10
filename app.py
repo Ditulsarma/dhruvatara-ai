@@ -11,8 +11,10 @@ import swisseph as swe
 from datetime import datetime, timedelta
 import io
 import os
+import gzip
 import json
 import base64
+from seo_helper import build_seo_context, generate_sitemap_xml, generate_robots_txt
 from functools import wraps
 from werkzeug.utils import secure_filename
 from config import DB_PATH
@@ -131,6 +133,8 @@ app.config['PROPAGATE_EXCEPTIONS'] = True
 
 # ─── Multi-language: Register template helpers ───
 register_template_helpers(app)
+app.jinja_env.globals['build_seo_context'] = build_seo_context
+app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 604800
 
 # ─── Multi-language: Before request - detect/set language ───
 @app.before_request
@@ -282,6 +286,74 @@ self.addEventListener('fetch', (event) => {
     resp.headers["Service-Worker-Allowed"] = "/"
     resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return resp
+
+_COMPRESSIBLE_MIMETYPES = frozenset({
+    "text/html",
+    "text/css",
+    "text/plain",
+    "text/xml",
+    "application/javascript",
+    "text/javascript",
+    "application/json",
+    "application/xml",
+    "image/svg+xml",
+})
+
+
+@app.after_request
+def optimize_seo_response(response):
+    """Apply static asset Cache-Control headers and GZip compression."""
+    try:
+        path = request.path or ""
+
+        # Static and SEO endpoint cache headers (preserve /sw.js no-cache policy)
+        if response.status_code == 200 and path != "/sw.js":
+            if path.startswith("/static/") or path in ("/favicon.ico", "/logo.png", "/Logo.png", "/manifest.json"):
+                if request.args.get("v"):
+                    response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+                elif path.endswith((".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".svg", ".woff", ".woff2", ".ttf")):
+                    response.headers["Cache-Control"] = "public, max-age=604800"
+                else:
+                    response.headers["Cache-Control"] = "public, max-age=86400"
+            elif path in ("/robots.txt", "/sitemap.xml"):
+                response.headers["Cache-Control"] = "public, max-age=3600"
+
+        # GZip compression for compressible text/HTML/JSON/XML/CSS/JS/SVG payloads
+        accept_encoding = request.headers.get("Accept-Encoding", "").lower()
+        mimetype = (response.mimetype or "").lower()
+        can_buffer = (not response.is_streamed) or response.direct_passthrough
+        if (
+            request.method != "HEAD"
+            and response.status_code == 200
+            and "gzip" in accept_encoding
+            and mimetype in _COMPRESSIBLE_MIMETYPES
+            and "Content-Encoding" not in response.headers
+            and "Content-Range" not in response.headers
+            and can_buffer
+        ):
+            if response.content_length is not None and response.content_length > 10 * 1024 * 1024:
+                return response
+            if response.direct_passthrough:
+                response.direct_passthrough = False
+            raw_data = response.get_data()
+            if len(raw_data) >= 500:
+                compressed = gzip.compress(raw_data, compresslevel=6)
+                if len(compressed) < len(raw_data):
+                    response.set_data(compressed)
+                    response.headers["Content-Encoding"] = "gzip"
+                    response.headers["Content-Length"] = str(len(compressed))
+                    response.headers.pop("Accept-Ranges", None)
+                    response.vary.add("Accept-Encoding")
+                    etag = response.headers.get("ETag")
+                    if etag and not etag.endswith('-gzip"'):
+                        if etag.endswith('"'):
+                            response.headers["ETag"] = f'{etag[:-1]}-gzip"'
+                        else:
+                            response.headers["ETag"] = f'{etag}-gzip'
+    except Exception as e:
+        logger.warning(f"SEO response optimization skipped: {e}")
+    return response
+
 
 @app.after_request
 def inject_pwa_assets(response):
@@ -1242,6 +1314,19 @@ def inject_images():
             general_images=[], all_footer_images=[]
         )
 
+
+@app.context_processor
+def inject_seo_defaults():
+    """Inject default centralized SEO context into all templates."""
+    try:
+        lang = get_current_language()
+        query_lang = request.args.get('lang') if request else None
+        req_path = request.path if request else "/"
+        return {"seo": build_seo_context(req_path, lang=lang, query_lang=query_lang)}
+    except Exception as e:
+        logger.warning(f"SEO context injection fallback: {e}")
+        return {"seo": build_seo_context("/", lang="as")}
+
 # ─── Jinja2 Filter: Check if image should show on current page ───
 @app.template_filter('should_show')
 def should_show_filter(image, page_name):
@@ -1254,10 +1339,23 @@ def should_show_filter(image, page_name):
 
 @app.route("/")
 def home():
-    """Default landing page - redirects to login."""
+    """Default landing page - serves public homepage for crawlers/guests, dashboard for signed-in users."""
     if 'user_id' in session:
         return redirect(url_for('user_dashboard'))
-    return redirect(url_for('login_page'))
+    return login_page()
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    """Serve dynamic robots.txt pointing to XML sitemap and blocking private/API routes."""
+    return Response(generate_robots_txt(), status=200, mimetype="text/plain; charset=utf-8")
+
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    """Serve dynamic multilingual sitemap.xml for public pages and any blog posts."""
+    xml_body = generate_sitemap_xml(DB_PATH)
+    return Response(xml_body, status=200, mimetype="application/xml; charset=utf-8")
 
 
 @app.route("/api/search-places")

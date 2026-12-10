@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ _('ratna_title') }} - {{ _('app_name') }}</title>
-    <meta name="description" content="ৰত্ন (Gemstones) — লগ্ন অনুসৰি জীৱন ৰত্ন, পুণ্য ৰত্ন, আৰু ভাগ্য ৰত্ন। গ্ৰহৰ অশুভ ফল আৰু প্ৰতিকাৰ। ধ্ৰুৱতৰা AI। dhrubataraai.com" />
+    {% include 'seo_head.html' %}
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -195,7 +195,7 @@
 <div class="page-footer">
     {% if all_footer_images %}
     {% for img in all_footer_images %}
-    <img src="/api/images/{{ img.id }}" alt="{{ img.alt_text }}" style="width:{{ img.width }}px;height:{{ img.height }}px;">
+    <img src="/api/images/{{ img.id }}" alt="{{ img.alt_text or (_('ratna_title') ~ ' - ' ~ _('app_name')) }}" loading="lazy" decoding="async" style="width:{{ img.width }}px;height:{{ img.height }}px;">
     {% endfor %}
     {% endif %}
     <p style="font-size:0.72rem;color:var(--text-light);margin-top:8px;">{{ _('maitri_footer') }}</p>

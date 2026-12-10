@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ _('app_name') }} — KP Birth Time Rectification</title>
+    {% include 'seo_head.html' %}
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -223,7 +224,7 @@
 <!-- INPUT FORM -->
 <!-- ═══════════════════════════════════════════════════════════ -->
 <div class="section-card" style="max-width:800px;margin:0 auto;">
-    <div class="section-title">⏱ KP Birth Time Rectification (BTR)</div>
+    <h1 class="section-title" style="margin-top:0;">⏱ KP Birth Time Rectification (BTR)</h1>
     <p style="font-size:0.85rem;color:var(--text-light);margin-bottom:16px;">
         Enter the proposed (approximate) birth data and the current rectification time/location.
         The engine scans ±30 minutes in 10-second steps to find the birth time that best aligns
@@ -371,10 +372,11 @@ setupPlaceSearch('rectPlaceSearch', 'rectPlaceDropdown', 'rectLatInput', 'rectLo
 <!-- ═══════════════════════════════════════════════════════════ -->
 <!-- RESULTS -->
 <!-- ═══════════════════════════════════════════════════════════ -->
+<h1 class="section-title" style="margin:0 0 16px 0;">⏱ KP Birth Time Rectification (BTR) Results</h1>
 
 <!-- Ruling Planets -->
 <div class="section-card">
-    <div class="section-title">👑 Ruling Planets at Rectification Time</div>
+    <h2 class="section-title" style="margin-top:0;">👑 Ruling Planets at Rectification Time</h2>
     <div class="rp-grid">
         {% set rp = result.ruling_planets %}
         <div class="rp-card"><div class="rp-label">Day Lord</div><div class="rp-value">{{ rp.day_lord_local }}</div></div>
@@ -390,7 +392,7 @@ setupPlaceSearch('rectPlaceSearch', 'rectPlaceDropdown', 'rectLatInput', 'rectLo
 
 <!-- Scan Info -->
 <div class="section-card">
-    <div class="section-title">📊 Rectification Results</div>
+    <h2 class="section-title" style="margin-top:0;">📊 Rectification Results</h2>
     {% set s = result.scan_params %}
     <p style="font-size:0.85rem;color:var(--text-light);margin-bottom:16px;">
         Scanned ±{{ s.range_minutes }} minutes in {{ s.step_seconds }}-second steps
