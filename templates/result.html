@@ -2961,6 +2961,7 @@
     <input type="hidden" name="lat" value="{{ lat }}">
     <input type="hidden" name="lon" value="{{ lon }}">
     <input type="hidden" name="timezone" value="{{ timezone }}">
+    <input type="hidden" name="lang" value="{{ lang }}">
 </form>
 {% endif %}
 
@@ -3342,39 +3343,45 @@
     </div>
 
     <!-- ─── PIL All Charts Tab ─── -->
+    {% set chart_style_ui = {
+        'as': {'bengali': 'বঙালী আৰ্হি (East Indian)', 'north': 'উত্তৰ ভাৰতীয় আৰ্হি (North Indian)', 'south': 'দক্ষিণ ভাৰতীয় আৰ্হি (South Indian)', 'all': 'সকলো আৰ্হি (একেলগে)', 'prompt': 'চাৰ্ট ল\'ড কৰিবলে ওপৰৰ পৰা বাছনি কৰক...', 'loading': 'চাৰ্ট সৃষ্টি কৰি আছে...', 'error': 'চাৰ্ট ল\'ড কৰাত সমস্যা হৈছে।'},
+        'bn': {'bengali': 'বাংলা আর্হি (East Indian)', 'north': 'উত্তর ভারতীয় আর্হি (North Indian)', 'south': 'দক্ষিণ ভারতীয় আর্হি (South Indian)', 'all': 'সব আর্হি (একসাথে)', 'prompt': 'চার্ট দেখতে উপর থেকে নির্বাচন করুন...', 'loading': 'চার্ট তৈরি হচ্ছে...', 'error': 'চার্ট লোড করতে সমস্যা হয়েছে।'},
+        'hi': {'bengali': 'बंगाली शैली (East Indian)', 'north': 'उत्तर भारतीय शैली (North Indian)', 'south': 'दक्षिण भारतीय शैली (South Indian)', 'all': 'सभी शैलियाँ (एक साथ)', 'prompt': 'चार्ट देखने के लिए ऊपर से चुनें...', 'loading': 'चार्ट तैयार हो रहा है...', 'error': 'चार्ट लोड करने में समस्या आई।'},
+        'en': {'bengali': 'Bengali Style (East Indian)', 'north': 'North Indian Style', 'south': 'South Indian Style', 'all': 'All Styles Together', 'prompt': 'Select options above to view chart...', 'loading': 'Generating chart...', 'error': 'Failed to load chart image.'}
+    }.get(lang if lang in ('as','bn','hi','en') else 'as') %}
     <div id="tab-all_charts" class="tab-content">
         <div class="section"><div class="section-body">
             <div class="chart-controls">
                 <select id="mplVargaSelect" onchange="loadMplChart()">
-                    <option value="D1" selected>D1 - ৰাশি চক্ৰ (Rashi)</option>
-                    <option value="D2">D2 - হোৰা চক্ৰ (Hora)</option>
-                    <option value="D3">D3 - দ্ৰেক্কান চক্ৰ (Drekkana)</option>
-                    <option value="D4">D4 - চতুৰ্থাংশ চক্ৰ (Chaturthamsha)</option>
-                    <option value="D7">D7 - সপ্তমাংশ চক্ৰ (Saptamsha)</option>
-                    <option value="D9">D9 - নৱাংশ চক্ৰ (Navamsha)</option>
-                    <option value="D10">D10 - দশমাংশ চক্ৰ (Dashamsha)</option>
-                    <option value="D12">D12 - দ্বাদশাংশ চক্ৰ (Dwadasamsha)</option>
-                    <option value="D16">D16 - ষোড়শাংশ চক্ৰ (Shodashamsha)</option>
-                    <option value="D20">D20 - বিংশাংশ চক্ৰ (Vimshamsha)</option>
-                    <option value="D24">D24 - চতুৰ্বিংশাংশ চক্ৰ (Chaturvimshamsha)</option>
-                    <option value="D27">D27 - সপ্তবিংশাংশ চক্ৰ (Bhamsha)</option>
-                    <option value="D30">D30 - ত্ৰিংশাংশ চক্ৰ (Trimshamsha)</option>
-                    <option value="D40">D40 - খবেদাংশ চক্ৰ (Khavedamsha)</option>
-                    <option value="D45">D45 - অক্ষবেদাংশ চক্ৰ (Akshavedamsha)</option>
-                    <option value="D60">D60 - ষষ্ট্যাংশ চক্ৰ (Shashtiamsha)</option>
+                    <option value="D1" selected>D1 - {{ _('varga_d1', 'Rashi') }}</option>
+                    <option value="D2">D2 - {{ _('varga_d2', 'Hora') }}</option>
+                    <option value="D3">D3 - {{ _('varga_d3', 'Drekkana') }}</option>
+                    <option value="D4">D4 - {{ _('varga_d4', 'Chaturthamsa') }}</option>
+                    <option value="D7">D7 - {{ _('varga_d7', 'Saptamsa') }}</option>
+                    <option value="D9">D9 - {{ _('varga_d9', 'Navamsa') }}</option>
+                    <option value="D10">D10 - {{ _('varga_d10', 'Dashamsha') }}</option>
+                    <option value="D12">D12 - {{ _('varga_d12', 'Dwadasamsha') }}</option>
+                    <option value="D16">D16 - {{ _('varga_d16', 'Shodashamsha') }}</option>
+                    <option value="D20">D20 - Vimshamsha</option>
+                    <option value="D24">D24 - Chaturvimshamsha</option>
+                    <option value="D27">D27 - Bhamsha</option>
+                    <option value="D30">D30 - Trimshamsha</option>
+                    <option value="D40">D40 - Khavedamsha</option>
+                    <option value="D45">D45 - Akshavedamsha</option>
+                    <option value="D60">D60 - Shashtiamsha</option>
                 </select>
                 <select id="mplChartStyle" onchange="loadMplChart()">
-                    <option value="bengali" selected>বঙালী আৰ্হি (East Indian)</option>
-                    <option value="north">উত্তৰ ভাৰতীয় আৰ্হি (North Indian)</option>
-                    <option value="south">দক্ষিণ ভাৰতীয় আৰ্হি (South Indian)</option>
-                    <option value="all">সকলো আৰ্হি (একেলগে)</option>
+                    <option value="all" selected>{{ chart_style_ui.all }}</option>
+                    <option value="bengali">{{ chart_style_ui.bengali }}</option>
+                    <option value="north">{{ chart_style_ui.north }}</option>
+                    <option value="south">{{ chart_style_ui.south }}</option>
                 </select>
             </div>
             <div class="chart-canvas-wrap" id="mplChartWrap">
-                <img id="mplChartImg" alt="{{ _('app_name') }} — {{ user_name }} Vedic Kundali Chart" loading="lazy" decoding="async" style="max-width:100%;height:auto;display:none;">
+                <img id="mplChartImg" alt="{{ _('app_name') }} — {{ user_name }} Vedic Kundali Chart" decoding="async" style="max-width:100%;width:100%;max-height:82vh;object-fit:contain;height:auto;display:none;margin:0 auto;border-radius:10px;">
                 <div id="mplChartLoading" style="padding:40px;color:var(--text-light);text-align:center;">
                     <span style="font-size:2rem;">🎨</span>
-                    <p>চাৰ্ট ল'ড কৰিবলে ওপৰৰ পৰা বাছনি কৰক...</p>
+                    <p>{{ chart_style_ui.prompt }}</p>
                 </div>
             </div>
         </div></div>
@@ -4052,6 +4059,7 @@
                 <input type="hidden" name="lat" value="{{ lat }}">
                 <input type="hidden" name="lon" value="{{ lon }}">
                 <input type="hidden" name="timezone" value="{{ timezone }}">
+                <input type="hidden" name="lang" value="{{ lang }}">
 
                 <h4>{{ _('cp_group_planets') }}</h4>
                 <div class="select-all-row">
@@ -5110,27 +5118,40 @@
     window.onload = function() { setTimeout(changeVargaChart, 200); };
 
     // ─── PIL Chart Loader ───
+    const CHART_UI_MSG = {{ chart_style_ui | tojson }};
     function loadMplChart() {
         const varga = document.getElementById('mplVargaSelect').value;
         const style = document.getElementById('mplChartStyle').value;
         const img = document.getElementById('mplChartImg');
         const loading = document.getElementById('mplChartLoading');
 
-        // Build URL with all birth data
-        let url = `/api/chart-image?style=${style}&varga=${varga}&asc={{ asc_rasi_index }}`;
-        url += `&name={{ user_name }}&dob={{ user_dob }}&tob={{ user_tob }}&place={{ user_place }}`;
-        url += `&lat={{ lat }}&lon={{ lon }}&timezone={{ timezone }}`;
+        const params = new URLSearchParams({
+            style: style,
+            varga: varga,
+            asc: {{ (asc_rasi_index | default(0)) | tojson }},
+            name: {{ (user_name | default('')) | tojson }},
+            dob: {{ (user_dob | default('')) | tojson }},
+            tob: {{ (user_tob | default('')) | tojson }},
+            place: {{ (user_place | default('')) | tojson }},
+            lat: {{ (lat | default(26.1445)) | tojson }},
+            lon: {{ (lon | default(91.7362)) | tojson }},
+            timezone: {{ (timezone | default(5.5)) | tojson }},
+            lang: {{ (lang | default('as')) | tojson }}
+        });
+        const url = '/api/chart-image?' + params.toString();
 
         loading.style.display = 'block';
-        loading.innerHTML = '<span style="font-size:2rem;">⏳</span><p>চাৰ্ট সৃষ্টি কৰি আছে...</p>';
+        loading.innerHTML = '<span style="font-size:2rem;">⏳</span><p>' + CHART_UI_MSG.loading + '</p>';
         img.style.display = 'none';
+        img.style.maxWidth = (style === 'all') ? '900px' : '620px';
 
         img.onload = function() {
             loading.style.display = 'none';
-            img.style.display = 'inline-block';
+            img.style.display = 'block';
         };
         img.onerror = function() {
-            loading.innerHTML = '<span style="font-size:2rem;">❌</span><p>চাৰ্ট ল\'ড কৰাত সমস্যা হৈছে।</p>';
+            loading.style.display = 'block';
+            loading.innerHTML = '<span style="font-size:2rem;">❌</span><p>' + CHART_UI_MSG.error + '</p>';
             img.style.display = 'none';
         };
         img.src = url;

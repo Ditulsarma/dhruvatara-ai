@@ -14,11 +14,31 @@ import os
 # Load Dwadash Bhab Phala data from JSON file
 DATA_FILE = os.path.join(os.path.dirname(__file__), 'Dwadash_Bhab_Phal.json')
 
-# Rashi Lords (ৰাশিৰ অধিপতি) - must match panchanga.py
+# Rashi Lords (ৰাশিৰ অধিপতি) - Assamese lookup keys matching panchanga.py / planet_houses
 RASHI_LORDS = [
     "মংগল", "শুক্ৰ", "বুধ", "চন্দ্ৰ", "ৰবি", "বুধ",
     "শুক্ৰ", "মংগল", "বৃহস্পতি", "শনি", "শনি", "বৃহস্পতি"
 ]
+
+# Localized Rashi Lord display names per language
+RASHI_LORDS_I18N = {
+    'as': [
+        "মংগল", "শুক্ৰ", "বুধ", "চন্দ্ৰ", "ৰবি", "বুধ",
+        "শুক্ৰ", "মংগল", "বৃহস্পতি", "শনি", "শনি", "বৃহস্পতি"
+    ],
+    'bn': [
+        "মঙ্গল", "শুক্র", "বুধ", "চন্দ্র", "রবি", "বুধ",
+        "শুক্র", "মঙ্গল", "বৃহস্পতি", "শনি", "শনি", "বৃহস্পতি"
+    ],
+    'hi': [
+        "मंगल", "शुक्र", "बुध", "चंद्र", "सूर्य", "बुध",
+        "शुक्र", "मंगल", "बृहस्पति", "शनि", "शनि", "बृहस्पति"
+    ],
+    'en': [
+        "Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury",
+        "Venus", "Mars", "Jupiter", "Saturn", "Saturn", "Jupiter"
+    ],
+}
 
 def load_dwadash_data():
     """Load Dwadash Bhab Phala data from JSON file"""
@@ -48,28 +68,28 @@ HOUSE_NAMES = [
     "দ্বাদশ ভাব (ব্যয়)"
 ]
 
-# Short Assamese names for house lords (used in direct titles)
+# Localized short names for house lords (used in direct titles)
 HOUSE_LORD_SHORT_I18N = {
     'as': ["লগ্নপতি","ধনপতি","সহজপতি","চতুৰ্থপতি","পঞ্চমপতি","ষষ্ঠপতি","সপ্তমপতি","অষ্টমপতি","নবমপতি","দশমপতি","একাদশপতি","দ্বাদশপতি"],
-    'bn': ["লগ্নপতি","ধনপতি","সহজপতি","চতুৰ্থপতি","পঞ্চমপতি","ষষ্ঠপতি","সপ্তমপতি","অষ্টমপতি","নবমপতি","দশমপতি","একাদশপতি","দ্বাদশপতি"],
+    'bn': ["লগ্নপতি","ধনপতি","সহজপতি","চতুর্থপতি","পঞ্চমপতি","ষষ্ঠপতি","সপ্তমপতি","অষ্টমপতি","নবমপতি","দশমপতি","একাদশপতি","দ্বাদশপতি"],
     'hi': ["लग्नपति","धनपति","सहजपति","चतुर्थपति","पंचमपति","षष्ठपति","सप्तमपति","अष्टमपति","नवमपति","दशमपति","एकादशपति","द्वादशपति"],
     'en': ["Lagnapati","Dhanapati","Sahajapati","Chaturthpati","Panchampati","Shasthpati","Saptampati","Ashtampati","Navampati","Dashampati","Ekadashpati","Dwadashpati"],
 }
 
-# Short names for house placements (used in direct titles)
+# Localized short names for house placements (used in direct titles)
 HOUSE_PLACEMENT_SHORT_I18N = {
     'as': ["লগ্নত","দ্বিতীয়ত","তৃতীয়ত","চতুৰ্থত","পঞ্চমত","ষষ্ঠত","সপ্তমত","অষ্টমত","নবমত","দশমত","একাদশত","দ্বাদশত"],
-    'bn': ["লগ্নত","দ্বিতীয়ত","তৃতীয়ত","চতুৰ্থত","পঞ্চমত","ষষ্ঠত","সপ্তমত","অষ্টমত","নবমত","দশমত","একাদশত","দ্বাদশত"],
+    'bn': ["লগ্নে","দ্বিতীয়ে","তৃতীয়ে","চতুর্থে","পঞ্চমে","ষষ্ঠে","সপ্তমে","অষ্টমে","নবমে","দশমে","একাদশে","দ্বাদশে"],
     'hi': ["लग्न में","द्वितीय में","तृतीय में","चतुर्थ में","पंचम में","षष्ठ में","सप्तम में","अष्टम में","नवम में","दशम में","एकादश में","द्वादश में"],
-    'en': ["in Lagna","in 2nd","in 3rd","in 4th","in 5th","in 6th","in 7th","in 8th","in 9th","in 10th","in 11th","in 12th"],
+    'en': ["in Lagna","in 2nd House","in 3rd House","in 4th House","in 5th House","in 6th House","in 7th House","in 8th House","in 9th House","in 10th House","in 11th House","in 12th House"],
 }
 
 # i18n titles and labels
 _DWADASH_TITLES_I18N = {
     'as': {"result_of": "ৰ বিভিন্ন স্থানত ফলাফল", "placed_in": " অৱস্থিত হলে:"},
-    'bn': {"result_of": "ৰ বিভিন্ন স্থানত ফলাফল", "placed_in": " অৱস্থিত হলে:"},
-    'hi': {"result_of": " के विभिन्न स्थानों में फल", "placed_in": " में स्थित होने पर:"},
-    'en': {"result_of": " - Results in Various Positions", "placed_in": " placed in:"},
+    'bn': {"result_of": "-এর বিভিন্ন স্থানে ফলাফল", "placed_in": " অবস্থিত হলে:"},
+    'hi': {"result_of": " के विभिन्न स्थानों में फल", "placed_in": " स्थित होने पर:"},
+    'en': {"result_of": " - Results in Various Positions", "placed_in": ":"},
 }
 
 # Fallback Assamese (keep original)
@@ -139,71 +159,89 @@ def get_all_dwadash_houses():
     """Get all 12 house lords data"""
     return _dwadash_data
 
-def _compute_house_lord_placement(house_idx, asc_rasi_idx, planet_houses):
+def get_localized_rashi_lord(rashi_idx, lang='as'):
+    """Return the localized planet name for a rashi's lord."""
+    lords = RASHI_LORDS_I18N.get(lang, RASHI_LORDS_I18N['as'])
+    return lords[rashi_idx % 12]
+
+def _compute_house_lord_placement(house_idx, asc_rasi_idx, planet_houses, lang='as'):
     """
     Compute which house the lord of a given house is placed in.
-    
+
     Args:
         house_idx: 0-11 (the house whose lord we're finding)
         asc_rasi_idx: 0-11 (ascendant rashi index)
-        planet_houses: dict mapping planet names (Assamese) to house indices (0-11)
-    
+        planet_houses: dict mapping planet names to house indices (0-11)
+        lang: target language code ('as', 'bn', 'hi', 'en') for display name
+
     Returns:
-        tuple: (lord_name, placement_house_idx) or (None, None) if not found
+        tuple: (localized_lord_name, placement_house_idx) or (None, None) if not found
     """
-    # The rashi that falls in this house
     rashi_idx = (asc_rasi_idx + house_idx) % 12
-    lord_name = RASHI_LORDS[rashi_idx]
-    
-    # Find where this lord planet is placed
-    if lord_name in planet_houses:
-        placement_house = planet_houses[lord_name]
-        return lord_name, placement_house
-    
+    lord_asm = RASHI_LORDS[rashi_idx]
+    lord_display = get_localized_rashi_lord(rashi_idx, lang)
+
+    if lord_asm in planet_houses:
+        return lord_display, planet_houses[lord_asm]
+
+    # Fallback if caller provided planet_houses keyed in English or target language
+    for lang_lords in RASHI_LORDS_I18N.values():
+        candidate = lang_lords[rashi_idx]
+        if candidate in planet_houses:
+            return lord_display, planet_houses[candidate]
+
     return None, None
 
-def get_dwadash_html(planet_houses=None, asc_rasi_idx=None, selected_houses=None):
+def get_dwadash_html(planet_houses=None, asc_rasi_idx=None, selected_houses=None, lang='as'):
     """
     Generate HTML for Dwadash Bhab Phala showing only the actual placement
     of each house lord (not all 12 positions).
-    
+
     Args:
         planet_houses: dict mapping planet names to house indices (0-11)
         asc_rasi_idx: 0-11 ascendant rashi index
         selected_houses: List of house indices to display (0-11), or None for all
-    
+        lang: Language code ('as', 'bn', 'hi', 'en')
+
     Returns:
         str: HTML content for Dwadash results
     """
+    if lang and lang != 'as':
+        try:
+            from prediction_i18n import get_dwadash_html_i18n
+            return get_dwadash_html_i18n(planet_houses=planet_houses, asc_rasi_idx=asc_rasi_idx, lang=lang)
+        except Exception:
+            pass
+
     if selected_houses is None:
         selected_houses = list(range(12))
-    
+
     # If no chart data provided, fall back to showing all positions
     if planet_houses is None or asc_rasi_idx is None:
         return _get_dwadash_html_all(selected_houses)
-    
+
     html = '<div class="dwadash-phala-container">'
-    
+
     for house_idx in selected_houses:
         if house_idx < 0 or house_idx > 11:
             continue
-        
-        lord_name, placement_house = _compute_house_lord_placement(house_idx, asc_rasi_idx, planet_houses)
-        
+
+        lord_name, placement_house = _compute_house_lord_placement(house_idx, asc_rasi_idx, planet_houses, lang='as')
+
         if lord_name is None:
             continue
-        
+
         # Get the phala for this house lord in its actual placement
         phala = get_dwadash_phala(house_idx, placement_house)
-        
+
         if not phala:
             continue
-        
-        # Build direct Assamese title: e.g. "সহজপতি দ্বাদশত অবস্থিত হলে:"
+
+        # Build direct Assamese title: e.g. "সহজপতি দ্বাদশত অৱস্থিত হলে:"
         lord_short = HOUSE_LORD_SHORT[house_idx]
         place_short = HOUSE_PLACEMENT_SHORT[placement_house]
         direct_title = f"{lord_short} {place_short} অৱস্থিত হলে:"
-        
+
         html += f'''<div class="dwadash-house-section">
             <div class="dwadash-house-title">
                 <span class="dwadash-icon">🏠</span>
@@ -216,7 +254,7 @@ def get_dwadash_html(planet_houses=None, asc_rasi_idx=None, selected_houses=None
                 </div>
             </div>
         </div>'''
-    
+
     html += '</div>'
     return html
 
@@ -267,7 +305,7 @@ def get_dwadash_html_from_data(data: dict, planet_houses=None, asc_rasi_idx=None
     for house_idx in selected_houses:
         if house_idx < 0 or house_idx > 11:
             continue
-        lord_name, placement_house = _compute_house_lord_placement(house_idx, asc_rasi_idx, planet_houses)
+        lord_name, placement_house = _compute_house_lord_placement(house_idx, asc_rasi_idx, planet_houses, lang=lang)
         if lord_name is None:
             continue
         house_key = HOUSE_LORDS[house_idx]

@@ -1776,7 +1776,8 @@ def download_pdf():
         planet_signs = {}
         planet_houses = {}
         # [i18n fix] Get user's language and planet name map for PDF
-        _pdf_lang = get_current_language()
+        req_lang = request.form.get("lang", "").strip().lower()
+        _pdf_lang = req_lang if req_lang in SUPPORTED_LANGUAGES else get_current_language()
         pnames = get_planet_names_i18n(_pdf_lang)
 
         for p_name, p_id in planets_dict.items():
@@ -1821,7 +1822,7 @@ def download_pdf():
             planet_houses[p_name] = house_idx
 
         dasa_hierarchy = get_full_dasa_hierarchy(p_sidereal_longitudes["চন্দ্ৰ"], ist_time)
-        lang = get_current_language()
+        lang = _pdf_lang
         dasa_hierarchy = localize_dasha_hierarchy(dasa_hierarchy, lang=lang)
         panchanga = get_full_panchanga(ist_time, lat, lon, tz_offset, lang=lang)
         dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes)
@@ -1878,8 +1879,8 @@ def download_pdf():
         # Lagna Phala for PDF
         lagna_phala_html = apply_gender(get_lagna_phala_html_i18n(asc_rasi_idx, lang), gender)
 
-        # Rashi Phala for PDF (Moon sign based)
-        rashi_phala_html = apply_gender(get_rashi_phala_html(moon_rasi_idx), gender)
+        # Rashi Phala for PDF (Moon sign based, all 4 languages via rashi_phala_{lang}.json)
+        rashi_phala_html = apply_gender(get_rashi_phala_html_i18n(moon_rasi_idx, lang), gender)
 
         # Lagna Lord and Moon Rashi Lord for PDF (i18n - use user's language)
         lagna_lord = get_rashi_lord(asc_rasi_idx, lang)
@@ -2304,7 +2305,8 @@ def download_patrika_pdf():
         planet_signs = {}
         planet_houses = {}
         # [i18n fix] Get planet name map for PDF
-        _pdf_lang = get_current_language()
+        req_lang = request.form.get("lang", "").strip().lower()
+        _pdf_lang = req_lang if req_lang in SUPPORTED_LANGUAGES else get_current_language()
         pnames = get_planet_names_i18n(_pdf_lang)
         
         for p_name, p_id in planets_dict.items():
@@ -2347,7 +2349,7 @@ def download_patrika_pdf():
             planet_houses[p_name] = house_idx
         
         dasa_hierarchy = get_full_dasa_hierarchy(p_sidereal_longitudes["চন্দ্ৰ"], ist_time)
-        lang = get_current_language()
+        lang = _pdf_lang
         dasa_hierarchy = localize_dasha_hierarchy(dasa_hierarchy, lang=lang)
         panchanga = get_full_panchanga(ist_time, lat, lon, tz_offset, lang=lang)
         dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes)
@@ -2562,7 +2564,8 @@ def download_pratyantar_pdf():
         planet_signs = {}
         planet_houses = {}
         # [i18n fix] Get user's language and planet name map for PDF
-        _pdf_lang = get_current_language()
+        req_lang = request.form.get("lang", "").strip().lower()
+        _pdf_lang = req_lang if req_lang in SUPPORTED_LANGUAGES else get_current_language()
         pnames = get_planet_names_i18n(_pdf_lang)
 
         for p_name, p_id in planets_dict.items():
@@ -2607,7 +2610,7 @@ def download_pratyantar_pdf():
             planet_houses[p_name] = house_idx
 
         dasa_hierarchy = get_full_dasa_hierarchy(p_sidereal_longitudes["চন্দ্ৰ"], ist_time)
-        lang = get_current_language()
+        lang = _pdf_lang
         dasa_hierarchy = localize_dasha_hierarchy(dasa_hierarchy, lang=lang)
         panchanga = get_full_panchanga(ist_time, lat, lon, tz_offset, lang=lang)
         dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes)
@@ -3382,7 +3385,8 @@ def custom_pdf():
         planet_signs = {}
         planet_houses = {}
         # [i18n fix] Get user's language and planet name map for PDF
-        _pdf_lang = get_current_language()
+        req_lang = request.form.get("lang", "").strip().lower()
+        _pdf_lang = req_lang if req_lang in SUPPORTED_LANGUAGES else get_current_language()
         pnames = get_planet_names_i18n(_pdf_lang)
 
         for p_name, p_id in planets_dict.items():
@@ -3417,7 +3421,7 @@ def custom_pdf():
             planet_houses[p_name] = house_idx
 
         dasa_hierarchy = get_full_dasa_hierarchy(p_sidereal_longitudes["চন্দ্ৰ"], ist_time)
-        lang = get_current_language()
+        lang = _pdf_lang
         dasa_hierarchy = localize_dasha_hierarchy(dasa_hierarchy, lang=lang)
         panchanga = get_full_panchanga(ist_time, lat, lon, tz_offset, lang=lang)
         dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes)
@@ -4893,7 +4897,8 @@ def api_calculate_kundli():
         planet_signs = {}
         planet_houses = {}
         # [i18n fix] Get user's language and planet name map for PDF
-        _pdf_lang = get_current_language()
+        req_lang = request.form.get("lang", "").strip().lower()
+        _pdf_lang = req_lang if req_lang in SUPPORTED_LANGUAGES else get_current_language()
         pnames = get_planet_names_i18n(_pdf_lang)
 
         for p_name, p_id in planets_dict.items():
@@ -5548,20 +5553,36 @@ def api_chart_image():
             lat_str = request.args.get("lat", "")
             lon_str = request.args.get("lon", "")
             tz_str = request.args.get("timezone", "5.5")
-            
+
             lat = float(lat_str) if lat_str else None
             lon = float(lon_str) if lon_str else None
-            
+
             if (lat is None or lon is None) and place:
                 coords = get_coordinates(place)
                 if coords:
                     lat, lon = coords
                 else:
                     lat, lon = 26.1445, 91.7362
-            
+
             tz_offset = float(tz_str) if tz_str else 5.5
-            
-            ist_time = datetime.strptime(f"{dob} {tob}", "%Y-%m-%d %H:%M")
+
+            # Parse date & time flexibly across YYYY-MM-DD / DD-MM-YYYY / HH:MM / HH:MM:SS
+            dob_clean = dob.strip()
+            tob_clean = tob.strip()
+            dt_parsed = None
+            for d_fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y"):
+                for t_fmt in ("%H:%M", "%H:%M:%S", "%I:%M %p"):
+                    try:
+                        dt_parsed = datetime.strptime(f"{dob_clean} {tob_clean}", f"{d_fmt} {t_fmt}")
+                        break
+                    except ValueError:
+                        continue
+                if dt_parsed:
+                    break
+            if not dt_parsed:
+                raise ValueError(f"Unsupported date/time format: {dob} {tob}")
+
+            ist_time = dt_parsed
             jd = swe.julday(ist_time.year, ist_time.month, ist_time.day,
                             (ist_time.hour + ist_time.minute / 60.0) - tz_offset)
             
@@ -5604,7 +5625,7 @@ def api_chart_image():
     
     try:
         if style == "all":
-            buf = draw_all_styles(ascendant_index=ascendant_index, planet_data=planet_data, lang=lang)
+            buf = draw_all_styles(ascendant_index=ascendant_index, planet_data=planet_data, lang=lang, title=title)
         else:
             buf = draw_kundli_chart(
                 style=style,

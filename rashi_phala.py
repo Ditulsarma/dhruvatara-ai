@@ -331,15 +331,23 @@ RASHI_PHALA = {
 }
 
 
-def get_rashi_phala(rashi_index: int) -> str:
+def get_rashi_phala(rashi_index: int, lang: str = "as") -> str:
     """চন্দ্ৰ ৰাশি সূচকাংক (০-১১) ৰ বাবে ৰাশিফল ঘূৰাই দিয়ে।"""
     if rashi_index < 0 or rashi_index > 11:
         return "অবৈধ ৰাশি সূচকাংক। ০ ৰ পৰা ১১ ৰ ভিতৰত হ'ব লাগিব।"
+    if lang and lang != "as":
+        from prediction_i18n import get_rashi_phala_i18n
+        text = get_rashi_phala_i18n(rashi_index, lang)
+        if text:
+            return text
     return RASHI_PHALA.get(rashi_index, "ৰাশিফল উপলব্ধ নহয়।")
 
 
-def get_rashi_phala_html(rashi_index: int) -> str:
+def get_rashi_phala_html(rashi_index: int, lang: str = "as") -> str:
     """ৰাশিফল HTML আকাৰত ঘূৰাই দিয়ে (PDF আৰু ৱেবৰ বাবে)।"""
+    if lang and lang != "as":
+        from prediction_i18n import get_rashi_phala_html_i18n
+        return get_rashi_phala_html_i18n(rashi_index, lang)
     phala = get_rashi_phala(rashi_index)
     rashi_name = RASHI_NAMES[rashi_index] if 0 <= rashi_index <= 11 else ""
 

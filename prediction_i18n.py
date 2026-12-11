@@ -227,13 +227,20 @@ HOUSE_NAMES_I18N = {
 
 
 
+_LANG_JSON_CACHE = {}
+
 def _load_lang_json(filename_pattern, lang):
 
 
-    """Load a language-specific JSON file. Pattern like 'lagna_phala_{lang}.json'"""
+    """Load and cache a language-specific JSON file. Pattern like 'lagna_phala_{lang}.json'"""
 
 
-    path = os.path.join(_DATA_DIR, filename_pattern.format(lang=lang))
+    norm_lang = lang if lang in ("as", "bn", "hi", "en") else "as"
+    cache_key = (filename_pattern, norm_lang)
+    if cache_key in _LANG_JSON_CACHE:
+        return _LANG_JSON_CACHE[cache_key]
+
+    path = os.path.join(_DATA_DIR, filename_pattern.format(lang=norm_lang))
 
 
     if os.path.exists(path):
@@ -242,7 +249,8 @@ def _load_lang_json(filename_pattern, lang):
         with open(path, 'r', encoding='utf-8') as f:
 
 
-            return json.load(f)
+            _LANG_JSON_CACHE[cache_key] = json.load(f)
+            return _LANG_JSON_CACHE[cache_key]
 
 
     # Fallback to Assamese
@@ -257,7 +265,8 @@ def _load_lang_json(filename_pattern, lang):
         with open(path_as, 'r', encoding='utf-8') as f:
 
 
-            return json.load(f)
+            _LANG_JSON_CACHE[cache_key] = json.load(f)
+            return _LANG_JSON_CACHE[cache_key]
 
 
     return None
@@ -380,7 +389,7 @@ def get_rashi_phala_i18n(rashi_index, lang='as'):
 def get_rashi_phala_html_i18n(rashi_index, lang='as'):
 
 
-    """Get rashi phala HTML in the specified language."""
+    """Get formatted Rashi Phala HTML in the specified language (reading rashi_phala_{lang}.json)."""
 
 
     text = get_rashi_phala_i18n(rashi_index, lang)
@@ -392,7 +401,43 @@ def get_rashi_phala_html_i18n(rashi_index, lang='as'):
         return ''
 
 
-    return f'<div style="font-size:0.85rem;line-height:1.8;text-align:justify;color:#2c3e50;white-space:pre-line;">{text}</div>'
+    rashi_name = get_rashi_name_i18n(rashi_index, lang)
+    subheadings = {
+        'as': f'🌙 {rashi_name} ৰাশিফল (চন্দ্ৰ ৰাশি)',
+        'bn': f'🌙 {rashi_name} রাশিফল (চন্দ্র রাশি)',
+        'hi': f'🌙 {rashi_name} राशिफल (चंद्र राशि)',
+        'en': f'🌙 {rashi_name} Rashi Phala (Moon Sign)',
+    }
+    heading_txt = subheadings.get(lang, subheadings['as'])
+    sections = [s.strip() for s in text.split('\n\n') if s.strip()]
+
+    html = '<div class="rashi-phala-section">'
+    html += f'<h3 style="text-align:center;color:#1a237e;font-weight:700;margin-bottom:10px;">{heading_txt}</h3>'
+
+    for section in sections:
+        lines = section.split('\n')
+        has_bullets = any(line.strip().startswith('•') for line in lines)
+        if has_bullets:
+            title_line = None
+            bullet_lines = []
+            for line in lines:
+                stripped = line.strip()
+                if stripped.startswith('•'):
+                    bullet_lines.append(stripped[1:].strip())
+                elif stripped and not title_line:
+                    title_line = stripped
+            if title_line:
+                html += f'<h4 style="color:#C2410C;font-weight:700;margin-top:12px;margin-bottom:6px;">{title_line}</h4>'
+            if bullet_lines:
+                html += '<ul style="margin:4px 0;padding-left:20px;color:#0F172A;line-height:1.75;">'
+                for bl in bullet_lines:
+                    html += f'<li style="margin-bottom:4px;">{bl}</li>'
+                html += '</ul>'
+        else:
+            html += f'<p class="rashi-para" style="color:#0F172A;line-height:1.75;text-align:justify;">{section}</p>'
+
+    html += '</div>'
+    return html
 
 
 

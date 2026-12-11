@@ -1,83 +1,88 @@
 """
-Vedic Astrology Kundli Chart Visualizer using PIL/Pillow.
-Supports three styles: Bengali (East Indian), North Indian, and South Indian.
+ধ্ৰুৱতৰা AI - কুণ্ডলী চাৰ্ট নিৰ্মাতা (PIL + HarfBuzz OpenType Shaping)
+Generates crisp Kundli charts (Bengali/East Indian, North Indian, South Indian, and All-in-One)
+using HarfBuzz + Matplotlib Agg vector rasterization for flawless Assamese, Bengali, Hindi & English script shaping.
 """
 
+import functools
 import io
 import os
+import re
 from PIL import Image, ImageDraw, ImageFont
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# CONSTANTS
-# ═══════════════════════════════════════════════════════════════════════════════
+try:
+    import uharfbuzz as hb
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.path as mpath
+    import matplotlib.patches as mpatches
+    from matplotlib.figure import Figure
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    import numpy as np
+    _HAS_HARFBUZZ = True
+except Exception:
+    _HAS_HARFBUZZ = False
 
-_FONTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
+# Font paths
+_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+_FONTS_DIR = os.path.join(_BASE_DIR, "fonts")
 
-PLANET_NAMES = {
-    "ৰ": "ৰবি", "চ": "চন্দ্ৰ", "ম": "মংগল", "বু": "বুধ",
-    "বৃ": "বৃহস্পতি", "শু": "শুক্ৰ", "শ": "শনি",
-    "ৰা": "ৰাহু", "কে": "কেতু", "লং": "লগ্ন",
+# Default Assamese names (overridden by i18n when lang != 'as')
+PLANET_SHORT_DISPLAY = {
+    "ৰ": "ৰ",
+    "চ": "চ",
+    "ম": "ম",
+    "বু": "বু",
+    "বৃ": "বৃ",
+    "শু": "শু",
+    "শ": "শ",
+    "ৰা": "ৰা",
+    "কে": "কে",
+    "লং": "লং",
 }
 
-# Planet short codes for chart display
-PLANET_SHORT_DISPLAY = {
-    "ৰ": "ৰ", "চ": "চ", "ম": "ম", "বু": "বু",
-    "বৃ": "বৃ", "শু": "শু", "শ": "শ",
-    "ৰা": "ৰা", "কে": "কে", "লং": "লং",
+PLANET_NAMES = {
+    "ৰ": "ৰবি",
+    "চ": "চন্দ্ৰ",
+    "ম": "মংগল",
+    "বু": "বুধ",
+    "বৃ": "বৃহস্পতি",
+    "শু": "শুক্ৰ",
+    "শ": "শনি",
+    "ৰা": "ৰাহু",
+    "কে": "কেতু",
+    "লং": "লগ্ন",
 }
 
 RASI_NAMES = [
-    "মেষ", "বৃষ", "মিথুন", "কৰ্কট",
-    "সিংহ", "কন্যা", "তুলা", "বৃশ্চিক",
-    "ধনু", "মকৰ", "কুম্ভ", "মীন",
+    "মেষ", "বৃষ", "মিথুন", "কৰ্কট", "সিংহ", "কন্যা",
+    "তুলা", "বৃশ্চিক", "ধনু", "মকৰ", "কুম্ভ", "মীন",
 ]
 
-# Zodiac symbols are left blank as per request
-RASI_SYMBOLS = ["", "", "", "", "", "", "", "", "", "", "", ""]
-
-# Assamese/Bengali Numerals for North Indian Chart
 RASI_NUMBERS = ["১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯", "১০", "১১", "১২"]
 
 # Colors
 BG_COLOR = "#FFF8F0"
-LINE_COLOR = "#2c3e50"
-RASI_COLOR = "#c62828"
-PLANET_COLOR = "#1a237e"
+CARD_BG = "#FFFDF9"
+LINE_COLOR = "#1E293B"
+RASI_COLOR = "#C62828"
+PLANET_COLOR = "#1A237E"
 ASC_HIGHLIGHT = "#FF6600"
+MUTED_BORDER = "#E5D8C5"
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# FONT LOADING
+# FONT LOADING & OPENTYPE SHAPING
 # ═══════════════════════════════════════════════════════════════════════════════
 
 def _find_font_path(lang: str = "as") -> str:
-    """Find the best font for the given language.
-
-    Each language has its own primary font family because Bengali and
-    Devanagari scripts use different code-point ranges — a single font
-    that ships one script cannot render the other.
-
-    For 'hi' (Hindi / Devanagari) we look for Nirmala, Mangal, Lohit,
-    NotoSansDevanagari, etc., in that order.
-    For 'bn' and 'as' (Bengali / Assamese) we look for kalpurush and
-    NotoSansBengali first.
-    For 'en' (Latin) we prefer NotoSans, Arial, DejaVuSans.
-    A Unicode-capable font is always appended as a last-resort fallback
-    so unknown scripts at least don't show as boxes.
-    """
-    # Per-language primary font filenames (regular weight).
-    # The first one that exists wins.
+    """Find the best regular font for the given language."""
     if lang == "hi":
         primary = [
             os.path.join(_FONTS_DIR, "Nirmala.ttf"),
             os.path.join(_FONTS_DIR, "NotoSansDevanagari-Regular.ttf"),
-            os.path.join(_FONTS_DIR, "Mangal.ttf"),
-            os.path.join(_FONTS_DIR, "Lohit-Devanagari.ttf"),
             "C:/Windows/Fonts/Nirmala.ttf",
             "C:/Windows/Fonts/Mangal.ttf",
-            "C:/Windows/Fonts/MangalB.ttf",
-            "C:/Windows/Fonts/NirmalaB.ttf",
-            "C:/Windows/Fonts/Aparajita.ttf",
             "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf",
             "/usr/share/fonts/noto/NotoSansDevanagari-Regular.ttf",
             "/usr/share/fonts/truetype/lohit-devanagari/Lohit-Devanagari.ttf",
@@ -85,20 +90,18 @@ def _find_font_path(lang: str = "as") -> str:
     elif lang == "en":
         primary = [
             os.path.join(_FONTS_DIR, "NotoSans-Regular.ttf"),
-            os.path.join(_FONTS_DIR, "DejaVuSans.ttf"),
+            os.path.join(_FONTS_DIR, "Nirmala.ttf"),
             "C:/Windows/Fonts/arial.ttf",
             "C:/Windows/Fonts/segoeui.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
         ]
-    else:  # 'as', 'bn', and any other Bengali/Assamese variant
+    else:
         primary = [
-            os.path.join(_FONTS_DIR, "kalpurush.ttf"),
             os.path.join(_FONTS_DIR, "NotoSansBengali-Regular.ttf"),
-            os.path.join(_FONTS_DIR, "NotoSansBengali-Bold.ttf"),
+            os.path.join(_FONTS_DIR, "kalpurush.ttf"),
+            os.path.join(_FONTS_DIR, "Nirmala.ttf"),
+            "C:/Windows/Fonts/Nirmala.ttf",
             "C:/Windows/Fonts/kalpurush.ttf",
-            "C:/Windows/Fonts/Nirmala.ttf",  # Nirmala also has Bengali glyphs
-            "C:/Windows/Fonts/Siyamrupali.ttf",
-            "C:/Windows/Fonts/SiyamRupali.ttf",
             "/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf",
             "/usr/share/fonts/noto/NotoSansBengali-Regular.ttf",
             "/usr/share/fonts/truetype/lohit-bengali/Lohit-Bengali.ttf",
@@ -106,17 +109,13 @@ def _find_font_path(lang: str = "as") -> str:
     for path in primary:
         if os.path.exists(path):
             return path
-    # Final fallback — Unicode-capable system font.
-    final_fallback = [
+    for path in (
         "C:/Windows/Fonts/arial.ttf",
-        "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "arial.ttf" if os.name == "nt" else "DejaVuSans.ttf",
-    ]
-    for path in final_fallback:
+    ):
         if os.path.exists(path):
             return path
-    return None
+    return "arial.ttf" if os.name == "nt" else "DejaVuSans.ttf"
 
 
 def _find_bold_font_path(lang: str = "as") -> str:
@@ -125,7 +124,6 @@ def _find_bold_font_path(lang: str = "as") -> str:
         primary = [
             os.path.join(_FONTS_DIR, "NirmalaB.ttf"),
             os.path.join(_FONTS_DIR, "NotoSansDevanagari-Bold.ttf"),
-            os.path.join(_FONTS_DIR, "MangalB.ttf"),
             "C:/Windows/Fonts/NirmalaB.ttf",
             "C:/Windows/Fonts/MangalB.ttf",
             "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf",
@@ -133,7 +131,7 @@ def _find_bold_font_path(lang: str = "as") -> str:
     elif lang == "en":
         primary = [
             os.path.join(_FONTS_DIR, "NotoSans-Bold.ttf"),
-            os.path.join(_FONTS_DIR, "DejaVuSans-Bold.ttf"),
+            os.path.join(_FONTS_DIR, "NirmalaB.ttf"),
             "C:/Windows/Fonts/arialbd.ttf",
             "C:/Windows/Fonts/segoeuib.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -142,10 +140,8 @@ def _find_bold_font_path(lang: str = "as") -> str:
         primary = [
             os.path.join(_FONTS_DIR, "NotoSansBengali-Bold.ttf"),
             os.path.join(_FONTS_DIR, "NirmalaB.ttf"),
-            os.path.join(_FONTS_DIR, "kalpurush.ttf"),  # fallback
+            os.path.join(_FONTS_DIR, "kalpurush.ttf"),
             "C:/Windows/Fonts/NirmalaB.ttf",
-            "C:/Windows/Fonts/NotoSansBengali-Bold.ttf",
-            "C:/Windows/Fonts/kalpurush.ttf",
             "/usr/share/fonts/truetype/noto/NotoSansBengali-Bold.ttf",
             "/usr/share/fonts/noto/NotoSansBengali-Bold.ttf",
         ]
@@ -155,30 +151,163 @@ def _find_bold_font_path(lang: str = "as") -> str:
     return _find_font_path(lang)
 
 
-def _load_fonts(scale=1.0, lang: str = "as"):
-    """Load all needed font sizes, scaled by chart size factor.
+@functools.lru_cache(maxsize=32)
+def _get_hb_font(font_path: str):
+    """Load and cache a HarfBuzz Font + UPEM for the given TTF path."""
+    with open(font_path, "rb") as f:
+        blob = hb.Blob(f.read())
+    face = hb.Face(blob)
+    hb_font = hb.Font(face)
+    return hb_font, face.upem
 
-    `lang` controls which font family is selected so that the chart
-    renders the target script (Assamese/Bengali vs Devanagari vs Latin)
-    without showing boxes for unsupported glyphs.
-    """
+
+def _resolve_script_font(script: str, bold: bool, default_lang: str) -> str:
+    """Resolve the right font file for an individual Unicode script run."""
+    if script == "Beng":
+        return _find_bold_font_path("as") if bold else _find_font_path("as")
+    if script == "Deva":
+        return _find_bold_font_path("hi") if bold else _find_font_path("hi")
+    return _find_bold_font_path(default_lang) if bold else _find_font_path(default_lang)
+
+
+def _split_script_runs(text: str):
+    """Split text into contiguous Indic (Beng/Deva) and Latin/neutral script runs."""
+    pattern = (
+        r"[\u0980-\u09FF\u200C\u200D]+(?:\s+[\u0980-\u09FF\u200C\u200D]+)*"
+        r"|[\u0900-\u097F\u200C\u200D]+(?:\s+[\u0900-\u097F\u200C\u200D]+)*"
+        r"|[^\u0900-\u09FF]+"
+    )
+    for seg in re.findall(pattern, text):
+        if re.search(r"[\u0980-\u09FF]", seg):
+            yield seg, "Beng", "as"
+        elif re.search(r"[\u0900-\u097F]", seg):
+            yield seg, "Deva", "hi"
+        else:
+            yield seg, "Latn", "en"
+
+
+def _shape_text_paths(text: str, px_size: int, bold: bool, lang: str):
+    """Shape mixed-script string with HarfBuzz and collect pixel-space vector paths."""
+    all_verts = []
+    all_codes = []
+    cur_x = 0.0
+
+    for seg, script, seg_lang in _split_script_runs(text):
+        font_path = _resolve_script_font(script, bold, lang)
+        hb_font, upem = _get_hb_font(font_path)
+        buf = hb.Buffer()
+        buf.add_str(seg)
+        buf.direction = "ltr"
+        buf.script = script
+        buf.language = seg_lang
+        hb.shape(hb_font, buf)
+
+        scale = px_size / float(upem)
+        df = hb.DrawFuncs()
+
+        def _make_callbacks(ox_ref, oy_ref):
+            def move_to(x, y, _c):
+                all_verts.append((ox_ref[0] + x * scale, oy_ref[0] - y * scale))
+                all_codes.append(mpath.Path.MOVETO)
+
+            def line_to(x, y, _c):
+                all_verts.append((ox_ref[0] + x * scale, oy_ref[0] - y * scale))
+                all_codes.append(mpath.Path.LINETO)
+
+            def quad_to(cx1, cy1, x, y, _c):
+                all_verts.append((ox_ref[0] + cx1 * scale, oy_ref[0] - cy1 * scale))
+                all_codes.append(mpath.Path.CURVE3)
+                all_verts.append((ox_ref[0] + x * scale, oy_ref[0] - y * scale))
+                all_codes.append(mpath.Path.CURVE3)
+
+            def cubic_to(cx1, cy1, cx2, cy2, x, y, _c):
+                all_verts.append((ox_ref[0] + cx1 * scale, oy_ref[0] - cy1 * scale))
+                all_codes.append(mpath.Path.CURVE4)
+                all_verts.append((ox_ref[0] + cx2 * scale, oy_ref[0] - cy2 * scale))
+                all_codes.append(mpath.Path.CURVE4)
+                all_verts.append((ox_ref[0] + x * scale, oy_ref[0] - y * scale))
+                all_codes.append(mpath.Path.CURVE4)
+
+            def close_path(_c):
+                all_verts.append((ox_ref[0], oy_ref[0]))
+                all_codes.append(mpath.Path.CLOSEPOLY)
+
+            return move_to, line_to, quad_to, cubic_to, close_path
+
+        ox_ref, oy_ref = [0.0], [0.0]
+        mt, lt, qt, ct, cp = _make_callbacks(ox_ref, oy_ref)
+        df.set_move_to_func(mt)
+        df.set_line_to_func(lt)
+        df.set_quadratic_to_func(qt)
+        df.set_cubic_to_func(ct)
+        df.set_close_path_func(cp)
+
+        for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
+            ox_ref[0] = cur_x + pos.x_offset * scale
+            oy_ref[0] = -pos.y_offset * scale
+            hb_font.draw_glyph(info.codepoint, df)
+            cur_x += pos.x_advance * scale
+
+    return all_verts, all_codes
+
+
+@functools.lru_cache(maxsize=2048)
+def _rasterize_shaped_text(text: str, px_size: int, bold: bool, lang: str, fill: str):
+    """Render and cache a crisp antialiased RGBA Image for shaped text."""
+    if not text or not text.strip():
+        return None
+    if not _HAS_HARFBUZZ:
+        return None
+    verts, codes = _shape_text_paths(text, px_size, bold, lang)
+    if not verts:
+        return None
+
+    arr = np.asarray(verts, dtype=float)
+    minx, miny = float(arr[:, 0].min()) - 2.0, float(arr[:, 1].min()) - 2.0
+    maxx, maxy = float(arr[:, 0].max()) + 2.0, float(arr[:, 1].max()) + 2.0
+    w = max(2, int(np.ceil(maxx - minx)))
+    h = max(2, int(np.ceil(maxy - miny)))
+
+    fig = Figure(figsize=(w / 100.0, h / 100.0), dpi=100)
+    canvas = FigureCanvasAgg(fig)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(minx, minx + w)
+    ax.set_ylim(miny + h, miny)
+    ax.axis("off")
+    fig.patch.set_alpha(0.0)
+    ax.patch.set_alpha(0.0)
+    ax.add_patch(mpatches.PathPatch(mpath.Path(verts, codes), facecolor=fill, edgecolor="none", lw=0))
+    canvas.draw()
+    return Image.fromarray(np.asarray(canvas.buffer_rgba()), "RGBA").copy()
+
+
+def _load_fonts(scale=1.0, lang: str = "as"):
+    """Load font specs (supporting both HarfBuzz vector specs and PIL fallback)."""
     font_path = _find_font_path(lang)
-    if font_path is None:
-        font_path = "arial.ttf" if os.name == "nt" else "DejaVuSans.ttf"
     bold_path = _find_bold_font_path(lang)
 
     def _fs(base):
-        return max(8, int(base * scale))
+        return max(10, int(base * scale))
+
+    def _spec(path, size, bold):
+        return {
+            "size": size,
+            "bold": bold,
+            "lang": lang,
+            "pil": ImageFont.truetype(path, size),
+        }
 
     return {
-        "rasi": ImageFont.truetype(font_path, _fs(25)),
-        "rasi_sm": ImageFont.truetype(font_path, _fs(20)),
-        "planet": ImageFont.truetype(bold_path, _fs(28)),
-        "planet_sm": ImageFont.truetype(bold_path, _fs(23)),
-        "title": ImageFont.truetype(bold_path, _fs(30)),
-        "title_sm": ImageFont.truetype(bold_path, _fs(25)),
-        "number": ImageFont.truetype(bold_path, _fs(28)),
-        "number_sm": ImageFont.truetype(bold_path, _fs(20)),
+        "rasi": _spec(font_path, _fs(24), False),
+        "rasi_sm": _spec(font_path, _fs(19), False),
+        "planet": _spec(bold_path, _fs(26), True),
+        "planet_sm": _spec(bold_path, _fs(21), True),
+        "planet_xs": _spec(bold_path, _fs(17), True),
+        "title": _spec(bold_path, _fs(28), True),
+        "title_sm": _spec(bold_path, _fs(22), True),
+        "number": _spec(bold_path, _fs(23), True),
+        "number_sm": _spec(bold_path, _fs(18), True),
+        "legend": _spec(font_path, _fs(18), False),
     }
 
 
@@ -186,189 +315,270 @@ def _load_fonts(scale=1.0, lang: str = "as"):
 # DRAWING HELPERS
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def _draw_text_centered(draw, xy, text, font, fill):
-    """Draw text perfectly centered at (x, y) avoiding clipping bounds."""
-    if not text: return
-    bbox = draw.textbbox((0, 0), text, font=font)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    x, y = xy
-    draw.text((x - tw // 2, y - th // 2), text, font=font, fill=fill)
+def _measure_text(draw, text: str, font_spec):
+    """Return (width, height, optional_bitmap) for shaped or fallback text."""
+    if not text:
+        return 0, 0, None
+    bmp = _rasterize_shaped_text(text, font_spec["size"], font_spec["bold"], font_spec["lang"], None) if False else None
+    # Note: rasterize with concrete fill during draw; measure cheaply via shaped path bbox or bitmap
+    if _HAS_HARFBUZZ:
+        verts, _ = _shape_text_paths(text, font_spec["size"], font_spec["bold"], font_spec["lang"])
+        if verts:
+            arr = np.asarray(verts, dtype=float)
+            w = max(2, int(np.ceil(arr[:, 0].max() - arr[:, 0].min() + 4)))
+            h = max(2, int(np.ceil(arr[:, 1].max() - arr[:, 1].min() + 4)))
+            return w, h, None
+    bbox = draw.textbbox((0, 0), text, font=font_spec["pil"])
+    return bbox[2] - bbox[0], bbox[3] - bbox[1], None
 
-def _draw_text_centered_multi(draw, cx, cy, lines, font, fill, line_spacing=2):
-    """Draw multiple lines of planets perfectly centered block at (cx, cy).
-    For >3 planets, uses 2-column grid layout to prevent overflow."""
+
+def _draw_text_centered(target_img, draw, xy, text, font_spec, fill):
+    """Draw shaped text perfectly centered at (x, y)."""
+    if not text or not text.strip():
+        return
+    bmp = _rasterize_shaped_text(text, font_spec["size"], font_spec["bold"], font_spec["lang"], fill)
+    x, y = xy
+    if bmp is not None:
+        bw, bh = bmp.size
+        target_img.paste(bmp, (int(round(x - bw / 2.0)), int(round(y - bh / 2.0))), bmp)
+        return
+    bbox = draw.textbbox((0, 0), text, font=font_spec["pil"])
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    draw.text((x - tw // 2, y - th // 2), text, font=font_spec["pil"], fill=fill)
+
+
+def _draw_text_left(target_img, draw, xy, text, font_spec, fill):
+    """Draw shaped text left-aligned vertically centered at (x, cy)."""
+    if not text or not text.strip():
+        return
+    bmp = _rasterize_shaped_text(text, font_spec["size"], font_spec["bold"], font_spec["lang"], fill)
+    x, cy = xy
+    if bmp is not None:
+        _, bh = bmp.size
+        target_img.paste(bmp, (int(round(x)), int(round(cy - bh / 2.0))), bmp)
+        return
+    bbox = draw.textbbox((0, 0), text, font=font_spec["pil"])
+    th = bbox[3] - bbox[1]
+    draw.text((x, cy - th // 2), text, font=font_spec["pil"], fill=fill)
+
+
+def _draw_text_centered_multi(target_img, draw, cx, cy, lines, font_spec, fill, line_spacing=4, two_col_from=3, col_gap_px=12):
+    """Draw multiple lines centered at (cx, cy), switching to 2 columns above threshold."""
     if not lines:
         return
     n = len(lines)
-    if n <= 3:
-        # Single column, centered
-        total_h = sum([draw.textbbox((0, 0), line, font=font)[3] - draw.textbbox((0, 0), line, font=font)[1] for line in lines])
-        total_h += line_spacing * (n - 1)
-        y = cy - total_h // 2
-        for line in lines:
-            bbox = draw.textbbox((0, 0), line, font=font)
-            tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-            draw.text((cx - tw // 2, y), line, font=font, fill=fill)
-            y += th + line_spacing
-    else:
-        # 2-column grid: split into left and right columns
-        mid = (n + 1) // 2  # left column gets the extra if odd
-        left_col = lines[:mid]
-        right_col = lines[mid:]
-        # Measure line heights
-        def _line_h(line):
-            b = draw.textbbox((0, 0), line, font=font)
-            return b[3] - b[1], b[2] - b[0]
-        left_heights = [_line_h(l) for l in left_col]
-        right_heights = [_line_h(l) for l in right_col]
-        left_total = sum(h for h, _ in left_heights) + line_spacing * (len(left_col) - 1)
-        right_total = sum(h for h, _ in right_heights) + line_spacing * (len(right_col) - 1)
-        total_h = max(left_total, right_total)
-        # Column spacing: ~1.5x average char width
-        avg_w = sum(w for _, w in left_heights + right_heights) / max(1, len(left_heights) + len(right_heights))
-        col_gap = int(avg_w * 0.8)
-        # Draw left column
-        ly = cy - total_h // 2
-        for line, (th, tw) in zip(left_col, left_heights):
-            draw.text((cx - col_gap // 2 - tw, ly), line, font=font, fill=fill)
-            ly += th + line_spacing
-        # Draw right column
-        ry = cy - total_h // 2
-        for line, (th, tw) in zip(right_col, right_heights):
-            draw.text((cx + col_gap // 2, ry), line, font=font, fill=fill)
-            ry += th + line_spacing
+    bmps = [
+        (_rasterize_shaped_text(line, font_spec["size"], font_spec["bold"], font_spec["lang"], fill), line)
+        for line in lines
+    ]
+
+    def _dims(bmp, line):
+        if bmp is not None:
+            return bmp.size
+        b = draw.textbbox((0, 0), line, font=font_spec["pil"])
+        return max(1, b[2] - b[0]), max(1, b[3] - b[1])
+
+    dims = [_dims(bmp, line) for bmp, line in bmps]
+
+    if n < two_col_from:
+        total_h = sum(h for _, h in dims) + line_spacing * max(0, n - 1)
+        y = cy - total_h / 2.0
+        for (bmp, line), (w, h) in zip(bmps, dims):
+            if bmp is not None:
+                target_img.paste(bmp, (int(round(cx - w / 2.0)), int(round(y))), bmp)
+            else:
+                draw.text((cx - w // 2, y), line, font=font_spec["pil"], fill=fill)
+            y += h + line_spacing
+        return
+
+    mid = (n + 1) // 2
+    left = list(zip(bmps[:mid], dims[:mid]))
+    right = list(zip(bmps[mid:], dims[mid:]))
+
+    left_h = sum(h for _, (_, h) in left) + line_spacing * max(0, len(left) - 1)
+    right_h = sum(h for _, (_, h) in right) + line_spacing * max(0, len(right) - 1)
+    total_h = max(left_h, right_h)
+
+    max_lw = max(w for _, (w, _) in left)
+    max_rw = max(w for _, (w, _) in right) if right else 0
+    block_w = max_lw + col_gap_px + max_rw
+    left_cx = cx - block_w / 2.0 + max_lw / 2.0
+    right_cx = cx - block_w / 2.0 + max_lw + col_gap_px + max_rw / 2.0
+
+    ly = cy - left_h / 2.0
+    for (bmp, line), (w, h) in left:
+        if bmp is not None:
+            target_img.paste(bmp, (int(round(left_cx - w / 2.0)), int(round(ly))), bmp)
+        else:
+            draw.text((left_cx - w // 2, ly), line, font=font_spec["pil"], fill=fill)
+        ly += h + line_spacing
+
+    ry = cy - right_h / 2.0
+    for (bmp, line), (w, h) in right:
+        if bmp is not None:
+            target_img.paste(bmp, (int(round(right_cx - w / 2.0)), int(round(ry))), bmp)
+        else:
+            draw.text((right_cx - w // 2, ry), line, font=font_spec["pil"], fill=fill)
+        ry += h + line_spacing
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # BENGALI (EAST INDIAN) CHART — 3x3 grid + split corners
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def _draw_bengali_chart(draw, W, H, ascendant_index, planet_data, fonts, scale=1.0, rasi_names=None, planet_short=None):
-    if rasi_names is None: rasi_names = RASI_NAMES
-    if planet_short is None: planet_short = PLANET_SHORT_DISPLAY
-    M = int(40 * scale)
-    cell = (min(W, H) - 2 * M) / 3
-    X0, Y0 = M, M + (H - min(W, H)) // 2
-    lw = max(1, int(3 * scale))
+def _draw_bengali_chart(chart_img, draw, W, H, ascendant_index, planet_data, fonts, scale=1.0, rasi_names=None, planet_short=None):
+    if rasi_names is None:
+        rasi_names = RASI_NAMES
+    if planet_short is None:
+        planet_short = PLANET_SHORT_DISPLAY
 
-    # Base grid
-    draw.rectangle([X0, Y0, X0 + cell * 3, Y0 + cell * 3], outline=LINE_COLOR, width=lw)
-    draw.line([(X0 + cell, Y0), (X0 + cell, Y0 + cell * 3)], fill=LINE_COLOR, width=lw)
-    draw.line([(X0 + cell * 2, Y0), (X0 + cell * 2, Y0 + cell * 3)], fill=LINE_COLOR, width=lw)
-    draw.line([(X0, Y0 + cell), (X0 + cell * 3, Y0 + cell)], fill=LINE_COLOR, width=lw)
-    draw.line([(X0, Y0 + cell * 2), (X0 + cell * 3, Y0 + cell * 2)], fill=LINE_COLOR, width=lw)
-    
+    M = int(28 * scale)
+    S = min(W, H) - 2 * M
+    cell = S / 3.0
+    X0 = M + (W - min(W, H)) // 2
+    Y0 = M + (H - min(W, H)) // 2
+    lw = max(2, int(round(2.5 * scale)))
+
+    # Outer & inner grid
+    draw.rectangle([X0, Y0, X0 + S, Y0 + S], fill=CARD_BG, outline=LINE_COLOR, width=lw)
+    for k in (1, 2):
+        draw.line([(X0 + cell * k, Y0), (X0 + cell * k, Y0 + S)], fill=LINE_COLOR, width=lw)
+        draw.line([(X0, Y0 + cell * k), (X0 + S, Y0 + cell * k)], fill=LINE_COLOR, width=lw)
+
     # Corner Diagonals
-    draw.line([(X0, Y0 + cell * 3), (X0 + cell, Y0 + cell * 2)], fill=LINE_COLOR, width=lw)
-    draw.line([(X0 + cell * 3, Y0 + cell * 3), (X0 + cell * 2, Y0 + cell * 2)], fill=LINE_COLOR, width=lw)
     draw.line([(X0, Y0), (X0 + cell, Y0 + cell)], fill=LINE_COLOR, width=lw)
-    draw.line([(X0 + cell * 3, Y0), (X0 + cell * 2, Y0 + cell)], fill=LINE_COLOR, width=lw)
+    draw.line([(X0 + S, Y0), (X0 + 2 * cell, Y0 + cell)], fill=LINE_COLOR, width=lw)
+    draw.line([(X0, Y0 + S), (X0 + cell, Y0 + 2 * cell)], fill=LINE_COLOR, width=lw)
+    draw.line([(X0 + S, Y0 + S), (X0 + 2 * cell, Y0 + 2 * cell)], fill=LINE_COLOR, width=lw)
 
-    # 12 Rasi mapping (0 is always Top-Middle, Counter-Clockwise)
+    # Exact polygon centroids (squares at 0.5, right triangles at 2/3 from hypotenuse)
     houses = [
-        (X0 + 1.5 * cell, Y0 + 0.5 * cell),    # 0: Aries (মেষ)
-        (X0 + 0.65 * cell, Y0 + 0.25 * cell),  # 1: Taurus (বৃষ)
-        (X0 + 0.25 * cell, Y0 + 0.65 * cell),  # 2: Gemini (মিথুন)
-        (X0 + 0.5 * cell, Y0 + 1.5 * cell),    # 3: Cancer (কর্কট)
-        (X0 + 0.25 * cell, Y0 + 2.35 * cell),  # 4: Leo (সিংহ)
-        (X0 + 0.65 * cell, Y0 + 2.75 * cell),  # 5: Virgo (কন্যা)
-        (X0 + 1.5 * cell, Y0 + 2.5 * cell),    # 6: Libra (তুলা)
-        (X0 + 2.35 * cell, Y0 + 2.75 * cell),  # 7: Scorpio (বৃশ্চিক)
-        (X0 + 2.75 * cell, Y0 + 2.35 * cell),  # 8: Sagittarius (ধনু)
-        (X0 + 2.5 * cell, Y0 + 1.5 * cell),    # 9: Capricorn (মকর)
-        (X0 + 2.75 * cell, Y0 + 0.65 * cell),  # 10: Aquarius (কুম্ভ)
-        (X0 + 2.35 * cell, Y0 + 0.25 * cell),  # 11: Pisces (মীন)
+        (X0 + 1.50 * cell, Y0 + 0.50 * cell),  # 0: Aries (square)
+        (X0 + 0.67 * cell, Y0 + 0.30 * cell),  # 1: Taurus (triangle)
+        (X0 + 0.30 * cell, Y0 + 0.67 * cell),  # 2: Gemini (triangle)
+        (X0 + 0.50 * cell, Y0 + 1.50 * cell),  # 3: Cancer (square)
+        (X0 + 0.30 * cell, Y0 + 2.33 * cell),  # 4: Leo (triangle)
+        (X0 + 0.67 * cell, Y0 + 2.70 * cell),  # 5: Virgo (triangle)
+        (X0 + 1.50 * cell, Y0 + 2.50 * cell),  # 6: Libra (square)
+        (X0 + 2.33 * cell, Y0 + 2.70 * cell),  # 7: Scorpio (triangle)
+        (X0 + 2.70 * cell, Y0 + 2.33 * cell),  # 8: Sagittarius (triangle)
+        (X0 + 2.50 * cell, Y0 + 1.50 * cell),  # 9: Capricorn (square)
+        (X0 + 2.70 * cell, Y0 + 0.67 * cell),  # 10: Aquarius (triangle)
+        (X0 + 2.33 * cell, Y0 + 0.30 * cell),  # 11: Pisces (triangle)
     ]
 
+    triangle_houses = {1, 2, 4, 5, 7, 8, 10, 11}
     for rasi_idx, (cx, cy) in enumerate(houses):
-        if rasi_idx == ascendant_index:
-            _draw_text_centered(draw, (cx, cy - 14), "", fonts["planet_sm"], ASC_HIGHLIGHT)
-        
         if rasi_idx in planet_data and planet_data[rasi_idx]:
-            planet_names = [planet_short.get(p, p) for p in planet_data[rasi_idx]]
-            py = cy + 10 if rasi_idx == ascendant_index else cy
-            _draw_text_centered_multi(draw, cx, py, planet_names, fonts["planet"], PLANET_COLOR, line_spacing=3)
+            p_lines = [planet_short.get(p, p) for p in planet_data[rasi_idx]]
+            if rasi_idx in triangle_houses:
+                f_spec = fonts["planet_xs"] if len(p_lines) >= 2 else fonts["planet_sm"]
+                _draw_text_centered_multi(
+                    chart_img, draw, cx, cy, p_lines, f_spec, PLANET_COLOR,
+                    line_spacing=max(2, int(3 * scale)),
+                    two_col_from=2,
+                    col_gap_px=max(8, int(10 * scale)),
+                )
+            else:
+                _draw_text_centered_multi(
+                    chart_img, draw, cx, cy, p_lines, fonts["planet"], PLANET_COLOR,
+                    line_spacing=max(3, int(4 * scale)),
+                    two_col_from=4,
+                    col_gap_px=max(10, int(14 * scale)),
+                )
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# NORTH INDIAN CHART — Fixed Geometry & Bengali Numerals Fixed
+# NORTH INDIAN CHART — 12 Houses with Clean Separation Between Rashi No & Planets
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def _draw_north_indian_chart(draw, W, H, ascendant_index, planet_data, fonts, scale=1.0, rasi_numbers=None, planet_short=None):
-    if rasi_numbers is None: rasi_numbers = RASI_NUMBERS
-    if planet_short is None: planet_short = PLANET_SHORT_DISPLAY
-    M = int(30 * scale)
+def _draw_north_indian_chart(chart_img, draw, W, H, ascendant_index, planet_data, fonts, scale=1.0, rasi_numbers=None, planet_short=None):
+    if rasi_numbers is None:
+        rasi_numbers = RASI_NUMBERS
+    if planet_short is None:
+        planet_short = PLANET_SHORT_DISPLAY
+
+    M = int(28 * scale)
     S = min(W, H) - 2 * M
-    X0, Y0 = M + (W - min(W, H)) // 2, M
-    lw = max(1, int(3 * scale))
+    X0 = M + (W - min(W, H)) // 2
+    Y0 = M + (H - min(W, H)) // 2
+    lw = max(2, int(round(2.5 * scale)))
 
-    # Main Grid (Outer + Corners + Inner Diamond)
-    draw.rectangle([X0, Y0, X0 + S, Y0 + S], outline=LINE_COLOR, width=lw)
+    draw.rectangle([X0, Y0, X0 + S, Y0 + S], fill=CARD_BG, outline=LINE_COLOR, width=lw)
     draw.line([(X0, Y0 + S), (X0 + S, Y0)], fill=LINE_COLOR, width=lw)
     draw.line([(X0, Y0), (X0 + S, Y0 + S)], fill=LINE_COLOR, width=lw)
-    draw.line([(X0 + S // 2, Y0), (X0 + S, Y0 + S // 2)], fill=LINE_COLOR, width=lw)
-    draw.line([(X0 + S, Y0 + S // 2), (X0 + S // 2, Y0 + S)], fill=LINE_COLOR, width=lw)
-    draw.line([(X0 + S // 2, Y0 + S), (X0, Y0 + S // 2)], fill=LINE_COLOR, width=lw)
-    draw.line([(X0, Y0 + S // 2), (X0 + S // 2, Y0)], fill=LINE_COLOR, width=lw)
+    draw.line([(X0 + S / 2, Y0), (X0 + S, Y0 + S / 2)], fill=LINE_COLOR, width=lw)
+    draw.line([(X0 + S, Y0 + S / 2), (X0 + S / 2, Y0 + S)], fill=LINE_COLOR, width=lw)
+    draw.line([(X0 + S / 2, Y0 + S), (X0, Y0 + S / 2)], fill=LINE_COLOR, width=lw)
+    draw.line([(X0, Y0 + S / 2), (X0 + S / 2, Y0)], fill=LINE_COLOR, width=lw)
 
-    # 12 Houses Mapping (H1 is always Top-Middle. Progresses Counter-Clockwise!)
-    houses = [
-        (X0 + S * 0.50, Y0 + S * 0.25), # H1
-        (X0 + S * 0.25, Y0 + S * 0.12), # H2
-        (X0 + S * 0.12, Y0 + S * 0.25), # H3
-        (X0 + S * 0.25, Y0 + S * 0.50), # H4
-        (X0 + S * 0.12, Y0 + S * 0.75), # H5
-        (X0 + S * 0.25, Y0 + S * 0.88), # H6
-        (X0 + S * 0.50, Y0 + S * 0.75), # H7
-        (X0 + S * 0.75, Y0 + S * 0.88), # H8
-        (X0 + S * 0.88, Y0 + S * 0.75), # H9
-        (X0 + S * 0.75, Y0 + S * 0.50), # H10
-        (X0 + S * 0.88, Y0 + S * 0.25), # H11
-        (X0 + S * 0.75, Y0 + S * 0.12), # H12
+    # Dedicated (num_pos, planet_pos, is_compact_triangle) for each house (0=H1 .. 11=H12)
+    # Rashi numbers sit safely toward inner vertices while planets sit in the wider central area.
+    house_layout = [
+        ((X0 + 0.50 * S, Y0 + 0.41 * S), (X0 + 0.50 * S, Y0 + 0.23 * S), False),  # H1 top diamond
+        ((X0 + 0.25 * S, Y0 + 0.19 * S), (X0 + 0.25 * S, Y0 + 0.08 * S), True),   # H2 top-left triangle
+        ((X0 + 0.18 * S, Y0 + 0.25 * S), (X0 + 0.08 * S, Y0 + 0.25 * S), True),   # H3 left-top triangle
+        ((X0 + 0.41 * S, Y0 + 0.50 * S), (X0 + 0.23 * S, Y0 + 0.50 * S), False),  # H4 left diamond
+        ((X0 + 0.18 * S, Y0 + 0.75 * S), (X0 + 0.08 * S, Y0 + 0.75 * S), True),   # H5 left-bottom triangle
+        ((X0 + 0.25 * S, Y0 + 0.81 * S), (X0 + 0.25 * S, Y0 + 0.92 * S), True),   # H6 bottom-left triangle
+        ((X0 + 0.50 * S, Y0 + 0.59 * S), (X0 + 0.50 * S, Y0 + 0.77 * S), False),  # H7 bottom diamond
+        ((X0 + 0.75 * S, Y0 + 0.81 * S), (X0 + 0.75 * S, Y0 + 0.92 * S), True),   # H8 bottom-right triangle
+        ((X0 + 0.82 * S, Y0 + 0.75 * S), (X0 + 0.92 * S, Y0 + 0.75 * S), True),   # H9 right-bottom triangle
+        ((X0 + 0.59 * S, Y0 + 0.50 * S), (X0 + 0.77 * S, Y0 + 0.50 * S), False),  # H10 right diamond
+        ((X0 + 0.82 * S, Y0 + 0.25 * S), (X0 + 0.92 * S, Y0 + 0.25 * S), True),   # H11 right-top triangle
+        ((X0 + 0.75 * S, Y0 + 0.19 * S), (X0 + 0.75 * S, Y0 + 0.08 * S), True),   # H12 top-right triangle
     ]
 
-    for i, (cx, cy) in enumerate(houses):
+    for i, (num_xy, pl_xy, is_tri) in enumerate(house_layout):
         rasi_idx = (ascendant_index + i) % 12
-        rasi_num_str = rasi_numbers[rasi_idx]
-        
-        # Adjust Y so text doesn't overlap lines in tight corner spaces
-        _draw_text_centered(draw, (cx, cy - 10), rasi_num_str, fonts["number"], RASI_COLOR)
-        
-        # Draw "লং" (Lagna) specifically in the 1st House box
-        if i == 0:
-            _draw_text_centered(draw, (cx, cy + 12), "", fonts["planet_sm"], ASC_HIGHLIGHT)
-
-        # Draw Planets
+        _draw_text_centered(
+            chart_img, draw, num_xy, rasi_numbers[rasi_idx],
+            fonts["number_sm"] if is_tri else fonts["number"], RASI_COLOR,
+        )
         if rasi_idx in planet_data and planet_data[rasi_idx]:
-            planet_names = [planet_short.get(p, p) for p in planet_data[rasi_idx]]
-            py = cy + 30 if i == 0 else cy + 12
-            _draw_text_centered_multi(draw, cx, py, planet_names, fonts["planet_sm"], PLANET_COLOR, line_spacing=2)
+            p_lines = [planet_short.get(p, p) for p in planet_data[rasi_idx]]
+            if is_tri:
+                f_spec = fonts["planet_xs"] if len(p_lines) >= 2 else fonts["planet_sm"]
+                _draw_text_centered_multi(
+                    chart_img, draw, pl_xy[0], pl_xy[1], p_lines, f_spec, PLANET_COLOR,
+                    line_spacing=max(2, int(2 * scale)),
+                    two_col_from=2,
+                    col_gap_px=max(6, int(8 * scale)),
+                )
+            else:
+                _draw_text_centered_multi(
+                    chart_img, draw, pl_xy[0], pl_xy[1], p_lines, fonts["planet_sm"], PLANET_COLOR,
+                    line_spacing=max(2, int(3 * scale)),
+                    two_col_from=4,
+                    col_gap_px=max(10, int(12 * scale)),
+                )
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# SOUTH INDIAN CHART — 4x4 grid, empty center
+# SOUTH INDIAN CHART — 4x4 grid, top-header rashi name + generous planet area
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def _draw_south_indian_chart(draw, W, H, ascendant_index, planet_data, fonts, scale=1.0, rasi_names=None, planet_short=None):
-    if rasi_names is None: rasi_names = RASI_NAMES
-    if planet_short is None: planet_short = PLANET_SHORT_DISPLAY
-    M = int(30 * scale)
+def _draw_south_indian_chart(chart_img, draw, W, H, ascendant_index, planet_data, fonts, scale=1.0, rasi_names=None, planet_short=None):
+    if rasi_names is None:
+        rasi_names = RASI_NAMES
+    if planet_short is None:
+        planet_short = PLANET_SHORT_DISPLAY
+
+    M = int(28 * scale)
     S = min(W, H) - 2 * M
-    cell = S / 4
-    X0, Y0 = M + (W - min(W, H)) // 2, M
-    lw = max(1, int(3 * scale))
+    cell = S / 4.0
+    X0 = M + (W - min(W, H)) // 2
+    Y0 = M + (H - min(W, H)) // 2
+    lw = max(2, int(round(2.5 * scale)))
 
-    # Base Grid
-    draw.rectangle([X0, Y0, X0 + S, Y0 + S], outline=LINE_COLOR, width=lw)
-    for x in [1, 2, 3]:
-        draw.line([(X0 + x * cell, Y0), (X0 + x * cell, Y0 + cell)], fill=LINE_COLOR, width=lw)
-        draw.line([(X0 + x * cell, Y0 + 3 * cell), (X0 + x * cell, Y0 + S)], fill=LINE_COLOR, width=lw)
-    for y in [1, 2, 3]:
-        draw.line([(X0, Y0 + y * cell), (X0 + cell, Y0 + y * cell)], fill=LINE_COLOR, width=lw)
-        draw.line([(X0 + 3 * cell, Y0 + y * cell), (X0 + S, Y0 + y * cell)], fill=LINE_COLOR, width=lw)
-    draw.rectangle([X0 + cell, Y0 + cell, X0 + 3 * cell, Y0 + 3 * cell], outline=LINE_COLOR, width=lw)
+    draw.rectangle([X0, Y0, X0 + S, Y0 + S], fill=CARD_BG, outline=LINE_COLOR, width=lw)
+    for k in (1, 2, 3):
+        draw.line([(X0 + k * cell, Y0), (X0 + k * cell, Y0 + cell)], fill=LINE_COLOR, width=lw)
+        draw.line([(X0 + k * cell, Y0 + 3 * cell), (X0 + k * cell, Y0 + S)], fill=LINE_COLOR, width=lw)
+        draw.line([(X0, Y0 + k * cell), (X0 + cell, Y0 + k * cell)], fill=LINE_COLOR, width=lw)
+        draw.line([(X0 + 3 * cell, Y0 + k * cell), (X0 + S, Y0 + k * cell)], fill=LINE_COLOR, width=lw)
+    draw.rectangle([X0 + cell, Y0 + cell, X0 + 3 * cell, Y0 + 3 * cell], fill=BG_COLOR, outline=LINE_COLOR, width=lw)
 
-    # 12 Rasi Mapping (Aries is top row, 2nd box. Progresses Clockwise)
     houses = [
         (X0 + 1.5 * cell, Y0 + 0.5 * cell),  # 0: Aries
         (X0 + 2.5 * cell, Y0 + 0.5 * cell),  # 1: Taurus
@@ -386,27 +596,44 @@ def _draw_south_indian_chart(draw, W, H, ascendant_index, planet_data, fonts, sc
 
     for rasi_idx, (cx, cy) in enumerate(houses):
         if rasi_idx == ascendant_index:
-            # Subtle highlight box for Lagna sign
-            pad = 5
+            pad = max(3, int(4 * scale))
             draw.rectangle(
                 [cx - cell / 2 + pad, cy - cell / 2 + pad, cx + cell / 2 - pad, cy + cell / 2 - pad],
-                outline=ASC_HIGHLIGHT, width=2
+                outline=ASC_HIGHLIGHT, width=max(2, int(2.5 * scale))
             )
-            _draw_text_centered(draw, (cx, cy - 22), "", fonts["planet_sm"], ASC_HIGHLIGHT)
 
-        # Print Text Name of Rasi — use the translated rasi_names passed in
-        # so Hindi / Bengali / English labels are honored.
-        _draw_text_centered(draw, (cx, cy - 8), rasi_names[rasi_idx], fonts["rasi_sm"], RASI_COLOR)
+        # Rashi label in top 25% of box; planets centered in bottom 65%
+        _draw_text_centered(chart_img, draw, (cx, cy - cell * 0.28), rasi_names[rasi_idx], fonts["rasi_sm"], RASI_COLOR)
 
-        # Planets
         if rasi_idx in planet_data and planet_data[rasi_idx]:
-            planet_names = [planet_short.get(p, p) for p in planet_data[rasi_idx]]
-            _draw_text_centered_multi(draw, cx, cy + 16, planet_names, fonts["planet_sm"], PLANET_COLOR, line_spacing=2)
+            p_lines = [planet_short.get(p, p) for p in planet_data[rasi_idx]]
+            _draw_text_centered_multi(
+                chart_img, draw, cx, cy + cell * 0.13, p_lines, fonts["planet_sm"], PLANET_COLOR,
+                line_spacing=max(2, int(3 * scale)),
+                two_col_from=3,
+                col_gap_px=max(8, int(12 * scale)),
+            )
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # MAIN EXPORT LOGIC
 # ═══════════════════════════════════════════════════════════════════════════════
+
+def _get_i18n_chart_metadata(lang: str):
+    """Fetch localized planet/rashi metadata with safe Assamese defaults."""
+    try:
+        from prediction_i18n import (
+            get_kundli_planet_name_i18n, get_kundli_planet_short_i18n,
+            get_kundli_rashi_name_i18n, get_kundli_rashi_number_i18n
+        )
+        p_names = {k: get_kundli_planet_name_i18n(k, lang) for k in PLANET_NAMES}
+        p_short = {k: get_kundli_planet_short_i18n(k, lang) for k in PLANET_SHORT_DISPLAY}
+        r_names = [get_kundli_rashi_name_i18n(i, lang) for i in range(12)]
+        r_nums = [get_kundli_rashi_number_i18n(i, lang) for i in range(12)]
+        return p_names, p_short, r_names, r_nums
+    except ImportError:
+        return PLANET_NAMES, PLANET_SHORT_DISPLAY, RASI_NAMES, RASI_NUMBERS
+
 
 def draw_kundli_chart(
     style: str = "bengali",
@@ -417,44 +644,31 @@ def draw_kundli_chart(
     height: int = 700,
     lang: str = "as",
 ) -> io.BytesIO:
-    if planet_data is None: planet_data = {}
+    """Render a single Kundli chart PNG (Bengali/East, North Indian, or South Indian)."""
+    if planet_data is None:
+        planet_data = {}
 
-    # Get i18n names
-    try:
-        from prediction_i18n import (
-            get_kundli_planet_name_i18n, get_kundli_planet_short_i18n,
-            get_kundli_rashi_name_i18n, get_kundli_rashi_number_i18n
-        )
-        _planet_names = {k: get_kundli_planet_name_i18n(k, lang) for k in PLANET_NAMES}
-        _planet_short = {k: get_kundli_planet_short_i18n(k, lang) for k in PLANET_SHORT_DISPLAY}
-        _rasi_names = [get_kundli_rashi_name_i18n(i, lang) for i in range(12)]
-        _rasi_numbers = [get_kundli_rashi_number_i18n(i, lang) for i in range(12)]
-    except ImportError:
-        _planet_names = PLANET_NAMES
-        _planet_short = PLANET_SHORT_DISPLAY
-        _rasi_names = RASI_NAMES
-        _rasi_numbers = RASI_NUMBERS
+    _, _planet_short, _rasi_names, _rasi_numbers = _get_i18n_chart_metadata(lang)
 
-    # Scale fonts and geometry proportionally to chart size (reference: 700px)
     ref = 700.0
     scale = min(width, height) / ref
     fonts = _load_fonts(scale, lang)
-    title_h = int(50 * scale) if title else 0
+    title_h = int(52 * scale) if title else 0
     img = Image.new("RGB", (width, height + title_h), BG_COLOR)
     draw = ImageDraw.Draw(img)
 
     if title:
-        _draw_text_centered(draw, (width // 2, title_h // 2), title, fonts["title"], "#1a237e")
+        _draw_text_centered(img, draw, (width // 2, title_h // 2), title, fonts["title"], PLANET_COLOR)
 
     chart_img = Image.new("RGB", (width, height), BG_COLOR)
     chart_draw = ImageDraw.Draw(chart_img)
 
     if style == "bengali":
-        _draw_bengali_chart(chart_draw, width, height, ascendant_index, planet_data, fonts, scale, _rasi_names, _planet_short)
+        _draw_bengali_chart(chart_img, chart_draw, width, height, ascendant_index, planet_data, fonts, scale, _rasi_names, _planet_short)
     elif style == "north":
-        _draw_north_indian_chart(chart_draw, width, height, ascendant_index, planet_data, fonts, scale, _rasi_numbers, _planet_short)
+        _draw_north_indian_chart(chart_img, chart_draw, width, height, ascendant_index, planet_data, fonts, scale, _rasi_numbers, _planet_short)
     elif style == "south":
-        _draw_south_indian_chart(chart_draw, width, height, ascendant_index, planet_data, fonts, scale, _rasi_names, _planet_short)
+        _draw_south_indian_chart(chart_img, chart_draw, width, height, ascendant_index, planet_data, fonts, scale, _rasi_names, _planet_short)
 
     img.paste(chart_img, (0, title_h))
 
@@ -467,66 +681,97 @@ def draw_kundli_chart(
 def draw_all_styles(
     ascendant_index: int = 0,
     planet_data: dict = None,
-    width: int = 2100,
-    height: int = 700,
+    width: int = 1440,
+    height: int = 1460,
     lang: str = "as",
+    title: str = "",
 ) -> io.BytesIO:
-    if planet_data is None: 
+    """
+    Render all 3 Kundli chart styles (Bengali/East, North, South) + Legend Key card
+    in a balanced 2x2 grid so every chart remains sharp and legible on mobile & desktop.
+    """
+    if planet_data is None:
         planet_data = {}
 
-    # Get i18n names
-    try:
-        from prediction_i18n import (
-            get_kundli_planet_short_i18n, get_kundli_rashi_name_i18n, get_kundli_rashi_number_i18n
-        )
-        _planet_short = {k: get_kundli_planet_short_i18n(k, lang) for k in PLANET_SHORT_DISPLAY}
-        _rasi_names = [get_kundli_rashi_name_i18n(i, lang) for i in range(12)]
-        _rasi_numbers = [get_kundli_rashi_number_i18n(i, lang) for i in range(12)]
-    except ImportError:
-        _planet_short = PLANET_SHORT_DISPLAY
-        _rasi_names = RASI_NAMES
-        _rasi_numbers = RASI_NUMBERS
+    _planet_names, _planet_short, _rasi_names, _rasi_numbers = _get_i18n_chart_metadata(lang)
 
-    chart_w = width // 3
-    chart_h = height - 50
+    pad = 24
+    header_h = 56 if title else 20
+    cell_w = (width - 3 * pad) // 2
+    cell_h = (height - header_h - 3 * pad) // 2
+    label_h = 44
+    chart_size = min(cell_w - 20, cell_h - label_h - 10)
+    scale = chart_size / 700.0
+    fonts = _load_fonts(max(0.85, scale), lang)
 
-    ref = 700.0
-    scale = min(chart_w, chart_h) / ref
-    fonts = _load_fonts(scale, lang)
-
-    # Create the main wide canvas
     img = Image.new("RGB", (width, height), BG_COLOR)
     draw = ImageDraw.Draw(img)
 
-    # i18n style labels
+    if title:
+        _draw_text_centered(img, draw, (width // 2, header_h // 2 + 4), title, _load_fonts(0.95, lang)["title"], PLANET_COLOR)
+
     style_labels = {
-        'as': [("bengali", "বঙালী আৰ্হি (East Indian)"), ("north", "উত্তৰ ভাৰতীয় (North Indian)"), ("south", "দক্ষিণ ভাৰতীয় (South Indian)")],
-        'bn': [("bengali", "বাংলা আর্হি (East Indian)"), ("north", "উত্তর ভারতীয় (North Indian)"), ("south", "দক্ষিণ ভারতীয় (South Indian)")],
-        'hi': [("bengali", "बंगाली शैली (East Indian)"), ("north", "उत्तर भारतीय (North Indian)"), ("south", "दक्षिण भारतीय (South Indian)")],
-        'en': [("bengali", "Bengali Style (East Indian)"), ("north", "North Indian Style"), ("south", "South Indian Style")],
+        "as": [("bengali", "বঙালী আৰ্হি (East Indian)"), ("north", "উত্তৰ ভাৰতীয় (North Indian)"), ("south", "দক্ষিণ ভাৰতীয় (South Indian)")],
+        "bn": [("bengali", "বাংলা আর্হি (East Indian)"), ("north", "উত্তর ভারতীয় (North Indian)"), ("south", "দক্ষিণ ভারতীয় (South Indian)")],
+        "hi": [("bengali", "बंगाली शैली (East Indian)"), ("north", "उत्तर भारतीय (North Indian)"), ("south", "दक्षिण भारतीय (South Indian)")],
+        "en": [("bengali", "Bengali Style (East Indian)"), ("north", "North Indian Style"), ("south", "South Indian Style")],
     }
-    styles = style_labels.get(lang, style_labels['as'])
+    styles = style_labels.get(lang, style_labels["as"])
 
-    for idx, (style, label) in enumerate(styles):
-        x_offset = idx * chart_w
-        
-        # Draw the title for each section
-        _draw_text_centered(draw, (x_offset + chart_w // 2, 25), label, fonts["title_sm"], "#1a237e")
+    positions = [
+        (pad, header_h + pad),
+        (2 * pad + cell_w, header_h + pad),
+        (pad, header_h + 2 * pad + cell_h),
+    ]
 
-        # Create a sub-image for the specific chart
-        chart_img = Image.new("RGB", (chart_w, chart_h), BG_COLOR)
-        chart_draw = ImageDraw.Draw(chart_img)
+    for (style, label), (bx, by) in zip(styles, positions):
+        draw.rounded_rectangle([bx, by, bx + cell_w, by + cell_h], radius=16, fill=CARD_BG, outline=MUTED_BORDER, width=2)
+        _draw_text_centered(img, draw, (bx + cell_w // 2, by + label_h // 2 + 4), label, fonts["title_sm"], PLANET_COLOR)
 
-        # Draw the respective chart on the sub-image
+        sub_img = Image.new("RGB", (chart_size, chart_size), CARD_BG)
+        sub_draw = ImageDraw.Draw(sub_img)
         if style == "bengali":
-            _draw_bengali_chart(chart_draw, chart_w, chart_h, ascendant_index, planet_data, fonts, scale, _rasi_names, _planet_short)
+            _draw_bengali_chart(sub_img, sub_draw, chart_size, chart_size, ascendant_index, planet_data, fonts, scale, _rasi_names, _planet_short)
         elif style == "north":
-            _draw_north_indian_chart(chart_draw, chart_w, chart_h, ascendant_index, planet_data, fonts, scale, _rasi_numbers, _planet_short)
+            _draw_north_indian_chart(sub_img, sub_draw, chart_size, chart_size, ascendant_index, planet_data, fonts, scale, _rasi_numbers, _planet_short)
         elif style == "south":
-            _draw_south_indian_chart(chart_draw, chart_w, chart_h, ascendant_index, planet_data, fonts, scale, _rasi_names, _planet_short)
+            _draw_south_indian_chart(sub_img, sub_draw, chart_size, chart_size, ascendant_index, planet_data, fonts, scale, _rasi_names, _planet_short)
 
-        # Paste the finished chart sub-image onto the main wide canvas
-        img.paste(chart_img, (x_offset, 50))
+        cx_off = bx + (cell_w - chart_size) // 2
+        cy_off = by + label_h + (cell_h - label_h - chart_size) // 2
+        img.paste(sub_img, (cx_off, cy_off))
+
+    # Bottom-Right card: Planet Legend & Ascendant Info
+    lx, ly = 2 * pad + cell_w, header_h + 2 * pad + cell_h
+    draw.rounded_rectangle([lx, ly, lx + cell_w, ly + cell_h], radius=16, fill=CARD_BG, outline=MUTED_BORDER, width=2)
+    legend_titles = {
+        "as": "গ্ৰহ সংকেত আৰু লগ্ন",
+        "bn": "গ্রহ সংকেত ও লগ্ন",
+        "hi": "ग्रह संकेत और लग्न",
+        "en": "Planet Symbols & Lagna",
+    }
+    lagna_prefixes = {
+        "as": f"লগ্ন ৰাশি: {_rasi_names[ascendant_index % 12]}",
+        "bn": f"লগ্ন রাশি: {_rasi_names[ascendant_index % 12]}",
+        "hi": f"लग्न राशि: {_rasi_names[ascendant_index % 12]}",
+        "en": f"Ascendant (Lagna): {_rasi_names[ascendant_index % 12]}",
+    }
+    _draw_text_centered(img, draw, (lx + cell_w // 2, ly + label_h // 2 + 4), legend_titles.get(lang, legend_titles["as"]), fonts["title_sm"], ASC_HIGHLIGHT)
+    _draw_text_centered(img, draw, (lx + cell_w // 2, ly + label_h + 26), lagna_prefixes.get(lang, lagna_prefixes["as"]), fonts["rasi"], RASI_COLOR)
+
+    # Render all 10 abbreviations (Sun..Ketu, Lagna) cleanly in 2 columns inside the legend card
+    keys_order = list(PLANET_SHORT_DISPLAY.keys())
+    row_h = max(36, (cell_h - label_h - 80) // 5)
+    start_y = ly + label_h + 76
+    col_x = [lx + 46, lx + cell_w // 2 + 24]
+    legend_fonts = _load_fonts(0.95, lang)
+    for idx, p_key in enumerate(keys_order):
+        col = idx // 5
+        row = idx % 5
+        short_lbl = _planet_short.get(p_key, p_key)
+        full_lbl = _planet_names.get(p_key, p_key)
+        cy_row = start_y + row * row_h
+        _draw_text_left(img, draw, (col_x[col], cy_row), f"{short_lbl}  =  {full_lbl}", legend_fonts["rasi"], PLANET_COLOR)
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
@@ -534,33 +779,17 @@ def draw_all_styles(
     return buf
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# TEST
-# ═══════════════════════════════════════════════════════════════════════════════
-
 if __name__ == "__main__":
     sample_data = {
-        0: ["ৰ", "চ"],
-        3: ["ম"],
-        5: ["বৃ"],
-        7: ["শু", "শ"],
-        10: ["ৰা"],
-        11: ["কে"],
+        0: ["লং"],
+        1: ["ৰা"],
+        6: ["ম", "শ"],
+        7: ["শু", "কে"],
+        8: ["ৰ", "বু", "বৃ"],
+        11: ["চ"],
     }
-
-    for style in ["bengali", "north", "south"]:
-        buf = draw_kundli_chart(
-            style=style,
-            ascendant_index=3,
-            planet_data=sample_data,
-            title=f"কুণ্ডলী চক্ৰ — {style.title()} Style",
-        )
-        with open(f"test_chart_{style}.png", "wb") as f:
+    for lang in ("as", "bn", "hi", "en"):
+        buf = draw_all_styles(ascendant_index=0, planet_data=sample_data, lang=lang, title=f"Ditul Sarma (D1) [{lang}]")
+        with open(f"test_chart_all_{lang}.png", "wb") as f:
             f.write(buf.read())
-        print(f"Saved test_chart_{style}.png successfully.")
-
-    buf = draw_all_styles(ascendant_index=3, planet_data=sample_data)
-    with open("test_chart_all_styles.png", "wb") as f:
-        f.write(buf.read())
-    print("Saved test_chart_all_styles.png successfully.")
-    print("\nDone!")
+        print(f"Saved test_chart_all_{lang}.png cleanly.")
