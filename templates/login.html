@@ -455,91 +455,14 @@
     }
 </script>
 
-<!-- ─── Welcome Info Section ─── -->
-<div class="welcome-section" style="margin-top:24px;margin-bottom:16px;">
-    <div class="welcome-card expanded" id="welcomeCard">
-        <div class="welcome-header" onclick="document.getElementById('welcomeCard').classList.toggle('expanded')">
-            <h3>{{ _('welcome_title') }}</h3>
-            <span class="toggle-icon">▼</span>
-        </div>
-        <div class="welcome-body">
-            <div class="welcome-inner">
-                <!-- Intro -->
-                <div class="welcome-intro">
-                    <div class="welcome-avatar">🧑‍💻</div>
-                    <div class="welcome-intro-text">
-                        <div class="greeting">নমস্কাৰ, মোৰ নাম</div>
-                        <div class="name">দিতুল শৰ্মা (Ditul Sarma)</div>
-                        <div class="desc">
-                            মই অসমৰ একমাত্ৰ ব্যৱসায়িক অসমীয়া জ্যোতিষ ছফট’ৱেৰ <strong>'ধ্ৰুৱতৰা Ai'</strong>-ৰ নিৰ্মাতা। ২০০৯ চনৰ পৰা নিৰন্তৰ গৱেষণা আৰু বিকাশৰ জৰিয়তে এই ছফট’ৱেৰটো প্ৰস্তুত কৰি থকা হৈছে। অসমীয়া, হিন্দী আৰু বঙালী ভাষাত উপলব্ধ আমাৰ Desktop Version-টো বৰ্তমান সমগ্ৰ অসমজুৰি সফলতাৰে ব্যৱহাৰ হৈ আছে।
-                        </div>
-                        <div class="desc" style="margin-top:4px;">
-                            এতিয়া, আমাৰ ৱেবছাইট <strong>dhrubataraai.com</strong>-ৰ জৰিয়তে আপুনি Desktop Version-ৰ দৰেই অতি উন্নত মানদণ্ডৰ জন্মকুণ্ডলী অনলাইনেই প্ৰস্তুত কৰিব পাৰিব।
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Features -->
-                <div class="feature-grid">
-                    <div class="feature-chip">
-                        <span class="fc-icon">⚡</span>
-                        <span class="fc-text">দ্ৰুত আৰু নিৰ্ভুল — মাত্ৰ আধা ঘণ্টাত কুণ্ডলী প্ৰস্তুত</span>
-                    </div>
-                    <div class="feature-chip">
-                        <span class="fc-icon">📖</span>
-                        <span class="fc-text">সম্পূৰ্ণ বিচাৰ — গ্ৰহ, নক্ষত্ৰ, দশাফলৰ বিতং বিৱৰণ</span>
-                    </div>
-                    <div class="feature-chip">
-                        <span class="fc-icon">📐</span>
-                        <span class="fc-text">ফৰ্মেটৰ বিকল্প — কিতাপ আকাৰ বা পৰম্পৰাগত কোষ্ঠী</span>
-                    </div>
-                </div>
-
-                <!-- Subscription Plans -->
-                <div class="plan-strip">
-                    <div class="plan-badge free">
-                        <div class="pb-icon">🆓</div>
-                        <div class="pb-name">Free</div>
-                        <div class="pb-desc">বিনা মূল্যৰ</div>
-                    </div>
-                    <div class="plan-badge">
-                        <div class="pb-icon">📅</div>
-                        <div class="pb-name">1-Day Plan</div>
-                        <div class="pb-desc">এদিনৰ বাবে</div>
-                    </div>
-                    <div class="plan-badge">
-                        <div class="pb-icon">📆</div>
-                        <div class="pb-name">Monthly</div>
-                        <div class="pb-desc">মাহেকীয়া</div>
-                    </div>
-                    <div class="plan-badge">
-                        <div class="pb-icon">📋</div>
-                        <div class="pb-name">Yearly</div>
-                        <div class="pb-desc">এবছৰৰ বাবে</div>
-                    </div>
-                </div>
-
-                <!-- Note -->
-                <div class="welcome-note">
-                    ⚠️ <strong>বিঃদ্ৰঃ (Free Version-ৰ সীমাবদ্ধতা):</strong> Free Version-ত আপুনি অন্যান্য সাধাৰণ কামসমূহ কৰিব পাৰিব, কিন্তু উন্নত মানদণ্ডৰ দশাফল চোৱা আৰু কুণ্ডলী প্ৰস্তুত কৰাৰ সুবিধা নাথাকিব। ইয়াৰ বাবে প্ৰিমিয়াম প্লেন বাছনি কৰিব লাগিব।
-                </div>
-
-                <!-- Contact -->
-                <div class="welcome-contact">
-                    <span>📞 <strong>যোগাযোগ:</strong></span>
-                    <span class="wc-phone">📱 ৯১০১২০৬১০২ (9101206102)</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+{% include 'welcome_section.html' %}
 
 <!-- Quick Actions -->
 <div style="text-align:center;max-width:960px;margin:0 auto 16px auto;padding:0 20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-    <a href="/kundli" class="btn btn-primary" style="width:auto;padding:14px 28px;font-size:1rem;text-decoration:none;">✨ কুণ্ডলী প্ৰস্তুত কৰক</a>
-    <a href="/jotok-milan" class="btn btn-primary" style="width:auto;padding:14px 28px;font-size:1rem;background:linear-gradient(135deg, #E91E63, #C2185B);text-decoration:none;">💍 যোটক মিলন</a>
-    <a href="/rashifal" class="btn btn-primary" style="width:auto;padding:14px 28px;font-size:1rem;background:linear-gradient(135deg, #FF6600, #D4A017);text-decoration:none;">⭐ ৰাশিফল</a>
-    <a href="/numerology" class="btn btn-primary" style="width:auto;padding:14px 28px;font-size:1rem;background:var(--purple, #6A1B9A);text-decoration:none;">🔢 অংক জ্যোতিষ</a>
+    <a href="/kundli" class="btn btn-primary" style="width:auto;padding:14px 28px;font-size:1rem;text-decoration:none;">{{ _('btn_generate_kundli') }}</a>
+    <a href="/jotok-milan" class="btn btn-primary" style="width:auto;padding:14px 28px;font-size:1rem;background:linear-gradient(135deg, #E91E63, #C2185B);text-decoration:none;">💍 {{ _('dashboard_jotok') }}</a>
+    <a href="/rashifal" class="btn btn-primary" style="width:auto;padding:14px 28px;font-size:1rem;background:linear-gradient(135deg, #FF6600, #D4A017);text-decoration:none;">⭐ {{ _('dashboard_rashifal') }}</a>
+    <a href="/numerology" class="btn btn-primary" style="width:auto;padding:14px 28px;font-size:1rem;background:var(--purple, #6A1B9A);text-decoration:none;">🔢 {{ _('dashboard_numerology') }}</a>
 </div>
 
 {% if all_footer_images %}

@@ -3,6 +3,189 @@
 Today's Panchanga Widget - Responsive & Stylish
 Used in login page, kundli page, and as standalone widget
 -->
+{% set cur_lang = lang if lang in ('as', 'bn', 'hi', 'en') else 'as' %}
+{% set pw = {
+    'as': {
+        'date_title': 'অন্য দিনৰ পঞ্চাঙ্গ চাওক',
+        'today_title': 'আজিৰ পঞ্চাঙ্গ',
+        'today_btn': '🔁 আজি',
+        'search_ph': 'স্থান সন্ধান কৰক...',
+        'loc_loading': '— স্থান লোড হৈ আছে —',
+        'pw_loading': 'পঞ্চাঙ্গ লোড হৈ আছে...',
+        'prev_day': '(আগৰ দিন)',
+        'next_day': '(পৰদিন)',
+        'next_prefix': '→ পৰৱৰ্তী:',
+        'yogini_section': '🧭 তিথি অনুসৰি যোগিনী আৰু নিষেধ খাদ্য',
+        'yogini_dir': 'যোগিনীৰ দিশ',
+        'dir_suffix': ' ফালে',
+        'yogini_warn': '(এই দিশত শুভ কাম নকৰিব)',
+        'until_time': 'সময়লৈকে',
+        'after_time': 'ৰ পিছত',
+        'nishedh_food': 'নিষেধ খাদ্য',
+        'food_warn': '(এই তিথিত খোৱা অনুচিত)',
+        'next_yogini': 'পৰৱৰ্তী যোগিনী',
+        'next_yogini_warn': 'এই দিশত শুভ কাম নকৰিব',
+        'next_food': 'পৰৱৰ্তী নিষেধ খাদ্য',
+        'next_food_warn': 'খোৱা অনুচিত',
+        'maran_section': '⚰️ মৰণ দোষ (মৃত্যু তিথি/বাৰ/নক্ষত্ৰ অনুসৰি)',
+        'cur_tithi_nak': 'বৰ্তমান তিথি ({t}) + নক্ষত্ৰ ({n})',
+        'next_tithi_cur_nak': 'পৰৱৰ্তী তিথি ({t}) + বৰ্তমান নক্ষত্ৰ ({n})',
+        'cur_tithi_next_nak': 'বৰ্তমান তিথি ({t}) + পৰৱৰ্তী নক্ষত্ৰ ({n})',
+        'next_both_tithi_nak': 'পৰৱৰ্তী তিথি ({t}) + পৰৱৰ্তী নক্ষত্ৰ ({n})',
+        'after_both': 'দুয়োটা পৰিৱৰ্তনৰ পিছত',
+        'baar_dosh': '📅 বাৰ দোষ:',
+        'tithi_dosh': '🌙 তিথি দোষ:',
+        'nak_dosh': '⭐ নক্ষত্ৰ দোষ:',
+        'total_prefix': 'মুঠ:',
+        'drik_siddhanta': 'দৃক সিদ্ধান্ত',
+        'inauspicious_title': '⚠️ অশুভ সময়',
+        'auspicious_title': '✨ শুভ সময়',
+        'nak_attr_title': '🔮 নক্ষত্ৰৰ গুণ',
+        'next_nak_attr_title': '🔮 পৰৱৰ্তী নক্ষত্ৰৰ গুণ',
+        'moon_rashi_title': '🌙 চন্দ্ৰৰ ৰাশি',
+        'janma_rashi': '⭐ জন্ম ৰাশি',
+        'janma_rashi_lord': '🕉️ জন্ম ৰাশিৰ অধিপতি',
+        'planets_title': '🪐 গ্ৰহৰ অৱস্থান',
+        'retro_badge': 'ৰি',
+        'lord_prefix': 'অধিপতি:',
+        'footer_panchanga': 'পঞ্চাঙ্গ'
+    },
+    'bn': {
+        'date_title': 'অন্য দিনের পঞ্জিকা দেখুন',
+        'today_title': 'আজকের পঞ্জিকা',
+        'today_btn': '🔁 আজ',
+        'search_ph': 'স্থান অনুসন্ধান করুন...',
+        'loc_loading': '— স্থান লোড হচ্ছে —',
+        'pw_loading': 'পঞ্জিকা লোড হচ্ছে...',
+        'prev_day': '(গত দিন)',
+        'next_day': '(পরদিন)',
+        'next_prefix': '→ পরবর্তী:',
+        'yogini_section': '🧭 তিথি অনুসারে যোগিনী ও নিষিদ্ধ খাদ্য',
+        'yogini_dir': 'যোগিনীর দিক',
+        'dir_suffix': ' দিকে',
+        'yogini_warn': '(এই দিকে শুভ কাজ করবেন না)',
+        'until_time': 'পর্যন্ত',
+        'after_time': 'এর পরে',
+        'nishedh_food': 'নিষিদ্ধ খাদ্য',
+        'food_warn': '(এই তিথিতে খাওয়া অনুচিত)',
+        'next_yogini': 'পরবর্তী যোগিনী',
+        'next_yogini_warn': 'এই দিকে শুভ কাজ করবেন না',
+        'next_food': 'পরবর্তী নিষিদ্ধ খাদ্য',
+        'next_food_warn': 'খাওয়া অনুচিত',
+        'maran_section': '⚰️ মরণ দোষ (মৃত্যু তিথি/বার/নক্ষত্র অনুসারে)',
+        'cur_tithi_nak': 'বর্তমান তিথি ({t}) + নক্ষত্র ({n})',
+        'next_tithi_cur_nak': 'পরবর্তী তিথি ({t}) + বর্তমান নক্ষত্র ({n})',
+        'cur_tithi_next_nak': 'বর্তমান তিথি ({t}) + পরবর্তী নক্ষত্র ({n})',
+        'next_both_tithi_nak': 'পরবর্তী তিথি ({t}) + পরবর্তী নক্ষত্র ({n})',
+        'after_both': 'উভয় পরিবর্তনের পরে',
+        'baar_dosh': '📅 বার দোষ:',
+        'tithi_dosh': '🌙 তিথি দোষ:',
+        'nak_dosh': '⭐ নক্ষত্র দোষ:',
+        'total_prefix': 'মোট:',
+        'drik_siddhanta': 'দৃক সিদ্ধান্ত',
+        'inauspicious_title': '⚠️ অশুভ সময়',
+        'auspicious_title': '✨ শুভ সময়',
+        'nak_attr_title': '🔮 নক্ষত্রের গুণ',
+        'next_nak_attr_title': '🔮 পরবর্তী নক্ষত্রের গুণ',
+        'moon_rashi_title': '🌙 চন্দ্রের রাশি',
+        'janma_rashi': '⭐ জন্ম রাশি',
+        'janma_rashi_lord': '🕉️ জন্ম রাশির অধিপতি',
+        'planets_title': '🪐 গ্রহের অবস্থান',
+        'retro_badge': 'ব',
+        'lord_prefix': 'অধিপতি:',
+        'footer_panchanga': 'পঞ্জিকা'
+    },
+    'hi': {
+        'date_title': 'अन्य दिन का पंचांग देखें',
+        'today_title': 'आज का पंचांग',
+        'today_btn': '🔁 आज',
+        'search_ph': 'स्थान खोजें...',
+        'loc_loading': '— स्थान लोड हो रहा है —',
+        'pw_loading': 'पंचांग लोड हो रहा है...',
+        'prev_day': '(पिछला दिन)',
+        'next_day': '(अगला दिन)',
+        'next_prefix': '→ अगला:',
+        'yogini_section': '🧭 तिथि अनुसार योगिनी और निषिद्ध भोजन',
+        'yogini_dir': 'योगिनी की दिशा',
+        'dir_suffix': ' दिशा में',
+        'yogini_warn': '(इस दिशा में शुभ कार्य न करें)',
+        'until_time': 'तक',
+        'after_time': 'के बाद',
+        'nishedh_food': 'निषिद्ध भोजन',
+        'food_warn': '(इस तिथि में खाना वर्जित है)',
+        'next_yogini': 'अगली योगिनी',
+        'next_yogini_warn': 'इस दिशा में शुभ कार्य न करें',
+        'next_food': 'अगला निषिद्ध भोजन',
+        'next_food_warn': 'खाना वर्जित है',
+        'maran_section': '⚰️ मरण दोष (मृत्यु तिथि/वार/नक्षत्र अनुसार)',
+        'cur_tithi_nak': 'वर्तमान तिथि ({t}) + नक्षत्र ({n})',
+        'next_tithi_cur_nak': 'अगली तिथि ({t}) + वर्तमान नक्षत्र ({n})',
+        'cur_tithi_next_nak': 'वर्तमान तिथि ({t}) + अगला नक्षत्र ({n})',
+        'next_both_tithi_nak': 'अगली तिथि ({t}) + अगला नक्षत्र ({n})',
+        'after_both': 'दोनों परिवर्तनों के बाद',
+        'baar_dosh': '📅 वार दोष:',
+        'tithi_dosh': '🌙 तिथि दोष:',
+        'nak_dosh': '⭐ नक्षत्र दोष:',
+        'total_prefix': 'कुल:',
+        'drik_siddhanta': 'दृक सिद्धांत',
+        'inauspicious_title': '⚠️ अशुभ समय',
+        'auspicious_title': '✨ शुभ समय',
+        'nak_attr_title': '🔮 नक्षत्र गुण',
+        'next_nak_attr_title': '🔮 अगले नक्षत्र के गुण',
+        'moon_rashi_title': '🌙 चंद्र राशि',
+        'janma_rashi': '⭐ जन्म राशि',
+        'janma_rashi_lord': '🕉️ जन्म राशि स्वामी',
+        'planets_title': '🪐 ग्रह स्थिति',
+        'retro_badge': 'व',
+        'lord_prefix': 'स्वामी:',
+        'footer_panchanga': 'पंचांग'
+    },
+    'en': {
+        'date_title': 'View Panchanga for another date',
+        'today_title': "Today's Panchanga",
+        'today_btn': '🔁 Today',
+        'search_ph': 'Search place...',
+        'loc_loading': '— Loading locations —',
+        'pw_loading': 'Loading Panchanga...',
+        'prev_day': '(Prev Day)',
+        'next_day': '(Next Day)',
+        'next_prefix': '→ Next:',
+        'yogini_section': '🧭 Yogini Direction & Forbidden Foods',
+        'yogini_dir': 'Yogini Direction',
+        'dir_suffix': '',
+        'yogini_warn': '(Avoid auspicious travel/work in this direction)',
+        'until_time': 'until',
+        'after_time': 'afterwards',
+        'nishedh_food': 'Forbidden Food',
+        'food_warn': '(Avoid consuming on this Tithi)',
+        'next_yogini': 'Next Yogini Direction',
+        'next_yogini_warn': 'Avoid auspicious work in this direction',
+        'next_food': 'Next Forbidden Food',
+        'next_food_warn': 'Avoid consuming',
+        'maran_section': '⚰️ Maran Dosha (By Tithi / Vaar / Nakshatra)',
+        'cur_tithi_nak': 'Current Tithi ({t}) + Nakshatra ({n})',
+        'next_tithi_cur_nak': 'Next Tithi ({t}) + Current Nakshatra ({n})',
+        'cur_tithi_next_nak': 'Current Tithi ({t}) + Next Nakshatra ({n})',
+        'next_both_tithi_nak': 'Next Tithi ({t}) + Next Nakshatra ({n})',
+        'after_both': 'After both transitions',
+        'baar_dosh': '📅 Vaar Dosha:',
+        'tithi_dosh': '🌙 Tithi Dosha:',
+        'nak_dosh': '⭐ Nakshatra Dosha:',
+        'total_prefix': 'Total:',
+        'drik_siddhanta': 'Drik Siddhanta',
+        'inauspicious_title': '⚠️ Inauspicious Timings',
+        'auspicious_title': '✨ Auspicious Timing',
+        'nak_attr_title': '🔮 Nakshatra Attributes',
+        'next_nak_attr_title': '🔮 Next Nakshatra Attributes',
+        'moon_rashi_title': '🌙 Moon Sign (Chandra Rashi)',
+        'janma_rashi': '⭐ Janma Rashi',
+        'janma_rashi_lord': '🕉️ Rashi Lord',
+        'planets_title': '🪐 Planetary Positions',
+        'retro_badge': 'R',
+        'lord_prefix': 'Lord:',
+        'footer_panchanga': 'Panchanga'
+    }
+}.get(cur_lang) %}
 <div class="panchanga-widget" id="panchangaWidget">
     <div class="pw-header">
         <div class="pw-title-row">
@@ -12,18 +195,18 @@ Used in login page, kundli page, and as standalone widget
         <div class="pw-date" id="pwDate">{{ panchanga.get('current_date', '') }}</div>
         <!-- Date Picker for custom date -->
         <div class="pw-date-picker-row">
-            <input type="date" id="pwDatePicker" class="pw-date-picker" title="অন্য দিনৰ পঞ্চাঙ্গ চাওক">
-            <button class="pw-date-reset-btn" onclick="resetPanchangaDate()" title="আজিৰ পঞ্চাঙ্গ">🔁 আজি</button>
+            <input type="date" id="pwDatePicker" class="pw-date-picker" title="{{ pw.date_title }}">
+            <button class="pw-date-reset-btn" onclick="resetPanchangaDate()" title="{{ pw.today_title }}">{{ pw.today_btn }}</button>
         </div>
         <!-- Location Search + Select -->
         <div class="pw-location-row">
             <span class="pw-loc-icon">📍</span>
             <div class="pw-loc-search-wrap">
-                <input type="text" id="pwLocationSearch" class="pw-loc-search" placeholder="স্থান সন্ধান কৰক..." autocomplete="off">
+                <input type="text" id="pwLocationSearch" class="pw-loc-search" placeholder="{{ pw.search_ph }}" autocomplete="off">
                 <div id="pwLocationDropdown" class="pw-loc-dropdown" style="display:none;"></div>
             </div>
             <select id="pwLocationSelect" class="pw-loc-select" onchange="changePanchangaLocation()">
-                <option value="">— স্থান লোড হৈ আছে —</option>
+                <option value="">{{ pw.loc_loading }}</option>
             </select>
         </div>
     </div>
@@ -32,7 +215,7 @@ Used in login page, kundli page, and as standalone widget
         <!-- Loading spinner -->
         <div class="pw-loading" id="pwLoading" style="display:none;">
             <div class="pw-spinner"></div>
-            <span>পঞ্চাঙ্গ লোড হৈ আছে...</span>
+            <span>{{ pw.pw_loading }}</span>
         </div>
 
         <!-- Panchanga Content -->
@@ -40,38 +223,38 @@ Used in login page, kundli page, and as standalone widget
             <!-- Row 1: Tithi & Paksha -->
             <div class="pw-row pw-highlight">
                 <div class="pw-item pw-tithi">
-                    <span class="pw-label">🌙 তিথি</span>
+                    <span class="pw-label">🌙 {{ _('panch_tithi') }}</span>
                     <span class="pw-value">{{ panchanga.tithi.name }}</span>
                     <span class="pw-sub">{{ panchanga.tithi.paksha }}</span>
                     {% if panchanga.tithi.get('time_from') %}
                     <span class="pw-time">
-                        🕐 {{ panchanga.tithi.time_from }}{% if panchanga.tithi.get('from_prev_day') %} <em>(আগৰ দিন)</em>{% endif %} - {{ panchanga.tithi.time_to }}{% if panchanga.tithi.get('to_next_day') %} <em>(পৰদিন)</em>{% endif %}
+                        🕐 {{ panchanga.tithi.time_from }}{% if panchanga.tithi.get('from_prev_day') %} <em>{{ pw.prev_day }}</em>{% endif %} - {{ panchanga.tithi.time_to }}{% if panchanga.tithi.get('to_next_day') %} <em>{{ pw.next_day }}</em>{% endif %}
                     </span>
                     {% endif %}
                     {% if panchanga.tithi.get('next_name') %}
-                    <span class="pw-next">→ পৰৱৰ্তী: {{ panchanga.tithi.next_name }} ({{ panchanga.tithi.next_paksha }})</span>
+                    <span class="pw-next">{{ pw.next_prefix }} {{ panchanga.tithi.next_name }} ({{ panchanga.tithi.next_paksha }})</span>
                     {% endif %}
                 </div>
             </div>
 
             <!-- Yogini Direction & Nishedh Khadya (Current Tithi) -->
             {% if panchanga.get('yogini_direction') or panchanga.get('nishedh_khadya') %}
-            <div class="pw-section-title">🧭 তিথি অনুসৰি যোগিনী আৰু নিষেধ খাদ্য</div>
+            <div class="pw-section-title">{{ pw.yogini_section }}</div>
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-yogini">
-                    <span class="pw-label">{{ panchanga.get('yogini_direction_icon', '🧭') }} যোগিনীৰ দিশ</span>
-                    <span class="pw-value">{{ panchanga.yogini_direction }} ফালে</span>
-                    <span class="pw-sub">(এই দিশত শুভ কাম নকৰিব)</span>
+                    <span class="pw-label">{{ panchanga.get('yogini_direction_icon', '🧭') }} {{ pw.yogini_dir }}</span>
+                    <span class="pw-value">{{ panchanga.yogini_direction }}{{ pw.dir_suffix }}</span>
+                    <span class="pw-sub">{{ pw.yogini_warn }}</span>
                     {% if panchanga.tithi.get('time_to') %}
-                    <span class="pw-time">🕐 {{ panchanga.tithi.time_to }} সময়লৈকে</span>
+                    <span class="pw-time">🕐 {{ panchanga.tithi.time_to }} {{ pw.until_time }}</span>
                     {% endif %}
                 </div>
                 <div class="pw-item pw-khadya">
-                    <span class="pw-label">🚫 নিষেধ খাদ্য</span>
+                    <span class="pw-label">🚫 {{ pw.nishedh_food }}</span>
                     <span class="pw-value">{{ panchanga.nishedh_khadya }}</span>
-                    <span class="pw-sub">(এই তিথিত খোৱা অনুচিত)</span>
+                    <span class="pw-sub">{{ pw.food_warn }}</span>
                     {% if panchanga.tithi.get('time_to') %}
-                    <span class="pw-time">🕐 {{ panchanga.tithi.time_to }} সময়লৈকে</span>
+                    <span class="pw-time">🕐 {{ panchanga.tithi.time_to }} {{ pw.until_time }}</span>
                     {% endif %}
                 </div>
             </div>
@@ -80,160 +263,86 @@ Used in login page, kundli page, and as standalone widget
             {% if panchanga.tithi.get('next_name') and (panchanga.get('next_yogini_direction') or panchanga.get('next_nishedh_khadya')) %}
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-yogini-next">
-                    <span class="pw-label">{{ panchanga.get('next_yogini_direction_icon', '🧭') }} পৰৱৰ্তী যোগিনী</span>
-                    <span class="pw-value">{{ panchanga.next_yogini_direction }} ফালে</span>
-                    <span class="pw-sub">({{ panchanga.tithi.next_name }}: এই দিশত শুভ কাম নকৰিব)</span>
+                    <span class="pw-label">{{ panchanga.get('next_yogini_direction_icon', '🧭') }} {{ pw.next_yogini }}</span>
+                    <span class="pw-value">{{ panchanga.next_yogini_direction }}{{ pw.dir_suffix }}</span>
+                    <span class="pw-sub">({{ panchanga.tithi.next_name }}: {{ pw.next_yogini_warn }})</span>
                     {% if panchanga.tithi.get('time_to') %}
-                    <span class="pw-time">🕐 {{ panchanga.tithi.time_to }} ৰ পিছত</span>
+                    <span class="pw-time">🕐 {{ panchanga.tithi.time_to }} {{ pw.after_time }}</span>
                     {% endif %}
                 </div>
                 <div class="pw-item pw-khadya-next">
-                    <span class="pw-label">🚫 পৰৱৰ্তী নিষেধ খাদ্য</span>
+                    <span class="pw-label">🚫 {{ pw.next_food }}</span>
                     <span class="pw-value">{{ panchanga.next_nishedh_khadya }}</span>
-                    <span class="pw-sub">({{ panchanga.tithi.next_name }}: খোৱা অনুচিত)</span>
+                    <span class="pw-sub">({{ panchanga.tithi.next_name }}: {{ pw.next_food_warn }})</span>
                     {% if panchanga.tithi.get('time_to') %}
-                    <span class="pw-time">🕐 {{ panchanga.tithi.time_to }} ৰ পিছত</span>
+                    <span class="pw-time">🕐 {{ panchanga.tithi.time_to }} {{ pw.after_time }}</span>
                     {% endif %}
                 </div>
             </div>
             {% endif %}
             {% endif %}
 
-            <!-- Maran Dosh (মৰণ দোষ) Section -->
+            <!-- Maran Dosh Section -->
             {% if panchanga.get('maran_dosh') %}
-            <div class="pw-section-title">⚰️ মৰণ দোষ (মৃত্যু তিথি/বাৰ/নক্ষত্ৰ অনুসৰি)</div>
-
-            <!-- Current Tithi + Current Nakshatra Maran Dosh -->
-            <div class="pw-maran-box {% if panchanga.maran_dosh.has_any_dosh %}pw-maran-has-dosh{% else %}pw-maran-no-dosh{% endif %}">
+            {% macro render_maran_box(box, box_title, box_time='') %}
+            <div class="pw-maran-box {% if box.has_any_dosh %}pw-maran-has-dosh{% else %}pw-maran-no-dosh{% endif %}">
                 <div class="pw-maran-header">
                     <span class="pw-maran-icon">🕉️</span>
-                    <span class="pw-maran-title">বৰ্তমান তিথি ({{ panchanga.tithi.name }}) + নক্ষত্ৰ ({{ panchanga.nakshatra.name }})</span>
+                    <span class="pw-maran-title">{{ box_title }}</span>
+                    {% if box_time %}
+                    <span class="pw-maran-time">{{ box_time }}</span>
+                    {% endif %}
                 </div>
                 <div class="pw-maran-details">
-                    <div class="pw-maran-row {% if panchanga.maran_dosh.baar_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
-                        <span class="pw-maran-label">📅 বাৰ দোষ:</span>
-                        <span class="pw-maran-val">{{ panchanga.maran_dosh.baar_dosh_text }}</span>
+                    <div class="pw-maran-row {% if box.baar_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
+                        <span class="pw-maran-label">{{ pw.baar_dosh }}</span>
+                        <span class="pw-maran-val">{{ box.baar_dosh_text }}</span>
                     </div>
-                    <div class="pw-maran-row {% if panchanga.maran_dosh.tithi_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
-                        <span class="pw-maran-label">🌙 তিথি দোষ:</span>
-                        <span class="pw-maran-val">{{ panchanga.maran_dosh.tithi_dosh_text }}</span>
+                    <div class="pw-maran-row {% if box.tithi_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
+                        <span class="pw-maran-label">{{ pw.tithi_dosh }}</span>
+                        <span class="pw-maran-val">{{ box.tithi_dosh_text }}</span>
                     </div>
-                    <div class="pw-maran-row {% if panchanga.maran_dosh.nakshatra_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
-                        <span class="pw-maran-label">⭐ নক্ষত্ৰ দোষ:</span>
-                        <span class="pw-maran-val">{{ panchanga.maran_dosh.nakshatra_dosh_text }}</span>
+                    <div class="pw-maran-row {% if box.nakshatra_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
+                        <span class="pw-maran-label">{{ pw.nak_dosh }}</span>
+                        <span class="pw-maran-val">{{ box.nakshatra_dosh_text }}</span>
                     </div>
                     <div class="pw-maran-summary">
-                        <span class="pw-maran-total">মুঠ: {{ panchanga.maran_dosh.combined_name }}</span>
-                        <span class="pw-maran-result">{{ panchanga.maran_dosh.combined_result }}</span>
+                        <span class="pw-maran-total">{{ pw.total_prefix }} {{ box.combined_name }}</span>
+                        <span class="pw-maran-result">{{ box.combined_result }}</span>
                     </div>
                 </div>
             </div>
+            {% endmacro %}
+            <div class="pw-section-title">{{ pw.maran_section }}</div>
 
-            <!-- If day has next tithi (2 tithis in a day) -->
+            {{ render_maran_box(panchanga.maran_dosh, pw.cur_tithi_nak.format(t=panchanga.tithi.name, n=panchanga.nakshatra.name)) }}
+
             {% if panchanga.get('has_next_tithi_today') and panchanga.tithi.get('next_name') %}
-            <div class="pw-maran-box {% if panchanga.maran_dosh_next_tithi.has_any_dosh %}pw-maran-has-dosh{% else %}pw-maran-no-dosh{% endif %}">
-                <div class="pw-maran-header">
-                    <span class="pw-maran-icon">🕉️</span>
-                    <span class="pw-maran-title">পৰৱৰ্তী তিথি ({{ panchanga.tithi.next_name }}) + বৰ্তমান নক্ষত্ৰ ({{ panchanga.nakshatra.name }})</span>
-                    {% if panchanga.tithi.get('time_to') %}
-                    <span class="pw-maran-time">🕐 {{ panchanga.tithi.time_to }} ৰ পিছত</span>
-                    {% endif %}
-                </div>
-                <div class="pw-maran-details">
-                    <div class="pw-maran-row {% if panchanga.maran_dosh_next_tithi.baar_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
-                        <span class="pw-maran-label">📅 বাৰ দোষ:</span>
-                        <span class="pw-maran-val">{{ panchanga.maran_dosh_next_tithi.baar_dosh_text }}</span>
-                    </div>
-                    <div class="pw-maran-row {% if panchanga.maran_dosh_next_tithi.tithi_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
-                        <span class="pw-maran-label">🌙 তিথি দোষ:</span>
-                        <span class="pw-maran-val">{{ panchanga.maran_dosh_next_tithi.tithi_dosh_text }}</span>
-                    </div>
-                    <div class="pw-maran-row {% if panchanga.maran_dosh_next_tithi.nakshatra_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
-                        <span class="pw-maran-label">⭐ নক্ষত্ৰ দোষ:</span>
-                        <span class="pw-maran-val">{{ panchanga.maran_dosh_next_tithi.nakshatra_dosh_text }}</span>
-                    </div>
-                    <div class="pw-maran-summary">
-                        <span class="pw-maran-total">মুঠ: {{ panchanga.maran_dosh_next_tithi.combined_name }}</span>
-                        <span class="pw-maran-result">{{ panchanga.maran_dosh_next_tithi.combined_result }}</span>
-                    </div>
-                </div>
-            </div>
+            {{ render_maran_box(panchanga.maran_dosh_next_tithi, pw.next_tithi_cur_nak.format(t=panchanga.tithi.next_name, n=panchanga.nakshatra.name), ('🕐 ' ~ panchanga.tithi.time_to ~ ' ' ~ pw.after_time) if panchanga.tithi.get('time_to') else '') }}
             {% endif %}
 
-            <!-- If day has next nakshatra (2 nakshatras in a day) -->
             {% if panchanga.get('has_next_nak_today') and panchanga.nakshatra.get('next_name') %}
-            <div class="pw-maran-box {% if panchanga.maran_dosh_next_nak.has_any_dosh %}pw-maran-has-dosh{% else %}pw-maran-no-dosh{% endif %}">
-                <div class="pw-maran-header">
-                    <span class="pw-maran-icon">🕉️</span>
-                    <span class="pw-maran-title">বৰ্তমান তিথি ({{ panchanga.tithi.name }}) + পৰৱৰ্তী নক্ষত্ৰ ({{ panchanga.nakshatra.next_name }})</span>
-                    {% if panchanga.nakshatra.get('time_to') %}
-                    <span class="pw-maran-time">🕐 {{ panchanga.nakshatra.time_to }} ৰ পিছত</span>
-                    {% endif %}
-                </div>
-                <div class="pw-maran-details">
-                    <div class="pw-maran-row {% if panchanga.maran_dosh_next_nak.baar_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
-                        <span class="pw-maran-label">📅 বাৰ দোষ:</span>
-                        <span class="pw-maran-val">{{ panchanga.maran_dosh_next_nak.baar_dosh_text }}</span>
-                    </div>
-                    <div class="pw-maran-row {% if panchanga.maran_dosh_next_nak.tithi_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
-                        <span class="pw-maran-label">🌙 তিথি দোষ:</span>
-                        <span class="pw-maran-val">{{ panchanga.maran_dosh_next_nak.tithi_dosh_text }}</span>
-                    </div>
-                    <div class="pw-maran-row {% if panchanga.maran_dosh_next_nak.nakshatra_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
-                        <span class="pw-maran-label">⭐ নক্ষত্ৰ দোষ:</span>
-                        <span class="pw-maran-val">{{ panchanga.maran_dosh_next_nak.nakshatra_dosh_text }}</span>
-                    </div>
-                    <div class="pw-maran-summary">
-                        <span class="pw-maran-total">মুঠ: {{ panchanga.maran_dosh_next_nak.combined_name }}</span>
-                        <span class="pw-maran-result">{{ panchanga.maran_dosh_next_nak.combined_result }}</span>
-                    </div>
-                </div>
-            </div>
+            {{ render_maran_box(panchanga.maran_dosh_next_nak, pw.cur_tithi_next_nak.format(t=panchanga.tithi.name, n=panchanga.nakshatra.next_name), ('🕐 ' ~ panchanga.nakshatra.time_to ~ ' ' ~ pw.after_time) if panchanga.nakshatra.get('time_to') else '') }}
             {% endif %}
 
-            <!-- If BOTH next tithi AND next nakshatra in same day -->
             {% if panchanga.get('has_next_tithi_today') and panchanga.get('has_next_nak_today') and panchanga.tithi.get('next_name') and panchanga.nakshatra.get('next_name') %}
-            <div class="pw-maran-box {% if panchanga.maran_dosh_next_both.has_any_dosh %}pw-maran-has-dosh{% else %}pw-maran-no-dosh{% endif %}">
-                <div class="pw-maran-header">
-                    <span class="pw-maran-icon">🕉️</span>
-                    <span class="pw-maran-title">পৰৱৰ্তী তিথি ({{ panchanga.tithi.next_name }}) + পৰৱৰ্তী নক্ষত্ৰ ({{ panchanga.nakshatra.next_name }})</span>
-                    <span class="pw-maran-time">🕐 দুয়োটা পৰিৱৰ্তনৰ পিছত</span>
-                </div>
-                <div class="pw-maran-details">
-                    <div class="pw-maran-row {% if panchanga.maran_dosh_next_both.baar_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
-                        <span class="pw-maran-label">📅 বাৰ দোষ:</span>
-                        <span class="pw-maran-val">{{ panchanga.maran_dosh_next_both.baar_dosh_text }}</span>
-                    </div>
-                    <div class="pw-maran-row {% if panchanga.maran_dosh_next_both.tithi_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
-                        <span class="pw-maran-label">🌙 তিথি দোষ:</span>
-                        <span class="pw-maran-val">{{ panchanga.maran_dosh_next_both.tithi_dosh_text }}</span>
-                    </div>
-                    <div class="pw-maran-row {% if panchanga.maran_dosh_next_both.nakshatra_dosh %}pw-dosh-yes{% else %}pw-dosh-no{% endif %}">
-                        <span class="pw-maran-label">⭐ নক্ষত্ৰ দোষ:</span>
-                        <span class="pw-maran-val">{{ panchanga.maran_dosh_next_both.nakshatra_dosh_text }}</span>
-                    </div>
-                    <div class="pw-maran-summary">
-                        <span class="pw-maran-total">মুঠ: {{ panchanga.maran_dosh_next_both.combined_name }}</span>
-                        <span class="pw-maran-result">{{ panchanga.maran_dosh_next_both.combined_result }}</span>
-                    </div>
-                </div>
-            </div>
+            {{ render_maran_box(panchanga.maran_dosh_next_both, pw.next_both_tithi_nak.format(t=panchanga.tithi.next_name, n=panchanga.nakshatra.next_name), '🕐 ' ~ pw.after_both) }}
             {% endif %}
             {% endif %}
 
             <!-- Row 2: Nakshatra & Pada -->
             <div class="pw-row">
                 <div class="pw-item pw-nakshatra">
-                    <span class="pw-label">⭐ নক্ষত্ৰ</span>
+                    <span class="pw-label">⭐ {{ _('panch_nakshatra') }}</span>
                     <span class="pw-value">{{ panchanga.nakshatra.name }}</span>
-                    <span class="pw-sub">পাদ: {{ panchanga.nakshatra.pada }}</span>
+                    <span class="pw-sub">{{ _('panch_pada') }}: {{ panchanga.nakshatra.pada }}</span>
                     {% if panchanga.nakshatra.get('time_from') %}
                     <span class="pw-time">
-                        🕐 {{ panchanga.nakshatra.time_from }}{% if panchanga.nakshatra.get('from_prev_day') %} <em>(আগৰ দিন)</em>{% endif %} - {{ panchanga.nakshatra.time_to }}{% if panchanga.nakshatra.get('to_next_day') %} <em>(পৰদিন)</em>{% endif %}
+                        🕐 {{ panchanga.nakshatra.time_from }}{% if panchanga.nakshatra.get('from_prev_day') %} <em>{{ pw.prev_day }}</em>{% endif %} - {{ panchanga.nakshatra.time_to }}{% if panchanga.nakshatra.get('to_next_day') %} <em>{{ pw.next_day }}</em>{% endif %}
                     </span>
                     {% endif %}
                     {% if panchanga.nakshatra.get('next_name') %}
-                    <span class="pw-next">→ পৰৱৰ্তী: {{ panchanga.nakshatra.next_name }}</span>
+                    <span class="pw-next">{{ pw.next_prefix }} {{ panchanga.nakshatra.next_name }}</span>
                     {% endif %}
                 </div>
             </div>
@@ -241,27 +350,27 @@ Used in login page, kundli page, and as standalone widget
             <!-- Row 3: Yoga & Karana -->
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-yoga">
-                    <span class="pw-label">🪷 যোগ</span>
+                    <span class="pw-label">🪷 {{ _('panch_yoga') }}</span>
                     <span class="pw-value">{{ panchanga.yoga.name }}</span>
                     {% if panchanga.yoga.get('time_from') %}
                     <span class="pw-time">
-                        🕐 {{ panchanga.yoga.time_from }}{% if panchanga.yoga.get('from_prev_day') %} <em>(আগৰ দিন)</em>{% endif %} - {{ panchanga.yoga.time_to }}{% if panchanga.yoga.get('to_next_day') %} <em>(পৰদিন)</em>{% endif %}
+                        🕐 {{ panchanga.yoga.time_from }}{% if panchanga.yoga.get('from_prev_day') %} <em>{{ pw.prev_day }}</em>{% endif %} - {{ panchanga.yoga.time_to }}{% if panchanga.yoga.get('to_next_day') %} <em>{{ pw.next_day }}</em>{% endif %}
                     </span>
                     {% endif %}
                     {% if panchanga.yoga.get('next_name') %}
-                    <span class="pw-next">→ পৰৱৰ্তী: {{ panchanga.yoga.next_name }}</span>
+                    <span class="pw-next">{{ pw.next_prefix }} {{ panchanga.yoga.next_name }}</span>
                     {% endif %}
                 </div>
                 <div class="pw-item pw-karana">
-                    <span class="pw-label">🔸 কৰণ</span>
+                    <span class="pw-label">🔸 {{ _('panch_karana') }}</span>
                     <span class="pw-value">{{ panchanga.karana.name }}</span>
                     {% if panchanga.karana.get('time_from') %}
                     <span class="pw-time">
-                        🕐 {{ panchanga.karana.time_from }}{% if panchanga.karana.get('from_prev_day') %} <em>(আগৰ দিন)</em>{% endif %} - {{ panchanga.karana.time_to }}{% if panchanga.karana.get('to_next_day') %} <em>(পৰদিন)</em>{% endif %}
+                        🕐 {{ panchanga.karana.time_from }}{% if panchanga.karana.get('from_prev_day') %} <em>{{ pw.prev_day }}</em>{% endif %} - {{ panchanga.karana.time_to }}{% if panchanga.karana.get('to_next_day') %} <em>{{ pw.next_day }}</em>{% endif %}
                     </span>
                     {% endif %}
                     {% if panchanga.karana.get('next_name') %}
-                    <span class="pw-next">→ পৰৱৰ্তী: {{ panchanga.karana.next_name }}</span>
+                    <span class="pw-next">{{ pw.next_prefix }} {{ panchanga.karana.next_name }}</span>
                     {% endif %}
                 </div>
             </div>
@@ -269,23 +378,23 @@ Used in login page, kundli page, and as standalone widget
             <!-- Row 4: Vaar & Ritu -->
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-vaar">
-                    <span class="pw-label">📅 বাৰ</span>
+                    <span class="pw-label">📅 {{ _('panch_vaar') }}</span>
                     <span class="pw-value">{{ panchanga.vaar.name }}</span>
                 </div>
                 <div class="pw-item pw-ritu">
-                    <span class="pw-label">🌿 ঋতু</span>
+                    <span class="pw-label">🌿 {{ _('panch_ritu') }}</span>
                     <span class="pw-value">{{ panchanga.ritu.name }}</span>
                 </div>
             </div>
 
-            <!-- Row 5: Assamese Month & Ayanamsa -->
+            <!-- Row 5: Vedic Month & Ayanamsa -->
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-masa">
-                    <span class="pw-label">📆 অসমীয়া মাহ <small>(দৃক সিদ্ধান্ত)</small></span>
+                    <span class="pw-label">📆 {{ _('panch_masa') }} <small>({{ pw.drik_siddhanta }})</small></span>
                     <span class="pw-value">{{ panchanga.masa.name }}</span>
                 </div>
                 <div class="pw-item pw-ayanamsa">
-                    <span class="pw-label">🌐 অয়নাংশ (লাহিড়ী)</span>
+                    <span class="pw-label">🌐 {{ _('panch_ayanamsa') }}</span>
                     <span class="pw-value">{{ panchanga.ayanamsa }}°</span>
                 </div>
             </div>
@@ -293,59 +402,59 @@ Used in login page, kundli page, and as standalone widget
             <!-- Row 6: Sunrise & Sunset -->
             <div class="pw-row pw-two-col pw-sun-row">
                 <div class="pw-item pw-sunrise">
-                    <span class="pw-label">🌅 সূৰ্য্যোদয়</span>
+                    <span class="pw-label">🌅 {{ _('panch_sunrise') }}</span>
                     <span class="pw-value">{{ panchanga.sunrise }}</span>
                 </div>
                 <div class="pw-item pw-sunset">
-                    <span class="pw-label">🌇 সূৰ্য্যাস্ত</span>
+                    <span class="pw-label">🌇 {{ _('panch_sunset') }}</span>
                     <span class="pw-value">{{ panchanga.sunset }}</span>
                 </div>
             </div>
 
             <!-- Row 7: Inauspicious Timings -->
-            <div class="pw-section-title">⚠️ অশুভ সময়</div>
+            <div class="pw-section-title">{{ pw.inauspicious_title }}</div>
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-inauspicious">
-                    <span class="pw-label">🐉 ৰাহুকাল</span>
+                    <span class="pw-label">🐉 {{ _('panch_rahu_kalam') }}</span>
                     <span class="pw-value pw-time-val">{{ panchanga.rahu_kalam }}</span>
                 </div>
                 <div class="pw-item pw-inauspicious">
-                    <span class="pw-label">💀 যমগণ্ড</span>
+                    <span class="pw-label">💀 {{ _('panch_yama_gandam') }}</span>
                     <span class="pw-value pw-time-val">{{ panchanga.yama_gandam }}</span>
                 </div>
             </div>
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-inauspicious">
-                    <span class="pw-label">🕳️ গুলিক কাল</span>
+                    <span class="pw-label">🕳️ {{ _('panch_gulika') }}</span>
                     <span class="pw-value pw-time-val">{{ panchanga.gulika_kalam }}</span>
                 </div>
                 <div class="pw-item pw-inauspicious">
-                    <span class="pw-label">⚫ যমকাল</span>
+                    <span class="pw-label">⚫ {{ _('panch_yama_kaal') }}</span>
                     <span class="pw-value pw-time-val">{{ panchanga.yama_kaal }}</span>
                 </div>
             </div>
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-inauspicious">
-                    <span class="pw-label">🌑 কালবেলা</span>
+                    <span class="pw-label">🌑 {{ _('panch_kaal_bela') }}</span>
                     <span class="pw-value pw-time-val">{{ panchanga.kaal_bela }}</span>
                 </div>
                 <div class="pw-item pw-inauspicious">
-                    <span class="pw-label">🌒 ৰাৰবেলা</span>
+                    <span class="pw-label">🌒 {{ _('panch_rar_bela') }}</span>
                     <span class="pw-value pw-time-val">{{ panchanga.rar_bela }}</span>
                 </div>
             </div>
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-inauspicious">
-                    <span class="pw-label">🔥 বাৰবেলা</span>
+                    <span class="pw-label">🔥 {{ _('panch_bara_bela') }}</span>
                     <span class="pw-value pw-time-val">{{ panchanga.bara_bela }}</span>
                 </div>
             </div>
 
             <!-- Row 8: Abhijit Muhurta (Auspicious) -->
-            <div class="pw-section-title">✨ শুভ সময়</div>
+            <div class="pw-section-title">{{ pw.auspicious_title }}</div>
             <div class="pw-row">
                 <div class="pw-item pw-auspicious">
-                    <span class="pw-label">🕉️ অভিজিৎ মুহূৰ্ত</span>
+                    <span class="pw-label">🕉️ {{ _('panch_abhijit') }}</span>
                     <span class="pw-value pw-time-val">{{ panchanga.abhijit_muhurta }}</span>
                 </div>
             </div>
@@ -353,27 +462,27 @@ Used in login page, kundli page, and as standalone widget
             <!-- Row 9: Day/Night Duration -->
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-duration">
-                    <span class="pw-label">☀️ দিবামান</span>
+                    <span class="pw-label">☀️ {{ _('panch_divaman') }}</span>
                     <span class="pw-value">{{ panchanga.divaman }}</span>
                 </div>
                 <div class="pw-item pw-duration">
-                    <span class="pw-label">🌙 ৰাত্ৰিমান</span>
+                    <span class="pw-label">🌙 {{ _('panch_ratriman') }}</span>
                     <span class="pw-value">{{ panchanga.ratriman }}</span>
                 </div>
             </div>
 
             <!-- Row 10: Nakshatra Attributes -->
-            <div class="pw-section-title">🔮 নক্ষত্ৰৰ গুণ</div>
+            <div class="pw-section-title">{{ pw.nak_attr_title }}</div>
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-attribute">
-                    <span class="pw-label">🕉️ বৰ্ণ</span>
+                    <span class="pw-label">🕉️ {{ _('panch_varna') }}</span>
                     <span class="pw-value">{{ panchanga.varna }}</span>
                     {% if panchanga.get('varna_time_from') %}
                     <span class="pw-time">🕐 {{ panchanga.varna_time_from }} - {{ panchanga.varna_time_to }}</span>
                     {% endif %}
                 </div>
                 <div class="pw-item pw-attribute">
-                    <span class="pw-label">👥 গণ</span>
+                    <span class="pw-label">👥 {{ _('panch_gana') }}</span>
                     <span class="pw-value">{{ panchanga.gana }}</span>
                     {% if panchanga.get('gana_time_from') %}
                     <span class="pw-time">🕐 {{ panchanga.gana_time_from }} - {{ panchanga.gana_time_to }}</span>
@@ -382,14 +491,14 @@ Used in login page, kundli page, and as standalone widget
             </div>
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-attribute">
-                    <span class="pw-label">🐾 যোনি</span>
+                    <span class="pw-label">🐾 {{ _('panch_yoni') }}</span>
                     <span class="pw-value">{{ panchanga.yoni }}</span>
                     {% if panchanga.get('yoni_time_from') %}
                     <span class="pw-time">🕐 {{ panchanga.yoni_time_from }} - {{ panchanga.yoni_time_to }}</span>
                     {% endif %}
                 </div>
                 <div class="pw-item pw-attribute">
-                    <span class="pw-label">🌀 নাড়ী</span>
+                    <span class="pw-label">🌀 {{ _('panch_nadi') }}</span>
                     <span class="pw-value">{{ panchanga.nadi }}</span>
                     {% if panchanga.get('nadi_time_from') %}
                     <span class="pw-time">🕐 {{ panchanga.nadi_time_from }} - {{ panchanga.nadi_time_to }}</span>
@@ -400,84 +509,80 @@ Used in login page, kundli page, and as standalone widget
             <!-- Next Nakshatra Attributes (when nakshatra changes today) -->
             {% if panchanga.get('has_next_nak_today') and panchanga.nakshatra.get('next_name') and panchanga.get('next_varna') %}
             <div class="pw-section-title" style="background: linear-gradient(135deg, #E8EAF6, #C5CAE9); color: #1a237e; border-left: 3px solid #FF6600;">
-                🔮 পৰৱৰ্তী নক্ষত্ৰৰ গুণ <small>({{ panchanga.nakshatra.next_name }})</small>
-                <span style="font-size:0.62rem;font-weight:500;display:block;margin-top:2px;">🕐 {{ panchanga.nakshatra.time_to }} ৰ পিছত</span>
+                {{ pw.next_nak_attr_title }} <small>({{ panchanga.nakshatra.next_name }})</small>
+                <span style="font-size:0.62rem;font-weight:500;display:block;margin-top:2px;">🕐 {{ panchanga.nakshatra.time_to }} {{ pw.after_time }}</span>
             </div>
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-attribute" style="background: linear-gradient(135deg, #E8EAF6, #C5CAE9); border-color: #9FA8DA;">
-                    <span class="pw-label">🕉️ বৰ্ণ</span>
+                    <span class="pw-label">🕉️ {{ _('panch_varna') }}</span>
                     <span class="pw-value">{{ panchanga.next_varna }}</span>
                     {% if panchanga.get('next_varna_time_from') %}
-                    <span class="pw-time">🕐 {{ panchanga.next_varna_time_from }} ৰ পিছত</span>
+                    <span class="pw-time">🕐 {{ panchanga.next_varna_time_from }} {{ pw.after_time }}</span>
                     {% endif %}
                 </div>
                 <div class="pw-item pw-attribute" style="background: linear-gradient(135deg, #E8EAF6, #C5CAE9); border-color: #9FA8DA;">
-                    <span class="pw-label">👥 গণ</span>
+                    <span class="pw-label">👥 {{ _('panch_gana') }}</span>
                     <span class="pw-value">{{ panchanga.next_gana }}</span>
                     {% if panchanga.get('next_gana_time_from') %}
-                    <span class="pw-time">🕐 {{ panchanga.next_gana_time_from }} ৰ পিছত</span>
+                    <span class="pw-time">🕐 {{ panchanga.next_gana_time_from }} {{ pw.after_time }}</span>
                     {% endif %}
                 </div>
             </div>
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-attribute" style="background: linear-gradient(135deg, #E8EAF6, #C5CAE9); border-color: #9FA8DA;">
-                    <span class="pw-label">🐾 যোনি</span>
+                    <span class="pw-label">🐾 {{ _('panch_yoni') }}</span>
                     <span class="pw-value">{{ panchanga.next_yoni }}</span>
                     {% if panchanga.get('next_yoni_time_from') %}
-                    <span class="pw-time">🕐 {{ panchanga.next_yoni_time_from }} ৰ পিছত</span>
+                    <span class="pw-time">🕐 {{ panchanga.next_yoni_time_from }} {{ pw.after_time }}</span>
                     {% endif %}
                 </div>
                 <div class="pw-item pw-attribute" style="background: linear-gradient(135deg, #E8EAF6, #C5CAE9); border-color: #9FA8DA;">
-                    <span class="pw-label">🌀 নাড়ী</span>
+                    <span class="pw-label">🌀 {{ _('panch_nadi') }}</span>
                     <span class="pw-value">{{ panchanga.next_nadi }}</span>
                     {% if panchanga.get('next_nadi_time_from') %}
-                    <span class="pw-time">🕐 {{ panchanga.next_nadi_time_from }} ৰ পিছত</span>
+                    <span class="pw-time">🕐 {{ panchanga.next_nadi_time_from }} {{ pw.after_time }}</span>
                     {% endif %}
                 </div>
             </div>
             {% endif %}
 
             <!-- Row 11: Janma Rashi & Lord -->
-            <div class="pw-section-title">🌙 চন্দ্ৰৰ ৰাশি</div>
+            <div class="pw-section-title">{{ pw.moon_rashi_title }}</div>
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-rashi">
-                    <span class="pw-label">⭐ জন্ম ৰাশি</span>
+                    <span class="pw-label">{{ pw.janma_rashi }}</span>
                     <span class="pw-value">
-                        {% set moon_rashi_idx = (panchanga.moon_longitude // 30) | int %}
-                        {% set rashi_names = ["মেষ", "বৃষ", "মিথুন", "কৰ্কট", "সিংহ", "কন্যা", "তুলা", "বৃশ্চিক", "ধনু", "মকৰ", "কুম্ভ", "মীন"] %}
-                        {% set rashi_icons = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"] %}
-                        {{ rashi_icons[moon_rashi_idx] }} {{ rashi_names[moon_rashi_idx] }}
+                        {{ panchanga.get('moon_rashi_icon', '🌙') }} {{ panchanga.get('moon_rashi_name', '') }}
                     </span>
                     {% if panchanga.nakshatra.get('time_from') %}
                     <span class="pw-time">🕐 {{ panchanga.nakshatra.time_from }} - {{ panchanga.nakshatra.time_to }}</span>
                     {% endif %}
                 </div>
                 <div class="pw-item pw-rashi-lord">
-                    <span class="pw-label">🕉️ জন্ম ৰাশিৰ অধিপতি</span>
+                    <span class="pw-label">{{ pw.janma_rashi_lord }}</span>
                     <span class="pw-value">
-                        {% set rashi_lords = ["মংগল", "শুক্ৰ", "বুধ", "চন্দ্ৰ", "ৰবি", "বুধ", "শুক্ৰ", "মংগল", "বৃহস্পতি", "শনি", "শনি", "বৃহস্পতি"] %}
-                        {{ rashi_lords[moon_rashi_idx] }}
+                        {{ panchanga.get('moon_rashi_lord', '') }}
                     </span>
                 </div>
             </div>
 
             <!-- Planetary Positions -->
             {% if panchanga.planets %}
-            <div class="pw-section-title">🪐 গ্ৰহৰ অৱস্থান</div>
+            <div class="pw-section-title">{{ pw.planets_title }}</div>
             <div class="pw-planets-grid">
                 {% for planet in panchanga.planets %}
                 <div class="pw-planet-card {% if planet.retrograde %}pw-retro{% endif %}">
                     <div class="pw-planet-header">
                         <span class="pw-planet-icon">{{ planet.icon }}</span>
                         <span class="pw-planet-name">{{ planet.name_asm }}</span>
-                        {% if planet.retrograde %}<span class="pw-retro-badge">ৰি</span>{% endif %}
+                        {% if planet.retrograde %}<span class="pw-retro-badge">{{ pw.retro_badge }}</span>{% endif %}
                     </div>
                     <div class="pw-planet-rashi">
                         <span class="pw-rashi-icon">{{ planet.rashi_icon }}</span>
                         <span>{{ planet.rashi_name }}</span>
                     </div>
                     <div class="pw-planet-degree">{{ planet.degree_str }}</div>
-                    <div class="pw-planet-lord">অধিপতি: {{ planet.rashi_lord }}</div>
+                    <div class="pw-planet-lord">{{ pw.lord_prefix }} {{ planet.rashi_lord }}</div>
                 </div>
                 {% endfor %}
             </div>
@@ -486,7 +591,7 @@ Used in login page, kundli page, and as standalone widget
     </div>
 
     <div class="pw-footer">
-        <small>🕉️ ধ্ৰুৱতৰা AI • পঞ্চাঙ্গ</small>
+        <small>🕉️ {{ _('app_name') }} • {{ pw.footer_panchanga }}</small>
     </div>
 </div>
 
@@ -1255,7 +1360,7 @@ Used in login page, kundli page, and as standalone widget
                     }).slice(0, 12);
                     if (dropdown) {
                         if (filtered.length === 0) {
-                            dropdown.innerHTML = '<div class="pw-loc-no-result">🔍 কোনো স্থান পোৱা নগল</div>';
+                            dropdown.innerHTML = '<div class="pw-loc-no-result">' + {{ _('no_place_found') | tojson }} + '</div>';
                         } else {
                             dropdown.innerHTML = filtered.map(function(l) {
                                 const tzVal = (l.utcOffset !== undefined && l.utcOffset !== null)

@@ -1799,6 +1799,78 @@ TRANSLATIONS = {
         "hi": "फॉर्मेट के विकल्प — पुस्तक आकार या पारंपरिक कोष्ठी",
         "en": "Format Options — Book size or traditional Koshti"
     },
+    "welcome_author_name": {
+        "as": "দিতুল শৰ্মা (Ditul Sarma)",
+        "bn": "দিতুল শর্মা (Ditul Sarma)",
+        "hi": "दितुल शर्मा (Ditul Sarma)",
+        "en": "Ditul Sarma"
+    },
+    "welcome_plan_free_name": {
+        "as": "Free",
+        "bn": "ফ্রি (Free)",
+        "hi": "फ्री (Free)",
+        "en": "Free"
+    },
+    "welcome_plan_free_desc": {
+        "as": "বিনা মূল্যৰ",
+        "bn": "বিনামূল্যে",
+        "hi": "निःशुल्क",
+        "en": "No Cost"
+    },
+    "welcome_plan_day_name": {
+        "as": "1-Day Plan",
+        "bn": "১-দিনের প্ল্যান",
+        "hi": "1-दिन का प्लान",
+        "en": "1-Day Plan"
+    },
+    "welcome_plan_day_desc": {
+        "as": "এদিনৰ বাবে",
+        "bn": "১ দিনের জন্য",
+        "hi": "1 दिन के लिए",
+        "en": "For 1 Day"
+    },
+    "welcome_plan_monthly_name": {
+        "as": "Monthly",
+        "bn": "মাসিক প্ল্যান",
+        "hi": "मासिक प्लान",
+        "en": "Monthly"
+    },
+    "welcome_plan_monthly_desc": {
+        "as": "মাহেকীয়া",
+        "bn": "প্রতি মাসে",
+        "hi": "प्रति माह",
+        "en": "Per Month"
+    },
+    "welcome_plan_yearly_name": {
+        "as": "Yearly",
+        "bn": "বার্ষিক প্ল্যান",
+        "hi": "वार्षिक प्लान",
+        "en": "Yearly"
+    },
+    "welcome_plan_yearly_desc": {
+        "as": "এবছৰৰ বাবে",
+        "bn": "১ বছরের জন্য",
+        "hi": "1 वर्ष के लिए",
+        "en": "Per Year"
+    },
+    "welcome_free_note": {
+        "as": "⚠️ <strong>বিঃদ্ৰঃ (Free Version-ৰ সীমাবদ্ধতা):</strong> Free Version-ত আপুনি অন্যান্য সাধাৰণ কামসমূহ কৰিব পাৰিব, কিন্তু উন্নত মানদণ্ডৰ দশাফল চোৱা আৰু কুণ্ডলী প্ৰস্তুত কৰাৰ সুবিধা নাথাকিব। ইয়াৰ বাবে প্ৰিমিয়াম প্লেন বাছনি কৰিব লাগিব।",
+        "bn": "⚠️ <strong>বিঃদ্রঃ (Free Version-এর সীমাবদ্ধতা):</strong> Free Version-এ আপনি অন্যান্য সাধারণ কাজগুলো করতে পারবেন, কিন্তু উন্নত মানের দশাফল দেখা এবং কুণ্ডলী প্রস্তুত করার সুবিধা থাকবে না। এর জন্য প্রিমিয়াম প্ল্যান বেছে নিতে হবে।",
+        "hi": "⚠️ <strong>नोट (Free Version की सीमा):</strong> Free Version में आप अन्य सामान्य कार्य कर सकेंगे, लेकिन उन्नत स्तर का दशाफल देखने और जन्मकुंडली बनाने की सुविधा उपलब्ध नहीं होगी। इसके लिए आपको प्रीमियम प्लान चुनना होगा।",
+        "en": "⚠️ <strong>Note (Free Version Limitation):</strong> In the Free Version, you can perform general tasks, but advanced Dasha analysis and detailed Kundli generation will not be available. Please choose a Premium Plan to unlock them."
+    },
+    "welcome_contact_label": {
+        "as": "যোগাযোগ:",
+        "bn": "যোগাযোগ:",
+        "hi": "संपर्क:",
+        "en": "Contact:"
+    },
+    "welcome_contact_phone": {
+        "as": "📱 ৯১০১২০৬১০২ (9101206102)",
+        "bn": "📱 ৯১০১২০৬১০২ (9101206102)",
+        "hi": "📱 ९१०१२०६१०२ (9101206102)",
+        "en": "📱 +91 9101206102"
+    },
 
     # ─── Misc ───
     "no_place_found": {

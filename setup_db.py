@@ -361,6 +361,7 @@ def setup_database():
         ("pratyantar_dasha_pdf", "Pratyantar Dasha PDF", "প্ৰত্যন্তৰ দশা PDF", "প্ৰত্যন্তৰ দশা ফলসহ PDF ডাউনলোড", "export", 21),
         ("graha_maitri", "Graha Maitri", "গ্ৰহ মৈত্ৰী", "গ্ৰহৰ নৈসৰ্গিক, তাৎকালীন আৰু পঞ্চধা মৈত্ৰী চক্ৰ", "analysis", 22),
         ("ashtakavarga", "Ashtakavarga", "অষ্টকবৰ্গ", "ভিন্ন অষ্টকবৰ্গ, সৰ্বাষ্টকবৰ্গ, যোগৰেখা আৰু যোগবিন্দু", "analysis", 23),
+        ("ai_rashifal", "AI Rashifal", "AI ৰাশিফল", "AI ৰ জৰিয়তে দৈনিক, মাহেকীয়া আৰু বছেৰেকীয়া ৰাশিফল", "ai", 24),
     ]
 
     for f_key, f_name, f_name_asm, f_desc, f_cat, f_order in features:
@@ -391,8 +392,8 @@ def setup_database():
         "lagna_phala", "sannari_chakra", "navatara_chakra",
         "tripap_rista", "graha_maitri", "ashtakavarga"
     ]
-    # rashi_phala is separate: disabled for free, enabled for paid
-    rashi_phala_feature = "rashi_phala"
+    # rashi_phala & ai_rashifal: disabled for free (1), enabled for paid plans (2,3,4)
+    rashifal_paid_features = ["rashi_phala", "ai_rashifal"]
     # PDF features: disabled for free, enabled for paid plans
     pdf_features = ["pdf_report", "custom_pdf", "patrika_pdf", "pratyantar_dasha_pdf"]
 
@@ -410,12 +411,13 @@ def setup_database():
                 INSERT OR IGNORE INTO subscription_features (subscription_id, feature_key, enabled)
                 VALUES (?, ?, ?)
             ''', (sub_id, feat_key, pdf_enabled))
-        # rashi_phala: enabled for paid plans (2,3,4), disabled for free (1)
+        # rashi_phala & ai_rashifal: enabled for paid plans (2,3,4), disabled for free (1)
         rashi_enabled = 0 if sub_id == 1 else 1
-        cursor.execute('''
-            INSERT OR IGNORE INTO subscription_features (subscription_id, feature_key, enabled)
-            VALUES (?, ?, ?)
-        ''', (sub_id, rashi_phala_feature, rashi_enabled))
+        for feat_key in rashifal_paid_features:
+            cursor.execute('''
+                INSERT OR IGNORE INTO subscription_features (subscription_id, feature_key, enabled)
+                VALUES (?, ?, ?)
+            ''', (sub_id, feat_key, rashi_enabled))
 
     # ─── Numerology features: all plans get basic access ───
     numer_features = ["numerology", "numerology_chat"]
@@ -637,9 +639,10 @@ def _cleanup_free_user_rashifal():
     Also fix subscription_features table for rashi_phala and PDF features."""
     conn = sqlite3.connect(DB_PATH)
     try:
-        # Fix subscription_features: ensure rashi_phala is OFF for free, ON for paid
-        conn.execute("UPDATE subscription_features SET enabled = 0 WHERE subscription_id = 1 AND feature_key = 'rashi_phala'")
-        conn.execute("UPDATE subscription_features SET enabled = 1 WHERE subscription_id IN (2,3,4) AND feature_key = 'rashi_phala'")
+        # Fix subscription_features: ensure rashi_phala & ai_rashifal are OFF for free, ON for paid
+        for feat in ("rashi_phala", "ai_rashifal"):
+            conn.execute(f"UPDATE subscription_features SET enabled = 0 WHERE subscription_id = 1 AND feature_key = '{feat}'")
+            conn.execute(f"UPDATE subscription_features SET enabled = 1 WHERE subscription_id IN (2,3,4) AND feature_key = '{feat}'")
 
         # Fix PDF features: OFF for free, ON for paid
         pdf_features = ["pdf_report", "custom_pdf", "patrika_pdf", "pratyantar_dasha_pdf"]

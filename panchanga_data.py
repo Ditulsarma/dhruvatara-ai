@@ -67,7 +67,7 @@ YOGINI_DIRECTION_ICONS = {
     "দক্ষিণ": "⬇️", "পশ্চিম": "⬅️", "বায়ুকোণ": "↖️", "ইশানকোণ": "↗️",
 }
 
-# ─── Nishedh Khadya (Forbidden Food) by Tithi Number (1-30) ────
+# ─── Nishedh Khadya (Forbidden Food) by Cyclic Tithi Number (1-15 / 16-30) ────
 NISHEDH_KHADYA = {
     1: "কোমোৰা", 2: "তিতা", 3: "পটল", 4: "মূলা",
     5: "বেল", 6: "নিমতিতা", 7: "তাল", 8: "নাৰিকল",
@@ -79,20 +79,54 @@ NISHEDH_KHADYA = {
     28: "বেঙেনা", 29: "মাহ, মাছ-মাংস", 30: "মাছ-মাংস, তেল, সদ্ভোগ",
 }
 
+NISHEDH_KHADYA_I18N = {
+    "as": NISHEDH_KHADYA,
+    "bn": {
+        1: "কুমড়ো", 2: "তেতো / করলা", 3: "পটল", 4: "মূলো",
+        5: "বেল", 6: "নিম পাতা", 7: "তাল", 8: "নারকেল",
+        9: "লাউ", 10: "কলমি শাক", 11: "শিম", 12: "পুঁই শাক",
+        13: "বেগুন", 14: "মাষকলাই, মাছ-মাংস", 15: "মাছ-মাংস, তেল, আমিষ ভোগ",
+    },
+    "hi": {
+        1: "कुम्हड़ा (पेठा)", 2: "कड़वी सब्ज़ी / करेला", 3: "परवल", 4: "मूली",
+        5: "बेल", 6: "नीम के पत्ते", 7: "ताड़ का फल", 8: "नारियल",
+        9: "लौकी", 10: "कलमी साग", 11: "सेम फली", 12: "पोई साग",
+        13: "बैंगन", 14: "उड़द दाल, मांस-मछली", 15: "मांस-मछली, तेल, तामसिक भोजन",
+    },
+    "en": {
+        1: "Pumpkin / Ash Gourd", 2: "Bitter Gourd / Bitter Foods", 3: "Pointed Gourd (Parwal)", 4: "Radish",
+        5: "Wood Apple (Bael)", 6: "Neem Leaves", 7: "Palm Fruit", 8: "Coconut",
+        9: "Bottle Gourd (Lauki)", 10: "Water Spinach (Kalmi)", 11: "Flat Beans (Sem)", 12: "Malabar Spinach (Poi)",
+        13: "Brinjal (Eggplant)", 14: "Black Gram, Fish & Meat", 15: "Fish, Meat, Oil & Rich Delicacies",
+    },
+}
 
-def get_yogini_direction(tithi_number: int) -> str:
-    """Get Yogini direction for a given tithi number (1-30)."""
-    return YOGINI_DIRECTIONS.get(tithi_number, "")
+
+def get_yogini_direction(tithi_number: int, lang: str = 'as') -> str:
+    """Get localized Yogini direction for a given tithi number (1-30)."""
+    canonical = YOGINI_DIRECTIONS.get(tithi_number, "")
+    if not canonical or lang == 'as':
+        return canonical
+    return get_panchanga_yogini_direction_i18n(canonical, lang)
 
 
-def get_yogini_direction_icon(direction: str) -> str:
-    """Get icon for Yogini direction."""
-    return YOGINI_DIRECTION_ICONS.get(direction, "🧭")
+def get_yogini_direction_icon(direction_or_tithi) -> str:
+    """Get icon for a canonical Yogini direction or 1-30 tithi number."""
+    if isinstance(direction_or_tithi, int):
+        canonical = YOGINI_DIRECTIONS.get(direction_or_tithi, "")
+        return YOGINI_DIRECTION_ICONS.get(canonical, "🧭")
+    return YOGINI_DIRECTION_ICONS.get(direction_or_tithi, "🧭")
 
 
-def get_nishedh_khadya(tithi_number: int) -> str:
-    """Get forbidden food for a given tithi number (1-30)."""
-    return NISHEDH_KHADYA.get(tithi_number, "")
+def get_nishedh_khadya(tithi_number: int, lang: str = 'as') -> str:
+    """Get localized forbidden food for a given tithi number (1-30)."""
+    if not (1 <= tithi_number <= 30):
+        return ""
+    norm_lang = lang if lang in NISHEDH_KHADYA_I18N else "as"
+    if norm_lang == "as":
+        return NISHEDH_KHADYA.get(tithi_number, "")
+    cycle_num = ((tithi_number - 1) % 15) + 1
+    return NISHEDH_KHADYA_I18N[norm_lang].get(cycle_num, "")
 
 
 # ─── Maran Dosh (মৰণ দোষ) ─────────────────────────────────────
@@ -105,23 +139,109 @@ MARAN_TITHI_DOSH_NUMBERS = {2, 7, 12, 17, 22, 27, 29}
 # Nakshatra Dosh: nakshatra numbers 3,7,12,16,21,25 → 2 pad (1-indexed)
 MARAN_NAKSHATRA_DOSH_NUMBERS = {3, 7, 12, 16, 21, 25}
 
-# Vaar names in Assamese for display
-VAAR_NAMES_MARAN = ["সোমবাৰ", "মংগলবাৰ", "বুধবাৰ", "বৃহস্পতিবাৰ", "শুক্ৰবাৰ", "শনিবাৰ", "ৰবিবাৰ"]
+MARAN_DOSH_I18N = {
+    "as": {
+        "vaars": ["সোমবাৰ", "মংগলবাৰ", "বুধবাৰ", "বৃহস্পতিবাৰ", "শুক্ৰবাৰ", "শনিবাৰ", "ৰবিবাৰ"],
+        "baar_yes": "{vaar}ৰ মৰণত বাৰ দোষ পায় | এপদ | বাৰদোষ ফল- উপাৰ্জন হ্ৰাস |",
+        "baar_no": "{vaar}ৰ মৰণত বাৰ দোষ নহয় |",
+        "tithi_yes": "তিথি {t} ত মৰণত তিথি দোষ পায় | এপদ | তিথিদোষ ফল- উপাৰ্জন হ্ৰাস |",
+        "tithi_no": "তিথি {t} ত মৰণত তিথি দোষ নাই |",
+        "nak_yes": "নক্ষত্ৰ {n} ত মৰণত নক্ষত্ৰ দোষ হয় | দ্বিপদ | নক্ষত্ৰদোষ ফল – জীৱ হানি, আত্মীয় বিৰোধ |",
+        "nak_no": "নক্ষত্ৰ {n} ত মৰণত নক্ষত্ৰ দোষ নাই |",
+        "chatushpada": "চতুস্পাদ (পুষ্কৰ)",
+        "dwipada": "দ্বিপদ",
+        "tripada": "ত্ৰিপাদ",
+        "ekapada": "এপদ",
+        "dosha_free": "দোষমুক্ত",
+        "res_all": "বাৰদোষ ১ + তিথিদোষ ১ + নক্ষত্ৰদোষ ২ = ৪ চতুস্পাদ (পুষ্কৰ) | ফল- গোত্ৰহানি, সৰ্বক্ষতি |",
+        "res_bt": "বাৰদোষ ১ + তিথিদোষ ১ = দ্বিপাদ |",
+        "res_bn": "বাৰদোষ ১ + নক্ষত্ৰদোষ ২ = ত্ৰিপাদ |",
+        "res_tn": "তিথিদোষ ১ + নক্ষত্ৰদোষ ২ = ত্ৰিপাদ |",
+        "res_b": "কেৱল বাৰ দোষ (এপদ) | ফল- উপাৰ্জন হ্ৰাস |",
+        "res_t": "কেৱল তিথি দোষ (এপদ) | ফল- উপাৰ্জন হ্ৰাস |",
+        "res_n": "কেৱল নক্ষত্ৰ দোষ (দ্বিপদ) | ফল- জীৱ হানি, আত্মীয় বিৰোধ |",
+        "res_free": "মৰণত কোনো দোষ নাই |",
+    },
+    "bn": {
+        "vaars": ["সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার", "রবিবার"],
+        "baar_yes": "{vaar}ে মরণে বার দোষ হয় | একপদ | বারদোষ ফল- উপার্জন হ্রাস |",
+        "baar_no": "{vaar}ে মরণে বার দোষ নেই |",
+        "tithi_yes": "তিথি {t} এ মরণে তিথি দোষ হয় | একপদ | তিথিদোষ ফল- উপার্জন হ্রাস |",
+        "tithi_no": "তিথি {t} এ মরণে তিথি দোষ নেই |",
+        "nak_yes": "নক্ষত্র {n} এ মরণে নক্ষত্র দোষ হয় | দ্বিপদ | নক্ষত্রদোষ ফল – জীব হানি, আত্মীয় বিরোধ |",
+        "nak_no": "নক্ষত্র {n} এ মরণে নক্ষত্র দোষ নেই |",
+        "chatushpada": "চতুষ্পদ (পুষ্কর)",
+        "dwipada": "দ্বিপদ",
+        "tripada": "ত্রিপদ",
+        "ekapada": "একপদ",
+        "dosha_free": "দোষমুক্ত",
+        "res_all": "বারদোষ ১ + তিথিদোষ ১ + নক্ষত্রদোষ ২ = ৪ চতুষ্পদ (পুষ্কর) | ফল- গোত্রহানি, সর্বক্ষতি |",
+        "res_bt": "বারদোষ ১ + তিথিদোষ ১ = দ্বিপদ |",
+        "res_bn": "বারদোষ ১ + নক্ষত্রদোষ ২ = ত্রিপদ |",
+        "res_tn": "তিথিদোষ ১ + নক্ষত্রদোষ ২ = ত্রিপদ |",
+        "res_b": "কেবল বার দোষ (একপদ) | ফল- উপার্জন হ্রাস |",
+        "res_t": "কেবল তিথি দোষ (একপদ) | ফল- উপার্জন হ্রাস |",
+        "res_n": "কেবল নক্ষত্র দোষ (দ্বিপদ) | ফল- জীব হানি, আত্মীয় বিরোধ |",
+        "res_free": "মরণে কোনো দোষ নেই |",
+    },
+    "hi": {
+        "vaars": ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"],
+        "baar_yes": "{vaar} को मरण में वार दोष लगता है | एकपद | वारदोष फल- आय में कमी |",
+        "baar_no": "{vaar} को मरण में वार दोष नहीं है |",
+        "tithi_yes": "तिथि {t} को मरण में तिथि दोष लगता है | एकपद | तिथিদोष फल- आय में कमी |",
+        "tithi_no": "तिथि {t} को मरण में तिथि दोष नहीं है |",
+        "nak_yes": "नक्षत्र {n} को मरण में नक्षत्र दोष होता है | द्विपद | नक्षत्रदोष फल – जीवन हानि, स्वजन विरोध |",
+        "nak_no": "नक्षत्र {n} को मरण में नक्षत्र दोष नहीं है |",
+        "chatushpada": "चतुष्पद (पुष्कर)",
+        "dwipada": "द्विपद",
+        "tripada": "त्रिपद",
+        "ekapada": "एकपद",
+        "dosha_free": "दोषमुक्त",
+        "res_all": "वारदोष १ + तिथিদोष १ + नक्षत्रदोष २ = ४ चतुष्पद (पुष्कर) | फल- गोत्रहानि, सर्वक्षति |",
+        "res_bt": "वारदोष १ + तिथिदोष १ = द्विपद |",
+        "res_bn": "वारदोष १ + नक्षत्रदोष २ = त्रिपद |",
+        "res_tn": "तिथिदोष १ + नक्षत्रदोष २ = त्रिपद |",
+        "res_b": "केवल वार दोष (एकपद) | फल- आय में कमी |",
+        "res_t": "केवल तिथि दोष (एकपद) | फल- आय में कमी |",
+        "res_n": "केवल नक्षत्र दोष (द्विपद) | फल- जीवन हानि, स्वजन विरोध |",
+        "res_free": "मरण में कोई दोष नहीं है |",
+    },
+    "en": {
+        "vaars": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        "baar_yes": "Death on {vaar} causes Vaar Dosha | 1-Pada | Effect: Loss of earnings |",
+        "baar_no": "No Vaar Dosha for death on {vaar} |",
+        "tithi_yes": "Death on Tithi {t} causes Tithi Dosha | 1-Pada | Effect: Loss of earnings |",
+        "tithi_no": "No Tithi Dosha for death on Tithi {t} |",
+        "nak_yes": "Death in Nakshatra {n} causes Nakshatra Dosha | 2-Pada | Effect: Risk to life & family discord |",
+        "nak_no": "No Nakshatra Dosha for death in Nakshatra {n} |",
+        "chatushpada": "Chatushpada (Pushkara)",
+        "dwipada": "Dwipada (2-Pada)",
+        "tripada": "Tripada (3-Pada)",
+        "ekapada": "Ekapada (1-Pada)",
+        "dosha_free": "Dosha-Free",
+        "res_all": "Vaar Dosha 1 + Tithi Dosha 1 + Nakshatra Dosha 2 = 4 Chatushpada (Pushkara) | Effect: Family/overall adversity |",
+        "res_bt": "Vaar Dosha 1 + Tithi Dosha 1 = Dwipada (2-Pada) |",
+        "res_bn": "Vaar Dosha 1 + Nakshatra Dosha 2 = Tripada (3-Pada) |",
+        "res_tn": "Tithi Dosha 1 + Nakshatra Dosha 2 = Tripada (3-Pada) |",
+        "res_b": "Only Vaar Dosha (1-Pada) | Effect: Loss of earnings |",
+        "res_t": "Only Tithi Dosha (1-Pada) | Effect: Loss of earnings |",
+        "res_n": "Only Nakshatra Dosha (2-Pada) | Effect: Risk to life & family discord |",
+        "res_free": "No Maran Dosha present |",
+    },
+}
 
 
-def get_maran_dosh(vaar_index: int, tithi_num_full: int, nak_num_full: int) -> dict:
+def get_maran_dosh(vaar_index: int, tithi_num_full: int, nak_num_full: int, lang: str = 'as') -> dict:
     """
-    Calculate Maran Dosh based on Vaar, Tithi, and Nakshatra.
+    Calculate localized Maran Dosh based on Vaar, Tithi, and Nakshatra.
     vaar_index: 0=Mon...6=Sun
     tithi_num_full: 1-30
     nak_num_full: 1-27 (1-indexed nakshatra number)
-    
-    Returns dict with:
-    - baar_dosh: bool, baar_dosh_pad: int, baar_dosh_text: str
-    - tithi_dosh: bool, tithi_dosh_pad: int, tithi_dosh_text: str
-    - nakshatra_dosh: bool, nakshatra_dosh_pad: int, nakshatra_dosh_text: str
-    - total_pad: int, combined_name: str, combined_result: str
     """
+    t = MARAN_DOSH_I18N.get(lang, MARAN_DOSH_I18N["as"])
+    vaars = t["vaars"]
+    vaar_name = vaars[vaar_index] if 0 <= vaar_index <= 6 else ""
+
     result = {
         "baar_dosh": False, "baar_dosh_pad": 0, "baar_dosh_text": "",
         "tithi_dosh": False, "tithi_dosh_pad": 0, "tithi_dosh_text": "",
@@ -130,61 +250,55 @@ def get_maran_dosh(vaar_index: int, tithi_num_full: int, nak_num_full: int) -> d
         "has_any_dosh": False,
     }
 
-    vaar_name = VAAR_NAMES_MARAN[vaar_index] if 0 <= vaar_index <= 6 else ""
-
-    # ─── Baar Dosh ───
     if vaar_index in MARAN_BAAR_DOSH_VAAR_INDICES:
         result["baar_dosh"] = True
         result["baar_dosh_pad"] = 1
-        result["baar_dosh_text"] = f"{vaar_name}ৰ মৰণত বাৰ দোষ পায় | এপদ | বাৰদোষ ফল- উপাৰ্জন হ্ৰাস |"
+        result["baar_dosh_text"] = t["baar_yes"].format(vaar=vaar_name)
     else:
-        result["baar_dosh_text"] = f"{vaar_name}ৰ মৰণত বাৰ দোষ নহয় |"
+        result["baar_dosh_text"] = t["baar_no"].format(vaar=vaar_name)
 
-    # ─── Tithi Dosh ───
     if tithi_num_full in MARAN_TITHI_DOSH_NUMBERS:
         result["tithi_dosh"] = True
         result["tithi_dosh_pad"] = 1
-        result["tithi_dosh_text"] = f"তিথি {tithi_num_full} ত মৰণত তিথি দোষ পায় | এপদ | তিথিদোষ ফল- উপাৰ্জন হ্ৰাস |"
+        result["tithi_dosh_text"] = t["tithi_yes"].format(t=tithi_num_full)
     else:
-        result["tithi_dosh_text"] = f"তিথি {tithi_num_full} ত মৰণত তিথি দোষ নাই |"
+        result["tithi_dosh_text"] = t["tithi_no"].format(t=tithi_num_full)
 
-    # ─── Nakshatra Dosh ───
     if nak_num_full in MARAN_NAKSHATRA_DOSH_NUMBERS:
         result["nakshatra_dosh"] = True
         result["nakshatra_dosh_pad"] = 2
-        result["nakshatra_dosh_text"] = f"নক্ষত্ৰ {nak_num_full} ত মৰণত নক্ষত্ৰ দোষ হয় | দ্বিপদ | নক্ষত্ৰদোষ ফল – জীৱ হানি, আত্মীয় বিৰোধ |"
+        result["nakshatra_dosh_text"] = t["nak_yes"].format(n=nak_num_full)
     else:
-        result["nakshatra_dosh_text"] = f"নক্ষত্ৰ {nak_num_full} ত মৰণত নক্ষত্ৰ দোষ নাই |"
+        result["nakshatra_dosh_text"] = t["nak_no"].format(n=nak_num_full)
 
-    # ─── Combined ───
     total = result["baar_dosh_pad"] + result["tithi_dosh_pad"] + result["nakshatra_dosh_pad"]
     result["total_pad"] = total
     result["has_any_dosh"] = result["baar_dosh"] or result["tithi_dosh"] or result["nakshatra_dosh"]
 
     if result["baar_dosh"] and result["tithi_dosh"] and result["nakshatra_dosh"]:
-        result["combined_name"] = "চতুস্পাদ (পুষ্কৰ)"
-        result["combined_result"] = "বাৰদোষ ১ + তিথিদোষ ১ + নক্ষত্ৰদোষ ২ = ৪ চতুস্পাদ (পুষ্কৰ) | ফল- গোত্ৰহানি, সৰ্বক্ষতি |"
+        result["combined_name"] = t["chatushpada"]
+        result["combined_result"] = t["res_all"]
     elif result["baar_dosh"] and result["tithi_dosh"]:
-        result["combined_name"] = "দ্বিপাদ"
-        result["combined_result"] = "বাৰদোষ ১ + তিথিদোষ ১ = দ্বিপাদ |"
+        result["combined_name"] = t["dwipada"]
+        result["combined_result"] = t["res_bt"]
     elif result["baar_dosh"] and result["nakshatra_dosh"]:
-        result["combined_name"] = "ত্ৰিপাদ"
-        result["combined_result"] = "বাৰদোষ ১ + নক্ষত্ৰদোষ ২ = ত্ৰিপাদ |"
+        result["combined_name"] = t["tripada"]
+        result["combined_result"] = t["res_bn"]
     elif result["tithi_dosh"] and result["nakshatra_dosh"]:
-        result["combined_name"] = "ত্ৰিপাদ"
-        result["combined_result"] = "তিথিদোষ ১ + নক্ষত্ৰদোষ ২ = ত্ৰিপাদ |"
+        result["combined_name"] = t["tripada"]
+        result["combined_result"] = t["res_tn"]
     elif result["baar_dosh"]:
-        result["combined_name"] = "এপদ"
-        result["combined_result"] = "কেৱল বাৰ দোষ (এপদ) | ফল- উপাৰ্জন হ্ৰাস |"
+        result["combined_name"] = t["ekapada"]
+        result["combined_result"] = t["res_b"]
     elif result["tithi_dosh"]:
-        result["combined_name"] = "এপদ"
-        result["combined_result"] = "কেৱল তিথি দোষ (এপদ) | ফল- উপাৰ্জন হ্ৰাস |"
+        result["combined_name"] = t["ekapada"]
+        result["combined_result"] = t["res_t"]
     elif result["nakshatra_dosh"]:
-        result["combined_name"] = "দ্বিপদ"
-        result["combined_result"] = "কেৱল নক্ষত্ৰ দোষ (দ্বিপদ) | ফল- জীৱ হানি, আত্মীয় বিৰোধ |"
+        result["combined_name"] = t["dwipada"]
+        result["combined_result"] = t["res_n"]
     else:
-        result["combined_name"] = "দোষমুক্ত"
-        result["combined_result"] = "মৰণত কোনো দোষ নাই |"
+        result["combined_name"] = t["dosha_free"]
+        result["combined_result"] = t["res_free"]
 
     return result
 
@@ -618,19 +732,26 @@ def get_panchanga_with_times(dt: datetime, lat: float, lon: float, tz_offset: fl
     panchanga["current_time"] = dt.strftime("%H:%M")
     panchanga["location_name"] = f"Lat: {lat:.4f}, Lon: {lon:.4f}"
 
+    # Add Moon Rashi metadata in target language
+    moon_rashi_idx = int(panchanga.get("moon_longitude", 0) // 30) % 12
+    panchanga["moon_rashi_idx"] = moon_rashi_idx
+    panchanga["moon_rashi_name"] = get_panchanga_rashi_name_i18n(moon_rashi_idx, lang)
+    panchanga["moon_rashi_icon"] = RASHI_ICONS[moon_rashi_idx]
+    panchanga["moon_rashi_lord"] = get_rashi_lord(moon_rashi_idx, lang)
+
     # ─── Yogini Direction & Nishedh Khadya ───
     # Tithi number 1-30 (full cycle) for yogini/khadya mapping
     tithi_num_full = tithi_idx + 1  # 1-30
-    panchanga["yogini_direction"] = get_yogini_direction(tithi_num_full)
-    panchanga["yogini_direction_icon"] = get_yogini_direction_icon(panchanga["yogini_direction"])
-    panchanga["nishedh_khadya"] = get_nishedh_khadya(tithi_num_full)
+    panchanga["yogini_direction"] = get_yogini_direction(tithi_num_full, lang)
+    panchanga["yogini_direction_icon"] = get_yogini_direction_icon(tithi_num_full)
+    panchanga["nishedh_khadya"] = get_nishedh_khadya(tithi_num_full, lang)
 
     # Next tithi info (for days with 2 tithis)
     next_tithi_idx = (tithi_idx + 1) % 30
     next_tithi_num_full = next_tithi_idx + 1
-    panchanga["next_yogini_direction"] = get_yogini_direction(next_tithi_num_full)
-    panchanga["next_yogini_direction_icon"] = get_yogini_direction_icon(panchanga["next_yogini_direction"])
-    panchanga["next_nishedh_khadya"] = get_nishedh_khadya(next_tithi_num_full)
+    panchanga["next_yogini_direction"] = get_yogini_direction(next_tithi_num_full, lang)
+    panchanga["next_yogini_direction_icon"] = get_yogini_direction_icon(next_tithi_num_full)
+    panchanga["next_nishedh_khadya"] = get_nishedh_khadya(next_tithi_num_full, lang)
 
     # ─── Maran Dosh (মৰণ দোষ) ───
     vaar_idx = panchanga["vaar"]["index"]  # 0=Mon...6=Sun
@@ -639,12 +760,12 @@ def get_panchanga_with_times(dt: datetime, lat: float, lon: float, tz_offset: fl
     next_nak_num_full = next_nak_idx + 1
 
     # Current tithi + current nakshatra maran dosh
-    panchanga["maran_dosh"] = get_maran_dosh(vaar_idx, tithi_num_full, nak_num_full)
+    panchanga["maran_dosh"] = get_maran_dosh(vaar_idx, tithi_num_full, nak_num_full, lang=lang)
 
     # Next tithi + next nakshatra maran dosh (for days with 2 tithis/nakshatras)
-    panchanga["maran_dosh_next_tithi"] = get_maran_dosh(vaar_idx, next_tithi_num_full, nak_num_full)
-    panchanga["maran_dosh_next_nak"] = get_maran_dosh(vaar_idx, tithi_num_full, next_nak_num_full)
-    panchanga["maran_dosh_next_both"] = get_maran_dosh(vaar_idx, next_tithi_num_full, next_nak_num_full)
+    panchanga["maran_dosh_next_tithi"] = get_maran_dosh(vaar_idx, next_tithi_num_full, nak_num_full, lang=lang)
+    panchanga["maran_dosh_next_nak"] = get_maran_dosh(vaar_idx, tithi_num_full, next_nak_num_full, lang=lang)
+    panchanga["maran_dosh_next_both"] = get_maran_dosh(vaar_idx, next_tithi_num_full, next_nak_num_full, lang=lang)
 
     # Flags for whether next tithi/nakshatra exist in this day
     panchanga["has_next_tithi_today"] = panchanga["tithi"].get("to_next_day", False)

@@ -1,0 +1,961 @@
+{
+  "Sunday": {
+    "day_en": "Sunday",
+    "rashis": [
+      {
+        "id": 1,
+        "slug": "aries",
+        "name_en": "Aries",
+        "health": "Health will generally remain good, though body heat may increase. Drink plenty of water.",
+        "love": "Freshness will enter your love life. You will spend wonderful and uplifting time with your partner.",
+        "education": "Students need to stay focused on their studies and avoid restlessness.",
+        "career": "You will get opportunities to take the lead at work. Success is indicated in administrative tasks.",
+        "lucky_color": "Red",
+        "remedy": "Offer water to the Sun God in a copper vessel in the morning."
+      },
+      {
+        "id": 2,
+        "slug": "taurus",
+        "name_en": "Taurus",
+        "health": "You may experience throat or shoulder pain. Avoid cold beverages and outside food.",
+        "love": "Stability will prevail in family life and love. You will receive full support from your partner.",
+        "education": "An auspicious day for students in the Arts and Commerce streams.",
+        "career": "Financial improvement is indicated. New opportunities may arise in business.",
+        "lucky_color": "White",
+        "remedy": "Feed grass or roti to a white cow."
+      },
+      {
+        "id": 3,
+        "slug": "gemini",
+        "name_en": "Gemini",
+        "health": "You may feel mental stress or nervous weakness. Practicing yoga or meditation will bring good results.",
+        "love": "Sharing your feelings openly with your loved one will make the relationship sweeter.",
+        "education": "Students in Information Technology and Mass Communication will achieve success.",
+        "career": "Working with fresh ideas will earn you praise at the workplace and remove obstacles.",
+        "lucky_color": "Green",
+        "remedy": "Feed grains to birds in an open space."
+      },
+      {
+        "id": 4,
+        "slug": "cancer",
+        "name_en": "Cancer",
+        "health": "Stomach or digestive issues may arise. Stick to light meals.",
+        "love": "You may feel overly emotional. Respect your partner's feelings and stay away from arguments.",
+        "education": "Your memory will be sharp, with strong prospects of success in exams.",
+        "career": "You will make good progress in work-from-home tasks or creative projects.",
+        "lucky_color": "Silver or White",
+        "remedy": "Offer raw milk to a Shivling."
+      },
+      {
+        "id": 5,
+        "slug": "leo",
+        "name_en": "Leo",
+        "health": "You will feel energetic throughout the day. Be mindful of back pain or spinal strain.",
+        "love": "Romance will grow in your relationship. Avoid trying to dominate your partner.",
+        "education": "A favorable day for those pursuing higher education.",
+        "career": "Government employees and those in administrative roles will earn respect. Your influence at work will increase.",
+        "lucky_color": "Orange or Golden",
+        "remedy": "Chant the 'Gayatri Mantra' 108 times after waking up in the morning."
+      },
+      {
+        "id": 6,
+        "slug": "virgo",
+        "name_en": "Virgo",
+        "health": "Frequent overthinking and mental worry may negatively affect your health.",
+        "love": "Practical thinking will strengthen your romantic bond. You will be caring toward your partner.",
+        "education": "A favorable day for students engaged in research or analytical subjects.",
+        "career": "Your attention to fine details will impress senior authorities at work.",
+        "lucky_color": "Light Green",
+        "remedy": "Donate green leafy vegetables to the needy."
+      },
+      {
+        "id": 7,
+        "slug": "libra",
+        "name_en": "Libra",
+        "health": "Lower back pain or urinary issues may occur; maintain proper hydration.",
+        "love": "Complete understanding will prevail in married life and love. The day will be romantic.",
+        "education": "Students in Law and Arts will get results matching their expectations.",
+        "career": "Partnership businesses will bring good profits.",
+        "lucky_color": "Pink",
+        "remedy": "Apply sandalwood fragrance or a sandalwood tilak after bathing."
+      },
+      {
+        "id": 8,
+        "slug": "scorpio",
+        "name_en": "Scorpio",
+        "health": "There is a possibility of minor injuries. Drive carefully.",
+        "love": "Depth in love will increase, but staying away from unnecessary suspicion is advisable.",
+        "education": "A good day for students of occult sciences, astrology, or medical sciences.",
+        "career": "Changes at the workplace are indicated, or you may be given new responsibilities.",
+        "lucky_color": "Dark Red or Maroon",
+        "remedy": "Light a mustard oil lamp at the main entrance of your home in the evening."
+      },
+      {
+        "id": 9,
+        "slug": "sagittarius",
+        "name_en": "Sagittarius",
+        "health": "Leg pain or mild liver issues may arise. Stay active.",
+        "love": "You may plan an outing with your partner. Joy will fill your relationship.",
+        "education": "An auspicious day for those appearing in competitive examinations.",
+        "career": "Those in teaching, consulting, or legal professions will achieve success.",
+        "lucky_color": "Yellow",
+        "remedy": "Donate Bengal gram (Chana Dal) or yellow items at a temple."
+      },
+      {
+        "id": 10,
+        "slug": "capricorn",
+        "name_en": "Capricorn",
+        "health": "Knee or bone pain may bother you. Include calcium-rich foods in your diet.",
+        "love": "A good time to make a commitment in love. You may take an important decision regarding your relationship.",
+        "education": "Disciplined study will bring rewarding outcomes.",
+        "career": "Hard work will help you reach your professional goals. Business will yield profits.",
+        "lucky_color": "Blue or Black",
+        "remedy": "Help laborers or the underprivileged with money or food according to your capacity."
+      },
+      {
+        "id": 11,
+        "slug": "aquarius",
+        "name_en": "Aquarius",
+        "health": "Blood circulation issues or ankle/joint pain may occur. Make walking a regular habit.",
+        "love": "A friendly rapport will define your love life. You will be able to communicate openly.",
+        "education": "Science and technology students will get opportunities to learn something new.",
+        "career": "Using new technology at work or expanding your network will prove beneficial.",
+        "lucky_color": "Sky Blue",
+        "remedy": "Donate black sesame seeds or mustard oil to the needy."
+      },
+      {
+        "id": 12,
+        "slug": "pisces",
+        "name_en": "Pisces",
+        "health": "Seasonal colds or foot-related issues may occur. Focus on boosting your immunity.",
+        "love": "You will share emotional and romantic moments. You will feel deeply empathetic toward your partner.",
+        "education": "Students of spirituality, arts, and literature will stay absorbed in their studies.",
+        "career": "Those in creative fields or healing/medical professions will see notable progress.",
+        "lucky_color": "Sea Green or Light Yellow",
+        "remedy": "Feed small flour balls to fish in a pond or river."
+      }
+    ]
+  },
+  "Monday": {
+    "day_en": "Monday",
+    "rashis": [
+      {
+        "id": 1,
+        "slug": "aries",
+        "name_en": "Aries",
+        "health": "You may feel mentally restless. Avoid overthinking and drink enough water.",
+        "love": "Peace will prevail in family life. Emotional bonding with your partner will deepen.",
+        "education": "Focus in studies may dip slightly; practice meditation to improve concentration.",
+        "career": "Avoid making hasty decisions at work. Working with a calm mind will bring success.",
+        "lucky_color": "White",
+        "remedy": "Offer water and bael leaves (Belpatra) to a Shivling."
+      },
+      {
+        "id": 2,
+        "slug": "taurus",
+        "name_en": "Taurus",
+        "health": "Cough or cold-related issues may trouble you. Avoid cold foods and drinks.",
+        "love": "Your love life will be very sweet. Gifting something to your loved one will strengthen the bond.",
+        "education": "A favorable day for students involved in arts and creative pursuits.",
+        "career": "Financial transactions will be profitable. You may consider new investments in business.",
+        "lucky_color": "Silver or White",
+        "remedy": "Donate rice or sugar to the poor or needy."
+      },
+      {
+        "id": 3,
+        "slug": "gemini",
+        "name_en": "Gemini",
+        "health": "Nervous fatigue or headaches may occur. Spending time in fresh air and nature will help.",
+        "love": "Talk openly with your partner; an old misunderstanding will be resolved.",
+        "education": "Interest in learning new subjects will grow. Research work will bring success.",
+        "career": "Those in communication and marketing will make notable progress.",
+        "lucky_color": "Light Green",
+        "remedy": "Light a lamp near a Tulsi plant in the evening."
+      },
+      {
+        "id": 4,
+        "slug": "cancer",
+        "name_en": "Cancer",
+        "health": "You will feel refreshed during the day, though some mental fatigue may set in by evening.",
+        "love": "Avoid being overly emotional. Prioritize your partner's feelings.",
+        "education": "Memory will be sharp. A favorable time for those preparing for exams.",
+        "career": "You will receive praise and respect from senior authorities at work.",
+        "lucky_color": "Cream or White",
+        "remedy": "Seek your mother's blessings before leaving home or assist an elderly woman."
+      },
+      {
+        "id": 5,
+        "slug": "leo",
+        "name_en": "Leo",
+        "health": "Eye strain or lack of sleep may occur. Getting adequate rest is essential.",
+        "love": "Keep ego and anger under control, otherwise rifts may appear in your relationship.",
+        "education": "A competitive spirit will help you move ahead in your studies.",
+        "career": "Collaborating with colleagues will help solve complex problems quickly.",
+        "lucky_color": "Light Yellow",
+        "remedy": "Pay obeisance to the Sun God in the morning and chant 'Om Somaya Namah' 108 times."
+      },
+      {
+        "id": 6,
+        "slug": "virgo",
+        "name_en": "Virgo",
+        "health": "Stomach troubles may arise. Avoid oily or spicy outside food.",
+        "love": "You will receive family support. You may plan the future with your loved one.",
+        "education": "Students studying mathematics or analytical subjects will see good results.",
+        "career": "Moving forward with a clear plan will remove workplace obstacles.",
+        "lucky_color": "White",
+        "remedy": "Feed wheat roti or peda to a white cow."
+      },
+      {
+        "id": 7,
+        "slug": "libra",
+        "name_en": "Libra",
+        "health": "Skin allergies or minor skin issues may surface. Pay attention to hygiene.",
+        "love": "The day will be filled with romance. Good news may arrive for those of marriageable age.",
+        "education": "An enjoyable day for students in Literature and Arts.",
+        "career": "Partnership businesses will bring gains. Signing a new contract is possible.",
+        "lucky_color": "Light Pink",
+        "remedy": "Offer white flowers and a small amount of sweets at a Shiva temple."
+      },
+      {
+        "id": 8,
+        "slug": "scorpio",
+        "name_en": "Scorpio",
+        "health": "Blood pressure may fluctuate. Try to keep anger and agitation in check.",
+        "love": "Depth will grow in your relationship, but you must let go of the habit of doubting your partner.",
+        "education": "Concentration will increase for students of research or occult sciences.",
+        "career": "Stability will prevail at work. You will fulfill your responsibilities with dedication.",
+        "lucky_color": "Dark Red",
+        "remedy": "Donate milk or white sweets to underprivileged children."
+      },
+      {
+        "id": 9,
+        "slug": "sagittarius",
+        "name_en": "Sagittarius",
+        "health": "Leg pain or muscular discomfort may occur. Avoid overexertion.",
+        "love": "You may plan a trip to a religious or spiritual place with your partner.",
+        "education": "You will receive proper guidance from a mentor or teacher that aids your studies.",
+        "career": "A favorable day for future career planning. Business will progress steadily.",
+        "lucky_color": "Yellow",
+        "remedy": "Recite the Shiva Chalisa and apply a white sandalwood tilak on your forehead."
+      },
+      {
+        "id": 10,
+        "slug": "capricorn",
+        "name_en": "Capricorn",
+        "health": "Lower back or joint pain may cause mild discomfort. Yoga will be beneficial.",
+        "love": "You will be busy fulfilling family responsibilities. Understanding with your partner will be good.",
+        "education": "There is no substitute for hard work. Only focused study will yield desired results.",
+        "career": "You may be honored at work for your honesty and dedication.",
+        "lucky_color": "Blue",
+        "remedy": "Feed milk-roti or biscuits to a black dog."
+      },
+      {
+        "id": 11,
+        "slug": "aquarius",
+        "name_en": "Aquarius",
+        "health": "Mental stress may lead to sleeplessness. Meditate briefly before going to bed.",
+        "love": "A friendly atmosphere will develop in your love life. A new romantic proposal may come your way.",
+        "education": "Technology and computer science students will succeed in new projects.",
+        "career": "New opportunities will emerge at work. Creative endeavors will open avenues for income.",
+        "lucky_color": "Light Blue or Silver",
+        "remedy": "Donate white clothes to an orphanage or to the needy according to your means."
+      },
+      {
+        "id": 12,
+        "slug": "pisces",
+        "name_en": "Pisces",
+        "health": "Weather changes may bring a cold or cough. Use warm water.",
+        "love": "Emotional and spiritual connection will deepen. You will feel peace of mind with your partner.",
+        "education": "Imagination will flourish. Those in literature or arts will get good results.",
+        "career": "Those in healthcare (healing), counseling, or social service will see notable progress.",
+        "lucky_color": "Sea Green",
+        "remedy": "Feed puffed rice or flour pellets to fish in a pond or water body."
+      }
+    ]
+  },
+  "Tuesday": {
+    "day_en": "Tuesday",
+    "rashis": [
+      {
+        "id": 1,
+        "slug": "aries",
+        "name_en": "Aries",
+        "health": "You will be full of energy and enthusiasm, but be cautious about blood pressure or headaches.",
+        "love": "Passion and warmth will increase. Failing to control anger could lead to disagreements with your partner.",
+        "education": "An auspicious day for technology and engineering students.",
+        "career": "You will take bold new steps at work. Those in defense or sports will achieve success.",
+        "lucky_color": "Bright Red",
+        "remedy": "Recite the 'Hanuman Chalisa' after bathing in the morning."
+      },
+      {
+        "id": 2,
+        "slug": "taurus",
+        "name_en": "Taurus",
+        "health": "Throat pain or acidity may occur. Avoid overly spicy or hot foods.",
+        "love": "Stubbornness may trigger minor disputes in love; speak calmly.",
+        "education": "Stability will return to studies, though you will need to work on maintaining focus.",
+        "career": "Your hard work will pay off financially. Review carefully before making new business investments.",
+        "lucky_color": "Pink",
+        "remedy": "Donate red lentils (Masoor Dal) at a temple or to the needy."
+      },
+      {
+        "id": 3,
+        "slug": "gemini",
+        "name_en": "Gemini",
+        "health": "Shoulder or nerve pain may occur. Avoid overworking and take some rest.",
+        "love": "Your eloquence will charm your partner. Keep an open mindset in the relationship.",
+        "education": "Curiosity to learn new things will grow. Strong chances of winning debates or discussions.",
+        "career": "Those in partnership businesses or communication fields will benefit.",
+        "lucky_color": "Greenish-Yellow",
+        "remedy": "Feed a little jaggery to a cow."
+      },
+      {
+        "id": 4,
+        "slug": "cancer",
+        "name_en": "Cancer",
+        "health": "Stomach issues or heartburn may arise. Drink plenty of water.",
+        "love": "Emotional instability may cause confusion in your love life. Try to understand your partner.",
+        "education": "Take short breaks while studying to calm a restless mind.",
+        "career": "Avoid arguing with superiors. Focusing on your own work will keep the day smooth.",
+        "lucky_color": "Light Red or Coral",
+        "remedy": "Offer red flowers to Lord Hanuman or a Shivling."
+      },
+      {
+        "id": 5,
+        "slug": "leo",
+        "name_en": "Leo",
+        "health": "The day will pass with enthusiasm. Health will remain good, though stay cautious of spinal pain.",
+        "love": "Warmth and affection will grow. A protective instinct toward your loved one will awaken.",
+        "education": "You will succeed in any academic project requiring leadership.",
+        "career": "You will exert strong influence at work. Progress is indicated for those in administrative or government roles.",
+        "lucky_color": "Orange",
+        "remedy": "Donate red clothes to the poor or needy."
+      },
+      {
+        "id": 6,
+        "slug": "virgo",
+        "name_en": "Virgo",
+        "health": "Digestive issues may trouble you. Avoid outside food as much as possible.",
+        "love": "Instead of being overly practical and logical, showing some emotion will help the relationship.",
+        "education": "Students in medical sciences and mathematical analysis will see good results.",
+        "career": "You will be praised at work for precision and detail. Be careful with accounts in business.",
+        "lucky_color": "Light Green",
+        "remedy": "Plant a red flowering sapling in your courtyard or in a pot."
+      },
+      {
+        "id": 7,
+        "slug": "libra",
+        "name_en": "Libra",
+        "health": "You may feel lower back pain or physical weakness. Do yoga or light exercise.",
+        "love": "Strive to maintain balance in love. You will spend romantic moments with your partner.",
+        "education": "A favorable day for students of Arts, Law, and Fashion Designing.",
+        "career": "Differences may arise with a business partner; resolve them calmly.",
+        "lucky_color": "Maroon",
+        "remedy": "Offer Boondi Ladoo as prasad at a Hanuman temple."
+      },
+      {
+        "id": 8,
+        "slug": "scorpio",
+        "name_en": "Scorpio",
+        "health": "There is a risk of minor cuts or injuries. Exercise special caution while driving.",
+        "love": "Intense emotion and depth will enter the relationship. Stay away from suspicion.",
+        "education": "Focus will sharpen for those studying occult sciences, astrology, or research subjects.",
+        "career": "Beware of hidden rivals at work, though your intelligence will help you overcome obstacles.",
+        "lucky_color": "Blood Red",
+        "remedy": "Light a jasmine oil lamp before Lord Hanuman."
+      },
+      {
+        "id": 9,
+        "slug": "sagittarius",
+        "name_en": "Sagittarius",
+        "health": "You may feel muscle pain in the legs or thighs. Cut back on excessive running around.",
+        "love": "An exciting and adventurous mood will enter your love life. You may go on an outing with your partner.",
+        "education": "Good news may arrive for those dreaming of going abroad for higher studies.",
+        "career": "Business travel will bring profits. New responsibilities at work are indicated.",
+        "lucky_color": "Yellow-Red",
+        "remedy": "Apply a red vermilion or sandalwood tilak on your forehead after your morning bath."
+      },
+      {
+        "id": 10,
+        "slug": "capricorn",
+        "name_en": "Capricorn",
+        "health": "Knee or bone joint pain may increase. Eat foods rich in calcium and vitamins.",
+        "love": "You will believe in actions over words in love. Family responsibilities will strengthen the bond.",
+        "education": "Technical and management students will achieve expected results.",
+        "career": "Businesses related to real estate or construction will yield substantial profits.",
+        "lucky_color": "Brick Red or Blue",
+        "remedy": "Feed sweet roti or fruits to monkeys or underprivileged children."
+      },
+      {
+        "id": 11,
+        "slug": "aquarius",
+        "name_en": "Aquarius",
+        "health": "Ankle pain or blood circulation issues may occur. Get adequate rest.",
+        "love": "You may seek personal space in the relationship. Explain your state of mind clearly to your partner.",
+        "education": "Notable progress is indicated in science and new technology research.",
+        "career": "Your innovative ideas will gain recognition at work and open new income streams.",
+        "lucky_color": "Mixed Red-Blue",
+        "remedy": "Chant the mantra 'Om Bhaumaya Namah' 108 times."
+      },
+      {
+        "id": 12,
+        "slug": "pisces",
+        "name_en": "Pisces",
+        "health": "Pain in the soles of the feet or lack of sleep may occur. Wash your feet with warm water before bed.",
+        "love": "Spiritual and emotional connection will deepen. You will feel very compassionate toward your partner.",
+        "education": "Students of arts, literature, and healing subjects will achieve success.",
+        "career": "Work related to social service, hospitals, or charitable institutions will bring praise and growth.",
+        "lucky_color": "Saffron",
+        "remedy": "Donate a red flag (dhwaja) at a nearby temple."
+      }
+    ]
+  },
+  "Wednesday": {
+    "day_en": "Wednesday",
+    "rashis": [
+      {
+        "id": 1,
+        "slug": "aries",
+        "name_en": "Aries",
+        "health": "Nervous tension or skin issues may bother you. Drink plenty of water.",
+        "love": "Open conversation will bring joy to your love life. Disagreements will fade away.",
+        "education": "A favorable day for students of Mathematics and Logic.",
+        "career": "Clear communication and eloquence will bring success at the workplace.",
+        "lucky_color": "Green",
+        "remedy": "Offer Durva grass to Lord Ganesha."
+      },
+      {
+        "id": 2,
+        "slug": "taurus",
+        "name_en": "Taurus",
+        "health": "A scratchy throat or hoarseness may occur. Avoid cold beverages.",
+        "love": "You will get a chance to go out with your loved one. Family life will be happy.",
+        "education": "Students in banking, economics, or finance have strong prospects of progress.",
+        "career": "Paying close attention to business accounts will lead to financial gains.",
+        "lucky_color": "Light Green",
+        "remedy": "Feed green grass to a white or brown cow."
+      },
+      {
+        "id": 3,
+        "slug": "gemini",
+        "name_en": "Gemini",
+        "health": "Health will remain good, and your mind will stay cheerful and active.",
+        "love": "Your engaging conversation will charm your partner. Freshness will enter the relationship.",
+        "education": "An auspicious day for students in journalism, writing, or media.",
+        "career": "A good day to sign new business contracts. Your influence at work will grow.",
+        "lucky_color": "Dark Green",
+        "remedy": "Donate green moong dal to the needy."
+      },
+      {
+        "id": 4,
+        "slug": "cancer",
+        "name_en": "Cancer",
+        "health": "Overthinking may cause headaches. Mental rest is needed.",
+        "love": "Maintain a balance between emotion and logic. Avoid getting upset over small things.",
+        "education": "Concentration may dip; meditation or yoga will help.",
+        "career": "Stay away from workplace rumors and gossip.",
+        "lucky_color": "White or Cream",
+        "remedy": "Offer Boondi or Besan Ladoo as prasad to Lord Ganesha."
+      },
+      {
+        "id": 5,
+        "slug": "leo",
+        "name_en": "Leo",
+        "health": "You will get relief from shoulder or back pain. You will feel quite active today.",
+        "love": "You will spend pleasant time with friends and your beloved.",
+        "education": "A favorable day for those appearing in competitive exams.",
+        "career": "Your sound advice and intellect will earn praise from superiors at work.",
+        "lucky_color": "Greenish-Yellow",
+        "remedy": "Light a ghee lamp beneath a Tulsi plant in the evening."
+      },
+      {
+        "id": 6,
+        "slug": "virgo",
+        "name_en": "Virgo",
+        "health": "Health will remain strong. Mental peace and stability will prevail.",
+        "love": "Family life will be joyful. Stability and depth will define your love life.",
+        "education": "An excellent day for students of mathematical analysis and computer science.",
+        "career": "Right business decisions will bring profit. Your intellect will lead you to success.",
+        "lucky_color": "Green",
+        "remedy": "Chant the mantra 'Om Budhaya Namah' 108 times."
+      },
+      {
+        "id": 7,
+        "slug": "libra",
+        "name_en": "Libra",
+        "health": "Take care of your skin; allergies or minor skin issues may occur.",
+        "love": "Mutual understanding will grow in your relationship. The day will be romantic.",
+        "education": "Students in Arts and Commerce will find it easy to focus on studies.",
+        "career": "You will receive full support from associates and colleagues at work.",
+        "lucky_color": "Light Blue",
+        "remedy": "Gift green clothes or study materials to young girls."
+      },
+      {
+        "id": 8,
+        "slug": "scorpio",
+        "name_en": "Scorpio",
+        "health": "Digestive issues may arise. Choose fresh home-cooked meals over outside food.",
+        "love": "Be mindful of your words, as sharp remarks could hurt your partner.",
+        "education": "Those studying research-oriented subjects will uncover new insights.",
+        "career": "You will overcome opponents or rivals at work through wit and strategy.",
+        "lucky_color": "Mixed Red-Green",
+        "remedy": "Apply a vermilion tilak to an idol of Lord Ganesha."
+      },
+      {
+        "id": 9,
+        "slug": "sagittarius",
+        "name_en": "Sagittarius",
+        "health": "Mild leg or lower back pain may occur. Maintain proper sitting posture.",
+        "love": "Good marriage proposals may arrive for the unmarried. Joy will fill relationships.",
+        "education": "An enjoyable and rewarding day for those pursuing higher education.",
+        "career": "A favorable day for those running partnership businesses.",
+        "lucky_color": "Yellow",
+        "remedy": "Recite or listen to the Ganesha Atharvashirsha."
+      },
+      {
+        "id": 10,
+        "slug": "capricorn",
+        "name_en": "Capricorn",
+        "health": "Dental or bone-related issues may cause mild discomfort. Consider consulting a dentist.",
+        "love": "Keep a practical outlook in love. Prioritizing actions over emotions will strengthen the bond.",
+        "education": "A fruitful day for students of technology and commerce.",
+        "career": "Avoid borrowing or lending money. Competition at work may rise, but patience will see you through.",
+        "lucky_color": "Green or Blue",
+        "remedy": "Donate green vegetables or fruits to a priest or Brahmin."
+      },
+      {
+        "id": 11,
+        "slug": "aquarius",
+        "name_en": "Aquarius",
+        "health": "Stay away from mental stress. Stomach upset or gas issues may occur.",
+        "love": "Your relationship will feel more romantic and creative. You may make new plans with your partner.",
+        "education": "Fresh ideas and innovative thinking will aid your studies.",
+        "career": "Be cautious in the stock market or speculative ventures. You may take up a new project.",
+        "lucky_color": "Sky Blue",
+        "remedy": "Feed green moong or millet to birds in an open area."
+      },
+      {
+        "id": 12,
+        "slug": "pisces",
+        "name_en": "Pisces",
+        "health": "Beware of chest congestion or catching a cold. Drink lukewarm water.",
+        "love": "Happiness and peace will grow in family life. The home atmosphere will be cheerful.",
+        "education": "Students of literature, languages, and arts will succeed in their studies.",
+        "career": "Work-from-home endeavors or real estate businesses will bring gains.",
+        "lucky_color": "Sea Green",
+        "remedy": "Donate green clothes or money to transgender individuals and seek their blessings."
+      }
+    ]
+  },
+  "Thursday": {
+    "day_en": "Thursday",
+    "rashis": [
+      {
+        "id": 1,
+        "slug": "aries",
+        "name_en": "Aries",
+        "health": "Health will generally remain good, though be somewhat cautious about liver or digestive issues.",
+        "love": "Honesty and trust will grow in the relationship. You will receive spiritual or emotional support from your partner.",
+        "education": "A favorable day for those in higher education. Concentration will improve.",
+        "career": "You will get opportunities to lead at work. Consultants and teachers will earn respect.",
+        "lucky_color": "Yellow",
+        "remedy": "Offer water mixed with a pinch of turmeric to the roots of a banana tree after your morning bath."
+      },
+      {
+        "id": 2,
+        "slug": "taurus",
+        "name_en": "Taurus",
+        "health": "Throat or tonsil issues may occur. Avoid cold items.",
+        "love": "Stability will come to your love life. A favorable day to plan the future with your loved one.",
+        "education": "A productive day for students of arts, philosophy, or finance.",
+        "career": "Financial gains are indicated. You may earn returns from old investments.",
+        "lucky_color": "Cream or Light Yellow",
+        "remedy": "Apply a saffron or turmeric tilak on your forehead before leaving home."
+      },
+      {
+        "id": 3,
+        "slug": "gemini",
+        "name_en": "Gemini",
+        "health": "You may feel nervous fatigue. Keep yourself free from excessive worry.",
+        "love": "Good communication will sweeten your relationship. Give importance to your partner's words.",
+        "education": "Interest in research, astrology, or learning new technology will grow.",
+        "career": "Partnership businesses will be profitable. Signing a new deal is possible.",
+        "lucky_color": "Greenish-Yellow",
+        "remedy": "Chant the mantra 'Om Brim Brihaspataye Namah' 108 times."
+      },
+      {
+        "id": 4,
+        "slug": "cancer",
+        "name_en": "Cancer",
+        "health": "Stomach troubles may arise. Eat clean and fresh food.",
+        "love": "You may feel emotionally dependent on your partner. Mutual respect will define the relationship.",
+        "education": "An auspicious time for those appearing in competitive exams.",
+        "career": "You will earn praise from superiors. Success is indicated in legal or medical professions.",
+        "lucky_color": "White or Light Yellow",
+        "remedy": "Donate Bengal gram (Chana Dal) at a nearby temple."
+      },
+      {
+        "id": 5,
+        "slug": "leo",
+        "name_en": "Leo",
+        "health": "Back pain or spinal issues may bother you. Yoga will bring relief.",
+        "love": "Generosity and romance will increase. Marriage proposals may arrive for singles.",
+        "education": "You will receive blessings and proper guidance from your teachers or mentors.",
+        "career": "A day of progress for government employees and those in administrative roles.",
+        "lucky_color": "Golden",
+        "remedy": "Add a pinch of turmeric to the water when offering it to the Sun God in the morning."
+      },
+      {
+        "id": 6,
+        "slug": "virgo",
+        "name_en": "Virgo",
+        "health": "Skin problems or allergies may occur. Drink plenty of water.",
+        "love": "Family life will be peaceful. Practical thinking will strengthen your romantic bond.",
+        "education": "Students in software, mathematics, or detailed analysis will achieve notable success.",
+        "career": "You will be respected at work for your precision. Home-based businesses will profit.",
+        "lucky_color": "Light Yellow",
+        "remedy": "Give yellow sweets to young children."
+      },
+      {
+        "id": 7,
+        "slug": "libra",
+        "name_en": "Libra",
+        "health": "Lower back pain or minor kidney-related discomfort may occur.",
+        "love": "Balance and harmony will prevail in your relationship. You may plan a trip.",
+        "education": "An enjoyable day for students in Law, Literature, and Arts.",
+        "career": "Progress is indicated in communication and media work. New clients will grow in business.",
+        "lucky_color": "Pink-Yellow",
+        "remedy": "Donate yellow clothes to a priest or Brahmin."
+      },
+      {
+        "id": 8,
+        "slug": "scorpio",
+        "name_en": "Scorpio",
+        "health": "Keep your blood pressure under control. Avoid anger and agitation.",
+        "love": "Depth will enter your love life, but avoid trying to control your partner.",
+        "education": "Knowledge will expand for those studying occult sciences, astrology, or research subjects.",
+        "career": "Savings will increase. Gains from ancestral property are indicated.",
+        "lucky_color": "Orange",
+        "remedy": "Pour water at the roots of a Peepal tree in the evening."
+      },
+      {
+        "id": 9,
+        "slug": "sagittarius",
+        "name_en": "Sagittarius",
+        "health": "Leg or thigh pain may occur. Remember to rest after physical exertion.",
+        "love": "The day will pass with joy and enthusiasm. You may practice spirituality or yoga with your partner.",
+        "education": "An auspicious day for those pursuing philosophy, programming, or higher studies.",
+        "career": "You may start a new project at work. Luck will fully support you.",
+        "lucky_color": "Dark Yellow",
+        "remedy": "Always keep a yellow handkerchief with you."
+      },
+      {
+        "id": 10,
+        "slug": "capricorn",
+        "name_en": "Capricorn",
+        "health": "Knee or bone joint pain may trouble you. Consume a calcium-rich diet.",
+        "love": "A sense of responsibility will grow. You will focus on fulfilling your loved one's needs.",
+        "education": "Hard work and discipline will bring academic success.",
+        "career": "Foreign travel or businesses linked to distant places will bring gains. Control your expenses.",
+        "lucky_color": "Mustard Yellow",
+        "remedy": "Feed gram (chana) and jaggery together to a cow."
+      },
+      {
+        "id": 11,
+        "slug": "aquarius",
+        "name_en": "Aquarius",
+        "health": "Ankle pain or blood circulation issues may arise. Stay active.",
+        "love": "A friendly and open environment will prevail in love. Elder siblings may support your relationship.",
+        "education": "Those working in science, technology, and AI will discover or build something innovative.",
+        "career": "New sources of income will open up. Business profits are strongly favored to rise.",
+        "lucky_color": "Sky Blue and Yellow mix",
+        "remedy": "Donate books or educational supplies to needy students."
+      },
+      {
+        "id": 12,
+        "slug": "pisces",
+        "name_en": "Pisces",
+        "health": "Seasonal colds or foot issues may occur. Use warm water.",
+        "love": "Emotional and spiritual connection will strengthen. A spirit of selflessness will enter love.",
+        "education": "Imagination and intuition will sharpen. Literature and arts students will perform well.",
+        "career": "Your respect at work will grow. Those in healing or counseling professions will progress.",
+        "lucky_color": "Saffron or Dark Yellow",
+        "remedy": "Recite the 'Vishnu Sahasranama' or chant 'Om Namo Bhagavate Vasudevaya'."
+      }
+    ]
+  },
+  "Friday": {
+    "day_en": "Friday",
+    "rashis": [
+      {
+        "id": 1,
+        "slug": "aries",
+        "name_en": "Aries",
+        "health": "Skin issues or allergies may occur. Drink plenty of water and maintain cleanliness.",
+        "love": "Romance and joy will increase. You may surprise your partner with a gift.",
+        "education": "An auspicious day for students in arts, fashion designing, and creative fields.",
+        "career": "Businesses dealing in cosmetics, garments, or luxury goods will see strong profits.",
+        "lucky_color": "Pink",
+        "remedy": "Offer white flowers to Goddess Lakshmi."
+      },
+      {
+        "id": 2,
+        "slug": "taurus",
+        "name_en": "Taurus",
+        "health": "Health will remain good, though avoid excessive sweets or outside food.",
+        "love": "Your romantic bond will be deep and sweet. Happiness and prosperity will grow in married life.",
+        "education": "Students in music, dance, and acting will achieve notable success.",
+        "career": "Financial growth is indicated. You will receive support from female colleagues at work.",
+        "lucky_color": "Silver or White",
+        "remedy": "Apply a white sandalwood tilak on your forehead after bathing."
+      },
+      {
+        "id": 3,
+        "slug": "gemini",
+        "name_en": "Gemini",
+        "health": "A scratchy throat or mild cold may occur. Spend time in fresh air and pleasant surroundings.",
+        "love": "Your charming conversation will captivate your partner. Freshness and fun will fill your love life.",
+        "education": "Students in literature, media, and arts will be able to concentrate well on studies.",
+        "career": "Short trips will bring business gains. Those in media or communication will progress.",
+        "lucky_color": "Light Green",
+        "remedy": "Feed green grass or cucumber to a cow."
+      },
+      {
+        "id": 4,
+        "slug": "cancer",
+        "name_en": "Cancer",
+        "health": "Heartburn or stomach issues may occur. Eat light and balanced meals.",
+        "love": "Emotional bonding will grow. Home will be peaceful, and you will enjoy quality time with your partner.",
+        "education": "A favorable day for interior designing or hospitality management students.",
+        "career": "Real estate or home-based businesses will be profitable. A good day to boost savings.",
+        "lucky_color": "Cream or White",
+        "remedy": "Offer kheer (sweet rice pudding) as prasad to Goddess Durga or Goddess Lakshmi."
+      },
+      {
+        "id": 5,
+        "slug": "leo",
+        "name_en": "Leo",
+        "health": "The day will pass energetically. Do light stretches if you feel shoulder or neck stiffness.",
+        "love": "Respect your loved one and avoid being controlling. Warmth will remain in the relationship.",
+        "education": "Your presentation skills and leadership qualities will earn praise in academics.",
+        "career": "Those in entertainment, arts, and management will achieve success.",
+        "lucky_color": "Light Pink or Golden",
+        "remedy": "Donate white sweets to underprivileged children."
+      },
+      {
+        "id": 6,
+        "slug": "virgo",
+        "name_en": "Virgo",
+        "health": "Digestive issues may bother you. Avoid overly oily foods.",
+        "love": "Balance emotion and practicality. Small thoughtful gifts will strengthen the bond.",
+        "education": "Concentration will improve for students in analytical subjects and arts.",
+        "career": "Those working in banking and finance will progress. Savings plans will succeed.",
+        "lucky_color": "Light Blue",
+        "remedy": "Donate camphor at a temple."
+      },
+      {
+        "id": 7,
+        "slug": "libra",
+        "name_en": "Libra",
+        "health": "Health will be excellent. Your mind will feel cheerful and your face will carry a glow.",
+        "love": "The best day for love and romance. Complete understanding and sweetness will bless married life.",
+        "education": "Students in fashion, law, and arts will achieve desired results.",
+        "career": "Partnership businesses will bring special gains. Artists and performers will earn recognition.",
+        "lucky_color": "White or Light Pink",
+        "remedy": "Use perfume or attar after bathing."
+      },
+      {
+        "id": 8,
+        "slug": "scorpio",
+        "name_en": "Scorpio",
+        "health": "Minor urinary or reproductive system issues may occur. Drink plenty of clean water.",
+        "love": "Depth and passion will grow in love, but keep yourself away from baseless suspicion.",
+        "education": "A fruitful day for those studying occult sciences, psychology, or research subjects.",
+        "career": "Unexpected financial gains are indicated. Keeping expenses in check is necessary.",
+        "lucky_color": "Maroon",
+        "remedy": "Light a ghee lamp before Goddess Lakshmi in the evening."
+      },
+      {
+        "id": 9,
+        "slug": "sagittarius",
+        "name_en": "Sagittarius",
+        "health": "Thigh or leg joint pain may occur. Maintain proper sitting posture.",
+        "love": "You will share a friendly rapport with your partner. You may plan an outing together.",
+        "education": "A favorable day for higher education students. Interest in arts and philosophy will grow.",
+        "career": "Networking and new contacts at work will bring business profits.",
+        "lucky_color": "Yellow or Light Pink",
+        "remedy": "Respectfully offer sweets or fruits to young girls."
+      },
+      {
+        "id": 10,
+        "slug": "capricorn",
+        "name_en": "Capricorn",
+        "health": "Dry skin or knee pain may occur. Take good care of your skin.",
+        "love": "Stability will enter your love life. You will fulfill your duties and commitments to your partner.",
+        "education": "Students in architecture or structural subjects will get good results.",
+        "career": "Your efficiency will be praised at work. Promotions are indicated in the corporate sector.",
+        "lucky_color": "Sky Blue",
+        "remedy": "Donate white clothes to the needy."
+      },
+      {
+        "id": 11,
+        "slug": "aquarius",
+        "name_en": "Aquarius",
+        "health": "Ankle discomfort and blood circulation issues may occur. Try to stay active.",
+        "love": "Freshness and romance will enter the relationship. Intellectual discussions will deepen attraction.",
+        "education": "Students of multimedia, arts, and technology will succeed in new projects.",
+        "career": "Those in social service, NGOs, or creative work will make notable progress.",
+        "lucky_color": "Silver or Blue",
+        "remedy": "Feed a white cow or stray dogs."
+      },
+      {
+        "id": 12,
+        "slug": "pisces",
+        "name_en": "Pisces",
+        "health": "Take care of your feet. Use warm water to protect yourself from catching a cold.",
+        "love": "You will experience dreamy, romantic moments. Emotional bonding with your partner will be very strong.",
+        "education": "Students of music, poetry, literature, and spirituality will enjoy their studies.",
+        "career": "Artists, healers, and spiritual advisors will earn both respect and wealth.",
+        "lucky_color": "Sea Green or White",
+        "remedy": "Apply white sandalwood paste on a Shivling and offer prayers."
+      }
+    ]
+  },
+  "Saturday": {
+    "day_en": "Saturday",
+    "rashis": [
+      {
+        "id": 1,
+        "slug": "aries",
+        "name_en": "Aries",
+        "health": "Nervous tension or leg pain may occur. Avoid excessive physical exertion.",
+        "love": "Stability and depth will come to your relationship. Avoid making hasty decisions.",
+        "education": "Success will come only through hard work. Focused study is essential.",
+        "career": "Responsibilities at work will increase. Disciplined work will catch the attention of superiors.",
+        "lucky_color": "Black or Dark Blue",
+        "remedy": "Light a mustard oil lamp at a nearby Shani temple."
+      },
+      {
+        "id": 2,
+        "slug": "taurus",
+        "name_en": "Taurus",
+        "health": "You may feel bone pain or fatigue. Taking proper rest is necessary.",
+        "love": "A time to keep promises made in love. Understanding in married life will grow.",
+        "education": "An auspicious day for research-oriented and technical students.",
+        "career": "Business will progress slowly but steadily. Profits are indicated in iron or machinery parts.",
+        "lucky_color": "Black",
+        "remedy": "Feed wheat roti or biscuits to crows."
+      },
+      {
+        "id": 3,
+        "slug": "gemini",
+        "name_en": "Gemini",
+        "health": "Skin allergies or minor skin issues may bother you. Use clean water.",
+        "love": "Speak clearly with your partner to clear up any misunderstandings.",
+        "education": "Students in technology and computer science will achieve success.",
+        "career": "Avoid taking major financial risks. Not a favorable day for borrowing or lending money.",
+        "lucky_color": "Dark Green or Blue",
+        "remedy": "Donate a black umbrella or shoes to the poor or needy."
+      },
+      {
+        "id": 4,
+        "slug": "cancer",
+        "name_en": "Cancer",
+        "health": "Mental stress and stomach issues may occur. Meditation will calm your mind.",
+        "love": "Avoid emotional outbursts. Give importance to your partner's perspective as well.",
+        "education": "Restlessness may reduce focus in studies. Practice yoga for balance.",
+        "career": "Delays may occur at the workplace, so patience will be essential.",
+        "lucky_color": "White and Black mix",
+        "remedy": "Offer water mixed with black sesame seeds to a Shivling."
+      },
+      {
+        "id": 5,
+        "slug": "leo",
+        "name_en": "Leo",
+        "health": "Eye strain or spinal pain may occur. Do not neglect adequate rest.",
+        "love": "Ego may cause friction in love. Try to be more flexible in your relationship.",
+        "education": "You may need to follow strict instructions from teachers or elders.",
+        "career": "Challenges will arise at work, but your hard work and determination will overcome them.",
+        "lucky_color": "Purple or Violet",
+        "remedy": "Light a mustard oil lamp under a Peepal tree after sunset."
+      },
+      {
+        "id": 6,
+        "slug": "virgo",
+        "name_en": "Virgo",
+        "health": "Digestive trouble or stomach upset may occur. Completely avoid outside food.",
+        "love": "Practical thinking will help your love life. You will fulfill family responsibilities.",
+        "education": "Concentration will increase for students of mathematical analysis and science.",
+        "career": "You will prevail over competitors or rivals at work. Legal matters will yield favorable results.",
+        "lucky_color": "Dark Blue",
+        "remedy": "Recite the Shri Shani Chalisa."
+      },
+      {
+        "id": 7,
+        "slug": "libra",
+        "name_en": "Libra",
+        "health": "Lower back pain or fatigue may occur. Avoid lifting heavy objects.",
+        "love": "You will discuss future plans and important matters with your partner.",
+        "education": "An auspicious day for students of Law, Arts, and Judicial studies.",
+        "career": "Businesses dealing in oil, iron, or machinery will yield strong profits. Stability will return to work.",
+        "lucky_color": "Silver and Blue mix",
+        "remedy": "Assist visually impaired or differently-abled individuals or donate food according to your capacity."
+      },
+      {
+        "id": 8,
+        "slug": "scorpio",
+        "name_en": "Scorpio",
+        "health": "Blood pressure may fluctuate. Drink warm milk if you have trouble sleeping at night.",
+        "love": "Trust and honesty will form the foundation of your love life. Do not let suspicion creep in.",
+        "education": "A good day for those studying deep subjects like research, occult sciences, and astrology.",
+        "career": "Sudden changes may occur at work. You will adapt well to the new environment.",
+        "lucky_color": "Maroon or Black",
+        "remedy": "Feed roti brushed with mustard oil or biscuits to a black dog."
+      },
+      {
+        "id": 9,
+        "slug": "sagittarius",
+        "name_en": "Sagittarius",
+        "health": "Leg, thigh, or muscle pain may occur. Cut down on excessive running around.",
+        "love": "Think carefully before making big promises. Patience is needed in the relationship.",
+        "education": "Those pursuing philosophy and higher studies will need to put in extra effort.",
+        "career": "Not a very favorable day for travel. Results at work may take a little longer than expected.",
+        "lucky_color": "Yellow and Blue mix",
+        "remedy": "Donate black urad dal to the needy."
+      },
+      {
+        "id": 10,
+        "slug": "capricorn",
+        "name_en": "Capricorn",
+        "health": "Bone and joint pain may bother you. Consume a calcium-rich diet.",
+        "love": "Your loyalty and dedication toward your partner will make the relationship stronger.",
+        "education": "A daily routine and discipline will help you achieve your academic goals.",
+        "career": "Those in heavy industries, real estate, and administration will achieve remarkable success.",
+        "lucky_color": "Black",
+        "remedy": "Chant the mantra 'Om Sham Shanaischaraya Namah' 108 times."
+      },
+      {
+        "id": 11,
+        "slug": "aquarius",
+        "name_en": "Aquarius",
+        "health": "Ankle and nerve-related discomfort may occur. Try to stay active.",
+        "love": "Friendship and mutual cooperation will play an important role in your love life.",
+        "education": "Students of new technology, innovation, and social sciences will get good results.",
+        "career": "Social service, networking, and long-term projects will bring substantial future gains.",
+        "lucky_color": "Sky Blue or Dark Blue",
+        "remedy": "Offer tea, sweets, or meals to laborers, daily-wage workers, or sanitation staff."
+      },
+      {
+        "id": 12,
+        "slug": "pisces",
+        "name_en": "Pisces",
+        "health": "Beware of pain in the soles of your feet or catching a cold. Use lukewarm water.",
+        "love": "A spiritual connection will add a beautiful dimension to your romantic relationship.",
+        "education": "Imagination and creativity will grow, though maintaining focus may be slightly challenging.",
+        "career": "Those in charitable institutions, hospitals, or healing professions will succeed. Avoid unnecessary expenses.",
+        "lucky_color": "Ocean Blue or Black",
+        "remedy": "Donate an iron utensil, tongs, or lamp to a needy person."
+      }
+    ]
+  }
+}

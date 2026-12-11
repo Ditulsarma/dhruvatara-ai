@@ -1,0 +1,78 @@
+<!-- ─── Welcome Info Section ─── -->
+<div class="welcome-section" style="margin-top:24px;margin-bottom:16px;">
+    <div class="welcome-card expanded" id="welcomeCard">
+        <div class="welcome-header" onclick="document.getElementById('welcomeCard').classList.toggle('expanded')">
+            <h3>{{ _('welcome_title') }}</h3>
+            <span class="toggle-icon">▼</span>
+        </div>
+        <div class="welcome-body">
+            <div class="welcome-inner">
+                <!-- Intro -->
+                <div class="welcome-intro">
+                    <div class="welcome-avatar">🧑‍💻</div>
+                    <div class="welcome-intro-text">
+                        <div class="greeting">{{ _('welcome_greeting') }}</div>
+                        <div class="name">{{ _('welcome_author_name') }}</div>
+                        <div class="desc">
+                            {{ _('welcome_desc1') | safe }}
+                        </div>
+                        <div class="desc" style="margin-top:4px;">
+                            {{ _('welcome_desc2') | safe }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Features -->
+                <div class="feature-grid">
+                    <div class="feature-chip">
+                        <span class="fc-icon">⚡</span>
+                        <span class="fc-text">{{ _('welcome_feature1') }}</span>
+                    </div>
+                    <div class="feature-chip">
+                        <span class="fc-icon">📖</span>
+                        <span class="fc-text">{{ _('welcome_feature2') }}</span>
+                    </div>
+                    <div class="feature-chip">
+                        <span class="fc-icon">📐</span>
+                        <span class="fc-text">{{ _('welcome_feature3') }}</span>
+                    </div>
+                </div>
+
+                <!-- Subscription Plans -->
+                <div class="plan-strip">
+                    <div class="plan-badge free">
+                        <div class="pb-icon">🆓</div>
+                        <div class="pb-name">{{ _('welcome_plan_free_name') }}</div>
+                        <div class="pb-desc">{{ _('welcome_plan_free_desc') }}</div>
+                    </div>
+                    <div class="plan-badge">
+                        <div class="pb-icon">📅</div>
+                        <div class="pb-name">{{ _('welcome_plan_day_name') }}</div>
+                        <div class="pb-desc">{{ _('welcome_plan_day_desc') }}</div>
+                    </div>
+                    <div class="plan-badge">
+                        <div class="pb-icon">📆</div>
+                        <div class="pb-name">{{ _('welcome_plan_monthly_name') }}</div>
+                        <div class="pb-desc">{{ _('welcome_plan_monthly_desc') }}</div>
+                    </div>
+                    <div class="plan-badge">
+                        <div class="pb-icon">📋</div>
+                        <div class="pb-name">{{ _('welcome_plan_yearly_name') }}</div>
+                        <div class="pb-desc">{{ _('welcome_plan_yearly_desc') }}</div>
+                    </div>
+                </div>
+
+                <!-- Note -->
+                <div class="welcome-note">
+                    {{ _('welcome_free_note') | safe }}
+                </div>
+
+                <!-- Contact -->
+                <div class="welcome-contact">
+                    <span>📞 <strong>{{ _('welcome_contact_label') }}</strong></span>
+                    <span class="wc-phone">{{ _('welcome_contact_phone') }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

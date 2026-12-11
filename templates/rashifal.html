@@ -2,426 +2,1125 @@
 <html lang="{{ lang }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>{{ _('rashifal_title') }}</title>
     {% include 'seo_head.html' %}
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --orange: #FF6600; --orange-dark: #E55D00; --deep-blue: #1a237e;
-            --gold: #D4A017; --bg: #FFF8F0; --card-bg: #FFFFFF;
-            --text: #2c3e50; --text-light: #5a6c7d; --border: #e8e0d5;
-            --shadow: 0 8px 32px rgba(0,0,0,0.08); --radius: 16px; --radius-sm: 10px;
-            --green: #2E7D32; --red: #C62828; --transition: 0.3s ease;
+            --orange: #FF6600;
+            --orange-dark: #E55D00;
+            --orange-soft: #FFF3E0;
+            --deep-blue: #1a237e;
+            --indigo: #283593;
+            --gold: #D4A017;
+            --bg: #FFF9F2;
+            --card-bg: #FFFFFF;
+            --text: #1E293B;
+            --text-muted: #5A6B82;
+            --border: #E8DFD1;
+            --shadow-sm: 0 2px 10px rgba(26, 35, 126, 0.05);
+            --shadow: 0 10px 30px rgba(26, 35, 126, 0.08);
+            --shadow-hover: 0 14px 36px rgba(255, 102, 0, 0.14);
+            --radius: 18px;
+            --radius-md: 12px;
+            --radius-sm: 10px;
+            --green: #1B7A3E;
+            --red: #C62828;
+            --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
         }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            overflow-x: hidden;
+        }
+
         body {
-            font-family: 'Noto Sans Bengali', 'Arial', sans-serif;
-            background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 30%, #FFECB3 60%, #FFF8F0 100%);
-            min-height: 100vh; color: var(--text); line-height: 1.7;
-            user-select: none; -webkit-user-select: none;
-            -moz-user-select: none; -ms-user-select: none;
+            font-family: 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Noto Sans', Arial, sans-serif;
+            background: linear-gradient(160deg, #FFFBF5 0%, #FFF3E0 45%, #FDEBD0 100%);
+            min-height: 100vh;
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: env(safe-area-inset-bottom);
+            user-select: none;
+            -webkit-user-select: none;
         }
+
         .bg-pattern {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 0; opacity: 0.03;
-            background-image: radial-gradient(circle at 20% 50%, var(--orange) 1px, transparent 1px),
-                              radial-gradient(circle at 80% 20%, var(--deep-blue) 1px, transparent 1px),
-                              radial-gradient(circle at 50% 80%, var(--gold) 1px, transparent 1px);
-            background-size: 60px 60px, 80px 80px, 70px 70px;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.035;
+            background-image:
+                radial-gradient(circle at 15% 25%, var(--orange) 1.2px, transparent 1.2px),
+                radial-gradient(circle at 85% 20%, var(--deep-blue) 1.2px, transparent 1.2px),
+                radial-gradient(circle at 50% 80%, var(--gold) 1.2px, transparent 1.2px);
+            background-size: 64px 64px, 84px 84px, 72px 72px;
         }
 
-        /* ─── Header ─── */
-        .header {
-            position: relative; z-index: 1;
-            text-align: center; padding: 30px 20px 10px;
+        /* ─── Sticky Top Bar ─── */
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
         }
-        .header .logo-icon { font-size: 48px; display: block; margin-bottom: 4px; }
-        .header h1 {
-            font-size: 2rem; font-weight: 800;
-            background: linear-gradient(135deg, var(--orange), var(--deep-blue));
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            background-clip: text;
+        .top-bar-inner {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
         }
-        .header .subtitle {
-            font-size: 1rem; color: var(--text-light); margin-top: 4px;
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--deep-blue);
+            min-height: 44px;
         }
-
-        /* ─── Nav ─── */
+        .brand-link span.accent { color: var(--orange); }
         .nav-bar {
-            position: relative; z-index: 1;
-            display: flex; justify-content: center; gap: 12px;
-            padding: 10px 20px; flex-wrap: wrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
         .nav-bar a {
-            text-decoration: none; padding: 8px 18px;
-            border-radius: 25px; font-weight: 600; font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            text-decoration: none;
+            min-height: 40px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.84rem;
+            border: 1.5px solid var(--border);
+            color: var(--text);
+            background: #FFFFFF;
             transition: var(--transition);
-            border: 2px solid var(--border);
-            color: var(--text); background: white;
         }
-        .nav-bar a:hover, .nav-bar a.active {
-            background: var(--orange); color: white; border-color: var(--orange);
+        .nav-bar a:hover {
+            border-color: var(--orange);
+            color: var(--orange-dark);
+            background: #FFF8F0;
+        }
+        .nav-bar a.active {
+            background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+            color: #FFFFFF;
+            border-color: transparent;
+            box-shadow: 0 3px 10px rgba(255, 102, 0, 0.25);
         }
         .nav-plan-badge {
-            display: inline-flex; align-items: center; padding: 6px 14px;
-            border-radius: 20px; font-size: 0.75rem; font-weight: 700;
-            letter-spacing: 0.5px; border: 2px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            min-height: 36px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
         }
         .nav-plan-badge.pro {
             background: linear-gradient(135deg, var(--orange), var(--gold));
-            color: white; box-shadow: 0 2px 8px rgba(255,102,0,0.3);
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(255, 102, 0, 0.28);
         }
         .nav-plan-badge.free {
-            background: #E8E8E8; color: #777; border-color: #ddd;
+            background: #EEF2F6;
+            color: #475569;
+            border: 1px solid #CBD5E1;
         }
 
-        /* ─── Main Container ─── */
+        /* ─── Layout Container ─── */
         .container {
-            position: relative; z-index: 1;
-            max-width: 900px; margin: 0 auto; padding: 20px;
+            position: relative;
+            z-index: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 24px 18px 40px;
         }
 
-        /* ─── Selector Card ─── */
+        /* ─── Hero Header ─── */
+        .hero-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            color: var(--indigo);
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+        .hero-section h1 {
+            font-size: clamp(1.55rem, 3vw, 2.2rem);
+            font-weight: 800;
+            line-height: 1.25;
+            background: linear-gradient(135deg, var(--deep-blue) 0%, var(--orange) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-subtitle {
+            margin-top: 6px;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* ─── Status Strip ─── */
+        .status-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: #FFFFFF;
+            border-radius: var(--radius-md);
+            padding: 14px 20px;
+            margin-bottom: 22px;
+            box-shadow: 0 6px 20px rgba(26, 35, 126, 0.18);
+        }
+        .status-strip-text {
+            font-size: 0.88rem;
+            font-weight: 500;
+            line-height: 1.5;
+            flex: 1;
+            min-width: 220px;
+        }
+        .status-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            min-height: 40px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #FFB300, #FF6600);
+            color: #FFFFFF;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 0.82rem;
+            white-space: nowrap;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+        }
+        .status-cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
+
+        /* ─── Selector Panel ─── */
         .selector-card {
-            background: var(--card-bg); border-radius: var(--radius);
-            box-shadow: var(--shadow); padding: 28px 24px;
-            border: 1px solid var(--border); margin-bottom: 24px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 24px;
         }
-        .selector-card h2 {
-            text-align: center; color: var(--deep-blue);
-            margin-bottom: 20px; font-size: 1.2rem;
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #F1EAE0;
+            flex-wrap: wrap;
         }
-        .selector-row {
-            display: flex; gap: 16px; flex-wrap: wrap;
-            align-items: flex-end; justify-content: center;
+        .section-head h2 {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--deep-blue);
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
-        .selector-group {
-            flex: 1; min-width: 200px;
+        .section-head .hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* ─── 12-Sign Disciplined Grid ─── */
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .quick-chip {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 12px 8px;
+            min-height: 92px;
+            background: #FFFCF7;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+        .quick-chip:hover {
+            border-color: var(--orange);
+            background: #FFF6EB;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+        .quick-chip:active { transform: scale(0.97); }
+        .quick-chip .qc-num {
+            position: absolute;
+            top: 6px;
+            left: 8px;
+            font-size: 0.66rem;
+            font-weight: 700;
+            color: #94A3B8;
+        }
+        .quick-chip .qc-emoji-wrap {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #FFF1DF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            line-height: 1;
+            transition: var(--transition);
+        }
+        .quick-chip .qc-name {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.25;
+        }
+        .quick-chip .qc-sub {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .quick-chip.selected {
+            border-color: var(--orange);
+            background: linear-gradient(180deg, #FFF5E6 0%, #FFE4C4 100%);
+            box-shadow: 0 6px 18px rgba(255, 102, 0, 0.16);
+        }
+        .quick-chip.selected .qc-num { color: var(--orange-dark); }
+        .quick-chip.selected .qc-emoji-wrap {
+            background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+            color: #FFFFFF;
+            box-shadow: 0 3px 10px rgba(255, 102, 0, 0.25);
+        }
+        .quick-chip.selected .qc-name { color: var(--orange-dark); }
+
+        /* ─── Controls Bar ─── */
+        .controls-bar {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr auto;
+            gap: 14px;
+            align-items: end;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid #F1EAE0;
         }
         .selector-group label {
-            display: block; font-weight: 700; font-size: 0.9rem;
-            color: var(--text); margin-bottom: 6px;
+            display: block;
+            font-weight: 700;
+            font-size: 0.84rem;
+            color: var(--deep-blue);
+            margin-bottom: 6px;
         }
         .selector-group select {
-            width: 100%; padding: 12px 14px;
-            border: 2px solid var(--border); border-radius: var(--radius-sm);
-            font-size: 1rem; font-family: inherit; font-weight: 600;
-            background: #FAFAFA; cursor: pointer;
-            transition: var(--transition); outline: none;
+            width: 100%;
+            min-height: 48px;
+            padding: 10px 38px 10px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.98rem;
+            font-family: inherit;
+            font-weight: 600;
+            color: var(--text);
+            background: #FAFAFA;
+            cursor: pointer;
+            outline: none;
             appearance: none;
+            -webkit-appearance: none;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23FF6600' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
-            background-repeat: no-repeat; background-position: right 14px center;
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            transition: var(--transition);
         }
         .selector-group select:focus {
-            border-color: var(--orange); background: #FFF;
-            box-shadow: 0 0 0 3px rgba(255,102,0,0.08);
+            border-color: var(--orange);
+            background-color: #FFFFFF;
+            box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.1);
         }
-
         .btn-generate {
-            padding: 12px 32px; border: none; border-radius: var(--radius-sm);
-            font-size: 1rem; font-weight: 700; font-family: inherit; cursor: pointer;
+            min-height: 48px;
+            padding: 12px 26px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.98rem;
+            font-weight: 800;
+            font-family: inherit;
+            cursor: pointer;
             background: linear-gradient(135deg, var(--orange), var(--orange-dark));
-            color: white; box-shadow: 0 4px 16px rgba(255,102,0,0.3);
-            transition: var(--transition); white-space: nowrap;
-            min-width: 140px;
+            color: #FFFFFF;
+            box-shadow: 0 4px 16px rgba(255, 102, 0, 0.28);
+            transition: var(--transition);
+            white-space: nowrap;
         }
         .btn-generate:hover {
-            transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,102,0,0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(255, 102, 0, 0.36);
         }
-        .btn-generate:disabled {
-            opacity: 0.6; cursor: not-allowed; transform: none;
-        }
+        .btn-generate:active { transform: scale(0.97); }
+        .btn-generate:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
-        /* ─── Result Card ─── */
-        .result-card {
-            background: var(--card-bg); border-radius: var(--radius);
-            box-shadow: var(--shadow); padding: 32px 28px;
+        /* ─── Loading & Error ─── */
+        .loading-overlay {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            background: #FFFFFF;
+            border-radius: var(--radius);
             border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+        .loading-overlay.show { display: block; }
+        .spinner {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 14px;
+            border: 4px solid #F1EAE0;
+            border-top-color: var(--orange);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text {
+            font-size: 0.94rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .error-box {
+            display: none;
+            background: #FEF2F2;
+            color: var(--red);
+            border: 1px solid #FECACA;
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+        .error-box.show { display: block; }
+
+        /* ─── Disciplined Result Card ─── */
+        .result-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
             display: none;
         }
         .result-card.show { display: block; }
 
         .result-header {
-            text-align: center; margin-bottom: 24px;
-            padding-bottom: 16px; border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 22px 26px;
+            background: linear-gradient(135deg, #FFF9F0 0%, #FFF1DC 100%);
+            border-bottom: 1.5px solid #F0DFC8;
         }
-        .result-header .rashi-emoji {
-            font-size: 56px; display: block; margin-bottom: 4px;
+        .result-identity {
+            display: flex;
+            align-items: center;
+            gap: 14px;
         }
-        .result-header h2 {
-            font-size: 1.5rem; font-weight: 800;
-            background: linear-gradient(135deg, var(--orange), var(--deep-blue));
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            background-clip: text;
+        .result-emblem {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 6px 16px rgba(255, 102, 0, 0.25);
+            flex-shrink: 0;
         }
-        .result-header .period-badge {
-            display: inline-block; margin-top: 8px; padding: 6px 16px;
-            background: linear-gradient(135deg, var(--deep-blue), #283593);
-            color: white; border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+        .result-title-group h2 {
+            font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+            font-weight: 800;
+            color: var(--deep-blue);
+            line-height: 1.2;
+        }
+        .result-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+        .period-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--deep-blue);
+            color: #FFFFFF;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .source-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            background: #E8F5E9;
+            color: var(--green);
+            border: 1px solid #C8E6C9;
+        }
+        .source-badge.ai {
+            background: linear-gradient(135deg, #1a237e, #3949ab);
+            color: #FFFFFF;
+            border-color: transparent;
         }
 
-        .result-content {
-            font-size: 1rem; line-height: 2; color: var(--text);
-            white-space: pre-wrap;
-            user-select: none; -webkit-user-select: none;
-            -moz-user-select: none; -ms-user-select: none;
+        .result-body {
+            padding: 24px 26px;
         }
-        .result-content strong {
+        .result-content {
+            white-space: normal;
+            color: var(--text);
+        }
+
+        /* 2x2 Disciplined Daily Cards */
+        .daily-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .daily-item {
+            background: #FFFDFA;
+            border: 1px solid #EDE3D4;
+            border-left-width: 4px;
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: var(--transition);
+        }
+        .daily-item:hover {
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-1px);
+        }
+        .daily-item.card-health { border-left-color: #1B7A3E; }
+        .daily-item.card-love { border-left-color: #C2185B; }
+        .daily-item.card-education { border-left-color: #1A237E; }
+        .daily-item.card-career { border-left-color: #E65100; }
+
+        .daily-item-head {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .daily-item-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .card-health .daily-item-icon { background: #E8F5E9; }
+        .card-love .daily-item-icon { background: #FCE4EC; }
+        .card-education .daily-item-icon { background: #E8EAF6; }
+        .card-career .daily-item-icon { background: #FFF3E0; }
+
+        .daily-item-title {
+            font-size: 0.92rem;
+            font-weight: 800;
             color: var(--deep-blue);
         }
-
-        /* ─── Loading Spinner ─── */
-        .loading-overlay {
-            display: none; text-align: center; padding: 40px;
-        }
-        .loading-overlay.show { display: block; }
-        .spinner {
-            width: 48px; height: 48px; margin: 0 auto 16px;
-            border: 4px solid var(--border); border-top-color: var(--orange);
-            border-radius: 50%; animation: spin 0.8s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .loading-text {
-            font-size: 0.95rem; color: var(--text-light); font-weight: 500;
+        .daily-item-text {
+            font-size: 0.94rem;
+            color: #334155;
+            line-height: 1.7;
         }
 
-        /* ─── Error ─── */
-        .error-box {
-            background: #FFEBEE; color: var(--red); border: 1px solid #FFCDD2;
-            border-radius: var(--radius-sm); padding: 14px 18px;
-            margin-top: 16px; font-weight: 500; display: none;
-        }
-        .error-box.show { display: block; }
-
-        /* ─── Quick Rashi Grid ─── */
-        .quick-grid {
+        /* Disciplined Bottom Highlight Row */
+        .daily-highlights {
             display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 8px; margin-top: 20px;
+            grid-template-columns: 1fr 2fr;
+            gap: 16px;
+            margin-top: 16px;
         }
-        .quick-chip {
-            text-align: center; padding: 10px 6px;
-            background: white; border: 2px solid var(--border);
-            border-radius: var(--radius-sm); cursor: pointer;
-            transition: var(--transition); font-weight: 600; font-size: 0.85rem;
+        .highlight-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: linear-gradient(135deg, #FFF8EC 0%, #FFF2DC 100%);
+            border: 1px solid #F3D9B1;
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
         }
-        .quick-chip:hover {
-            border-color: var(--orange); background: #FFF8F0;
-            transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,102,0,0.1);
+        .highlight-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            border: 1px solid #F3D9B1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
         }
-        .quick-chip.selected {
-            border-color: var(--orange); background: linear-gradient(135deg, #FFF8F0, #FFE0B2);
+        .highlight-label {
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #9A3412;
+            margin-bottom: 2px;
+        }
+        .highlight-value {
+            font-size: 0.93rem;
+            font-weight: 600;
+            color: #1E293B;
+            line-height: 1.55;
+        }
+
+        /* AI Prose Formatting */
+        .ai-prose {
+            background: #FFFDFA;
+            border: 1px solid #EDE3D4;
+            border-left: 4px solid var(--indigo);
+            border-radius: var(--radius-md);
+            padding: 20px 22px;
+            font-size: 0.98rem;
+            line-height: 1.85;
+            color: #1E293B;
+        }
+        .ai-prose strong { color: var(--deep-blue); }
+
+        /* Card Footer Prev/Next Bar */
+        .result-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 26px;
+            background: #FAF6F0;
+            border-top: 1px solid #EDE3D4;
+        }
+        .btn-step {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 40px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1.5px solid var(--border);
+            background: #FFFFFF;
+            color: var(--deep-blue);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-step:hover {
+            border-color: var(--orange);
             color: var(--orange-dark);
+            background: #FFF8F0;
         }
-        .quick-chip.used-today {
-            border-color: var(--green); background: #E8F5E9;
-            position: relative;
-        }
-        .quick-chip.used-today::after {
-            content: '✓'; position: absolute; top: 2px; right: 4px;
-            font-size: 0.65rem; color: var(--green); font-weight: 800;
-        }
-        .quick-chip.locked {
-            border-color: #ddd; background: #f5f5f5;
-            cursor: pointer; position: relative; overflow: hidden;
-        }
-        .quick-chip.locked::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.03); z-index: 1;
-        }
-        .quick-chip.locked .lock-badge {
-            position: absolute; top: -1px; right: -1px;
-            background: linear-gradient(135deg, var(--orange), var(--gold));
-            color: white; font-size: 0.55rem; font-weight: 800;
-            padding: 2px 6px; border-radius: 0 8px 0 8px;
-            z-index: 2; letter-spacing: 0.5px;
-        }
-        .quick-chip.locked:hover {
-            border-color: var(--orange); background: #FFF8F0;
-            transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,102,0,0.15);
-        }
-        .quick-chip .qc-emoji { font-size: 1.3rem; display: block; }
 
         /* ─── Upgrade Overlay ─── */
         .upgrade-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6); z-index: 1000;
-            display: flex; align-items: center; justify-content: center;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
         }
         .upgrade-modal {
-            background: white; border-radius: 20px; padding: 32px 28px;
-            max-width: 420px; width: 90%; text-align: center;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            background: #FFFFFF;
+            border-radius: 20px;
+            padding: 32px 26px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
             position: relative;
         }
         .upgrade-close {
-            position: absolute; top: 12px; right: 16px;
-            background: none; border: none; font-size: 1.3rem;
-            cursor: pointer; color: #999;
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: #94A3B8;
+            min-width: 36px;
+            min-height: 36px;
         }
-        .upgrade-icon { font-size: 56px; margin-bottom: 12px; }
-        .upgrade-modal h3 {
-            font-size: 1.3rem; color: var(--deep-blue); margin-bottom: 12px;
-        }
-        .upgrade-modal p {
-            font-size: 0.9rem; color: var(--text-light); margin-bottom: 8px;
-            line-height: 1.6;
-        }
+        .upgrade-icon { font-size: 50px; margin-bottom: 10px; }
+        .upgrade-modal h3 { font-size: 1.25rem; color: var(--deep-blue); margin-bottom: 10px; font-weight: 800; }
+        .upgrade-modal p { font-size: 0.92rem; color: var(--text-muted); line-height: 1.6; }
         .btn-upgrade {
-            display: block; width: 100%; padding: 14px;
+            display: block;
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 16px;
             background: linear-gradient(135deg, var(--orange), var(--orange-dark));
-            color: white; border: none; border-radius: 12px;
-            font-size: 1rem; font-weight: 700; font-family: inherit;
-            cursor: pointer; margin-top: 16px;
-            box-shadow: 0 4px 16px rgba(255,102,0,0.3);
-            transition: var(--transition);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.96rem;
+            font-weight: 800;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 18px;
+            box-shadow: 0 4px 16px rgba(255, 102, 0, 0.3);
         }
-        .btn-upgrade:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,102,0,0.4); }
         .btn-skip {
-            display: block; width: 100%; padding: 10px; margin-top: 8px;
-            background: none; border: none; color: var(--text-light);
-            font-size: 0.85rem; cursor: pointer; font-family: inherit;
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
         }
 
-        /* ─── Responsive ─── */
-        @media (max-width: 768px) {
-            .quick-grid { grid-template-columns: repeat(4, 1fr); }
-            .selector-row { flex-direction: column; align-items: stretch; }
-            .btn-generate { width: 100%; }
-            .header h1 { font-size: 1.5rem; }
-            .result-card { padding: 20px 16px; }
+        /* ─── Monthly Controls & Planetary Influence Card ─── */
+        .controls-bar.has-month {
+            grid-template-columns: 1fr 1fr 1fr auto;
         }
-        @media (max-width: 480px) {
-            .quick-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-            .quick-chip { padding: 8px 4px; font-size: 0.75rem; }
-            .quick-chip .qc-emoji { font-size: 1.1rem; }
-            .container { padding: 12px; }
-            .selector-card { padding: 16px 12px; }
+        .daily-item.card-planetary {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #F5F3FF 0%, #EFF6FF 100%);
+            border-color: #C7D2FE;
+            border-left: 4px solid #6366F1;
+        }
+        .daily-item.card-planetary .daily-item-icon {
+            background: #EDE9FE;
+        }
+
+        /* ─── Responsive Breakpoints ─── */
+        @media (max-width: 900px) {
+            .quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .controls-bar, .controls-bar.has-month { grid-template-columns: 1fr 1fr; }
+            .btn-generate { grid-column: 1 / -1; width: 100%; }
+            .daily-highlights { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .top-bar-inner { padding: 8px 12px; }
+            .container { padding: 16px 12px 28px; }
+            .selector-card { padding: 18px 14px; }
+            .quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+            .quick-chip { min-height: 84px; padding: 10px 6px; }
+            .quick-chip .qc-name { font-size: 0.78rem; }
+            .controls-bar, .controls-bar.has-month { grid-template-columns: 1fr; gap: 12px; }
+            .result-header { padding: 18px 16px; }
+            .result-body { padding: 16px; }
+            .daily-grid { grid-template-columns: 1fr; gap: 12px; }
+            .result-footer { padding: 12px 16px; }
         }
     </style>
 </head>
 <body>
 <div class="bg-pattern"></div>
 
-<!-- ─── Header ─── -->
-<div class="header">
-    <span class="logo-icon">🌟</span>
-    <h1>{{ _('app_name') }} {{ _('rashifal_daily') }}</h1>
-    <p class="subtitle">{{ _('rashifal_daily') }} • {{ _('rashifal_monthly') }} • {{ _('rashifal_yearly') }}</p>
-</div>
+{% set ui_text = {
+    'as': {
+        'select_heading': 'আপোনাৰ ৰাশি বাছনি কৰক',
+        'select_hint': 'যিকোনো এটা ৰাশিত ক্লিক কৰক',
+        'rashi_label': '🌟 ৰাশি বাছনি কৰক',
+        'choose_rashi': '-- ৰাশি বাছনি কৰক --',
+        'type_label': '📅 ৰাশিফলৰ ধৰণ',
+        'month_label': '🗓️ মাহ বাছনি কৰক',
+        'opt_daily_json': '🌅 দৈনিক ৰাশিফল (বিনামূলীয়া)',
+        'opt_monthly_json': '📆 মাহেকীয়া ৰাশিফল (বিনামূলীয়া)',
+        'opt_daily_ai': '✨ AI দৈনিক ৰাশিফল (AI প্লেন)',
+        'opt_monthly_ai': '🔮 AI মাহেকীয়া ৰাশিফল (AI প্লেন)',
+        'opt_yearly_ai': '📋 AI বছেৰেকীয়া ৰাশিফল (AI প্লেন)',
+        'btn_show': '✨ ৰাশিফল চাওক',
+        'banner_ai_on': 'AI চাবস্ক্ৰিপশ্যন সক্ৰিয় আছে — দৈনিক আৰু মাহেকীয়া ৰাশিফলৰ উপৰিও AI দৈনিক, মাহেকীয়া আৰু বছেৰেকীয়া ৰাশিফল উপলব্ধ।',
+        'banner_free': 'দৈনিক আৰু মাহেকীয়া ৰাশিফল সকলো ৰাশিৰ বাবে বিনামূলীয়াকৈ উপলব্ধ। AI ৰ জৰিয়তে বিশেষ ৰাশিফল চাবলৈ AI চাবস্ক্ৰিপশ্যন লওক।',
+        'loading': 'আপোনাৰ ৰাশিফল প্ৰস্তুত কৰি আছে, অনুগ্ৰহ কৰি অপেক্ষা কৰক...',
+        'badge_json': '📅 দৈনিক ৰাশিফল',
+        'badge_monthly_json': '📆 মাহেকীয়া ৰাশিফল',
+        'badge_ai': '✨ AI ৰাশিফল',
+        'prev_sign': '← পূৰ্বৰ ৰাশি',
+        'next_sign': 'পৰৱৰ্তী ৰাশি →',
+        'cta_plan': '⭐ AI প্লেন চাওক'
+    },
+    'bn': {
+        'select_heading': 'আপনার রাশি নির্বাচন করুন',
+        'select_hint': 'যেকোনো রাশিতে ক্লিক করুন',
+        'rashi_label': '🌟 রাশি নির্বাচন করুন',
+        'choose_rashi': '-- রাশি নির্বাচন করুন --',
+        'type_label': '📅 রাশিফলের ধরন',
+        'month_label': '🗓️ মাস নির্বাচন করুন',
+        'opt_daily_json': '🌅 দৈনিক রাশিফল (বিনামূল্যে)',
+        'opt_monthly_json': '📆 মাসিক রাশিফল (বিনামূল্যে)',
+        'opt_daily_ai': '✨ AI দৈনিক রাশিফল (AI প্ল্যান)',
+        'opt_monthly_ai': '🔮 AI মাসিক রাশিফল (AI প্ল্যান)',
+        'opt_yearly_ai': '📋 AI বার্ষিক রাশিফল (AI প্ল্যান)',
+        'btn_show': '✨ রাশিফল দেখুন',
+        'banner_ai_on': 'AI সাবস্ক্রিপশন সক্রিয় আছে — দৈনিক ও মাসিক রাশিফলের পাশাপাশি AI দৈনিক, মাসিক ও বার্ষিক রাশিফল উপলব্ধ।',
+        'banner_free': 'দৈনিক এবং মাসিক রাশিফল সকল রাশির জন্য বিনামূল্যে উপলব্ধ। AI-এর মাধ্যমে বিশেষ রাশিফল দেখতে AI সাবস্ক্রিপশন নিন।',
+        'loading': 'আপনার রাশিফল তৈরি হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...',
+        'badge_json': '📅 দৈনিক রাশিফল',
+        'badge_monthly_json': '📆 মাসিক রাশিফল',
+        'badge_ai': '✨ AI রাশিফল',
+        'prev_sign': '← পূর্ববর্তী রাশি',
+        'next_sign': 'পরবর্তী রাশি →',
+        'cta_plan': '⭐ AI প্ল্যান দেখুন'
+    },
+    'hi': {
+        'select_heading': 'अपनी राशि चुनें',
+        'select_hint': 'किसी भी राशि पर क्लिक करें',
+        'rashi_label': '🌟 राशि चुनें',
+        'choose_rashi': '-- राशि चुनें --',
+        'type_label': '📅 राशिफल का प्रकार',
+        'month_label': '🗓️ महीना चुनें',
+        'opt_daily_json': '🌅 दैनिक राशिफल (निःशुल्क)',
+        'opt_monthly_json': '📆 मासिक राशिफल (निःशुल्क)',
+        'opt_daily_ai': '✨ AI दैनिक राशिफल (AI प्लान)',
+        'opt_monthly_ai': '🔮 AI मासिक राशिफल (AI प्लान)',
+        'opt_yearly_ai': '📋 AI वार्षिक राशिफल (AI प्लान)',
+        'btn_show': '✨ राशिफल देखें',
+        'banner_ai_on': 'AI सब्सक्रिप्शन सक्रिय है — दैनिक और मासिक राशिफल के साथ AI दैनिक, मासिक और वार्षिक राशिफल उपलब्ध हैं।',
+        'banner_free': 'दैनिक और मासिक राशिफल सभी राशियों के लिए निःशुल्क उपलब्ध हैं। AI द्वारा विस्तृत राशिफल के लिए AI सब्सक्रिप्शन लें।',
+        'loading': 'आपका राशिफल तैयार किया जा रहा है, कृपया प्रतीक्षा करें...',
+        'badge_json': '📅 दैनिक राशिफल',
+        'badge_monthly_json': '📆 मासिक राशिफल',
+        'badge_ai': '✨ AI राशिफल',
+        'prev_sign': '← पिछली राशि',
+        'next_sign': 'अगली राशि →',
+        'cta_plan': '⭐ AI प्लान देखें'
+    },
+    'en': {
+        'select_heading': 'Choose Your Zodiac Sign (Rashi)',
+        'select_hint': 'Tap any sign for instant Horoscope',
+        'rashi_label': '🌟 Select Rashi',
+        'choose_rashi': '-- Select Rashi --',
+        'type_label': '📅 Horoscope Mode',
+        'month_label': '🗓️ Select Month',
+        'opt_daily_json': '🌅 Daily Horoscope (Free)',
+        'opt_monthly_json': '📆 Monthly Horoscope (Free)',
+        'opt_daily_ai': '✨ AI Daily Horoscope (AI Plan)',
+        'opt_monthly_ai': '🔮 AI Monthly Horoscope (AI Plan)',
+        'opt_yearly_ai': '📋 AI Yearly Horoscope (AI Plan)',
+        'btn_show': '✨ View Rashifal',
+        'banner_ai_on': 'AI Subscription Active — Access AI Daily, Monthly, and Yearly Rashifal in addition to your free Daily & Monthly Horoscope.',
+        'banner_free': 'Daily and Monthly Horoscopes for all 12 signs are free. Upgrade with an AI Subscription to unlock AI Rashifal.',
+        'loading': 'Preparing your Rashifal, please wait...',
+        'badge_json': '📅 Daily Horoscope',
+        'badge_monthly_json': '📆 Monthly Horoscope',
+        'badge_ai': '✨ AI Rashifal',
+        'prev_sign': '← Previous Sign',
+        'next_sign': 'Next Sign →',
+        'cta_plan': '⭐ View AI Plans'
+    }
+}.get(lang, {
+    'select_heading': 'Choose Your Zodiac Sign',
+    'select_hint': 'Tap any sign',
+    'rashi_label': '🌟 Select Rashi',
+    'choose_rashi': '-- Select Rashi --',
+    'type_label': '📅 Horoscope Mode',
+    'month_label': '🗓️ Select Month',
+    'opt_daily_json': '🌅 Daily Horoscope (Free)',
+    'opt_monthly_json': '📆 Monthly Horoscope (Free)',
+    'opt_daily_ai': '✨ AI Daily Horoscope (AI Plan)',
+    'opt_monthly_ai': '🔮 AI Monthly Horoscope (AI Plan)',
+    'opt_yearly_ai': '📋 AI Yearly Horoscope (AI Plan)',
+    'btn_show': '✨ View Rashifal',
+    'banner_ai_on': 'AI Subscription Active.',
+    'banner_free': 'Daily and Monthly Horoscopes are free for all signs.',
+    'loading': 'Preparing your Rashifal...',
+    'badge_json': '📅 Daily Horoscope',
+    'badge_monthly_json': '📆 Monthly Horoscope',
+    'badge_ai': '✨ AI Rashifal',
+    'prev_sign': '← Previous Sign',
+    'next_sign': 'Next Sign →',
+    'cta_plan': '⭐ View AI Plans'
+}) %}
 
-<!-- ─── Navigation ─── -->
-<div class="nav-bar">
-    {% include 'lang_selector.html' %}
-    {% if session.get('user_id') %}
-    <a href="/dashboard">🏠 {{ _('nav_dashboard') }}</a>
-    {% else %}
-    <a href="/">🏠 {{ _('nav_home', 'মূল পৃষ্ঠা') }}</a>
-    {% endif %}
-    <a href="/kundli">🔮 {{ _('kundli_title') }}</a>
-    <a href="/rashifal" class="active">⭐ {{ _('rashifal_daily') }}</a>
-    {% if user_sub_info %}
-    <span class="nav-plan-badge {% if user_sub_info.is_pro %}pro{% else %}free{% endif %}">
-        {{ _('pro_badge') if user_sub_info.is_pro else _('free_badge') }}
-    </span>
-    {% endif %}
-    {% if session.get('user_id') %}
-    <a href="/logout">🚪 {{ _('nav_logout') }}</a>
-    {% else %}
-    <a href="/login">🔐 {{ _('login_btn', 'লগইন') }}</a>
-    {% endif %}
-</div>
+<!-- ─── Sticky Top Bar ─── -->
+<header class="top-bar">
+    <div class="top-bar-inner">
+        <a href="/" class="brand-link">
+            <span>🌟</span>
+            <span>{{ _('app_name') }}</span>
+        </a>
+        <nav class="nav-bar" aria-label="Rashifal Navigation">
+            {% include 'lang_selector.html' %}
+            {% if session.get('user_id') %}
+            <a href="/dashboard">🏠 {{ _('nav_dashboard') }}</a>
+            {% else %}
+            <a href="/">🏠 {{ _('nav_home', 'মূল পৃষ্ঠা') }}</a>
+            {% endif %}
+            <a href="/kundli">🔮 {{ _('kundli_title') }}</a>
+            <a href="/rashifal" class="active">⭐ {{ _('rashifal_daily') }}</a>
+            {% if user_sub_info %}
+            <span class="nav-plan-badge {% if user_sub_info.is_pro %}pro{% else %}free{% endif %}">
+                {{ _('pro_badge') if user_sub_info.is_pro else _('free_badge') }}
+            </span>
+            {% endif %}
+            {% if session.get('user_id') %}
+            <a href="/logout">🚪 {{ _('nav_logout') }}</a>
+            {% else %}
+            <a href="/login">🔐 {{ _('login_btn', 'লগইন') }}</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
 
 <!-- ─── Main Container ─── -->
-<div class="container">
+<main class="container">
 
-    <!-- Free User Limit Warning -->
-    <div id="freeLimitBanner" style="display:none;background:linear-gradient(135deg,#1a237e,#283593);color:white;border-radius:14px;padding:16px 20px;margin-bottom:16px;text-align:center;box-shadow:0 4px 16px rgba(26,35,126,0.2);">
-        <p style="margin:0;font-size:0.9rem;">
-            {% if not has_full_access %}
-            ⚡ <strong>বিনামূলীয়া সীমা:</strong> আপুনি আজি <span id="rashifalCount">{{ today_count }}</span>/১ টা ৰাশিফল চাইছে।
-            {% if today_count >= 1 %}
-            <br><span style="font-size:0.8rem;">আৰু ৰাশিফল চাবলৈ প্ৰ' ভাৰ্চনলৈ আপগ্ৰেড কৰক।</span>
-            {% endif %}
-            {% else %}
-            ✅ <strong>প্ৰ' ভাৰ্চন:</strong> আপুনি সকলো ৰাশিৰ ৰাশিফল চাব পাৰে।
-            {% endif %}
-        </p>
+    <!-- Hero Title -->
+    <div class="hero-section">
+        <div class="hero-kicker">📅 {{ daily_data.weekday_local }} • {{ daily_data.date_str }}</div>
+        <h1>{{ _('app_name') }} — {{ _('rashifal_daily') }}</h1>
+        <p class="hero-subtitle">{{ _('rashifal_daily') }} • {{ _('rashifal_monthly') }} • {{ _('rashifal_yearly') }}</p>
     </div>
 
-    <!-- Selector Card -->
-    <div class="selector-card">
-        <h2>🔮 আপোনাৰ ৰাশি বাছনি কৰক</h2>
+    <!-- Plan / Today Status Strip -->
+    <div class="status-strip" id="freeLimitBanner">
+        <div class="status-strip-text">
+            {% if has_ai_access %}
+                ✅ {{ ui_text.banner_ai_on }}
+            {% else %}
+                🌟 {{ ui_text.banner_free }}
+            {% endif %}
+        </div>
+        {% if not has_ai_access %}
+        <a href="/subscription" class="status-cta">{{ ui_text.cta_plan }}</a>
+        {% endif %}
+    </div>
 
-        <!-- Quick Rashi Grid -->
+    <!-- Selector Panel -->
+    <section class="selector-card" aria-label="Zodiac Selector">
+        <div class="section-head">
+            <h2>🔮 {{ ui_text.select_heading }}</h2>
+            <span class="hint">{{ ui_text.select_hint }}</span>
+        </div>
+
+        <!-- 12 Signs Grid -->
         <div class="quick-grid" id="quickGrid">
-            {% set rashi_list = ["মেষ", "বৃষ", "মিথুন", "কৰ্কট", "সিংহ", "কন্যা", "তুলা", "বৃশ্চিক", "ধনু", "মকৰ", "কুম্ভ", "মীন"] %}
-            {% set rashi_emojis = {"মেষ":"♈","বৃষ":"♉","মিথুন":"♊","কৰ্কট":"♋","সিংহ":"♌","কন্যা":"♍","তুলা":"♎","বৃশ্চিক":"♏","ধনু":"♐","মকৰ":"♑","কুম্ভ":"♒","মীন":"♓"} %}
-            {% for r in rashi_list %}
-            <div class="quick-chip {% if not has_full_access and today_count >= 1 and r not in today_used_rashis %}locked{% endif %}"
-                 data-rashi="{{ r }}" onclick="selectRashi('{{ r }}')"
-                 id="chip_{{ r }}">
-                <span class="qc-emoji">{{ rashi_emojis[r] }}</span>
-                {{ r }}
-                {% if not has_full_access and today_count >= 1 and r not in today_used_rashis %}
-                <span class="lock-badge">PRO</span>
-                {% endif %}
-            </div>
+            {% for item in daily_data.rashis %}
+            <button type="button"
+                    class="quick-chip {% if loop.first %}selected{% endif %}"
+                    data-rashi="{{ item.canonical_rashi }}"
+                    data-index="{{ loop.index0 }}"
+                    onclick="selectRashi('{{ item.canonical_rashi }}')"
+                    id="chip_{{ item.canonical_rashi }}">
+                <span class="qc-num">{{ '%02d'|format(loop.index) }}</span>
+                <span class="qc-emoji-wrap">{{ item.emoji }}</span>
+                <span class="qc-name">{{ item.name }}</span>
+                {% if lang != 'en' %}<span class="qc-sub">{{ item.name_en }}</span>{% endif %}
+            </button>
             {% endfor %}
         </div>
 
-        <!-- Dropdown + Period + Button -->
-        <div class="selector-row" style="margin-top:20px;">
+        <!-- Dropdown & Mode Bar -->
+        <div class="controls-bar" id="controlsBar">
             <div class="selector-group">
-                <label for="rashiSelect">🌟 ৰাশি বাছনি কৰক</label>
+                <label for="rashiSelect">{{ ui_text.rashi_label }}</label>
                 <select id="rashiSelect">
-                    <option value="">-- ৰাশি বাছনি কৰক --</option>
-                    {% for r in rashi_list %}
-                    <option value="{{ r }}">{{ rashi_emojis[r] }} {{ r }}</option>
+                    <option value="">{{ ui_text.choose_rashi }}</option>
+                    {% for item in daily_data.rashis %}
+                    <option value="{{ item.canonical_rashi }}" {% if loop.first %}selected{% endif %}>{{ item.emoji }} {{ item.name }}{% if lang != 'en' %} ({{ item.name_en }}){% endif %}</option>
                     {% endfor %}
                 </select>
             </div>
             <div class="selector-group">
-                <label for="periodSelect">📅 ৰাশিফলৰ ধৰণ</label>
+                <label for="periodSelect">{{ ui_text.type_label }}</label>
                 <select id="periodSelect">
-                    <option value="daily">🌅 দৈনিক ৰাশিফল</option>
-                    <option value="monthly">📆 মাহেকীয়া ৰাশিফল</option>
-                    <option value="yearly">📋 বছেৰেকীয়া ৰাশিফল</option>
+                    <option value="daily_json" selected>{{ ui_text.opt_daily_json }}</option>
+                    <option value="monthly_json">{{ ui_text.opt_monthly_json }}</option>
+                    <option value="daily_ai">{{ ui_text.opt_daily_ai }}{% if not has_ai_access %} 🔒{% endif %}</option>
+                    <option value="monthly_ai">{{ ui_text.opt_monthly_ai }}{% if not has_ai_access %} 🔒{% endif %}</option>
+                    <option value="yearly_ai">{{ ui_text.opt_yearly_ai }}{% if not has_ai_access %} 🔒{% endif %}</option>
                 </select>
             </div>
-            <button class="btn-generate" onclick="generateRashifal()" id="generateBtn">
-                ✨ ৰাশিফল চাওক
+            <div class="selector-group" id="monthGroup" style="display: none;">
+                <label for="monthSelect">{{ ui_text.month_label }}</label>
+                <select id="monthSelect">
+                    {% for m in monthly_data.months %}
+                    <option value="{{ m.num }}" {% if m.num == monthly_data.month_num %}selected{% endif %}>{{ m.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="button" class="btn-generate" onclick="generateRashifal()" id="generateBtn">
+                {{ ui_text.btn_show }}
             </button>
         </div>
-    </div>
+    </section>
 
     <!-- Loading -->
     <div class="loading-overlay" id="loadingOverlay">
         <div class="spinner"></div>
-        <p class="loading-text">আপোনাৰ ৰাশিফল প্ৰস্তুত কৰি আছে, অনুগ্ৰহ কৰি অপেক্ষা কৰক...</p>
+        <p class="loading-text">{{ ui_text.loading }}</p>
     </div>
 
     <!-- Error -->
     <div class="error-box" id="errorBox"></div>
 
-    <!-- Result Card -->
-    <div class="result-card" id="resultCard">
+    <!-- Result Card (pre-populated from daily_rashiphal_*.json) -->
+    {% set first_r = daily_data.rashis[0] if daily_data.rashis else None %}
+    <article class="result-card {% if first_r %}show{% endif %}" id="resultCard">
         <div class="result-header">
-            <span class="rashi-emoji" id="resultEmoji">♈</span>
-            <h2 id="resultTitle">মেষ ৰাশিৰ ৰাশিফল</h2>
-            <span class="period-badge" id="resultPeriod">দৈনিক ৰাশিফল</span>
+            <div class="result-identity">
+                <div class="result-emblem" id="resultEmoji">{{ first_r.emoji if first_r else '♈' }}</div>
+                <div class="result-title-group">
+                    <h2 id="resultTitle">{% if first_r %}{{ first_r.name }}{% endif %}</h2>
+                    <div class="result-meta">
+                        <span class="period-badge" id="resultPeriod">{{ daily_data.weekday_local }} • {{ daily_data.date_str }}</span>
+                    </div>
+                </div>
+            </div>
+            <span class="source-badge" id="resultSourceBadge">{{ ui_text.badge_json }}</span>
         </div>
-        <div class="result-content" id="resultContent"></div>
-    </div>
 
-</div>
+        <div class="result-body">
+            <div class="result-content" id="resultContent">
+                {% if first_r %}
+                <div class="daily-grid">
+                    <div class="daily-item card-health">
+                        <div class="daily-item-head">
+                            <span class="daily-item-icon">🩺</span>
+                            <h3 class="daily-item-title">{{ daily_data.labels.health }}</h3>
+                        </div>
+                        <p class="daily-item-text">{{ first_r.health }}</p>
+                    </div>
+                    <div class="daily-item card-love">
+                        <div class="daily-item-head">
+                            <span class="daily-item-icon">❤️</span>
+                            <h3 class="daily-item-title">{{ daily_data.labels.love }}</h3>
+                        </div>
+                        <p class="daily-item-text">{{ first_r.love }}</p>
+                    </div>
+                    <div class="daily-item card-education">
+                        <div class="daily-item-head">
+                            <span class="daily-item-icon">📚</span>
+                            <h3 class="daily-item-title">{{ daily_data.labels.education }}</h3>
+                        </div>
+                        <p class="daily-item-text">{{ first_r.education }}</p>
+                    </div>
+                    <div class="daily-item card-career">
+                        <div class="daily-item-head">
+                            <span class="daily-item-icon">💼</span>
+                            <h3 class="daily-item-title">{{ daily_data.labels.career }}</h3>
+                        </div>
+                        <p class="daily-item-text">{{ first_r.career }}</p>
+                    </div>
+                </div>
+                <div class="daily-highlights">
+                    <div class="highlight-box">
+                        <div class="highlight-icon">🎨</div>
+                        <div>
+                            <div class="highlight-label">{{ daily_data.labels.lucky_color }}</div>
+                            <div class="highlight-value">{{ first_r.lucky_color }}</div>
+                        </div>
+                    </div>
+                    <div class="highlight-box">
+                        <div class="highlight-icon">🕉️</div>
+                        <div>
+                            <div class="highlight-label">{{ daily_data.labels.remedy }}</div>
+                            <div class="highlight-value">{{ first_r.remedy }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="result-footer">
+            <button type="button" class="btn-step" onclick="stepSign(-1)">{{ ui_text.prev_sign }}</button>
+            <button type="button" class="btn-step" onclick="stepSign(1)">{{ ui_text.next_sign }}</button>
+        </div>
+    </article>
+
+</main>
 
 <script>
-    // ─── Server-side data ──────────────────────────────────────
-    const hasFullAccess = {{ 'true' if has_full_access else 'false' }};
-    const todayUsedRashis = {{ today_used_rashis | tojson }};
-    let todayCount = {{ today_count }};
+    const CURRENT_LANG = {{ lang | tojson }};
+    const IS_LOGGED_IN = {{ 'true' if session.get('user_id') else 'false' }};
+    const HAS_AI_ACCESS = {{ 'true' if has_ai_access else 'false' }};
+    const DAILY_DATA = {{ daily_data | tojson }};
+    const INITIAL_MONTHLY_DATA = {{ monthly_data | tojson }};
+    const UI_TEXT = {{ ui_text | tojson }};
+    const RASHI_LIST = (DAILY_DATA.rashis || []).map(item => item.canonical_rashi);
+    const DAILY_BY_CANONICAL = {};
+    (DAILY_DATA.rashis || []).forEach(item => {
+        DAILY_BY_CANONICAL[item.canonical_rashi] = item;
+    });
+    const MONTHLY_CACHE = {};
+    if (INITIAL_MONTHLY_DATA && INITIAL_MONTHLY_DATA.month_num) {
+        const mMap = {};
+        (INITIAL_MONTHLY_DATA.rashis || []).forEach(item => {
+            mMap[item.canonical_rashi] = Object.assign({
+                month_num: INITIAL_MONTHLY_DATA.month_num,
+                month_local: INITIAL_MONTHLY_DATA.month_local,
+                month_en: INITIAL_MONTHLY_DATA.month_en,
+                labels: INITIAL_MONTHLY_DATA.labels
+            }, item);
+        });
+        MONTHLY_CACHE[String(INITIAL_MONTHLY_DATA.month_num)] = mMap;
+    }
 
     // ─── Copy Protection ───────────────────────────────────────
     document.addEventListener('contextmenu', function(e) { e.preventDefault(); return false; });
@@ -443,164 +1142,220 @@
         }
     };
 
-    const rashiEmojis = {
-        "মেষ": "♈", "বৃষ": "♉", "মিথুন": "♊", "কৰ্কট": "♋",
-        "সিংহ": "♌", "কন্যা": "♍", "তুলা": "♎", "বৃশ্চিক": "♏",
-        "ধনু": "♐", "মকৰ": "♑", "কুম্ভ": "♒", "মীন": "♓"
-    };
     const periodLabels = {
-        "daily": "দৈনিক ৰাশিফল",
-        "monthly": "মাহেকীয়া ৰাশিফল",
-        "yearly": "বছেৰেকীয়া ৰাশিফল"
+        "daily_json": DAILY_DATA.weekday_local + " • " + DAILY_DATA.date_str,
+        "monthly_json": UI_TEXT.opt_monthly_json,
+        "daily_ai": UI_TEXT.opt_daily_ai,
+        "monthly_ai": UI_TEXT.opt_monthly_ai,
+        "yearly_ai": UI_TEXT.opt_yearly_ai
     };
 
-    // Show free limit banner
-    document.getElementById('freeLimitBanner').style.display = 'block';
-
-    // Mark already-used rashis for free users
-    if (!hasFullAccess) {
-        todayUsedRashis.forEach(r => {
-            const chip = document.getElementById('chip_' + r);
-            if (chip) {
-                chip.classList.add('used-today');
-                chip.title = 'আজি এই ৰাশি চোৱা হৈছে';
-            }
-        });
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
-    function lockRemainingChips() {
-        // Lock all chips except the already-used one
-        document.querySelectorAll('.quick-chip').forEach(chip => {
-            const rashi = chip.dataset.rashi;
-            if (!todayUsedRashis.includes(rashi)) {
-                chip.classList.add('locked');
-                // Add PRO badge if not already present
-                if (!chip.querySelector('.lock-badge')) {
-                    const badge = document.createElement('span');
-                    badge.className = 'lock-badge';
-                    badge.textContent = 'PRO';
-                    chip.appendChild(badge);
-                }
-            }
-        });
+    function renderStructuredJsonCard(item, opts) {
+        if (!item) return;
+        const cfg = opts || {};
+        const isMonthly = cfg.sourceType === 'monthly';
+        const lbl = item.labels || DAILY_DATA.labels || {};
+        document.getElementById('errorBox').classList.remove('show');
+        document.getElementById('resultEmoji').textContent = item.emoji || '♈';
+        document.getElementById('resultTitle').textContent = item.name || item.canonical_rashi;
+        document.getElementById('resultPeriod').textContent = isMonthly
+            ? ((item.month_local || '') + (CURRENT_LANG !== 'en' && item.month_en ? ' • ' + item.month_en : ''))
+            : (DAILY_DATA.weekday_local + ' • ' + DAILY_DATA.date_str);
+
+        const badge = document.getElementById('resultSourceBadge');
+        badge.textContent = isMonthly ? (UI_TEXT.badge_monthly_json || '📆 Monthly Horoscope') : UI_TEXT.badge_json;
+        badge.classList.remove('ai');
+
+        const planetaryCard = item.planetary_influence
+            ? '<div class="daily-item card-planetary">' +
+                '<div class="daily-item-head"><span class="daily-item-icon">🪐</span><h3 class="daily-item-title">' + escapeHtml(lbl.planetary_influence || 'Planetary Influence') + '</h3></div>' +
+                '<p class="daily-item-text">' + escapeHtml(item.planetary_influence) + '</p>' +
+              '</div>'
+            : '';
+
+        document.getElementById('resultContent').innerHTML =
+            '<div class="daily-grid">' +
+                planetaryCard +
+                '<div class="daily-item card-health">' +
+                    '<div class="daily-item-head"><span class="daily-item-icon">🩺</span><h3 class="daily-item-title">' + escapeHtml(lbl.health || 'Health') + '</h3></div>' +
+                    '<p class="daily-item-text">' + escapeHtml(item.health) + '</p>' +
+                '</div>' +
+                '<div class="daily-item card-love">' +
+                    '<div class="daily-item-head"><span class="daily-item-icon">❤️</span><h3 class="daily-item-title">' + escapeHtml(lbl.love || 'Love') + '</h3></div>' +
+                    '<p class="daily-item-text">' + escapeHtml(item.love) + '</p>' +
+                '</div>' +
+                '<div class="daily-item card-education">' +
+                    '<div class="daily-item-head"><span class="daily-item-icon">📚</span><h3 class="daily-item-title">' + escapeHtml(lbl.education || 'Education') + '</h3></div>' +
+                    '<p class="daily-item-text">' + escapeHtml(item.education) + '</p>' +
+                '</div>' +
+                '<div class="daily-item card-career">' +
+                    '<div class="daily-item-head"><span class="daily-item-icon">💼</span><h3 class="daily-item-title">' + escapeHtml(lbl.career || 'Career') + '</h3></div>' +
+                    '<p class="daily-item-text">' + escapeHtml(item.career) + '</p>' +
+                '</div>' +
+            '</div>' +
+            '<div class="daily-highlights">' +
+                '<div class="highlight-box">' +
+                    '<div class="highlight-icon">🎨</div>' +
+                    '<div><div class="highlight-label">' + escapeHtml(lbl.lucky_color || 'Lucky Color') + '</div><div class="highlight-value">' + escapeHtml(item.lucky_color) + '</div></div>' +
+                '</div>' +
+                '<div class="highlight-box">' +
+                    '<div class="highlight-icon">🕉️</div>' +
+                    '<div><div class="highlight-label">' + escapeHtml(lbl.remedy || 'Remedy') + '</div><div class="highlight-value">' + escapeHtml(item.remedy) + '</div></div>' +
+                '</div>' +
+            '</div>';
+
+        const card = document.getElementById('resultCard');
+        card.classList.add('show');
+        if (cfg.scrollToCard) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    function updateMonthControlVisibility() {
+        const selType = document.getElementById('periodSelect').value;
+        const showMonth = selType === 'monthly_json';
+        document.getElementById('monthGroup').style.display = showMonth ? '' : 'none';
+        document.getElementById('controlsBar').classList.toggle('has-month', showMonth);
     }
 
     function selectRashi(rashi) {
-        // For free users: if limit reached and this rashi not already viewed, show upgrade prompt
-        if (!hasFullAccess && todayCount >= 1 && !todayUsedRashis.includes(rashi)) {
-            showUpgradePrompt(rashi);
-            return;
-        }
-
         document.getElementById('rashiSelect').value = rashi;
-        // Update quick grid selection
         document.querySelectorAll('.quick-chip').forEach(chip => {
             chip.classList.toggle('selected', chip.dataset.rashi === rashi);
         });
+        const selType = document.getElementById('periodSelect').value;
+        if (selType === 'daily_json' && DAILY_BY_CANONICAL[rashi]) {
+            renderStructuredJsonCard(DAILY_BY_CANONICAL[rashi], { sourceType: 'daily', scrollToCard: true });
+        } else {
+            generateRashifal();
+        }
     }
 
-    function showUpgradePrompt(rashi) {
-        // Show upgrade overlay
+    function stepSign(delta) {
+        if (!RASHI_LIST.length) return;
+        const cur = document.getElementById('rashiSelect').value || RASHI_LIST[0];
+        const idx = RASHI_LIST.indexOf(cur);
+        const nextIdx = (idx < 0 ? 0 : (idx + delta + RASHI_LIST.length) % RASHI_LIST.length);
+        selectRashi(RASHI_LIST[nextIdx]);
+    }
+
+    function showUpgradePrompt(msg) {
+        const defaultMsg = UI_TEXT.banner_free || 'AI Rashifal requires an active AI subscription plan.';
         const overlay = document.createElement('div');
         overlay.className = 'upgrade-overlay';
-        overlay.innerHTML = `
-            <div class="upgrade-modal">
-                <span class="upgrade-close" onclick="this.parentElement.parentElement.remove()">✕</span>
-                <div class="upgrade-icon">⭐</div>
-                <h3>প্ৰ\' ভাৰ্চনলৈ আপগ্ৰেড কৰক</h3>
-                <p>বিনামূলীয়া ব্যৱহাৰকাৰীয়ে দৈনিক মাত্ৰ <strong>এটা</strong> ৰাশিফলহে চাব পাৰে।</p>
-                <p>আপুনি আজিৰ বাবে আপোনাৰ সীমা শেষ কৰিছে।</p>
-                <p style="font-size:0.9rem;color:var(--orange);">সকলো ১২ ৰাশিৰ ৰাশিফল, দৈনিক-মাহেকীয়া-বছেৰেকীয়া, যিকোনো সময়ত চাওক!</p>
-                <button class="btn-upgrade" onclick="window.location.href='/subscription'">
-                    💳 প্ৰ\' ভাৰ্চনলৈ আপগ্ৰেড কৰক
-                </button>
-                <button class="btn-skip" onclick="this.parentElement.parentElement.remove()">
-                    পিছত সিদ্ধান্ত লম
-                </button>
-            </div>
-        `;
+        const ctaUrl = IS_LOGGED_IN ? '/subscription' : '/login';
+        const ctaLabel = IS_LOGGED_IN ? '⭐ Upgrade to AI Subscription' : '🔐 Login & Get AI Subscription';
+        overlay.innerHTML =
+            '<div class="upgrade-modal">' +
+                '<button type="button" class="upgrade-close" onclick="this.parentElement.parentElement.remove()">✕</button>' +
+                '<div class="upgrade-icon">✨</div>' +
+                '<h3>AI Rashifal</h3>' +
+                '<p>' + escapeHtml(msg || defaultMsg) + '</p>' +
+                '<button type="button" class="btn-upgrade" onclick="window.location.href=\'' + ctaUrl + '\'">' + ctaLabel + '</button>' +
+                '<button type="button" class="btn-skip" onclick="this.parentElement.parentElement.remove()">Close</button>' +
+            '</div>';
+        overlay.addEventListener('click', function(ev) {
+            if (ev.target === overlay) overlay.remove();
+        });
         document.body.appendChild(overlay);
     }
 
-    // Sync dropdown with quick grid
     document.getElementById('rashiSelect').addEventListener('change', function() {
         const rashi = this.value;
         if (!rashi) return;
-
-        // For free users: if limit reached and this rashi not already viewed, show upgrade prompt
-        if (!hasFullAccess && todayCount >= 1 && !todayUsedRashis.includes(rashi)) {
-            showUpgradePrompt(rashi);
-            this.value = '';
-            return;
-        }
-
         document.querySelectorAll('.quick-chip').forEach(chip => {
             chip.classList.toggle('selected', chip.dataset.rashi === rashi);
         });
     });
 
+    document.getElementById('periodSelect').addEventListener('change', function() {
+        updateMonthControlVisibility();
+        if (this.value === 'daily_json' || this.value === 'monthly_json') {
+            generateRashifal();
+        }
+    });
+
+    document.getElementById('monthSelect').addEventListener('change', function() {
+        if (document.getElementById('periodSelect').value === 'monthly_json') {
+            generateRashifal();
+        }
+    });
+
     async function generateRashifal() {
         const rashi = document.getElementById('rashiSelect').value;
-        const period = document.getElementById('periodSelect').value;
+        const selectedType = document.getElementById('periodSelect').value;
+        const selectedMonth = document.getElementById('monthSelect').value;
 
         if (!rashi) {
             showError('অনুগ্ৰহ কৰি এটা ৰাশি বাছনি কৰক।');
             return;
         }
 
-        // For free users: if limit reached and this rashi not already viewed, show upgrade prompt
-        if (!hasFullAccess && todayCount >= 1 && !todayUsedRashis.includes(rashi)) {
-            showUpgradePrompt(rashi);
+        const isAiMode = selectedType !== 'daily_json' && selectedType !== 'monthly_json';
+        if (selectedType === 'daily_json' && DAILY_BY_CANONICAL[rashi]) {
+            renderStructuredJsonCard(DAILY_BY_CANONICAL[rashi], { sourceType: 'daily', scrollToCard: true });
+            return;
+        }
+        if (selectedType === 'monthly_json' && MONTHLY_CACHE[selectedMonth] && MONTHLY_CACHE[selectedMonth][rashi]) {
+            renderStructuredJsonCard(MONTHLY_CACHE[selectedMonth][rashi], { sourceType: 'monthly', scrollToCard: true });
             return;
         }
 
-        // Show loading
+        if (isAiMode && !HAS_AI_ACCESS) {
+            showUpgradePrompt(UI_TEXT.banner_free);
+            return;
+        }
+
+        const period = (selectedType === 'monthly_json' || selectedType === 'monthly_ai')
+            ? 'monthly'
+            : (selectedType === 'yearly_ai' ? 'yearly' : 'daily');
+        const mode = isAiMode ? 'ai' : 'json';
+
         document.getElementById('loadingOverlay').classList.add('show');
         document.getElementById('resultCard').classList.remove('show');
         document.getElementById('errorBox').classList.remove('show');
         document.getElementById('generateBtn').disabled = true;
 
         try {
+            const payload = { rashi: rashi, period: period, mode: mode, lang: CURRENT_LANG };
+            if (period === 'monthly') {
+                payload.month = parseInt(selectedMonth, 10);
+            }
             const response = await fetch('/api/rashifal', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ rashi: rashi, period: period })
+                body: JSON.stringify(payload)
             });
-
             const data = await response.json();
 
-            if (data.success) {
-                document.getElementById('resultEmoji').textContent = rashiEmojis[rashi] || '';
-                document.getElementById('resultTitle').textContent = rashi + ' ৰাশিৰ ৰাশিফল';
-                document.getElementById('resultPeriod').textContent = periodLabels[period] || '';
-                document.getElementById('resultContent').innerHTML = formatRashifal(data.rashifal);
-                document.getElementById('resultCard').classList.add('show');
-
-                // Update tracking
-                if (!hasFullAccess) {
-                    todayCount = data.today_count || (todayCount + 1);
-                    if (!todayUsedRashis.includes(rashi)) {
-                        todayUsedRashis.push(rashi);
-                    }
-                    document.getElementById('rashifalCount').textContent = todayCount;
-                    // Mark chip as used
-                    const chip = document.getElementById('chip_' + rashi);
-                    if (chip) {
-                        chip.classList.add('used-today');
-                        chip.classList.remove('locked');
-                        const lockBadge = chip.querySelector('.lock-badge');
-                        if (lockBadge) lockBadge.remove();
-                    }
-                    // Lock all remaining chips
-                    lockRemainingChips();
-                }
-
-                // Scroll to result
-                document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-            } else if (data.limit_reached || data.upgrade_needed) {
-                showUpgradePrompt(rashi);
-            } else if (data.require_login) {
-                window.location.href = '/login';
+            if (data.success && data.source === 'json' && data.monthly) {
+                if (!MONTHLY_CACHE[selectedMonth]) MONTHLY_CACHE[selectedMonth] = {};
+                MONTHLY_CACHE[selectedMonth][rashi] = data.monthly;
+                renderStructuredJsonCard(data.monthly, { sourceType: 'monthly', scrollToCard: true });
+            } else if (data.success && data.source === 'json' && data.daily) {
+                renderStructuredJsonCard(data.daily, { sourceType: 'daily', scrollToCard: true });
+            } else if (data.success) {
+                document.getElementById('resultEmoji').textContent = data.emoji || '✨';
+                document.getElementById('resultTitle').textContent = data.rashi_name || rashi;
+                document.getElementById('resultPeriod').textContent = periodLabels[selectedType] || '';
+                const badge = document.getElementById('resultSourceBadge');
+                badge.textContent = UI_TEXT.badge_ai;
+                badge.classList.add('ai');
+                document.getElementById('resultContent').innerHTML = '<div class="ai-prose">' + formatRashifal(data.rashifal) + '</div>';
+                const card = document.getElementById('resultCard');
+                card.classList.add('show');
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else if (data.limit_reached || data.upgrade_needed || data.require_login) {
+                showUpgradePrompt(data.error);
             } else {
                 showError(data.error || 'ৰাশিফল প্ৰস্তুত কৰিব নোৱাৰিলে। পুনৰ চেষ্টা কৰক।');
             }
@@ -613,11 +1368,9 @@
     }
 
     function formatRashifal(text) {
-        // Convert markdown-style bold to HTML
-        text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        // Convert newlines to <br>
-        text = text.replace(/\n/g, '<br>');
-        return text;
+        return escapeHtml(text)
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n/g, '<br>');
     }
 
     function showError(msg) {
@@ -627,47 +1380,33 @@
         box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    // ─── Inactivity Auto-Logout (Free users: 3 minutes) ────────
+    {% if session.get('user_id') %}
     let lastActivityTime = Date.now();
     let inactivityCheckInterval = null;
-
-    function resetActivityTimer() {
-        lastActivityTime = Date.now();
-    }
-
-    // Track all user interactions
+    function resetActivityTimer() { lastActivityTime = Date.now(); }
     ['click', 'mousemove', 'keydown', 'scroll', 'touchstart', 'touchend'].forEach(evt => {
         document.addEventListener(evt, resetActivityTimer, { passive: true });
     });
-
-    // Check inactivity every 10 seconds
     inactivityCheckInterval = setInterval(async () => {
         const inactiveSeconds = Math.floor((Date.now() - lastActivityTime) / 1000);
-
         try {
             const response = await fetch('/api/heartbeat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ last_activity: inactiveSeconds })
             });
-
             const data = await response.json();
-
             if (data.auto_logout) {
                 clearInterval(inactivityCheckInterval);
                 alert(data.message || 'আপুনি বেছি সময় নিষ্ক্ৰিয় আছিল। চেচন বন্ধ কৰা হ\'ল।');
                 window.location.href = '/login';
             }
-        } catch (err) {
-            // Network error - ignore
-        }
+        } catch (err) {}
     }, 10000);
-
-    // Cleanup on page unload
     window.addEventListener('beforeunload', () => {
         if (inactivityCheckInterval) clearInterval(inactivityCheckInterval);
     });
+    {% endif %}
 </script>
-
 </body>
 </html>

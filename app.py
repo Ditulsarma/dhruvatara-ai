@@ -53,7 +53,15 @@ from ai_engine import generate_ai_interpretation
 from ai_engine_i18n import generate_ai_interpretation_i18n
 from pdf_generator import generate_pdf_report, get_shani_sare_sati_data
 from chat_engine import chat_with_ai, PREDEFINED_QUESTIONS
-from rashifal_engine import generate_rashifal, RASHI_NAMES as RASHIFAL_RASHI_NAMES
+from rashifal_engine import (
+    generate_rashifal,
+    RASHI_NAMES as RASHIFAL_RASHI_NAMES,
+    get_all_daily_rashiphal,
+    get_daily_rashiphal_from_json,
+    get_all_monthly_rashiphal,
+    get_monthly_rashiphal_from_json,
+    resolve_rashi_index,
+)
 from tripap_rista import get_tripap_rista, analyze_tripap_rista, TRIPAP_AGES
 from dasha_engine import (
     get_full_dasha_prediction, get_all_maha_antar_predictions,
@@ -3685,7 +3693,7 @@ def api_panchanga_widget():
         now = datetime.now()
 
     panchanga = get_panchanga_with_times(now, lat, lon, tz_offset, lang=lang)
-    return render_template("panchanga_widget.html", panchanga=panchanga, lat=lat, lon=lon, tz=tz_offset)
+    return render_template("panchanga_widget.html", panchanga=panchanga, lat=lat, lon=lon, tz=tz_offset, lang=lang)
 
 
 @app.route("/api/locations", methods=["GET"])
@@ -4156,74 +4164,135 @@ def kundli_page():
 
 @app.route("/rashifal")
 def rashifal_page():
-    """Rashifal (horoscope) page — publicly indexable; login checked on /api/rashifal generation."""
+    """Rashifal page — Daily & Monthly Rashiphal use local JSONs publicly; AI subscription unlocks AI Rashiphal."""
+    lang = get_current_language()
+    daily_data = get_all_daily_rashiphal(lang=lang)
+    monthly_data = get_all_monthly_rashiphal(lang=lang)
     user_id = session.get('user_id')
-    has_full_access = False
-    today_used_rashis = []
-    today_count = 0
+    has_ai_access = False
     user_sub_info = None
 
     if user_id:
-        has_full_access = check_feature_access(user_id, 'rashi_phala')
-        if not has_full_access:
-            today_count = get_user_rashifal_usage_today(user_id)
-            today_used_rashis = get_user_rashifal_used_rashis_today(user_id)
-        log_page_visit(user_id, 'rashifal', 'ৰাশিফল', '/rashifal')
         user_sub_info = get_user_sub_info(user_id)
+        has_ai_access = bool(
+            check_feature_access(user_id, 'ai_rashifal')
+            or check_feature_access(user_id, 'rashi_phala')
+        )
+        log_page_visit(user_id, 'rashifal', 'ৰাশিফল', '/rashifal')
 
     return render_template("rashifal.html",
-                           has_full_access=has_full_access,
-                           today_count=today_count,
-                           today_used_rashis=today_used_rashis,
+                           daily_data=daily_data,
+                           monthly_data=monthly_data,
+                           has_ai_access=has_ai_access,
+                           has_full_access=has_ai_access,
+                           today_count=0,
+                           today_used_rashis=[],
                            user_sub_info=user_sub_info)
 
 
 @app.route("/api/rashifal", methods=["POST"])
 def api_rashifal():
-    """API endpoint to generate rashifal using Ollama AI. With access control."""
-    data = request.get_json()
-    rashi = data.get("rashi", "").strip()
-    period = data.get("period", "daily").strip()
+    """API endpoint: returns Daily/Monthly JSON Rashiphal for all users, or AI Rashiphal when AI subscription is active."""
+    data = request.get_json(silent=True) or {}
+    rashi_raw = str(data.get("rashi", "")).strip()
+    period = str(data.get("period", "daily")).strip().lower()
+    mode = str(data.get("mode", "")).strip().lower()
+    raw_month = data.get("month")
+    try:
+        month_num = int(raw_month) if raw_month not in (None, "") else None
+    except (TypeError, ValueError):
+        month_num = None
+    if month_num is not None and not (1 <= month_num <= 12):
+        month_num = None
 
-    if not rashi or rashi not in RASHIFAL_RASHI_NAMES:
+    lang = str(data.get("lang", "")).strip().lower() or get_current_language()
+    if lang not in SUPPORTED_LANGUAGES:
+        lang = get_current_language()
+
+    rashi_idx = resolve_rashi_index(rashi_raw)
+    if rashi_idx < 0:
         return jsonify({"success": False, "error": "অনুগ্ৰহ কৰি এটা বৈধ ৰাশি বাছনি কৰক।"}), 400
+    canonical_rashi = RASHIFAL_RASHI_NAMES[rashi_idx]
 
     if period not in ("daily", "monthly", "yearly"):
         return jsonify({"success": False, "error": "অবৈধ সময়সীমা।"}), 400
 
-    # Access control: login required
+    # Daily & Monthly Rashiphal from local JSON files (open to all visitors & Free users)
+    use_ai = (mode == "ai") or (period == "yearly")
+    if not use_ai:
+        user_id = session.get('user_id')
+        if period == "monthly":
+            monthly_item = get_monthly_rashiphal_from_json(canonical_rashi, lang=lang, month_num=month_num)
+            if not monthly_item:
+                return jsonify({"success": False, "error": "মাহেকীয়া ৰাশিফল তথ্য পোৱা নগ'ল।"}), 404
+            if user_id:
+                log_rashifal_usage(user_id, canonical_rashi, "monthly_json")
+            return jsonify({
+                "success": True,
+                "source": "json",
+                "period": "monthly",
+                "monthly": monthly_item,
+                "rashi": canonical_rashi,
+            })
+
+        daily_item = get_daily_rashiphal_from_json(canonical_rashi, lang=lang)
+        if not daily_item:
+            return jsonify({"success": False, "error": "দৈনিক ৰাশিফল তথ্য পোৱা নগ'ল।"}), 404
+        if user_id:
+            log_rashifal_usage(user_id, canonical_rashi, "daily_json")
+        return jsonify({
+            "success": True,
+            "source": "json",
+            "period": "daily",
+            "daily": daily_item,
+            "rashi": canonical_rashi,
+        })
+
+    # AI Rashiphal path: requires logged-in user + active AI subscription/feature access
     if 'user_id' not in session:
-        return jsonify({"success": False, "error": "ৰাশিফল চাবলৈ প্ৰথমে লগইন কৰক।", "require_login": True}), 401
+        msg_login = {
+            "as": "AI ৰাশিফল চাবলৈ অনুগ্ৰহ কৰি লগইন কৰক আৰু AI চাবস্ক্ৰিপশ্যন লওক।",
+            "bn": "AI রাশিফল দেখতে অনুগ্রহ করে লগইন করুন এবং AI সাবস্ক্রিপশন নিন।",
+            "hi": "AI राशिफल देखने के लिए कृपया लॉगिन करें और AI सब्सक्रिप्शन लें।",
+            "en": "Please log in with an active AI subscription to generate AI Rashiphal.",
+        }.get(lang, "AI ৰাশিফল চাবলৈ অনুগ্ৰহ কৰি লগইন কৰক।")
+        return jsonify({"success": False, "error": msg_login, "require_login": True, "upgrade_needed": True}), 401
 
     user_id = session['user_id']
-    has_full_access = check_feature_access(user_id, 'rashi_phala')
-
-    # Free user: only 1 rashi per day
-    if not has_full_access:
-        today_count = get_user_rashifal_usage_today(user_id)
-        today_used = get_user_rashifal_used_rashis_today(user_id)
-
-        if today_count >= 1 and rashi not in today_used:
-            return jsonify({
-                "success": False,
-                "error": "বিনামূলীয়া ব্যৱহাৰকাৰীয়ে দৈনিক মাত্ৰ এটা ৰাশিফলহে চাব পাৰে। অধিক ৰাশিফলৰ বাবে প্ৰ' ভাৰ্চনলৈ আপগ্ৰেড কৰক।",
-                "limit_reached": True,
-                "upgrade_needed": True
-            }), 403
+    has_ai_access = bool(
+        check_feature_access(user_id, 'ai_rashifal')
+        or check_feature_access(user_id, 'rashi_phala')
+    )
+    if not has_ai_access:
+        msg_sub = {
+            "as": "AI ৰ জৰিয়তে ৰাশিফল চাবলৈ AI চাবস্ক্ৰিপশ্যন (Basic / Premium / Pro) যোগ কৰক। দৈনিক ৰাশিফল বিনামূলীয়াকৈ উপলব্ধ।",
+            "bn": "AI-এর মাধ্যমে রাশিফল দেখতে AI সাবস্ক্রিপশন (Basic / Premium / Pro) যোগ করুন। দৈনিক রাশিফল বিনামূল্যে উপলব্ধ।",
+            "hi": "AI द्वारा राशिफल देखने के लिए AI सब्सक्रिप्शन (Basic / Premium / Pro) जोड़ें। दैनिक राशिफल निःशुल्क उपलब्ध है।",
+            "en": "Upgrade to an AI subscription plan (Basic / Premium / Pro) to unlock AI-generated Rashiphal. Daily Horoscope from JSON is free for everyone.",
+        }.get(lang)
+        return jsonify({
+            "success": False,
+            "error": msg_sub,
+            "limit_reached": True,
+            "upgrade_needed": True,
+        }), 403
 
     try:
-        rashifal_text = generate_rashifal(rashi, period)
+        rashifal_text = generate_rashifal(canonical_rashi, period, lang=lang)
+        daily_item = get_daily_rashiphal_from_json(canonical_rashi, lang=lang)
 
-        # Log usage
-        log_rashifal_usage(user_id, rashi, period)
-        log_feature_usage(user_id, 'rashifal_view', f'{rashi} ৰাশিফল ({period})',
-                          f'Viewed {rashi} rashifal ({period})')
+        log_rashifal_usage(user_id, canonical_rashi, f"ai_{period}")
+        log_feature_usage(user_id, 'ai_rashifal', f'{canonical_rashi} AI ({period})',
+                          f'Viewed {canonical_rashi} AI rashifal ({period}, {lang})')
 
         return jsonify({
             "success": True,
+            "source": "ai",
             "rashifal": rashifal_text,
-            "has_full_access": has_full_access,
-            "today_count": get_user_rashifal_usage_today(user_id) if not has_full_access else 0
+            "rashi": canonical_rashi,
+            "rashi_name": daily_item["name"] if daily_item else canonical_rashi,
+            "emoji": daily_item["emoji"] if daily_item else "",
+            "has_ai_access": True,
         })
     except Exception as e:
         logger.error(f"Rashifal generation error: {e}")
