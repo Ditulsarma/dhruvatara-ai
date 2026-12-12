@@ -480,6 +480,12 @@ def _build_html(
         else:
             p_lord = ''
 
+        p_state = p.get('state', '—') or '—'
+        for own_lbl in ('স্বগৃহী', 'স্বগৃ্হী', 'स्वगृही', 'Own Sign'):
+            if own_lbl in p_state:
+                p_state = p_state.replace(own_lbl, f'<span class="state-own-tag">{own_lbl}</span>')
+                break
+
         planet_rows += f"""
         <tr class="prow-{p_eng.lower()}">
             <td><b>{p_name}</b></td>
@@ -487,7 +493,7 @@ def _build_html(
             <td>{p['degree']}°</td>
             <td>{p_nak}</td>
             <td>{p_lord}</td>
-            <td class="state-cell">{p.get('state', '—')}</td>
+            <td class="state-cell">{p_state}</td>
         </tr>"""
 
     # ── Panchanga Items ──
@@ -954,6 +960,7 @@ def _build_html(
     tr.prow-ketu td {{ background: #EFE6E1; color: #451A03; font-weight: 800; border-color: #D7CCC8; }}
     tr.prow-lagna td {{ background: #DBEAFE; color: #1E3A8A; font-weight: 800; border-color: #93C5FD; }}
     td.state-cell {{ font-size: 8.2pt; font-weight: 700; font-style: normal; letter-spacing: 0.2px; }}
+    .state-own-tag {{ font-size: 7pt; font-weight: 700; color: #0369A1; background: rgba(2, 132, 199, 0.10); border: 0.6px solid #7DD3FC; border-radius: 3px; padding: 0.5px 4px; display: inline-block; }}
 
     .dasha-table th {{ background: linear-gradient(135deg, {DEEP_BLUE}, #1E3A8A); border-color: #0B1452; }}
     .planets-table {{ page-break-inside: avoid; break-inside: avoid; margin-top: 4px; margin-bottom: 10px; font-size: 9pt; }}

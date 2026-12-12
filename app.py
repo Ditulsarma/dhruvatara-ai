@@ -3392,19 +3392,24 @@ def custom_pdf():
         for p_name, p_id in planets_dict.items():
             pos, _ = swe.calc_ut(jd, p_id, swe.FLG_SIDEREAL | swe.FLG_SWIEPH)
             p_sidereal_longitudes[p_name] = pos[0]
+            is_bakri = check_bakri_by_degree_diff(ist_time, p_id)
             r_idx, rasi, deg = get_rasi_and_degree(pos[0])
             nak_idx, nak, lord = get_nakshatra_details(pos[0])
+            state = get_planet_state(p_name, r_idx, is_bakri,
+                                     p_sidereal_longitudes.get("ৰবি", 0), pos[0], _pdf_lang)
             # Use language-localized planet name to fix the mixing bug
             display_name = pnames.get(p_name, p_name)
             planets_data.append({"name": display_name, "name_asm": p_name, "name_en": get_eng_planet(p_name), "rasi": rasi, "rasi_idx": r_idx, "degree": deg,
-                                 "nakshatra": nak, "nak_idx": nak_idx, "lord": lord})
+                                 "nakshatra": nak, "nak_idx": nak_idx, "lord": lord, "state": state})
             planet_signs[p_name] = r_idx
 
         p_sidereal_longitudes["কেতু"] = (p_sidereal_longitudes["ৰাহু"] + 180) % 360
         r_idx_k, ketu_rasi, ketu_deg = get_rasi_and_degree(p_sidereal_longitudes["কেতু"])
         ketu_idx, ketu_nak, ketu_lord = get_nakshatra_details(p_sidereal_longitudes["কেতু"])
+        ketu_state = get_planet_state("কেতু", r_idx_k, True,
+                                      p_sidereal_longitudes.get("ৰবি", 0), p_sidereal_longitudes["কেতু"], _pdf_lang)
         planets_data.append({"name": pnames.get("কেতু", "কেতু"), "name_asm": "কেতু", "name_en": "Ketu", "rasi": ketu_rasi, "rasi_idx": r_idx_k, "degree": ketu_deg,
-                             "nakshatra": ketu_nak, "nak_idx": ketu_idx, "lord": ketu_lord})
+                             "nakshatra": ketu_nak, "nak_idx": ketu_idx, "lord": ketu_lord, "state": ketu_state})
         planet_signs["কেতু"] = r_idx_k
 
         cusps, ascmc = swe.houses(jd, lat, lon, b'P')
@@ -3412,8 +3417,10 @@ def custom_pdf():
         p_sidereal_longitudes["লগ্ন"] = asc_sidereal
         asc_rasi_idx, asc_rasi, asc_deg = get_rasi_and_degree(asc_sidereal)
         asc_nak_idx, asc_nak, asc_nak_lord = get_nakshatra_details(asc_sidereal)
+        lagna_state = get_planet_state("লগ্ন", asc_rasi_idx, False,
+                                       p_sidereal_longitudes.get("ৰবি", 0), asc_sidereal, _pdf_lang)
         planets_data.append({"name": pnames.get("লগ্ন", "লগ্ন"), "name_asm": "লগ্ন", "name_en": "Lagna", "rasi": asc_rasi, "rasi_idx": asc_rasi_idx, "degree": asc_deg,
-                             "nakshatra": asc_nak, "nak_idx": asc_nak_idx, "lord": asc_nak_lord})
+                             "nakshatra": asc_nak, "nak_idx": asc_nak_idx, "lord": asc_nak_lord, "state": lagna_state})
         planet_signs["লগ্ন"] = asc_rasi_idx
 
         for p_name, p_lon in p_sidereal_longitudes.items():
@@ -4896,27 +4903,32 @@ def api_calculate_kundli():
         p_sidereal_longitudes = {}
         planet_signs = {}
         planet_houses = {}
-        # [i18n fix] Get user's language and planet name map for PDF
-        req_lang = request.form.get("lang", "").strip().lower()
+        # [i18n fix] Get user's language and planet name map
+        req_lang = (data.get("lang") or "").strip().lower()
         _pdf_lang = req_lang if req_lang in SUPPORTED_LANGUAGES else get_current_language()
         pnames = get_planet_names_i18n(_pdf_lang)
 
         for p_name, p_id in planets_dict.items():
             pos, _ = swe.calc_ut(jd, p_id, swe.FLG_SIDEREAL | swe.FLG_SWIEPH)
             p_sidereal_longitudes[p_name] = pos[0]
+            is_bakri = check_bakri_by_degree_diff(ist_time, p_id)
             r_idx, rasi, deg = get_rasi_and_degree(pos[0])
             nak_idx, nak, lord = get_nakshatra_details(pos[0])
+            state = get_planet_state(p_name, r_idx, is_bakri,
+                                     p_sidereal_longitudes.get("ৰবি", 0), pos[0], _pdf_lang)
             # Use language-localized planet name to fix the mixing bug
             display_name = pnames.get(p_name, p_name)
             planets_data.append({"name": display_name, "name_asm": p_name, "name_en": get_eng_planet(p_name), "rasi": rasi, "rasi_idx": r_idx, "degree": deg,
-                                 "nakshatra": nak, "nak_idx": nak_idx, "lord": lord})
+                                 "nakshatra": nak, "nak_idx": nak_idx, "lord": lord, "state": state})
             planet_signs[p_name] = r_idx
 
         p_sidereal_longitudes["কেতু"] = (p_sidereal_longitudes["ৰাহু"] + 180) % 360
         r_idx_k, ketu_rasi, ketu_deg = get_rasi_and_degree(p_sidereal_longitudes["কেতু"])
         ketu_idx, ketu_nak, ketu_lord = get_nakshatra_details(p_sidereal_longitudes["কেতু"])
+        ketu_state = get_planet_state("কেতু", r_idx_k, True,
+                                      p_sidereal_longitudes.get("ৰবি", 0), p_sidereal_longitudes["কেতু"], _pdf_lang)
         planets_data.append({"name": pnames.get("কেতু", "কেতু"), "name_asm": "কেতু", "name_en": "Ketu", "rasi": ketu_rasi, "rasi_idx": r_idx_k, "degree": ketu_deg,
-                             "nakshatra": ketu_nak, "nak_idx": ketu_idx, "lord": ketu_lord})
+                             "nakshatra": ketu_nak, "nak_idx": ketu_idx, "lord": ketu_lord, "state": ketu_state})
         planet_signs["কেতু"] = r_idx_k
 
         cusps, ascmc = swe.houses(jd, lat, lon, b'P')
@@ -4924,8 +4936,10 @@ def api_calculate_kundli():
         p_sidereal_longitudes["লগ্ন"] = asc_sidereal
         asc_rasi_idx, asc_rasi, asc_deg = get_rasi_and_degree(asc_sidereal)
         asc_nak_idx, asc_nak, asc_nak_lord = get_nakshatra_details(asc_sidereal)
+        lagna_state = get_planet_state("লগ্ন", asc_rasi_idx, False,
+                                       p_sidereal_longitudes.get("ৰবি", 0), asc_sidereal, _pdf_lang)
         planets_data.append({"name": pnames.get("লগ্ন", "লগ্ন"), "name_asm": "লগ্ন", "name_en": "Lagna", "rasi": asc_rasi, "rasi_idx": asc_rasi_idx, "degree": asc_deg,
-                             "nakshatra": asc_nak, "nak_idx": asc_nak_idx, "lord": asc_nak_lord})
+                             "nakshatra": asc_nak, "nak_idx": asc_nak_idx, "lord": asc_nak_lord, "state": lagna_state})
         planet_signs["লগ্ন"] = asc_rasi_idx
 
         for p_name, p_lon in p_sidereal_longitudes.items():

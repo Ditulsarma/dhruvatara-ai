@@ -214,13 +214,24 @@ def convert_planet_degrees_to_en(planet_degrees: dict) -> dict:
 # গ্ৰহৰ অৱস্থা (Planet State: বক্ৰি/মাৰ্গী/অস্ত/উচ্চ/নীচ)
 # ═══════════════════════════════════════════════════════════════
 
-# Exaltation signs (0-indexed)
+# Exaltation signs (0-indexed: 0=Aries .. 11=Pisces)
 _EXALTATION_SIGNS = {
     "ৰবি": 0, "চন্দ্ৰ": 1, "মংগল": 9, "বুধ": 5,
     "বৃহস্পতি": 3, "শুক্ৰ": 11, "শনি": 6
 }
-# Debilitation = exaltation + 7 signs
-_DEBILITATION_SIGNS = {k: (v + 7) % 12 for k, v in _EXALTATION_SIGNS.items()}
+# Debilitation = 7th sign from exaltation (180 deg opposite = +6 signs in 0-indexed math)
+_DEBILITATION_SIGNS = {k: (v + 6) % 12 for k, v in _EXALTATION_SIGNS.items()}
+
+# Own signs (স্বগৃহী / Own Sign)
+_OWN_SIGNS = {
+    "ৰবি": [4],
+    "চন্দ্ৰ": [3],
+    "মংগল": [0, 7],
+    "বুধ": [2, 5],
+    "বৃহস্পতি": [8, 11],
+    "শুক্ৰ": [1, 6],
+    "শনি": [9, 10],
+}
 
 # Combust degrees (angular distance from Sun)
 _COMBUST_DEGREES = {
@@ -234,6 +245,7 @@ _STATE_LABELS = {
     "asta": {"as": "অস্ত", "bn": "অস্ত", "hi": "अस्त", "en": "Combust"},
     "uchch": {"as": "উচ্চ", "bn": "উচ্চ", "hi": "उच्च", "en": "Exalted"},
     "nich": {"as": "নীচ", "bn": "নীচ", "hi": "नीच", "en": "Debilitated"},
+    "swagrihi": {"as": "স্বগৃহী", "bn": "স্বগৃহী", "hi": "स्वगृही", "en": "Own Sign"},
 }
 
 
@@ -242,9 +254,12 @@ def check_bakri_by_degree_diff(birth_dt, planet_id):
     Determine if a planet is Bakri (বক্ৰী/Retrograde) by comparing
     degree at yesterday 5:30 AM IST vs today 5:30 AM IST.
     5:30 AM IST = 0:00 UT, so we compare JD at 0:00 UT.
-    If today's degree < yesterday's degree → Bakri (degree decreased).
-    If today's degree > yesterday's degree → Margi (degree increased).
+    Uses modular angular difference so 360° -> 0° crossings do not report false retrograde.
     """
+    # Sun and Moon are never retrograde
+    if planet_id in (swe.SUN, swe.MOON):
+        return False
+
     # Today 5:30 AM IST = 0:00 UT
     today_530 = datetime(birth_dt.year, birth_dt.month, birth_dt.day, 5, 30)
     yesterday_530 = today_530 - timedelta(days=1)
@@ -259,8 +274,9 @@ def check_bakri_by_degree_diff(birth_dt, planet_id):
     degree_today = pos_today[0] % 360
     degree_yesterday = pos_yesterday[0] % 360
 
-    # If today's degree is less than yesterday's → Bakri (retrograde)
-    return degree_today < degree_yesterday
+    # Shortest signed angular motion in [-180, +180): negative means retrograde
+    delta = (degree_today - degree_yesterday + 180.0) % 360.0 - 180.0
+    return delta < 0
 
 
 def get_planet_state(planet_asm: str, sign_idx: int, is_bakri: bool,
@@ -284,12 +300,14 @@ def get_planet_state(planet_asm: str, sign_idx: int, is_bakri: bool,
     if planet_asm == "লগ্ন":
         return "—"
 
-    # Check exalted / debilitated
+    # Check exalted / debilitated / own sign (Exalted takes precedence over Own Sign e.g. Mercury in Virgo)
     if planet_asm in _EXALTATION_SIGNS:
         if sign_idx == _EXALTATION_SIGNS[planet_asm]:
             states.append(_("uchch"))
         elif sign_idx == _DEBILITATION_SIGNS[planet_asm]:
             states.append(_("nich"))
+        elif sign_idx in _OWN_SIGNS.get(planet_asm, []):
+            states.append(_("swagrihi"))
 
     # Check retrograde / direct (based on 24-hour degree difference)
     if is_bakri:
@@ -337,7 +355,7 @@ def get_planet_details(planet_eng: str, planet_degrees: dict, lagna_sign_index: 
         "Mercury": {"উচ্চ": [5], "স্বগৃ্হী": [2, 5], "নীচ": [11], "মিত্ৰ": [4, 1, 6], "শত্ৰু": [3]},
         "Jupiter": {"উচ্চ": [3], "স্বগৃ্হী": [8, 11], "নীচ": [9], "মিত্ৰ": [0, 4, 7], "শত্ৰু": [1, 6, 2, 5]},
         "Venus":   {"উচ্চ": [11], "স্বগৃ্হী": [1, 6], "নীচ": [5], "মিত্ৰ": [2, 9, 10], "শত্ৰু": [4, 3]},
-        "Saturn":  {"উচ্চ": [6], "স্বগৃ্হী": [9, 10], "নীচ": [0], "মিত্ৰ": [1, 2, 5], "শত্ৰু": [4, 3, 7, 8, 11]},
+        "Saturn":  {"উচ্চ": [6], "স্বগৃ্হী": [9, 10], "নীচ": [0], "মিত্ৰ": [1, 2, 5], "শত্ৰু": [4, 3, 7]},
     }
 
     strength = "সাধাৰণ (সম ৰাশিত)"

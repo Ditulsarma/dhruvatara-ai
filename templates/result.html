@@ -1191,6 +1191,14 @@
             color: #B71C1C;
         }
 
+        .planet-state-pill.is-own {
+            background: #E0F2FE;
+            border-color: #7DD3FC;
+            color: #0369A1;
+            font-size: 0.72rem;
+            padding: 3px 8px;
+        }
+
         .planet-state-pill.is-retro {
             background: #F3E5F5;
             border-color: #CE93D8;
@@ -3268,6 +3276,8 @@
                         {% set state_cls = 'is-exalted' %}
                     {% elif 'নীচ' in st or 'नीच' in st or 'Debilitated' in st %}
                         {% set state_cls = 'is-debilitated' %}
+                    {% elif 'স্বগৃহী' in st or 'স্বগৃ্হী' in st or 'स्वगृही' in st or 'Own Sign' in st %}
+                        {% set state_cls = 'is-own' %}
                     {% elif 'অস্ত' in st or 'अस्त' in st or 'Combust' in st %}
                         {% set state_cls = 'is-combust' %}
                     {% elif 'বক্ৰী' in st or 'বক্রী' in st or 'वक्री' in st or 'Retrograde' in st %}
@@ -3370,11 +3380,11 @@
                     <option value="D45">D45 - Akshavedamsha</option>
                     <option value="D60">D60 - Shashtiamsha</option>
                 </select>
-                <select id="mplChartStyle" onchange="loadMplChart()">
-                    <option value="all" selected>{{ chart_style_ui.all }}</option>
-                    <option value="bengali">{{ chart_style_ui.bengali }}</option>
+                <select id="mplChartStyle" onchange="loadMplChart()" autocomplete="off">
+                    <option value="bengali" selected>{{ chart_style_ui.bengali }}</option>
                     <option value="north">{{ chart_style_ui.north }}</option>
                     <option value="south">{{ chart_style_ui.south }}</option>
+                    <option value="all">{{ chart_style_ui.all }}</option>
                 </select>
             </div>
             <div class="chart-canvas-wrap" id="mplChartWrap">
