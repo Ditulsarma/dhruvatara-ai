@@ -2681,6 +2681,121 @@ TRANSLATIONS = {
         "hi": "Google लॉगिन सफल!",
         "en": "Signed in with Google successfully!",
     },
+
+    # ─── Dashboard UI & Feature Cards ───
+    "dashboard_lal_kitab": {"as": "লাল কিতাব", "bn": "লাল কিতাব", "hi": "लाल किताब", "en": "Lal Kitab"},
+    "dashboard_kp": {"as": "KP জ্যোতিষ", "bn": "KP জ্যোতিষ", "hi": "KP ज्योतिष", "en": "KP Astrology"},
+    "dashboard_plan_word": {"as": "প্লেন", "bn": "প্ল্যান", "hi": "प्लान", "en": "Plan"},
+    "dashboard_expiry": {"as": "ম্যাদ", "bn": "মেয়াদ", "hi": "वैधता", "en": "Valid until"},
+    "plan_basic": {"as": "বেচিক", "bn": "বেসিক", "hi": "बेसिक", "en": "Basic"},
+    "plan_premium": {"as": "প্ৰিমিয়াম", "bn": "প্রিমিয়াম", "hi": "प्रीमियम", "en": "Premium"},
+    "dashboard_verify_warning": {
+        "as": "আপোনাৰ একাউণ্ট সম্পূৰ্ণৰূপে ভেৰিফাইড নহয়।",
+        "bn": "আপনার অ্যাকাউন্ট সম্পূর্ণভাবে ভেরিফাইড নয়।",
+        "hi": "आपका खाता पूरी तरह से सत्यापित नहीं है।",
+        "en": "Your account is not fully verified."
+    },
+    "dashboard_verify_email_prompt": {
+        "as": "অনুগ্ৰহ কৰি ইমেইল ভেৰিফাই কৰক।",
+        "bn": "অনুগ্রহ করে ইমেইল ভেরিফাই করুন।",
+        "hi": "कृपया ईमेल सत्यापित करें।",
+        "en": "Please verify your email."
+    },
+    "dashboard_verify_mobile_prompt": {
+        "as": "অনুগ্ৰহ কৰি মোবাইল ভেৰিফাই কৰক।",
+        "bn": "অনুগ্রহ করে মোবাইল ভেরিফাই করুন।",
+        "hi": "कृपया मोबाइल सत्यापित करें।",
+        "en": "Please verify your mobile."
+    },
+    "dashboard_verify_now": {
+        "as": "এতিয়া ভেৰিফাই কৰক →",
+        "bn": "এখনই ভেরিফাই করুন →",
+        "hi": "अभी सत्यापित करें →",
+        "en": "Verify Now →"
+    },
+    "dashboard_email": {"as": "ইমেইল", "bn": "ইমেইল", "hi": "ईमेल", "en": "Email"},
+    "dashboard_mobile": {"as": "মোবাইল", "bn": "মোবাইল", "hi": "मोबाइल", "en": "Mobile"},
+    "dashboard_not_provided": {"as": "দিয়া নাই", "bn": "দেওয়া হয়নি", "hi": "दिया नहीं गया", "en": "Not provided"},
+    "dashboard_yes": {"as": "হয় ✅", "bn": "হ্যাঁ ✅", "hi": "हाँ ✅", "en": "Yes ✅"},
+    "dashboard_no": {"as": "নহয় ❌", "bn": "না ❌", "hi": "नहीं ❌", "en": "No ❌"},
+    "dashboard_premium_feature": {
+        "as": "প্ৰিমিয়াম ফিচাৰ",
+        "bn": "প্রিমিয়াম ফিচার",
+        "hi": "प्रीमियम फीचर",
+        "en": "Premium Feature"
+    },
+    "dashboard_upgrade_pro": {
+        "as": "প্ৰ' ভাৰ্চনলৈ আপগ্ৰেড কৰক",
+        "bn": "প্রো ভার্সনে আপগ্রেড করুন",
+        "hi": "प्रो वर्जन में अपग्रेड करें",
+        "en": "Upgrade to Pro"
+    },
+    "dashboard_free_plan_note": {
+        "as": "বিনামূলীয়া প্লেন: দৈনিক ৩ বাৰ লগইন, ১ টা ৰাশিফল। প্ৰ'ৰ সৈতে সকলো সুবিধা আনলক কৰক!",
+        "bn": "ফ্রি প্ল্যান: দৈনিক ৩ বার লগইন, ১টি রাশিফল। প্রো-র সাথে সব সুবিধা আনলক করুন!",
+        "hi": "फ्री प्लान: दैनिक 3 बार लॉगिन, 1 राशिफल। प्रो के साथ सभी सुविधाएं अनलॉक करें!",
+        "en": "Free Plan: 3 logins/day, 1 Rashifal. Unlock all features with Pro!"
+    },
+    "dashboard_timeout_msg": {
+        "as": "আপুনি বেছি সময় নিষ্ক্ৰিয় আছিল। চেচন বন্ধ কৰা হ'ল।",
+        "bn": "আপনি অনেকক্ষণ নিষ্ক্রিয় ছিলেন। সেশন বন্ধ করা হয়েছে।",
+        "hi": "आप काफी समय से निष्क्रिय थे। सत्र समाप्त कर दिया गया है।",
+        "en": "You were inactive for too long. Session ended."
+    },
+
+    # ─── Feature Definitions (Dashboard Cards) ───
+    "feat_kundli_calculate_name": {"as": "কুণ্ডলী গণনা", "bn": "কুণ্ডলী গণনা", "hi": "कुंडली गणना", "en": "Kundli Calculate"},
+    "feat_kundli_calculate_desc": {"as": "জন্ম কুণ্ডলী প্ৰস্তুত কৰক", "bn": "জন্ম কুণ্ডলী প্রস্তুত করুন", "hi": "जन्म कुंडली तैयार करें", "en": "Generate birth chart & Kundali"},
+    "feat_varga_charts_name": {"as": "বিভাগীয় কুণ্ডলী", "bn": "বিভাগীয় কুণ্ডলী", "hi": "वर्ग कुंडली", "en": "Varga Charts"},
+    "feat_varga_charts_desc": {"as": "ষোড়শবৰ্গ কুণ্ডলী চাৰ্ট", "bn": "ষোড়শবর্গ কুণ্ডলী চার্ট", "hi": "षोडशवर्ग कुंडली चार्ट", "en": "Shodashvarga divisional charts"},
+    "feat_panchanga_name": {"as": "পঞ্চাঙ্গ", "bn": "পঞ্চাঙ্গ", "hi": "पंचांग", "en": "Panchanga"},
+    "feat_panchanga_desc": {"as": "পঞ্চাঙ্গ গণনা", "bn": "পঞ্চাঙ্গ গণনা", "hi": "पंचांग गणना", "en": "Tithi, Nakshatra, Yoga & Karana"},
+    "feat_dosha_analysis_name": {"as": "দোষ বিশ্লেষণ", "bn": "দোষ বিশ্লেষণ", "hi": "दोष विश्लेषण", "en": "Dosha Analysis"},
+    "feat_dosha_analysis_desc": {"as": "মাংগলিক, কালসৰ্প আদি দোষ", "bn": "মাঙ্গলিক, কালসর্প ইত্যাদি দোষ", "hi": "मांगलिक, कालसर्प आदि दोष", "en": "Mangalik, Kaalsarpa & Pitra Dosha"},
+    "feat_yoga_analysis_name": {"as": "যোগ বিশ্লেষণ", "bn": "যোগ বিশ্লেষণ", "hi": "योग विश्लेषण", "en": "Yoga Analysis"},
+    "feat_yoga_analysis_desc": {"as": "ৰাজযোগ, ধনযোগ আদি", "bn": "রাজযোগ, ধনযোগ ইত্যাদি", "hi": "राजयोग, धनयोग आदि", "en": "Rajayoga, Dhanyoga & Pancha Mahapurusha"},
+    "feat_dasha_name": {"as": "বিংশোত্তৰী দশা", "bn": "বিংশোত্তরী দশা", "hi": "विंशोत्तरी दशा", "en": "Vimshottari Dasha"},
+    "feat_dasha_desc": {"as": "মহাদশা-অন্তৰ্দশা-প্ৰত্যন্তৰ্দশা", "bn": "মহাদশা-অন্তর্দশা-প্রত্যন্তর্দশা", "hi": "महादशा-अंतर्दशा-प्रत्यंतर्दशा", "en": "Mahadasha, Antardasha & Pratyantardasha"},
+    "feat_ai_interpretation_name": {"as": "AI বিশ্লেষণ", "bn": "AI বিশ্লেষণ", "hi": "AI विश्लेषण", "en": "AI Interpretation"},
+    "feat_ai_interpretation_desc": {"as": "কৃত্ৰিম বুদ্ধিমত্তাৰ দ্বাৰা বিশ্লেষণ", "bn": "কৃত্রিম বুদ্ধিমত্তার দ্বারা বিশ্লেষণ", "hi": "कृत्रिम बुद्धिमत्ता द्वारा विश्लेषण", "en": "AI-powered Vedic chart analysis"},
+    "feat_pdf_report_name": {"as": "PDF ৰিপৰ্ট", "bn": "PDF রিপোর্ট", "hi": "PDF रिपोर्ट", "en": "PDF Report"},
+    "feat_pdf_report_desc": {"as": "PDF ৰিপৰ্ট ডাউনলোড", "bn": "PDF রিপোর্ট ডাউনলোড", "hi": "PDF रिपोर्ट डाउनलोड", "en": "Download complete Kundali PDF report"},
+    "feat_nakshatra_phala_name": {"as": "নক্ষত্ৰ ফল", "bn": "নক্ষত্র ফল", "hi": "नक्षत्र फल", "en": "Nakshatra Phala"},
+    "feat_nakshatra_phala_desc": {"as": "নক্ষত্ৰৰ ফলাফল", "bn": "নক্ষত্রের ফলাফল", "hi": "नक्षत्र के परिणाम", "en": "Birth star personality & predictions"},
+    "feat_lagna_phala_name": {"as": "লগ্ন ফল", "bn": "লগ্ন ফল", "hi": "लग्न फल", "en": "Lagna Phala"},
+    "feat_lagna_phala_desc": {"as": "লগ্নৰ ফলাফল", "bn": "লগ্নের ফলাফল", "hi": "लग्न के परिणाम", "en": "Ascendant predictions & traits"},
+    "feat_rashi_phala_name": {"as": "ৰাশি ফল", "bn": "রাশি ফল", "hi": "राशि फल", "en": "Rashi Phala"},
+    "feat_rashi_phala_desc": {"as": "ৰাশিৰ ফলাফল", "bn": "রাশির ফলাফল", "hi": "राशि के परिणाम", "en": "Moon sign personality & remedies"},
+    "feat_sannari_chakra_name": {"as": "সন্নাৰী চক্ৰ", "bn": "সন্নাড়ী চক্র", "hi": "सन्नाड़ी चक्र", "en": "Sannari Chakra"},
+    "feat_sannari_chakra_desc": {"as": "সন্নাৰী চক্ৰ বিশ্লেষণ", "bn": "সন্নাড়ী চক্র বিশ্লেষণ", "hi": "सन्नाड़ी चक्र विश्लेषण", "en": "27-Nakshatra Sannari Chakra chart"},
+    "feat_navatara_chakra_name": {"as": "নৱতাৰা চক্ৰ", "bn": "নবতারা চক্র", "hi": "नवतारा चक्र", "en": "Navatara Chakra"},
+    "feat_navatara_chakra_desc": {"as": "নৱতাৰা চক্ৰ বিশ্লেষণ", "bn": "নবতারা চক্র বিশ্লেষণ", "hi": "नवतारा चक्र विश्लेषण", "en": "Navatara Nakshatra compatibility cycle"},
+    "feat_tripap_rista_name": {"as": "ত্ৰিপাপ ৰিষ্ট", "bn": "ত্রিপাপ রিষ্ট", "hi": "त्रिपाप रिष्ट", "en": "Tripap Rista"},
+    "feat_tripap_rista_desc": {"as": "ত্ৰিপাপ ৰিষ্ট বিশ্লেষণ", "bn": "ত্রিপাপ রিষ্ট বিশ্লেষণ", "hi": "त्रिपाप रिष्ट विश्लेषण", "en": "Malefic affliction age analysis"},
+    "feat_custom_pdf_name": {"as": "কাষ্টম PDF", "bn": "কাস্টম PDF", "hi": "कस्टम PDF", "en": "Custom PDF"},
+    "feat_custom_pdf_desc": {"as": "নিৰ্বাচিত অংশৰ PDF", "bn": "নির্বাচিত অংশের PDF", "hi": "चयनित अनुभागों की PDF", "en": "Download PDF with selected sections"},
+    "feat_patrika_pdf_name": {"as": "পত্ৰিকা PDF", "bn": "পত্রিকা PDF", "hi": "पत्रिका PDF", "en": "Patrika PDF"},
+    "feat_patrika_pdf_desc": {"as": "পত্ৰিকা PDF ডাউনলোড", "bn": "পত্রিকা PDF ডাউনলোড", "hi": "पत्रिका PDF डाउनलोड", "en": "Download traditional Janma Patrika PDF"},
+    "feat_numerology_name": {"as": "অংক জ্যোতিষ", "bn": "সংখ্যা বিজ্ঞান", "hi": "अंक ज्योतिष", "en": "Numerology"},
+    "feat_numerology_desc": {"as": "অংক জ্যোতিষ গণনা আৰু বিশ্লেষণ", "bn": "সংখ্যা বিজ্ঞান গণনা ও বিশ্লেষণ", "hi": "अंक ज्योतिष गणना और विश्लेषण", "en": "Lo Shu Grid & numerology analysis"},
+    "feat_numerology_pdf_name": {"as": "অংক জ্যোতিষ PDF", "bn": "সংখ্যা বিজ্ঞান PDF", "hi": "अंक ज्योतिष PDF", "en": "Numerology PDF"},
+    "feat_numerology_pdf_desc": {"as": "অংক জ্যোতিষ PDF ৰিপৰ্ট ডাউনলোড", "bn": "সংখ্যা বিজ্ঞান PDF রিপোর্ট ডাউনলোড", "hi": "अंक ज्योतिष PDF रिपोर्ट डाउनलोड", "en": "Download complete numerology PDF report"},
+    "feat_numerology_varsha_name": {"as": "অংক জ্যোতিষ বৰ্ষফল", "bn": "সংখ্যা বিজ্ঞান বর্ষফল", "hi": "अंक ज्योतिष वर्षफल", "en": "Numerology Varsha Phal"},
+    "feat_numerology_varsha_desc": {"as": "১০ বছৰৰ বৰ্ষফল", "bn": "১০ বছরের বর্ষফল", "hi": "10 वर्षों का वर्षफल", "en": "10-year numerology annual forecast"},
+    "feat_numerology_chat_name": {"as": "অংক জ্যোতিষ AI চেট", "bn": "সংখ্যা বিজ্ঞান AI চ্যাট", "hi": "अंक ज्योतिष AI चैट", "en": "Numerology AI Chat"},
+    "feat_numerology_chat_desc": {"as": "অংক জ্যোতিষ AI চেট", "bn": "সংখ্যা বিজ্ঞান AI চ্যাট", "hi": "अंक ज्योतिष AI चैट", "en": "Interactive numerology AI Q&A"},
+    "feat_pratyantar_dasha_pdf_name": {"as": "প্ৰত্যন্তৰ দশা PDF", "bn": "প্রত্যন্তর দশা PDF", "hi": "प्रत्यंतर दशा PDF", "en": "Pratyantar Dasha PDF"},
+    "feat_pratyantar_dasha_pdf_desc": {"as": "প্ৰত্যন্তৰ দশা ফলসহ PDF ডাউনলোড", "bn": "প্রত্যন্তর দশা ফলসহ PDF ডাউনলোড", "hi": "प्रत्यंतर दशा फल सहित PDF डाउनलोड", "en": "Download PDF with Pratyantardasha predictions"},
+    "feat_graha_maitri_name": {"as": "গ্ৰহ মৈত্ৰী", "bn": "গ্রহ মৈত্রী", "hi": "ग्रह मैत्री", "en": "Graha Maitri"},
+    "feat_graha_maitri_desc": {"as": "গ্ৰহৰ নৈসৰ্গিক, তাৎকালীন আৰু পঞ্চধা মৈত্ৰী চক্ৰ", "bn": "গ্রহের নৈসর্গিক, তাৎক্ষণিক ও পঞ্চধা মৈত্রী চক্র", "hi": "ग्रहों की नैसर्गिक, तात्कालिक और पंचधा मैत्री चक्र", "en": "Natural, temporary & five-fold planetary friendship"},
+    "feat_ashtakavarga_name": {"as": "অষ্টকবৰ্গ", "bn": "অষ্টকবর্গ", "hi": "अष्टकवर्ग", "en": "Ashtakavarga"},
+    "feat_ashtakavarga_desc": {"as": "ভিন্ন অষ্টকবৰ্গ, সৰ্বাষ্টকবৰ্গ, যোগৰেখা আৰু যোগবিন্দু", "bn": "ভিন্ন অষ্টকবর্গ, সর্বাষ্টকবর্গ, যোগরেখা ও যোগবিন্দু", "hi": "भिन्न अष्टकवर्ग, सर्वाष्टकवर्ग, योगरेखा और योगबिंदु", "en": "BAV, SAV, Yogarekha & Yogabindu strength tables"},
+    "feat_ai_rashifal_name": {"as": "AI ৰাশিফল", "bn": "AI রাশিফল", "hi": "AI राशिफल", "en": "AI Rashifal"},
+    "feat_ai_rashifal_desc": {"as": "AI ৰ জৰিয়তে দৈনিক, মাহেকীয়া আৰু বছেৰেকীয়া ৰাশিফল", "bn": "AI-এর মাধ্যমে দৈনিক, মাসিক ও বার্ষিক রাশিফল", "hi": "AI द्वारा दैनिक, मासिक और वार्षिक राशिफल", "en": "AI-generated daily, monthly & yearly Rashifal"},
+    "privacy_policy": {"as": "গোপনীয়তা নীতি (Privacy Policy)", "bn": "গোপনীয়তা নীতি (Privacy Policy)", "hi": "गोपनीयता नीति (Privacy Policy)", "en": "Privacy Policy"},
+    "terms_of_service": {"as": "সেৱাৰ চৰ্তাৱলী (Terms of Service)", "bn": "সেবার শর্তাবলী (Terms of Service)", "hi": "सेवा की शर्तें (Terms of Service)", "en": "Terms of Service"},
+    "legal_back_home": {"as": "হোম পেজলৈ উভতি যাওক", "bn": "হোম পেজে ফিরে যান", "hi": "होम पेज पर लौटें", "en": "Back to Home"},
+    "legal_last_updated": {"as": "শেষ আপডেট: ডিচেম্বৰ ২০২৬", "bn": "সর্বশেষ আপডেট: ডিসেম্বর ২০২৬", "hi": "अंतिम अपडेट: दिसंबर 2026", "en": "Last Updated: December 2026"},
 }
 
 # ─── Supported languages ───

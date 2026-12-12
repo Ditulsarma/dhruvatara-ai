@@ -1,0 +1,89 @@
+{% extends 'legal_base.html' %}
+{% set active_legal = 'terms' %}
+
+{% block title %}{{ seo.title if seo is defined else 'Terms of Service — Dhrubatara AI' }}{% endblock %}
+
+{% block legal_heading %}{{ _('terms_of_service') }}{% endblock %}
+
+{% block legal_body %}
+<section class="legal-section">
+    <h2>1. Acceptance of Terms</h2>
+    <p>
+        By accessing or using <strong>Dhrubatara AI</strong> (<strong>dhrubataraai.com</strong>), including our Vedic
+        Astrology, KP Astrology, Lal Kitab, Lo Shu Grid Numerology, Marriage Matching, Panchanga, AI Chat, and PDF
+        report services, you agree to be bound by these Application Terms of Service and our
+        <a href="/privacy-policy">Privacy Policy</a>.
+    </p>
+</section>
+
+<section class="legal-section">
+    <h2>2. Accounts &amp; Authentication</h2>
+    <ul>
+        <li>You may register using a valid email/password or sign in via <strong>Google OAuth 2.0</strong>.</li>
+        <li>You are responsible for maintaining the confidentiality of your account credentials and all activities under your account.</li>
+        <li>Free-tier session limits and feature access controls apply automatically based on your subscription plan.</li>
+    </ul>
+</section>
+
+<section class="legal-section">
+    <h2>3. Subscriptions &amp; Feature Access</h2>
+    <p>
+        Dhrubatara AI offers Free and paid subscription tiers (such as Basic, Premium, and Pro plans). Plan pricing,
+        validity durations, and included modules (such as full PDF downloads, Pratyantar Dasha PDF, and AI Rashifal)
+        are described on our <a href="/subscription">Subscription</a> page and may be updated from time to time.
+        Account access is personal and non-transferable unless expressly authorized.
+    </p>
+</section>
+
+<section class="legal-section">
+    <h2>4. Astrology &amp; AI Disclaimer</h2>
+    <div class="legal-highlight">
+        All horoscopes, Kundali charts, Dashas, Lal Kitab remedies, numerology forecasts, compatibility scores, and
+        AI-generated interpretations provided by Dhrubatara AI are based on traditional astrological texts and
+        astronomical calculations strictly for <strong>informational, cultural, and educational guidance</strong>. They
+        must not be treated as professional medical, legal, financial, or psychiatric advice, nor as guaranteed
+        predictions of future events. You assume full responsibility for decisions made using this platform.
+    </div>
+</section>
+
+<section class="legal-section">
+    <h2>5. Acceptable Use</h2>
+    <ul>
+        <li>Do not attempt automated scraping, bulk extraction of JSON/calculation endpoints, DDoS attacks, or circumvention of authentication or subscription checks.</li>
+        <li>Do not upload or transmit unlawful, abusive, or infringing content into forms or AI chat prompts.</li>
+    </ul>
+</section>
+
+<section class="legal-section">
+    <h2>6. Intellectual Property</h2>
+    <p>
+        The Dhrubatara AI software architecture, visual design, compiled interpretations, database structures, and
+        trademarks belong to Ditul Sarma / Dhrubatara AI. Users are granted a personal, non-exclusive right to
+        download, print, and consult generated Kundali and Numerology PDFs for personal or client consultation use
+        under active plan terms, without reselling or redistributing the platform software itself.
+    </p>
+</section>
+
+<section class="legal-section">
+    <h2>7. Limitation of Liability &amp; Service Availability</h2>
+    <p>
+        While we strive for high-precision Lahiri Ayanamsa calculations and continuous uptime, services are provided on
+        an <em>"as is"</em> and <em>"as available"</em> basis without warranties of any kind. To the maximum extent
+        permitted by law, Dhrubatara AI shall not be liable for indirect, incidental, or consequential damages arising
+        from use or unavailability of the service.
+    </p>
+</section>
+
+<section class="legal-section">
+    <h2>8. Governing Law &amp; Contact</h2>
+    <p>
+        These Terms are governed by the laws of India, with exclusive jurisdiction in the courts of Assam, India. For
+        questions regarding these Terms, contact:
+    </p>
+    <p>
+        <strong>Operator:</strong> Ditul Sarma — Dhrubatara AI<br>
+        <strong>Website:</strong> <a href="https://dhrubataraai.com">https://dhrubataraai.com</a><br>
+        <strong>Phone / Support:</strong> +91 9101206102
+    </p>
+</section>
+{% endblock %}

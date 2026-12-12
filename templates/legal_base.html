@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block styles %}
+<style>
+    :root {
+        --orange: #FF6600;
+        --orange-dark: #E55D00;
+        --deep-blue: #1a237e;
+        --bg: #FFF8F0;
+        --card-bg: #FFFFFF;
+        --text: #1E293B;
+        --text-light: #475569;
+        --border: #E8E0D5;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Segoe UI', Arial, sans-serif;
+        background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 40%, #FFECB3 100%);
+        min-height: 100vh;
+        color: var(--text);
+        line-height: 1.75;
+    }
+    .legal-nav {
+        background: #FFFFFF;
+        border-bottom: 1px solid var(--border);
+        padding: 12px 20px;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .legal-nav-inner {
+        max-width: 920px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .legal-brand {
+        text-decoration: none;
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--deep-blue);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .legal-nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .legal-back-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        border: 1.5px solid var(--orange);
+        color: var(--orange);
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-decoration: none;
+        background: #FFFFFF;
+        transition: 0.2s ease;
+    }
+    .legal-back-btn:hover {
+        background: var(--orange);
+        color: #FFFFFF;
+    }
+    .legal-container {
+        max-width: 920px;
+        margin: 28px auto;
+        padding: 0 16px;
+    }
+    .legal-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 36px 34px;
+        box-shadow: 0 8px 28px rgba(0,0,0,0.06);
+    }
+    .legal-header {
+        border-bottom: 2px solid #FFF3E0;
+        padding-bottom: 18px;
+        margin-bottom: 24px;
+    }
+    .legal-badge {
+        display: inline-block;
+        background: #FFF3E0;
+        color: #C2410C;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+    }
+    .legal-card h1 {
+        font-size: clamp(1.45rem, 2.6vw, 2rem);
+        color: var(--deep-blue);
+        line-height: 1.3;
+        margin-bottom: 8px;
+    }
+    .legal-meta {
+        font-size: 0.86rem;
+        color: var(--text-light);
+    }
+    .legal-tabs {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+        flex-wrap: wrap;
+    }
+    .legal-tab-link {
+        text-decoration: none;
+        padding: 7px 14px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        border: 1px solid var(--border);
+        color: var(--text);
+        background: #FFFDF9;
+    }
+    .legal-tab-link.active {
+        background: var(--deep-blue);
+        color: #FFFFFF;
+        border-color: var(--deep-blue);
+    }
+    .legal-section {
+        margin-bottom: 22px;
+    }
+    .legal-section h2 {
+        font-size: 1.12rem;
+        color: var(--deep-blue);
+        margin-bottom: 8px;
+        border-left: 4px solid var(--orange);
+        padding-left: 10px;
+    }
+    .legal-section p {
+        margin-bottom: 10px;
+        font-size: 0.96rem;
+        color: var(--text);
+    }
+    .legal-section ul {
+        padding-left: 22px;
+        margin-bottom: 10px;
+    }
+    .legal-section li {
+        margin-bottom: 6px;
+        font-size: 0.95rem;
+    }
+    .legal-highlight {
+        background: #FFFBEB;
+        border: 1px solid #FDE68A;
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin: 14px 0;
+        font-size: 0.94rem;
+    }
+    .legal-footer {
+        text-align: center;
+        padding: 20px 16px 32px;
+        font-size: 0.84rem;
+        color: var(--text-light);
+    }
+    .legal-footer a {
+        color: var(--deep-blue);
+        text-decoration: none;
+        font-weight: 600;
+        margin: 0 8px;
+    }
+    .legal-footer a:hover {
+        text-decoration: underline;
+    }
+    @media (max-width: 640px) {
+        .legal-card { padding: 22px 18px; border-radius: 12px; }
+        .legal-container { margin: 16px auto; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav class="legal-nav">
+    <div class="legal-nav-inner">
+        <a href="/" class="legal-brand">🌟 {{ _('app_name') }}</a>
+        <div class="legal-nav-actions">
+            {% include 'lang_selector.html' %}
+            <a href="/" class="legal-back-btn">🏠 {{ _('legal_back_home') }}</a>
+        </div>
+    </div>
+</nav>
+
+<main class="legal-container">
+    <article class="legal-card">
+        <div class="legal-header">
+            <span class="legal-badge">dhrubataraai.com</span>
+            <h1>{% block legal_heading %}{% endblock %}</h1>
+            <p class="legal-meta">{{ _('legal_last_updated') }} &bull; {{ _('app_name') }} (Dhrubatara AI)</p>
+            <div class="legal-tabs">
+                <a href="/privacy-policy" class="legal-tab-link {% if active_legal == 'privacy' %}active{% endif %}">{{ _('privacy_policy') }}</a>
+                <a href="/terms-of-service" class="legal-tab-link {% if active_legal == 'terms' %}active{% endif %}">{{ _('terms_of_service') }}</a>
+            </div>
+        </div>
+        {% block legal_body %}{% endblock %}
+    </article>
+</main>
+
+<footer class="legal-footer">
+    <p>{{ _('footer_copyright') }}</p>
+    <p style="margin-top:8px;">
+        <a href="/">{{ _('legal_back_home') }}</a> &bull;
+        <a href="/privacy-policy">Privacy Policy</a> &bull;
+        <a href="/terms-of-service">Terms of Service</a> &bull;
+        <a href="/login">{{ _('login_tab') }}</a>
+    </p>
+</footer>
+{% endblock %}

@@ -4012,6 +4012,28 @@ def google_callback():
     )
 
 
+@app.route("/privacy-policy")
+def privacy_policy_page():
+    """Public Privacy Policy page (also required for Google OAuth verification)."""
+    return render_template("privacy_policy.html")
+
+
+@app.route("/privacy")
+def privacy_policy_redirect():
+    return redirect(url_for('privacy_policy_page'), code=301)
+
+
+@app.route("/terms-of-service")
+def terms_of_service_page():
+    """Public Application Terms of Service page."""
+    return render_template("terms_of_service.html")
+
+
+@app.route("/terms")
+def terms_of_service_redirect():
+    return redirect(url_for('terms_of_service_page'), code=301)
+
+
 @app.route("/register", methods=["POST"])
 def register_post():
     """Handle user registration."""
@@ -4202,7 +4224,7 @@ def user_dashboard():
     conn.row_factory = sqlite3.Row
 
     user = conn.execute('''
-        SELECT u.*, s.name_asm as subscription_name
+        SELECT u.*, s.name_asm as subscription_name, s.name as subscription_name_en
         FROM users u
         LEFT JOIN subscriptions s ON u.subscription_id = s.id
         WHERE u.id = ?
@@ -4228,8 +4250,10 @@ def user_dashboard():
         "ai_interpretation": "🤖", "pdf_report": "📄", "nakshatra_phala": "⭐",
         "lagna_phala": "🌅", "rashi_phala": "♈", "sannari_chakra": "🔄",
         "navatara_chakra": "🌐", "tripap_rista": "⚡", "custom_pdf": "📑",
-        "numerology": "🔢", "numerology_chat": "💬", "numerology_pdf": "📋",
-        "numerology_varsha": "📅", "graha_maitri": "🤝"
+        "patrika_pdf": "📜", "numerology": "🔢", "numerology_chat": "💬",
+        "numerology_pdf": "📋", "numerology_varsha": "📅",
+        "pratyantar_dasha_pdf": "📆", "graha_maitri": "🤝",
+        "ashtakavarga": "🧮", "ai_rashifal": "🌟"
     }
 
     return render_template("user_dashboard.html",

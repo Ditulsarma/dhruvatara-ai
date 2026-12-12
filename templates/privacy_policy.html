@@ -1,0 +1,75 @@
+{% extends 'legal_base.html' %}
+{% set active_legal = 'privacy' %}
+
+{% block title %}{{ seo.title if seo is defined else 'Privacy Policy — Dhrubatara AI' }}{% endblock %}
+
+{% block legal_heading %}{{ _('privacy_policy') }}{% endblock %}
+
+{% block legal_body %}
+<section class="legal-section">
+    <h2>1. Overview &amp; Scope</h2>
+    <p>
+        Welcome to <strong>Dhrubatara AI</strong> (<strong>dhrubataraai.com</strong>), operated by Ditul Sarma.
+        This Privacy Policy explains how we collect, use, store, and safeguard information when you access our web
+        application, astrology and numerology calculators, PDF report generators, and user dashboard.
+    </p>
+</section>
+
+<section class="legal-section">
+    <h2>2. Information We Collect</h2>
+    <ul>
+        <li><strong>Account &amp; Authentication Information:</strong> When you sign up with email/password or click <em>Continue with Google</em> (Google OAuth 2.0), we collect your name, email address, optional mobile number, and (when provided by Google) your Google profile picture URL.</li>
+        <li><strong>Birth &amp; Calculation Inputs:</strong> To calculate Vedic Kundli, KP Astrology, Lal Kitab, Marriage Matching (Jotok Milan), Panchanga, Numerology, and downloadable PDF reports, you may enter birth date, birth time, birthplace/coordinates, timezone, or partner details.</li>
+        <li><strong>Saved Charts &amp; Activity Logs:</strong> If you are logged in and choose to save a Kundli or report, we store those chart details in your account. For security and plan session limits, we log basic login timestamps, IP addresses, and feature usage.</li>
+        <li><strong>Cookies &amp; Local Preferences:</strong> We use essential session cookies to keep you signed in and remember your chosen interface language (<code>as</code>, <code>bn</code>, <code>hi</code>, or <code>en</code>).</li>
+    </ul>
+</section>
+
+<section class="legal-section">
+    <h2>3. How We Use Your Information</h2>
+    <ul>
+        <li>Authenticate your account via password login or Google Sign-In and manage active sessions.</li>
+        <li>Compute accurate astronomical ephemeris charts, Dashas, Panchanga, Numerology grids, and PDF reports.</li>
+        <li>Deliver AI-assisted astrological summaries and remember your saved Kundlis inside your dashboard.</li>
+        <li>Enforce subscription entitlements, prevent abuse, and respond to user support inquiries.</li>
+    </ul>
+</section>
+
+<section class="legal-section">
+    <h2>4. Google OAuth User Data Disclosure</h2>
+    <div class="legal-highlight">
+        When you sign in with Google using OAuth 2.0 scopes (<code>openid</code>, <code>email</code>, <code>profile</code>), Dhrubatara AI accesses only your verified email address, display name, and profile picture URL. We use this information strictly to create/authenticate your account and personalize your dashboard. We <strong>never sell</strong>, rent, or transfer Google user data to third-party advertisers, data brokers, or unrelated services.
+    </div>
+</section>
+
+<section class="legal-section">
+    <h2>5. Data Sharing &amp; Storage Security</h2>
+    <ul>
+        <li>User credentials are protected with industry-standard password hashing, and production traffic is served over HTTPS.</li>
+        <li>We do not sell personal or birth-chart information to third parties. Data may only be processed by infrastructure/hosting providers (such as our cloud hosting and AI inference endpoints when you invoke AI features) strictly to deliver the service.</li>
+        <li>We retain account and saved chart records while your account remains active or as needed for legal/security compliance.</li>
+    </ul>
+</section>
+
+<section class="legal-section">
+    <h2>6. Your Rights &amp; Data Deletion</h2>
+    <p>
+        You may delete individual saved Kundlis directly within the application or request full account and personal data
+        deletion by contacting us using the details below. You may also revoke Dhrubatara AI's Google OAuth access
+        at any time from your Google Account Security settings.
+    </p>
+</section>
+
+<section class="legal-section">
+    <h2>7. Changes &amp; Contact Us</h2>
+    <p>
+        We may update this Privacy Policy periodically as our platform evolves. Continued use of
+        <strong>dhrubataraai.com</strong> after changes take effect constitutes acceptance of the revised policy.
+    </p>
+    <p>
+        <strong>Operator:</strong> Ditul Sarma — Dhrubatara AI<br>
+        <strong>Website:</strong> <a href="https://dhrubataraai.com">https://dhrubataraai.com</a><br>
+        <strong>Phone / Support:</strong> +91 9101206102
+    </p>
+</section>
+{% endblock %}

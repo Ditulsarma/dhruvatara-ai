@@ -442,6 +442,11 @@
                     {{ _('has_account') }} <a href="#" onclick="switchTab('login')">{{ _('login_tab') }}</a>
                 </div>
             </div>
+            <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);text-align:center;font-size:0.78rem;color:var(--text-light);line-height:1.6;">
+                <a href="/privacy-policy" style="color:var(--deep-blue);text-decoration:none;font-weight:600;">{{ _('privacy_policy') }}</a>
+                &nbsp;&bull;&nbsp;
+                <a href="/terms-of-service" style="color:var(--deep-blue);text-decoration:none;font-weight:600;">{{ _('terms_of_service') }}</a>
+            </div>
         </div>
 
         <!-- Panchanga Toggle Button (Mobile Only) -->
@@ -512,6 +517,15 @@
     {% endfor %}
 </div>
 {% endif %}
+
+<footer style="text-align:center;padding:16px 12px 24px;font-size:0.8rem;color:var(--text-light);position:relative;z-index:1;">
+    <p>{{ _('footer_copyright') }}</p>
+    <p style="margin-top:6px;">
+        <a href="/privacy-policy" style="color:var(--deep-blue);text-decoration:none;font-weight:600;">Privacy Policy</a>
+        &nbsp;&bull;&nbsp;
+        <a href="/terms-of-service" style="color:var(--deep-blue);text-decoration:none;font-weight:600;">Terms of Service</a>
+    </p>
+</footer>
 
 </body>
 </html>

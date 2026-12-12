@@ -537,6 +537,11 @@
     <img src="/api/images/{{ img.id }}" alt="{{ img.alt_text or (_('app_name') ~ ' Image') }}" loading="lazy" decoding="async" style="width:{{ img.width }}px;height:{{ img.height }}px;object-fit:contain;margin:4px 6px;border-radius:4px;display:inline-block;">
     {% endfor %}
     <p>{{ _('footer_copyright') }}</p>
+    <p style="margin-top:6px;">
+        <a href="/privacy-policy" style="color:var(--deep-blue);text-decoration:none;font-weight:600;">{{ _('privacy_policy') }}</a>
+        &nbsp;&bull;&nbsp;
+        <a href="/terms-of-service" style="color:var(--deep-blue);text-decoration:none;font-weight:600;">{{ _('terms_of_service') }}</a>
+    </p>
 </footer>
 
 <script>

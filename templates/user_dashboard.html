@@ -175,59 +175,62 @@
 
     <div class="container">
         <!-- Welcome -->
+        {% set sub_id = subscription.subscription_id or 1 %}
+        {% set plan_key_map = {1: 'plan_free', 2: 'plan_basic', 3: 'plan_premium', 4: 'plan_pro'} %}
+        {% set plan_label = _(plan_key_map.get(sub_id, ''), subscription.subscription_name_en if lang == 'en' else (subscription.subscription_name or '')) %}
         <div class="welcome-card">
             <h1>{{ _('dashboard_welcome') }} {{ user.name }}! 🙏</h1>
             <div class="sub">{{ _('login_welcome') }}</div>
-            <span class="plan-badge">💳 {{ subscription.name_asm }} প্লেন</span>
+            <span class="plan-badge">💳 {{ plan_label }} {{ _('dashboard_plan_word') }}</span>
             {% if user.subscription_expiry %}
-            <div style="margin-top:6px;font-size:0.8rem;opacity:0.8;">ম্যাদ: {{ user.subscription_expiry }}</div>
+            <div style="margin-top:6px;font-size:0.8rem;opacity:0.8;">{{ _('dashboard_expiry') }}: {{ user.subscription_expiry }}</div>
             {% endif %}
         </div>
 
         <!-- Quick Actions -->
         <div style="text-align:center;margin-bottom:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-            <a href="/kundli" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;">✨ কুণ্ডলী প্ৰস্তুত কৰক</a>
-            <a href="/lal-kitab" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;background:linear-gradient(135deg, #C62828, #B71C1C);">📕 লাল কিতাব</a>
-            <a href="/kp-astrology" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;background:linear-gradient(135deg, #1a237e, #283593);">🔮 KP জ্যোতিষ</a>
-            <a href="/jotok-milan" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;background:linear-gradient(135deg, #E91E63, #C2185B);">💍 যোটক মিলন</a>
-            <a href="/rashifal" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;background:linear-gradient(135deg, #FF6600, #D4A017);">⭐ ৰাশিফল</a>
+            <a href="/kundli" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;">✨ {{ _('dashboard_kundli') }}</a>
+            <a href="/lal-kitab" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;background:linear-gradient(135deg, #C62828, #B71C1C);">📕 {{ _('dashboard_lal_kitab') }}</a>
+            <a href="/kp-astrology" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;background:linear-gradient(135deg, #1a237e, #283593);">🔮 {{ _('dashboard_kp') }}</a>
+            <a href="/jotok-milan" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;background:linear-gradient(135deg, #E91E63, #C2185B);">💍 {{ _('dashboard_jotok') }}</a>
+            <a href="/rashifal" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;background:linear-gradient(135deg, #FF6600, #D4A017);">⭐ {{ _('dashboard_rashifal') }}</a>
             {% if user_features.get('numerology') %}
-            <a href="/numerology" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;background:var(--purple);">🔢 অংক জ্যোতিষ</a>
+            <a href="/numerology" class="btn btn-fill" style="font-size:1rem;padding:14px 32px;background:var(--purple);">🔢 {{ _('dashboard_numerology') }}</a>
             {% endif %}
         </div>
 
         <!-- Verification Status -->
         {% if not user.is_verified_email or not user.is_verified_mobile %}
         <div class="alert alert-warning">
-            ⚠️ আপোনাৰ একাউণ্ট সম্পূৰ্ণৰূপে ভেৰিফাইড নহয়।
-            {% if not user.is_verified_email %} অনুগ্ৰহ কৰি ইমেইল ভেৰিফাই কৰক। {% endif %}
-            {% if not user.is_verified_mobile and user.mobile %} অনুগ্ৰহ কৰি মোবাইল ভেৰিফাই কৰক। {% endif %}
-            <a href="/verify" style="color:var(--orange);font-weight:700;margin-left:8px;">এতিয়া ভেৰিফাই কৰক →</a>
+            ⚠️ {{ _('dashboard_verify_warning') }}
+            {% if not user.is_verified_email %} {{ _('dashboard_verify_email_prompt') }} {% endif %}
+            {% if not user.is_verified_mobile and user.mobile %} {{ _('dashboard_verify_mobile_prompt') }} {% endif %}
+            <a href="/verify" style="color:var(--orange);font-weight:700;margin-left:8px;">{{ _('dashboard_verify_now') }}</a>
         </div>
         {% endif %}
 
         <!-- Account Info -->
         <div class="info-row">
             <div class="info-card">
-                <div class="i-label">📧 ইমেইল</div>
+                <div class="i-label">📧 {{ _('dashboard_email') }}</div>
                 <div class="i-value">{{ user.email }}</div>
             </div>
             <div class="info-card">
-                <div class="i-label">📱 মোবাইল</div>
-                <div class="i-value">{{ user.mobile or 'দিয়া নাই' }}</div>
+                <div class="i-label">📱 {{ _('dashboard_mobile') }}</div>
+                <div class="i-value">{{ user.mobile or _('dashboard_not_provided') }}</div>
             </div>
             <div class="info-card">
-                <div class="i-label">✅ ইমেইল ভেৰিফাইড</div>
-                <div class="i-value">{{ 'হয় ✅' if user.is_verified_email else 'নহয় ❌' }}</div>
+                <div class="i-label">✅ {{ _('email_verified') }}</div>
+                <div class="i-value">{{ _('dashboard_yes') if user.is_verified_email else _('dashboard_no') }}</div>
             </div>
             <div class="info-card">
-                <div class="i-label">📱 মোবাইল ভেৰিফাইড</div>
-                <div class="i-value">{{ 'হয় ✅' if user.is_verified_mobile else 'নহয় ❌' }}</div>
+                <div class="i-label">📱 {{ _('mobile_verified') }}</div>
+                <div class="i-value">{{ _('dashboard_yes') if user.is_verified_mobile else _('dashboard_no') }}</div>
             </div>
         </div>
 
         <!-- Features -->
-        <div class="section-title">🔮 আপোনাৰ বৈশিষ্ট্যসমূহ</div>
+        <div class="section-title">🔮 {{ _('dashboard_features') }}</div>
         <div class="feature-grid">
             <!-- Lal Kitab Feature Card -->
             <a href="/lal-kitab" class="feature-card">
@@ -237,44 +240,29 @@
                     <div class="f-desc">{{ _('lk_feature_desc') }}</div>
                 </div>
             </a>
+            {% set feature_routes = {'numerology': '/numerology', 'graha_maitri': '/graha-maitri', 'ai_rashifal': '/rashifal'} %}
             {% for f in feature_defs %}
-                {% if f.feature_key in user_features and user_features[f.feature_key] %}
-                    {% if f.feature_key == 'numerology' %}
-                    <a href="/numerology" class="feature-card">
+                {% if f.feature_key not in ['numerology_chat', 'numerology_pdf', 'numerology_varsha'] %}
+                    {% set feat_name = _('feat_' ~ f.feature_key ~ '_name', f.feature_name if lang == 'en' else f.feature_name_asm) %}
+                    {% set feat_desc = _('feat_' ~ f.feature_key ~ '_desc', f.description) %}
+                    {% if f.feature_key in user_features and user_features[f.feature_key] %}
+                    <a href="{{ feature_routes.get(f.feature_key, '/kundli') }}" class="feature-card">
                         <div class="f-icon">{{ feature_icons.get(f.feature_key, '✨') }}</div>
                         <div class="f-info">
-                            <div class="f-name">{{ f.feature_name_asm }}</div>
-                            <div class="f-desc">{{ f.description }}</div>
+                            <div class="f-name">{{ feat_name }}</div>
+                            <div class="f-desc">{{ feat_desc }}</div>
                         </div>
                     </a>
-                    {% elif f.feature_key == 'graha_maitri' %}
-                    <a href="/graha-maitri" class="feature-card">
-                        <div class="f-icon">{{ feature_icons.get(f.feature_key, '✨') }}</div>
-                        <div class="f-info">
-                            <div class="f-name">{{ f.feature_name_asm }}</div>
-                            <div class="f-desc">{{ f.description }}</div>
-                        </div>
-                    </a>
-                    {% elif f.feature_key in ['numerology_chat', 'numerology_pdf', 'numerology_varsha'] %}
-                    <!-- Skip sub-features, they're accessed from within numerology page -->
                     {% else %}
-                    <a href="/kundli" class="feature-card">
-                        <div class="f-icon">{{ feature_icons.get(f.feature_key, '✨') }}</div>
+                    <div class="feature-card locked">
+                        <div class="f-icon">🔒</div>
                         <div class="f-info">
-                            <div class="f-name">{{ f.feature_name_asm }}</div>
-                            <div class="f-desc">{{ f.description }}</div>
+                            <div class="f-name">{{ feat_name }}</div>
+                            <div class="f-desc">{{ feat_desc }}</div>
+                            <div class="f-lock">🔒 {{ _('dashboard_premium_feature') }}</div>
                         </div>
-                    </a>
-                    {% endif %}
-                {% else %}
-                <div class="feature-card locked">
-                    <div class="f-icon">🔒</div>
-                    <div class="f-info">
-                        <div class="f-name">{{ f.feature_name_asm }}</div>
-                        <div class="f-desc">{{ f.description }}</div>
-                        <div class="f-lock">🔒 প্ৰিমিয়াম ফিচাৰ</div>
                     </div>
-                </div>
+                    {% endif %}
                 {% endif %}
             {% endfor %}
         </div>
@@ -283,10 +271,10 @@
         {% if subscription.id == 1 %}
         <div style="text-align:center;margin:20px 0;">
             <a href="/subscription" class="btn btn-fill" style="font-size:1.1rem;padding:16px 40px;background:linear-gradient(135deg, #FF6600, #D4A017);">
-                ⭐ প্ৰ' ভাৰ্চনলৈ আপগ্ৰেড কৰক
+                ⭐ {{ _('dashboard_upgrade_pro') }}
             </a>
             <p style="font-size:0.8rem;color:var(--text-light);margin-top:8px;">
-                বিনামূলীয়া প্লেন: দৈনিক ৩ বাৰ লগইন, ১ টা ৰাশিফল। প্ৰ'ৰ সৈতে সকলো সুবিধা আনলক কৰক!
+                {{ _('dashboard_free_plan_note') }}
             </p>
         </div>
         {% endif %}
@@ -295,6 +283,11 @@
         {% for img in all_footer_images %}
         <img src="/api/images/{{ img.id }}" alt="{{ img.alt_text or (_('app_name') ~ ' Image') }}" loading="lazy" decoding="async" style="width:{{ img.width }}px;height:{{ img.height }}px;object-fit:contain;margin:4px 8px;border-radius:4px;display:inline-block;">
         {% endfor %}
+        <div style="margin-top:8px;font-size:0.82rem;color:var(--text-light);">
+            <a href="/privacy-policy" style="color:var(--deep-blue);text-decoration:none;font-weight:600;">{{ _('privacy_policy') }}</a>
+            &nbsp;&bull;&nbsp;
+            <a href="/terms-of-service" style="color:var(--deep-blue);text-decoration:none;font-weight:600;">{{ _('terms_of_service') }}</a>
+        </div>
     </div>
 
     <script>
@@ -326,7 +319,7 @@
 
                     if (data.auto_logout) {
                         clearInterval(inactivityCheckInterval);
-                        alert(data.message || 'আপুনি বেছি সময় নিষ্ক্ৰিয় আছিল। চেচন বন্ধ কৰা হ\'ল।');
+                        alert(data.message || {{ _('dashboard_timeout_msg') | tojson }});
                         window.location.href = '/login';
                     }
                 } catch (err) {

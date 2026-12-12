@@ -46,6 +46,8 @@ PUBLIC_SITEMAP_ROUTES = [
     {"path": "/kp-chat", "changefreq": "weekly", "priority": "0.8", "multilang": True},
     {"path": "/numerology/chat", "changefreq": "weekly", "priority": "0.8", "multilang": True},
     {"path": "/subscription", "changefreq": "monthly", "priority": "0.75", "multilang": True},
+    {"path": "/privacy-policy", "changefreq": "monthly", "priority": "0.5", "multilang": True},
+    {"path": "/terms-of-service", "changefreq": "monthly", "priority": "0.5", "multilang": True},
 ]
 
 # Paths that must not be indexed by search engines (private/admin/auth/dashboard only)
@@ -344,6 +346,38 @@ PAGE_SEO = {
         },
         "keywords": "Numerology AI Chat, Lo Shu Grid Chat, Moolank Questions, dhrubataraai.com",
         "breadcrumb_name": {"as": "অংক জ্যোতিষ চেট", "bn": "সংখ্যাতত্ত্ব চ্যাট", "hi": "अंक ज्योतिष चैट", "en": "Numerology Chat"},
+    },
+    "/privacy-policy": {
+        "title": {
+            "as": "Privacy Policy — ধ্ৰুৱতৰা AI (dhrubataraai.com)",
+            "bn": "Privacy Policy — ধ্রুবতারা AI (dhrubataraai.com)",
+            "hi": "Privacy Policy — ध्रुवतारा AI (dhrubataraai.com)",
+            "en": "Privacy Policy — Dhrubatara AI (dhrubataraai.com)",
+        },
+        "description": {
+            "as": "ধ্ৰুৱতৰা AI (dhrubataraai.com)-ৰ গোপনীয়তা নীতি — একাউণ্ট, Google OAuth, জন্মৰ তথ্য আৰু সুৰক্ষাৰ বিৱৰণ।",
+            "bn": "ধ্রুবতারা AI (dhrubataraai.com)-এর গোপনীয়তা নীতি — অ্যাকাউন্ট, Google OAuth, জন্ম তথ্য এবং ডেটা সুরক্ষা।",
+            "hi": "ध्रुवतारा AI (dhrubataraai.com) की गोपनीयता नीति — खाता, Google OAuth, जन्म विवरण और डेटा सुरक्षा।",
+            "en": "Privacy Policy for Dhrubatara AI (dhrubataraai.com): how we collect, use, and protect your account, Google OAuth, and birth chart data.",
+        },
+        "keywords": "Dhrubatara AI Privacy Policy, dhrubataraai.com privacy, Vedic Astrology app privacy",
+        "breadcrumb_name": {"as": "Privacy Policy", "bn": "Privacy Policy", "hi": "Privacy Policy", "en": "Privacy Policy"},
+    },
+    "/terms-of-service": {
+        "title": {
+            "as": "Terms of Service — ধ্ৰুৱতৰা AI (dhrubataraai.com)",
+            "bn": "Terms of Service — ধ্রুবতারা AI (dhrubataraai.com)",
+            "hi": "Terms of Service — ध्रुवतारा AI (dhrubataraai.com)",
+            "en": "Terms of Service — Dhrubatara AI (dhrubataraai.com)",
+        },
+        "description": {
+            "as": "ধ্ৰুৱতৰা AI (dhrubataraai.com) ব্যৱহাৰৰ নিয়ম, চাবস্ক্ৰিপচন, আৰু জ্যোতিষ সেৱাৰ চৰ্তাৱলী।",
+            "bn": "ধ্রুবতারা AI (dhrubataraai.com) ব্যবহারের শর্তাবলী, সাবস্ক্রিপশন ও জ্যোতিষ সেবার নিয়মাবলী।",
+            "hi": "ध्रुवतारा AI (dhrubataraai.com) की सेवा शर्तें, सब्सक्रिप्शन और ज्योतिष सेवाओं के नियम।",
+            "en": "Terms of Service for Dhrubatara AI (dhrubataraai.com): user responsibilities, subscriptions, astrology disclaimer, and intellectual property.",
+        },
+        "keywords": "Dhrubatara AI Terms of Service, dhrubataraai.com terms, Astrology platform terms",
+        "breadcrumb_name": {"as": "Terms of Service", "bn": "Terms of Service", "hi": "Terms of Service", "en": "Terms of Service"},
     },
 }
 
