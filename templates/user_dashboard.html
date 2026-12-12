@@ -161,7 +161,14 @@
                 {{ _('pro_badge') if user_sub_info.is_pro else _('free_badge') }}
             </span>
             {% endif %}
-            <span style="font-size:0.85rem;color:var(--text-light);">👤 {{ user.name }}</span>
+            <span style="font-size:0.85rem;color:var(--text-light);display:inline-flex;align-items:center;gap:6px;">
+                {% if user.profile_picture %}
+                <img src="{{ user.profile_picture }}" alt="{{ user.name }}" referrerpolicy="no-referrer" onerror="this.style.display='none'" style="width:26px;height:26px;border-radius:50%;object-fit:cover;border:1px solid #ddd;">
+                {% else %}
+                👤
+                {% endif %}
+                {{ user.name }}
+            </span>
             <a href="/logout" class="btn btn-outline">🚪 {{ _('nav_logout') }}</a>
         </div>
     </nav>

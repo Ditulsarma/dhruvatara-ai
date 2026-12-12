@@ -2657,6 +2657,30 @@ TRANSLATIONS = {
     "lk_reason": {"as": "কাৰণ", "bn": "কারণ", "hi": "कारण", "en": "Reason"},
     "lk_feature_name": {"as": "📕 লাল কিতাব", "bn": "📕 লাল কিতাব", "hi": "📕 लाल किताब", "en": "📕 Lal Kitab"},
     "lk_feature_desc": {"as": "লাল কিতাব পদ্ধতিৰে টীৱা, বৰ্ষফল, গ্ৰহ অৱস্থা, দৃষ্টি, ঋণ, দশা আৰু উপায়", "bn": "লাল কিতাব পদ্ধতিতে টীওয়া, বর্ষফল, গ্রহ অবস্থা, দৃষ্টি, ঋণ, দশা এবং উপায়", "hi": "लाल किताब पद्धति से टीवा, वर्षफल, ग्रह अवस्था, दृष्टि, ऋण, दशा और उपाय", "en": "Lal Kitab system: Teewa, Varshphal, Planet States, Drishti, Rin, Dasha & Remedies"},
+    "continue_with_google": {
+        "as": "Continue with Google",
+        "bn": "Continue with Google",
+        "hi": "Continue with Google",
+        "en": "Continue with Google",
+    },
+    "google_oauth_not_configured": {
+        "as": "Google লগইন এতিয়াও কনফিগাৰ কৰা হোৱা নাই। অনুগ্ৰহ কৰি ইমেইল আৰু পাছৱৰ্ড ব্যৱহাৰ কৰক।",
+        "bn": "Google লগইন এখনও কনফিগার করা হয়নি। অনুগ্রহ করে ইমেইল এবং পাসওয়ার্ড ব্যবহার করুন।",
+        "hi": "Google लॉगिन अभी कॉन्फ़िगर नहीं है। कृपया ईमेल और पासवर्ड से लॉगिन करें।",
+        "en": "Google login is not configured yet. Please sign in with your email and password.",
+    },
+    "google_login_failed": {
+        "as": "Google লগইন সম্পূৰ্ণ নহ'ল। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
+        "bn": "Google লগইন সম্পন্ন হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+        "hi": "Google लॉगिन पूरा नहीं हो सका। कृपया पुनः प्रयास करें।",
+        "en": "Google sign-in could not be completed. Please try again.",
+    },
+    "google_login_success": {
+        "as": "Google লগিন সফল!",
+        "bn": "Google লগইন সফল হয়েছে!",
+        "hi": "Google लॉगिन सफल!",
+        "en": "Signed in with Google successfully!",
+    },
 }
 
 # ─── Supported languages ───

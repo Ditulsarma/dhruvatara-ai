@@ -7,6 +7,7 @@ import sqlite3
 import random
 import string
 import hashlib
+import secrets
 from datetime import datetime, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
@@ -261,6 +262,28 @@ def resend_otp(email):
 
 # ─── User Login ───
 
+def _record_login_log(conn, user_id, is_admin, ip_address, success):
+    """Record login attempt in login_logs."""
+    conn.execute(
+        "INSERT INTO login_logs (user_id, is_admin, ip_address, success) VALUES (?, ?, ?, ?)",
+        (user_id, 1 if is_admin else 0, ip_address, 1 if success else 0)
+    )
+
+
+def _refresh_user_subscription(conn, user):
+    """Downgrade expired paid subscription to free (id=1) and return fresh Row."""
+    if user["subscription_expiry"]:
+        expiry = datetime.strptime(user["subscription_expiry"], "%Y-%m-%d")
+        if datetime.now().date() > expiry.date():
+            conn.execute(
+                "UPDATE users SET subscription_id = 1, subscription_expiry = NULL WHERE id = ?",
+                (user["id"],)
+            )
+            conn.commit()
+            user = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+    return user
+
+
 def login_user(email, password, ip_address=None):
     """Authenticate a user. Returns (success, message, user_data_or_None)."""
     conn = get_db()
@@ -271,45 +294,23 @@ def login_user(email, password, ip_address=None):
         ).fetchone()
 
         if not user:
-            conn.execute(
-                "INSERT INTO login_logs (user_id, is_admin, ip_address, success) VALUES (NULL, 0, ?, 0)",
-                (ip_address,)
-            )
+            _record_login_log(conn, None, False, ip_address, False)
             conn.commit()
             return False, "ইমেইল বা পাছৱৰ্ড ভুল।", None
 
         if not check_password_hash(user["password_hash"], password):
-            conn.execute(
-                "INSERT INTO login_logs (user_id, is_admin, ip_address, success) VALUES (?, 0, ?, 0)",
-                (user["id"], ip_address)
-            )
+            _record_login_log(conn, user["id"], False, ip_address, False)
             conn.commit()
             return False, "ইমেইল বা পাছৱৰ্ড ভুল।", None
 
         if not user["is_active"]:
-            conn.execute(
-                "INSERT INTO login_logs (user_id, is_admin, ip_address, success) VALUES (?, 0, ?, 0)",
-                (user["id"], ip_address)
-            )
+            _record_login_log(conn, user["id"], False, ip_address, False)
             conn.commit()
             return False, "আপোনাৰ একাউণ্ট এতিয়াও এডমিনৰ দ্বাৰা সক্ৰিয় কৰা হোৱা নাই। অনুগ্ৰহ কৰি অপেক্ষা কৰক।", None
 
-        # Check subscription expiry
-        if user["subscription_expiry"]:
-            expiry = datetime.strptime(user["subscription_expiry"], "%Y-%m-%d")
-            if datetime.now().date() > expiry.date():
-                # Downgrade to free
-                conn.execute(
-                    "UPDATE users SET subscription_id = 1, subscription_expiry = NULL WHERE id = ?",
-                    (user["id"],)
-                )
-                conn.commit()
-                user = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+        user = _refresh_user_subscription(conn, user)
 
-        conn.execute(
-            "INSERT INTO login_logs (user_id, is_admin, ip_address, success) VALUES (?, 0, ?, 1)",
-            (user["id"], ip_address)
-        )
+        _record_login_log(conn, user["id"], False, ip_address, True)
         conn.commit()
 
         user_data = dict(user)
@@ -317,6 +318,87 @@ def login_user(email, password, ip_address=None):
 
     except Exception as e:
         return False, f"লগিন বিফল: {str(e)}", None
+    finally:
+        conn.close()
+
+
+def login_or_register_google_user(email, name, picture="", ip_address=None):
+    """Find existing user by email or create a new auto-activated Google OAuth user."""
+    norm_email = (email or "").strip().lower()
+    if not norm_email:
+        return False, "Google account email not found.", None
+
+    display_name = (name or "").strip() or norm_email.split("@")[0]
+    pic_url = (picture or "").strip()
+
+    conn = get_db()
+    try:
+        existing_cols = {row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
+        has_oauth_cols = "profile_picture" in existing_cols and "auth_provider" in existing_cols
+
+        user = conn.execute(
+            "SELECT * FROM users WHERE LOWER(email) = LOWER(?)",
+            (norm_email,)
+        ).fetchone()
+
+        if user:
+            # Activate & verify email if user previously signed up via email without activation
+            if has_oauth_cols:
+                conn.execute(
+                    """
+                    UPDATE users
+                    SET is_active = 1,
+                        is_verified_email = 1,
+                        profile_picture = CASE WHEN ? != '' THEN ? ELSE profile_picture END
+                    WHERE id = ?
+                    """,
+                    (pic_url, pic_url, user["id"])
+                )
+            else:
+                conn.execute(
+                    "UPDATE users SET is_active = 1, is_verified_email = 1 WHERE id = ?",
+                    (user["id"],)
+                )
+            conn.commit()
+            user = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+            user = _refresh_user_subscription(conn, user)
+        else:
+            # Password hash is required by schema; Google users authenticate via OAuth token
+            placeholder_pw = generate_password_hash(secrets.token_urlsafe(32))
+            if has_oauth_cols:
+                cursor = conn.execute(
+                    """
+                    INSERT INTO users (
+                        name, email, mobile, password_hash,
+                        is_active, is_verified_email, is_verified_mobile,
+                        subscription_id, profile_picture, auth_provider
+                    )
+                    VALUES (?, ?, NULL, ?, 1, 1, 0, 1, ?, 'google')
+                    """,
+                    (display_name, norm_email, placeholder_pw, pic_url)
+                )
+            else:
+                cursor = conn.execute(
+                    """
+                    INSERT INTO users (
+                        name, email, mobile, password_hash,
+                        is_active, is_verified_email, is_verified_mobile,
+                        subscription_id
+                    )
+                    VALUES (?, ?, NULL, ?, 1, 1, 0, 1)
+                    """,
+                    (display_name, norm_email, placeholder_pw)
+                )
+            user_id = cursor.lastrowid
+            conn.commit()
+            user = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+
+        _record_login_log(conn, user["id"], False, ip_address, True)
+        conn.commit()
+        return True, "লগিন সফল!", dict(user)
+
+    except Exception as e:
+        return False, f"Google login error: {str(e)}", None
     finally:
         conn.close()
 

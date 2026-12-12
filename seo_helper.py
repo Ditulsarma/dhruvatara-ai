@@ -52,7 +52,7 @@ PUBLIC_SITEMAP_ROUTES = [
 NOINDEX_PATHS = {
     "/login", "/register", "/verify", "/logout", "/dashboard",
     "/admin", "/admin/login", "/traceback", "/pratyantar-editor",
-    "/feature-locked",
+    "/feature-locked", "/auth/google/callback", "/login/google",
 }
 
 # Per-route multilingual SEO definitions
@@ -623,6 +623,7 @@ def generate_robots_txt() -> str:
         "Disallow: /admin/",
         "Disallow: /api/",
         "Disallow: /login",
+        "Disallow: /auth/",
         "Disallow: /register",
         "Disallow: /verify",
         "Disallow: /logout",

@@ -14,6 +14,9 @@ import os
 import gzip
 import json
 import base64
+import secrets
+from werkzeug.middleware.proxy_fix import ProxyFix
+from authlib.integrations.flask_client import OAuth
 from seo_helper import build_seo_context, generate_sitemap_xml, generate_robots_txt
 from functools import wraps
 from werkzeug.utils import secure_filename
@@ -87,7 +90,7 @@ from small_antardasaphal import get_antardasha_phala, get_all_antardasha_phala_f
 from importantantardasa import get_important_antardasha_phala
 from dwadash_bhab_phala import get_dwadash_html, get_dwadash_text, get_dwadash_json, get_dwadash_phala
 from auth_module import (
-    register_user, login_user, login_admin, verify_email, verify_mobile,
+    register_user, login_user, login_or_register_google_user, login_admin, verify_email, verify_mobile,
     resend_otp, get_user_features, check_feature_access,
     get_all_feature_definitions, get_all_subscriptions, get_subscription_features,
     get_all_users, get_user_by_id, admin_toggle_user_active,
@@ -134,7 +137,34 @@ def get_user_sub_info(user_id=None):
         conn.close()
 
 app = Flask(__name__)
-app.secret_key = 'DhruvataraAI_2026_Secure_Secret_Key_8x7k9m2p'
+app.secret_key = (
+    os.environ.get("SESSION_SECRET_KEY")
+    or os.environ.get("SECRET_KEY")
+    or 'DhruvataraAI_2026_Secure_Secret_Key_8x7k9m2p'
+)
+# Respect reverse-proxy headers (X-Forwarded-Proto / Host) for Railway HTTPS OAuth redirects
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+if os.environ.get('RAILWAY_ENVIRONMENT') or os.environ.get('FLASK_SESSION_COOKIE_SECURE', '').lower() == 'true':
+    app.config['SESSION_COOKIE_SECURE'] = True
+
+# ─── Google OAuth 2.0 (Authlib) ───
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip()
+GOOGLE_REDIRECT_URI = (
+    os.environ.get("GOOGLE_REDIRECT_URI", "").strip()
+    or "https://dhrubataraai.com/auth/google/callback"
+)
+
+oauth = OAuth(app)
+google_oauth = oauth.register(
+    name='google',
+    client_id=GOOGLE_CLIENT_ID,
+    client_secret=GOOGLE_CLIENT_SECRET,
+    server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
+    client_kwargs={'scope': 'openid email profile'},
+)
 
 # ─── Show actual errors in browser (for debugging) ───
 app.config['PROPAGATE_EXCEPTIONS'] = True
@@ -3877,6 +3907,37 @@ def login_page():
                            default_place=default_place)
 
 
+def _complete_user_login_session(user_data, success_msg, visit_title, visit_path, ip):
+    """Apply active session, enforce free-plan limit, and redirect to dashboard."""
+    sub_id = user_data.get('subscription_id', 1)
+    can_login, limit_msg = can_free_user_login(user_data['id'], sub_id)
+    if not can_login:
+        flash(limit_msg, 'error')
+        return redirect(url_for('login_page'))
+
+    session['user_id'] = user_data['id']
+    session['user_name'] = user_data['name']
+    session['user_email'] = user_data['email']
+    session['user_picture'] = user_data.get('profile_picture', '')
+    session['subscription_id'] = sub_id
+    session['login_time'] = datetime.now().isoformat()
+
+    start_user_session(user_data['id'])
+    log_page_visit(user_data['id'], 'login', visit_title, visit_path, ip)
+    flash(success_msg, 'success')
+    return redirect(url_for('user_dashboard'))
+
+
+def _get_google_oauth_settings():
+    """Sync Google OAuth client credentials from environment and return (client_id, client_secret, redirect_uri)."""
+    cid = os.environ.get("GOOGLE_CLIENT_ID", "").strip() or GOOGLE_CLIENT_ID
+    csec = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip() or GOOGLE_CLIENT_SECRET
+    redirect_uri = os.environ.get("GOOGLE_REDIRECT_URI", "").strip() or GOOGLE_REDIRECT_URI
+    google_oauth.client_id = cid
+    google_oauth.client_secret = csec
+    return cid, csec, redirect_uri
+
+
 @app.route("/login", methods=["POST"])
 def login_post():
     """Handle user login."""
@@ -3887,29 +3948,68 @@ def login_post():
     success, message, user_data = login_user(email, password, ip)
 
     if success:
-        # Check free user session limit (max 3 sessions/day)
-        sub_id = user_data.get('subscription_id', 1)
-        can_login, limit_msg = can_free_user_login(user_data['id'], sub_id)
-        if not can_login:
-            flash(limit_msg, 'error')
-            return redirect(url_for('login_page'))
-
-        session['user_id'] = user_data['id']
-        session['user_name'] = user_data['name']
-        session['user_email'] = user_data['email']
-        session['subscription_id'] = sub_id
-        session['login_time'] = datetime.now().isoformat()
-
-        # Start session tracking
-        start_user_session(user_data['id'])
-
-        # Log login activity
-        log_page_visit(user_data['id'], 'login', 'লগইন', '/login', ip)
-        flash(message, 'success')
-        return redirect(url_for('user_dashboard'))
+        return _complete_user_login_session(user_data, message, 'লগইন', '/login', ip)
     else:
         flash(message, 'error')
         return redirect(url_for('login_page'))
+
+
+@app.route("/login/google", methods=["GET"])
+def google_login():
+    """Redirect user to Google OAuth 2.0 consent screen."""
+    cid, csec, redirect_uri = _get_google_oauth_settings()
+    if not cid or not csec:
+        flash(get_text('google_oauth_not_configured', get_current_language()), 'error')
+        return redirect(url_for('login_page'))
+    return google_oauth.authorize_redirect(redirect_uri)
+
+
+@app.route("/auth/google/callback", methods=["GET"])
+def google_callback():
+    """Exchange Google OAuth token, find/create user in SQLite, and open session."""
+    lang = get_current_language()
+    cid, csec, _ = _get_google_oauth_settings()
+    if not cid or not csec:
+        flash(get_text('google_oauth_not_configured', lang), 'error')
+        return redirect(url_for('login_page'))
+
+    if request.args.get('error'):
+        logger.warning(f"Google OAuth returned error param: {request.args.get('error')}")
+        flash(get_text('google_login_failed', lang), 'error')
+        return redirect(url_for('login_page'))
+
+    try:
+        token = google_oauth.authorize_access_token()
+        userinfo = token.get('userinfo') if isinstance(token, dict) else None
+        if not userinfo:
+            userinfo = google_oauth.userinfo(token=token)
+    except Exception as exc:
+        logger.error(f"Google OAuth token/userinfo exchange failed: {exc}")
+        flash(get_text('google_login_failed', lang), 'error')
+        return redirect(url_for('login_page'))
+
+    if not userinfo or not userinfo.get('email') or userinfo.get('email_verified') is False:
+        flash(get_text('google_login_failed', lang), 'error')
+        return redirect(url_for('login_page'))
+
+    ip = request.remote_addr
+    success, message, user_data = login_or_register_google_user(
+        email=userinfo.get('email', ''),
+        name=userinfo.get('name', ''),
+        picture=userinfo.get('picture', ''),
+        ip_address=ip,
+    )
+    if not success or not user_data:
+        flash(message or get_text('google_login_failed', lang), 'error')
+        return redirect(url_for('login_page'))
+
+    return _complete_user_login_session(
+        user_data,
+        get_text('google_login_success', lang),
+        'Google লগইন',
+        '/auth/google/callback',
+        ip,
+    )
 
 
 @app.route("/register", methods=["POST"])

@@ -67,10 +67,22 @@ def setup_database():
             otp_expiry TIMESTAMP,
             subscription_id INTEGER DEFAULT 1,
             subscription_expiry DATE,
+            profile_picture TEXT DEFAULT '',
+            auth_provider TEXT DEFAULT 'local',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (subscription_id) REFERENCES subscriptions(id)
         )
     ''')
+
+    # Idempotent migration for existing DBs created before Google OAuth columns existed
+    cursor.execute("PRAGMA table_info(users)")
+    existing_user_cols = {row[1] for row in cursor.fetchall()}
+    for col_name, col_def in (
+        ("profile_picture", "TEXT DEFAULT ''"),
+        ("auth_provider", "TEXT DEFAULT 'local'"),
+    ):
+        if col_name not in existing_user_cols:
+            cursor.execute(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}")
 
     # ─── Subscriptions table ───
     cursor.execute('''
