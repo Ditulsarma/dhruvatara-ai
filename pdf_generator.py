@@ -501,7 +501,8 @@ def _build_html(
     panchanga_items = [
         (plabels['tithi'], panchanga.get('tithi', {}).get('name', '—'), panchanga.get('paksha', '')),
         (plabels['nakshatra'], panchanga.get('nakshatra', {}).get('name', '—'), f"{pada_label}: {panchanga.get('nakshatra', {}).get('pada', '—')}"),
-        (plabels['yoga'], panchanga.get('yoga', {}).get('name', '—'), ''),
+        (get_text('panch_nakshatra_yoga', lang), panchanga.get('yoga', {}).get('name', '—'), ''),
+        (get_text('panch_rashi_yoga', lang), panchanga.get('rashi_yoga', '—'), ''),
         (plabels['karana'], panchanga.get('karana', {}).get('name', '—'), ''),
         (plabels['vaar'], panchanga.get('vaar', {}).get('name', '—'), ''),
         (plabels['ritu'], panchanga.get('ritu', {}).get('name', '—'), ''),
@@ -1892,6 +1893,8 @@ def _build_html(
     <div class="info-item"><b>{t('pdf_lagna_lord')}:</b> {lagna_lord}</div>
     <div class="info-item"><b>{t('pdf_moon_rashi')}:</b> {moon_rasi}</div>
     <div class="info-item"><b>{t('pdf_moon_rashi_lord')}:</b> {moon_rashi_lord}</div>
+    <div class="info-item"><b>{t('pdf_rashi_yoga')}:</b> {panchanga.get('rashi_yoga', '—')}</div>
+    <div class="info-item"><b>{t('pdf_nakshatra_yoga')}:</b> {panchanga.get('yoga', {}).get('name', '—')}</div>
     <div class="info-item"><b>{t('panchanga_varna')}:</b> {panchanga.get('varna', '—')}</div>
     <div class="info-item"><b>{t('panchanga_gana')}:</b> {panchanga.get('gana', '—')}</div>
     <div class="info-item"><b>{t('panchanga_yoni')}:</b> {panchanga.get('yoni', '—')}</div>

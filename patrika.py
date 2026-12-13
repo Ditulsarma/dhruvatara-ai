@@ -168,7 +168,7 @@ NAKSHATRA_LORDS = {
 # ─── Pada names (in all 4 languages) ────────────────────────
 PADA_NAMES_AS = ["প্ৰথম", "দ্বিতীয়", "তৃতীয়", "চতুৰ্থ"]
 PADA_NAMES_BN = ["প্রথম", "দ্বিতীয়", "তৃতীয়", "চতুর্থ"]
-PADA_NAMES_HI = ["प्रथম", "द्वितीय", "तृতীয়", "चतुर्थ"]
+PADA_NAMES_HI = ["प्रथम", "द्वितीय", "तृतीय", "चतुर्थ"]
 PADA_NAMES_EN = ["First", "Second", "Third", "Fourth"]
 
 PADA_NAMES = {
@@ -302,7 +302,7 @@ PATRIKA_TEMPLATES = {
         "pronoun_female": "তাইৰ",
         "pronoun_obj_male": "তেওঁ",
         "pronoun_obj_female": "তাই",
-        "text": "শুভমস্তু শকাব্দদয় {shaka_year}, ভাস্কৰাব্দ {bhaskara_year}, ইংৰাজী {day} {month_name} {gregorian_year} চন, জন্ম দিবাঃ {tob} মি: সময় | জন্মৰ স্থান: {birth_district} | সৌৰ {masa_name} মাহৰ {vaar_name}ে, অয়নাংশ পৰিশোধিত {asc_rasi} লগ্নত, {lagna_lord} লগ্নাধিপতি, {moon_rasi} ৰাশি, {rashi_lord} ৰাশ্যাধিপতি, {nakshatra_name} নক্ষত্ৰৰ, {pada_name} ভোগ্য চৰনত, নক্ষত্ৰাধিপতি {nakshatra_lord}, অ.সিতপক্ষীয় {paksha}ৰ {tithi_name} তিথিত, {yoga_name} যোগত, {gana}গণ, {varna} বৰ্ণ, {karana_name} কৰণ, {hora_lord}ৰ হোৰাত, {drekkana_lord}ৰ দ্ৰেক্কানত, {navamsa_lord}ৰ নবাংশত, {yoni}ৰ অস্থিত, অষ্টোত্তৰী মতে {ashtottari_lord} আৰু বিংশোত্তৰী {vimshottari_lord}ৰ মহাদশাত তথা নানা শুভা-শুভ যোগত {residence_district} জিলান্তৰ্গত {residence} নিবাসী পৰম ধাৰ্মিক শ্ৰীযুক্ত {father_name} মহোদয়ৰ ঘৰত ধৰ্মপত্নী শ্ৰীযুক্তা {mother_name}ৰ উদৰত শুভ {child_word} জন্ম হয়|\n\n{pronoun} লোক প্ৰকাশিত নাম -> {prefix} {public_name}\nগুপ্ত নাম -> {prefix} {secret_name}\n\nদেৱ দ্বিজৰ আশীৰ্বাদত আদিত্যাদি নৱগ্ৰহৰ প্ৰসাদাৎ\n{blessing} | দীৰ্ঘজীৱি হওঁক ||"
+        "text": "শুভমস্তু শকাব্দদয় {shaka_year}, ভাস্কৰাব্দ {bhaskara_year}, ইংৰাজী {day} {month_name} {gregorian_year} চন, জন্ম দিবাঃ {tob} মি: সময় | জন্মৰ স্থান: {birth_district} | সৌৰ {masa_name} মাহৰ {vaar_name}ে, অয়নাংশ পৰিশোধিত {asc_rasi} লগ্নত, {lagna_lord} লগ্নাধিপতি, {moon_rasi} ৰাশি, {rashi_lord} ৰাশ্যাধিপতি, {nakshatra_name} নক্ষত্ৰৰ, {pada_name} ভোগ্য চৰনত, নক্ষত্ৰাধিপতি {nakshatra_lord}, অ.সিতপক্ষীয় {paksha}ৰ {tithi_name} তিথিত, {yoga_name} যোগত, {rashi_yoga} ৰাশিযোগত, {gana}গণ, {varna} বৰ্ণ, {karana_name} কৰণ, {hora_lord}ৰ হোৰাত, {drekkana_lord}ৰ দ্ৰেক্কানত, {navamsa_lord}ৰ নবাংশত, {yoni}ৰ অস্থিত, অষ্টোত্তৰী মতে {ashtottari_lord} আৰু বিংশোত্তৰী {vimshottari_lord}ৰ মহাদশাত তথা নানা শুভা-শুভ যোগত {residence_district} জিলান্তৰ্গত {residence} নিবাসী পৰম ধাৰ্মিক শ্ৰীযুক্ত {father_name} মহোদয়ৰ ঘৰত ধৰ্মপত্নী শ্ৰীযুক্তা {mother_name}ৰ উদৰত শুভ {child_word} জন্ম হয়|\n\n{pronoun} লোক প্ৰকাশিত নাম -> {prefix} {public_name}\nগুপ্ত নাম -> {prefix} {secret_name}\n\nদেৱ দ্বিজৰ আশীৰ্বাদত আদিত্যাদি নৱগ্ৰহৰ প্ৰসাদাৎ\n{blessing} | দীৰ্ঘজীৱি হওঁক ||"
     },
     "bn": {
         "child_male": "কুমার",
@@ -315,7 +315,7 @@ PATRIKA_TEMPLATES = {
         "pronoun_female": "তাঁর",
         "pronoun_obj_male": "তিনি",
         "pronoun_obj_female": "তিনি",
-        "text": "শুভমস্তু শকাব্দায় {shaka_year}, ভাস্করাব্দ {bhaskara_year}, ইংরেজি {day} {month_name} {gregorian_year} সাল, জন্ম দিবাঃ {tob} মি: সময় | জন্মস্থান: {birth_district} | সৌর {masa_name} মাসের {vaar_name} বারে, অয়নাংশ পরিশোধিত {asc_rasi} লগ্নে, {lagna_lord} লগ্নাধিপতি, {moon_rasi} রাশি, {rashi_lord} রাশ্যধিপতি, {nakshatra_name} নক্ষত্রের, {pada_name} ভোগ্য চরণে, নক্ষত্রাধিপতি {nakshatra_lord}, অ.সিতপক্ষীয় {paksha}-র {tithi_name} তিথিতে, {yoga_name} যোগে, {gana} গণ, {varna} বর্ণ, {karana_name} করণ, {hora_lord}-এর হোরায়, {drekkana_lord}-এর দ্রেক্কানে, {navamsa_lord}-এর নবাংশে, {yoni}-তে অবস্থিত, অষ্টোত্তরী মতে {ashtottari_lord} এবং বিংশোত্তরী {vimshottari_lord}-এর মহাদশায় তথা নানা শুভাশুভ যোগে {residence_district} জিলান্তর্গত {residence} নিবাসী পরম ধার্মিক শ্রীযুক্ত {father_name} মহোদয়ের গৃহে ধর্মপত্নী শ্রীযুক্তা {mother_name}-এর উদরে শুভ {child_word} জন্ম হয়|\n\n{pronoun} লোক প্রকাশিত নাম -> {prefix} {public_name}\nগুপ্ত নাম -> {prefix} {secret_name}\n\nদেব দ্বিজের আশীর্বাদে আদিত্যাদি নবগ্রহের প্রসাদে\n{blessing} | দীর্ঘজীবী হোক ||"
+        "text": "শুভমস্তু শকাব্দায় {shaka_year}, ভাস্করাব্দ {bhaskara_year}, ইংরেজি {day} {month_name} {gregorian_year} সাল, জন্ম দিবাঃ {tob} মি: সময় | জন্মস্থান: {birth_district} | সৌর {masa_name} মাসের {vaar_name} বারে, অয়নাংশ পরিশোধিত {asc_rasi} লগ্নে, {lagna_lord} লগ্নাধিপতি, {moon_rasi} রাশি, {rashi_lord} রাশ্যধিপতি, {nakshatra_name} নক্ষত্রের, {pada_name} ভোগ্য চরণে, নক্ষত্রাধিপতি {nakshatra_lord}, অ.সিতপক্ষীয় {paksha}-র {tithi_name} তিথিতে, {yoga_name} যোগে, {rashi_yoga} রাশিযোগে, {gana} গণ, {varna} বর্ণ, {karana_name} করণ, {hora_lord}-এর হোরায়, {drekkana_lord}-এর দ্রেক্কানে, {navamsa_lord}-এর নবাংশে, {yoni}-তে অবস্থিত, অষ্টোত্তরী মতে {ashtottari_lord} এবং বিংশোত্তরী {vimshottari_lord}-এর মহাদশায় তথা নানা শুভাশুভ যোগে {residence_district} জিলান্তর্গত {residence} নিবাসী পরম ধার্মিক শ্রীযুক্ত {father_name} মহোদয়ের গৃহে ধর্মপত্নী শ্রীযুক্তা {mother_name}-এর উদরে শুভ {child_word} জন্ম হয়|\n\n{pronoun} লোক প্রকাশিত নাম -> {prefix} {public_name}\nগুপ্ত নাম -> {prefix} {secret_name}\n\nদেব দ্বিজের আশীর্বাদে আদিত্যাদি নবগ্রহের প্রসাদে\n{blessing} | দীর্ঘজীবী হোক ||"
     },
     "hi": {
         "child_male": "कुमार",
@@ -328,7 +328,7 @@ PATRIKA_TEMPLATES = {
         "pronoun_female": "उनका",
         "pronoun_obj_male": "वे",
         "pronoun_obj_female": "वे",
-        "text": "शुभमस्तु शकाब्द {shaka_year}, भास्कराब्द {bhaskara_year}, अंग्रेजी {day} {month_name} {gregorian_year} साल, जन्म समय: {tob} मि: | जन्म स्थान: {birth_district} | सौर {masa_name} मास के {vaar_name} को, अयनांश परिशोधित {asc_rasi} लग्न में, {lagna_lord} लग्नाधिपति, {moon_rasi} राशि, {rashi_lord} राश्याधिपति, {nakshatra_name} नक्षत्र के, {pada_name} भोग्य चरण में, नक्षत्राधिपति {nakshatra_lord}, अ./सितपक्षीय {paksha} की {tithi_name} तिथि में, {yoga_name} योग में, {gana} गण, {varna} वर्ण, {karana_name} करण, {hora_lord} की होरा में, {drekkana_lord} के द्रेष्काण में, {navamsa_lord} के नवांश में, {yoni} योनि में स्थित, अष्टोत्तरी मतानुसार {ashtottari_lord} और विंशोत्तरी {vimshottari_lord} की महादशा में तथा नाना शुभाशुभ योगों में {residence_district} जिलान्तर्गत {residence} निवासी परम धार्मिक श्रीयुक्त {father_name} महोदय के गृह में धर्मपत्नी श्रीमती {mother_name} के उदर से शुभ {child_word} का जन्म हुआ।\n\n{pronoun} लोक प्रकाशित नाम -> {prefix} {public_name}\nगुप्त नाम -> {prefix} {secret_name}\n\nदेव और द्विज के आशीर्वाद से, आदित्यादि नवग्रहों के प्रसाद से\n{blessing} | दीर्घजीवी हों ||"
+        "text": "शुभमस्तु शकाब्द {shaka_year}, भास्कराब्द {bhaskara_year}, अंग्रेजी {day} {month_name} {gregorian_year} साल, जन्म समय: {tob} मि: | जन्म स्थान: {birth_district} | सौर {masa_name} मास के {vaar_name} को, अयनांश परिशोधित {asc_rasi} लग्न में, {lagna_lord} लग्नाधिपति, {moon_rasi} राशि, {rashi_lord} राश्याधिपति, {nakshatra_name} नक्षत्र के, {pada_name} भोग्य चरण में, नक्षत्राधिपति {nakshatra_lord}, अ./सितपक्षीय {paksha} की {tithi_name} तिथि में, {yoga_name} योग में, {rashi_yoga} राशि योग में, {gana} गण, {varna} वर्ण, {karana_name} करण, {hora_lord} की होरा में, {drekkana_lord} के द्रेष्काण में, {navamsa_lord} के नवांश में, {yoni} योनि में स्थित, अष्टोत्तरी मतानुसार {ashtottari_lord} और विंशोत्तरी {vimshottari_lord} की महादशा में तथा नाना शुभाशुभ योगों में {residence_district} जिलान्तर्गत {residence} निवासी परम धार्मिक श्रीयुक्त {father_name} महोदय के गृह में धर्मपत्नी श्रीमती {mother_name} के उदर से शुभ {child_word} का जन्म हुआ।\n\n{pronoun} लोक प्रकाशित नाम -> {prefix} {public_name}\nगुप्त नाम -> {prefix} {secret_name}\n\nदेव और द्विज के आशीर्वाद से, आदित्यादि नवग्रहों के प्रसाद से\n{blessing} | दीर्घजीवी हों ||"
     },
     "en": {
         "child_male": "baby boy",
@@ -341,7 +341,7 @@ PATRIKA_TEMPLATES = {
         "pronoun_female": "Their",
         "pronoun_obj_male": "they",
         "pronoun_obj_female": "they",
-        "text": "May it be auspicious (Shubhamastu). In the Shaka year {shaka_year}, Bhaskara year {bhaskara_year}, corresponding to the Gregorian date {day} {month_name} {gregorian_year}, time of birth: {tob} | Place of birth: {birth_district} | On {vaar_name} of the solar {masa_name} month, in the Ayanamsa-corrected {asc_rasi} Ascendant (Lagna) with {lagna_lord} as the Ascendant lord; in the {moon_rasi} Moon sign (Rashi) with {rashi_lord} as the sign lord; under the {nakshatra_name} Nakshatra, {pada_name} Pada (quarter), with {nakshatra_lord} as the Nakshatra lord; during the {paksha} phase, {tithi_name} Tithi, {yoga_name} Yoga, {gana} Gana, {varna} Varna, and {karana_name} Karana; in the Hora of {hora_lord}, Drekkana of {drekkana_lord}, Navamsa of {navamsa_lord}, and classified under {yoni} Yoni; under the planetary ruling period (Mahadasha) of {ashtottari_lord} as per the Ashtottari system and {vimshottari_lord} as per the Vimshottari system, and amidst various auspicious and inauspicious planetary alignments—an auspicious {child_word} was born to the highly virtuous Mr. {father_name} and his legally wedded wife Mrs. {mother_name}, residing at {residence} in the {residence_district} district.\n\n{pronoun} publicly known name -> {prefix} {public_name}\nSecret/Astrological name -> {prefix} {secret_name}\n\nBy the blessings of the Deities and the Learned (Dwijas), and by the grace of the Sun and the Nine Planets (Navagrahas):\n{blessing} | May {pronoun_obj} be blessed with a long life ||"
+        "text": "May it be auspicious (Shubhamastu). In the Shaka year {shaka_year}, Bhaskara year {bhaskara_year}, corresponding to the Gregorian date {day} {month_name} {gregorian_year}, time of birth: {tob} | Place of birth: {birth_district} | On {vaar_name} of the solar {masa_name} month, in the Ayanamsa-corrected {asc_rasi} Ascendant (Lagna) with {lagna_lord} as the Ascendant lord; in the {moon_rasi} Moon sign (Rashi) with {rashi_lord} as the sign lord; under the {nakshatra_name} Nakshatra, {pada_name} Pada (quarter), with {nakshatra_lord} as the Nakshatra lord; during the {paksha} phase, {tithi_name} Tithi, {yoga_name} Yoga, {rashi_yoga} Rashi Yoga, {gana} Gana, {varna} Varna, and {karana_name} Karana; in the Hora of {hora_lord}, Drekkana of {drekkana_lord}, Navamsa of {navamsa_lord}, and classified under {yoni} Yoni; under the planetary ruling period (Mahadasha) of {ashtottari_lord} as per the Ashtottari system and {vimshottari_lord} as per the Vimshottari system, and amidst various auspicious and inauspicious planetary alignments—an auspicious {child_word} was born to the highly virtuous Mr. {father_name} and his legally wedded wife Mrs. {mother_name}, residing at {residence} in the {residence_district} district.\n\n{pronoun} publicly known name -> {prefix} {public_name}\nSecret/Astrological name -> {prefix} {secret_name}\n\nBy the blessings of the Deities and the Learned (Dwijas), and by the grace of the Sun and the Nine Planets (Navagrahas):\n{blessing} | May {pronoun_obj} be blessed with a long life ||"
     },
 }
 
@@ -407,6 +407,13 @@ def generate_patrika_text(
     vaar = panchanga.get('vaar', {})
     masa = panchanga.get('masa', {})
     varna = panchanga.get('varna', '')
+    rashi_yoga = panchanga.get('rashi_yoga', '')
+    if not rashi_yoga:
+        from panchanga import get_rashi_yoga
+        rashi_yoga = get_rashi_yoga(moon_rasi_idx, lang)
+    if not varna:
+        from panchanga import get_rashi_varna
+        varna = get_rashi_varna(moon_rasi_idx, lang)
     gana = panchanga.get('gana', '')
     sunrise = panchanga.get('sunrise', '06:00')
 
@@ -478,6 +485,7 @@ def generate_patrika_text(
         paksha=paksha,
         tithi_name=tithi.get('name', '—'),
         yoga_name=yoga.get('name', '—'),
+        rashi_yoga=rashi_yoga or '—',
         gana=gana,
         varna=varna,
         karana_name=karana.get('name', '—'),

@@ -2796,6 +2796,12 @@ TRANSLATIONS = {
     "terms_of_service": {"as": "সেৱাৰ চৰ্তাৱলী (Terms of Service)", "bn": "সেবার শর্তাবলী (Terms of Service)", "hi": "सेवा की शर्तें (Terms of Service)", "en": "Terms of Service"},
     "legal_back_home": {"as": "হোম পেজলৈ উভতি যাওক", "bn": "হোম পেজে ফিরে যান", "hi": "होम पेज पर लौटें", "en": "Back to Home"},
     "legal_last_updated": {"as": "শেষ আপডেট: ডিচেম্বৰ ২০২৬", "bn": "সর্বশেষ আপডেট: ডিসেম্বর ২০২৬", "hi": "अंतिम अपडेट: दिसंबर 2026", "en": "Last Updated: December 2026"},
+    "panch_rashi_yoga": {"as": "যোগ (ৰাশি)", "bn": "যোগ (রাশি)", "hi": "योग (राशि)", "en": "Rashi Yoga"},
+    "panch_nakshatra_yoga": {"as": "যোগ (তিথি-নক্ষত্ৰ)", "bn": "যোগ (তিথি-নক্ষত্র)", "hi": "योग (तिथि-नक्षत्र)", "en": "Yoga (Tithi/Nakshatra)"},
+    "bd_rashi_yoga": {"as": "যোগ (ৰাশি)", "bn": "যোগ (রাশি)", "hi": "योग (राशि)", "en": "Rashi Yoga"},
+    "bd_nakshatra_yoga": {"as": "যোগ (তিথি-নক্ষত্ৰ)", "bn": "যোগ (তিথি-নক্ষত্র)", "hi": "योग (तिथि-नक्षत्र)", "en": "Yoga (Tithi/Nakshatra)"},
+    "pdf_rashi_yoga": {"as": "যোগ (ৰাশি)", "bn": "যোগ (রাশি)", "hi": "योग (राशि)", "en": "Rashi Yoga"},
+    "pdf_nakshatra_yoga": {"as": "যোগ (তিথি-নক্ষত্ৰ)", "bn": "যোগ (তিথি-নক্ষত্র)", "hi": "योग (तिथि-नक्षत्र)", "en": "Yoga (Tithi/Nakshatra)"},
 }
 
 # ─── Supported languages ───

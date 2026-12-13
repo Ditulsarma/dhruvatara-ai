@@ -1373,7 +1373,10 @@ PANCHANGA_I18N = {
         'PAKSHA_NAMES': ["শুক্লপক্ষ", "কৃষ্ণপক্ষ"],
 
 
-        'VARNA_NAMES': ["ব্ৰাহ্মণ", "ক্ষত্রিয়", "বৈশ্য", "শূদ্র"],
+        'VARNA_NAMES': ["বিপ্ৰ", "ক্ষত্ৰিয়", "বৈশ্য", "শূদ্ৰ"],
+
+
+        'RASHI_YOGA_NAMES': ["মাহেন্দ্ৰ", "বায়ু", "বৰুণ", "অগ্নি"],
 
 
         'GANA_NAMES': ["দেৱ", "মানুষ্য", "ৰাক্ষস"],
@@ -1395,7 +1398,7 @@ PANCHANGA_I18N = {
         'RASHI_LORDS': [
 
 
-            "মংগল", "শুক্ৰ", "বুধ", "চন্দ্ৰ", "সূৰ্য", "বুধ",
+            "মংগল", "শুক্ৰ", "বুধ", "চন্দ্ৰ", "ৰবি", "বুধ",
 
 
             "শুক্ৰ", "মংগল", "বৃহস্পতি", "শনি", "শনি", "বৃহস্পতি"
@@ -1560,7 +1563,10 @@ PANCHANGA_I18N = {
         'PAKSHA_NAMES': ["শুক্লপক্ষ", "কৃষ্ণপক্ষ"],
 
 
-        'VARNA_NAMES': ["ব্রাহ্মণ", "ক্ষত্রিয়", "বৈশ্য", "শূদ্র"],
+        'VARNA_NAMES': ["বিপ্র", "ক্ষত্রিয়", "বৈশ্য", "শূদ্র"],
+
+
+        'RASHI_YOGA_NAMES': ["মাহেন্দ্র", "বায়ু", "বরুণ", "অগ্নি"],
 
 
         'GANA_NAMES': ["দেব", "মানুষ্য", "রাক্ষস"],
@@ -1747,7 +1753,10 @@ PANCHANGA_I18N = {
         'PAKSHA_NAMES': ["शुक्लपक्ष", "कृष्णपक्ष"],
 
 
-        'VARNA_NAMES': ["ब्राह्मण", "क्षत्रिय", "वैश्य", "शूद्र"],
+        'VARNA_NAMES': ["विप्र", "क्षत्रिय", "वैश्य", "शूद्र"],
+
+
+        'RASHI_YOGA_NAMES': ["माहेन्द्र", "वायु", "वरुण", "अग्नि"],
 
 
         'GANA_NAMES': ["देव", "मनुष्य", "राक्षस"],
@@ -1934,7 +1943,10 @@ PANCHANGA_I18N = {
         'PAKSHA_NAMES': ["Shukla Paksha", "Krishna Paksha"],
 
 
-        'VARNA_NAMES': ["Brahmin", "Kshatriya", "Vaishya", "Shudra"],
+        'VARNA_NAMES': ["Bipra", "Kshatriya", "Vaishya", "Shudra"],
+
+
+        'RASHI_YOGA_NAMES': ["Mahendra", "Vayu", "Varuna", "Agni"],
 
 
         'GANA_NAMES': ["Deva", "Manushya", "Rakshasa"],

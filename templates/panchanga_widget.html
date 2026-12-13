@@ -350,7 +350,7 @@ Used in login page, kundli page, and as standalone widget
             <!-- Row 3: Yoga & Karana -->
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-yoga">
-                    <span class="pw-label">🪷 {{ _('panch_yoga') }}</span>
+                    <span class="pw-label">🪷 {{ _('panch_nakshatra_yoga') }}</span>
                     <span class="pw-value">{{ panchanga.yoga.name }}</span>
                     {% if panchanga.yoga.get('time_from') %}
                     <span class="pw-time">
@@ -475,21 +475,12 @@ Used in login page, kundli page, and as standalone widget
             <div class="pw-section-title">{{ pw.nak_attr_title }}</div>
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-attribute">
-                    <span class="pw-label">🕉️ {{ _('panch_varna') }}</span>
-                    <span class="pw-value">{{ panchanga.varna }}</span>
-                    {% if panchanga.get('varna_time_from') %}
-                    <span class="pw-time">🕐 {{ panchanga.varna_time_from }} - {{ panchanga.varna_time_to }}</span>
-                    {% endif %}
-                </div>
-                <div class="pw-item pw-attribute">
                     <span class="pw-label">👥 {{ _('panch_gana') }}</span>
                     <span class="pw-value">{{ panchanga.gana }}</span>
                     {% if panchanga.get('gana_time_from') %}
                     <span class="pw-time">🕐 {{ panchanga.gana_time_from }} - {{ panchanga.gana_time_to }}</span>
                     {% endif %}
                 </div>
-            </div>
-            <div class="pw-row pw-two-col">
                 <div class="pw-item pw-attribute">
                     <span class="pw-label">🐾 {{ _('panch_yoni') }}</span>
                     <span class="pw-value">{{ panchanga.yoni }}</span>
@@ -497,6 +488,8 @@ Used in login page, kundli page, and as standalone widget
                     <span class="pw-time">🕐 {{ panchanga.yoni_time_from }} - {{ panchanga.yoni_time_to }}</span>
                     {% endif %}
                 </div>
+            </div>
+            <div class="pw-row">
                 <div class="pw-item pw-attribute">
                     <span class="pw-label">🌀 {{ _('panch_nadi') }}</span>
                     <span class="pw-value">{{ panchanga.nadi }}</span>
@@ -507,19 +500,12 @@ Used in login page, kundli page, and as standalone widget
             </div>
 
             <!-- Next Nakshatra Attributes (when nakshatra changes today) -->
-            {% if panchanga.get('has_next_nak_today') and panchanga.nakshatra.get('next_name') and panchanga.get('next_varna') %}
+            {% if panchanga.get('has_next_nak_today') and panchanga.nakshatra.get('next_name') and panchanga.get('next_gana') %}
             <div class="pw-section-title" style="background: linear-gradient(135deg, #E8EAF6, #C5CAE9); color: #1a237e; border-left: 3px solid #FF6600;">
                 {{ pw.next_nak_attr_title }} <small>({{ panchanga.nakshatra.next_name }})</small>
                 <span style="font-size:0.62rem;font-weight:500;display:block;margin-top:2px;">🕐 {{ panchanga.nakshatra.time_to }} {{ pw.after_time }}</span>
             </div>
             <div class="pw-row pw-two-col">
-                <div class="pw-item pw-attribute" style="background: linear-gradient(135deg, #E8EAF6, #C5CAE9); border-color: #9FA8DA;">
-                    <span class="pw-label">🕉️ {{ _('panch_varna') }}</span>
-                    <span class="pw-value">{{ panchanga.next_varna }}</span>
-                    {% if panchanga.get('next_varna_time_from') %}
-                    <span class="pw-time">🕐 {{ panchanga.next_varna_time_from }} {{ pw.after_time }}</span>
-                    {% endif %}
-                </div>
                 <div class="pw-item pw-attribute" style="background: linear-gradient(135deg, #E8EAF6, #C5CAE9); border-color: #9FA8DA;">
                     <span class="pw-label">👥 {{ _('panch_gana') }}</span>
                     <span class="pw-value">{{ panchanga.next_gana }}</span>
@@ -527,8 +513,6 @@ Used in login page, kundli page, and as standalone widget
                     <span class="pw-time">🕐 {{ panchanga.next_gana_time_from }} {{ pw.after_time }}</span>
                     {% endif %}
                 </div>
-            </div>
-            <div class="pw-row pw-two-col">
                 <div class="pw-item pw-attribute" style="background: linear-gradient(135deg, #E8EAF6, #C5CAE9); border-color: #9FA8DA;">
                     <span class="pw-label">🐾 {{ _('panch_yoni') }}</span>
                     <span class="pw-value">{{ panchanga.next_yoni }}</span>
@@ -536,6 +520,8 @@ Used in login page, kundli page, and as standalone widget
                     <span class="pw-time">🕐 {{ panchanga.next_yoni_time_from }} {{ pw.after_time }}</span>
                     {% endif %}
                 </div>
+            </div>
+            <div class="pw-row">
                 <div class="pw-item pw-attribute" style="background: linear-gradient(135deg, #E8EAF6, #C5CAE9); border-color: #9FA8DA;">
                     <span class="pw-label">🌀 {{ _('panch_nadi') }}</span>
                     <span class="pw-value">{{ panchanga.next_nadi }}</span>
@@ -546,7 +532,7 @@ Used in login page, kundli page, and as standalone widget
             </div>
             {% endif %}
 
-            <!-- Row 11: Janma Rashi & Lord -->
+            <!-- Row 11: Janma Rashi, Lord, Varna & Rashi Yoga -->
             <div class="pw-section-title">{{ pw.moon_rashi_title }}</div>
             <div class="pw-row pw-two-col">
                 <div class="pw-item pw-rashi">
@@ -563,6 +549,16 @@ Used in login page, kundli page, and as standalone widget
                     <span class="pw-value">
                         {{ panchanga.get('moon_rashi_lord', '') }}
                     </span>
+                </div>
+            </div>
+            <div class="pw-row pw-two-col">
+                <div class="pw-item pw-attribute">
+                    <span class="pw-label">🕉️ {{ _('panch_varna') }}</span>
+                    <span class="pw-value">{{ panchanga.varna }}</span>
+                </div>
+                <div class="pw-item pw-yoga">
+                    <span class="pw-label">🪷 {{ _('panch_rashi_yoga') }}</span>
+                    <span class="pw-value">{{ panchanga.get('rashi_yoga', '') }}</span>
                 </div>
             </div>
 

@@ -3144,6 +3144,14 @@
             <div><div class="i-label">{{ _('bd_moon_lord') }}</div><div class="i-value">{{ moon_rashi_lord }}</div></div>
         </div>
         <div class="info-item">
+            <span class="i-icon">🪷</span>
+            <div><div class="i-label">{{ _('bd_rashi_yoga') }}</div><div class="i-value">{{ panchanga.get('rashi_yoga', '—') }}</div></div>
+        </div>
+        <div class="info-item">
+            <span class="i-icon">✨</span>
+            <div><div class="i-label">{{ _('bd_nakshatra_yoga') }}</div><div class="i-value">{{ panchanga.yoga.name }}</div></div>
+        </div>
+        <div class="info-item">
             <span class="i-icon">🕉️</span>
             <div><div class="i-label">{{ _('bd_varna') }}</div><div class="i-value">{{ panchanga.varna }}</div></div>
         </div>
@@ -3402,7 +3410,8 @@
             <div class="panchanga-grid">
                 <div class="panchanga-item"><div class="p-label">{{ _('panch_tithi') }}</div><div class="p-value">{{ panchanga.tithi.name }}</div><div class="p-sub">{{ panchanga.paksha }}</div></div>
                 <div class="panchanga-item"><div class="p-label">{{ _('panch_nakshatra') }}</div><div class="p-value">{{ panchanga.nakshatra.name }}</div><div class="p-sub">{{ _('panch_pada') }}: {{ panchanga.nakshatra.pada }}</div></div>
-                <div class="panchanga-item"><div class="p-label">{{ _('panch_yoga') }}</div><div class="p-value">{{ panchanga.yoga.name }}</div></div>
+                <div class="panchanga-item"><div class="p-label">{{ _('panch_nakshatra_yoga') }}</div><div class="p-value">{{ panchanga.yoga.name }}</div></div>
+                <div class="panchanga-item"><div class="p-label">{{ _('panch_rashi_yoga') }}</div><div class="p-value">{{ panchanga.get('rashi_yoga', '—') }}</div></div>
                 <div class="panchanga-item"><div class="p-label">{{ _('panch_karana') }}</div><div class="p-value">{{ panchanga.karana.name }}</div></div>
                 <div class="panchanga-item"><div class="p-label">{{ _('panch_vaar') }}</div><div class="p-value">{{ panchanga.vaar.name }}</div></div>
                 <div class="panchanga-item"><div class="p-label">{{ _('panch_ritu') }}</div><div class="p-value">{{ panchanga.ritu.name }}</div></div>

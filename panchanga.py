@@ -10,8 +10,15 @@ import swisseph as swe
 from datetime import datetime, timedelta
 from prediction_i18n import get_panchanga_names_i18n
 
-# ─── Nakshatra Attributes ───────────────────────────────────────
-# Varna (বৰ্ণ): 0=ব্ৰাহ্মণ, 1=ক্ষত্ৰিয়, 2=বৈশ্য, 3=শূদ্ৰ
+# ─── Rashi Attributes (Varna, Yoga, Lord determined by Moon Rashi 0-11) ──
+# Varna (বৰ্ণ): 0=বিপ্ৰ, 1=ক্ষত্ৰিয়, 2=বৈশ্য, 3=শূদ্ৰ
+# Aries=1(ক্ষত্ৰিয়), Taurus=3(শূদ্ৰ), Gemini=2(বৈশ্য), Cancer=0(বিপ্ৰ), ...
+RASHI_VARNA = [1, 3, 2, 0, 1, 3, 2, 0, 1, 3, 2, 0]
+
+# Rashi Yoga (যোগ): 0=মাহেন্দ্ৰ (0-2), 1=বায়ু (3-5), 2=বৰুণ (6-8), 3=অগ্নি (9-11)
+RASHI_YOGA = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3]
+
+# Legacy alias preserved for backwards imports; Varna is now Rashi-based
 NAKSHATRA_VARNA = [
     1, 2, 0, 3, 0, 2, 1, 0, 3, 1, 0, 0, 2,
     0, 2, 1, 0, 1, 1, 2, 0, 0, 2, 3, 1, 0, 0
@@ -387,8 +394,31 @@ def get_jata_danda(birth_time_str: str, sunrise_str: str, lang: str = 'as') -> s
         return names['jata_danda_unit'].format(d=0, p=0)
 
 
-def get_nakshatra_attributes(nak_idx: int, lang: str = 'as') -> dict:
-    """Get Varna, Gana, Yoni, Nadi for a given nakshatra index (0-26)"""
+def get_rashi_varna(rashi_index: int, lang: str = 'as') -> str:
+    """Get Varna (বৰ্ণ) determined by Moon Rashi (0-11)."""
+    names = get_panchanga_names_i18n(lang)
+    VARNA_NAMES = names['VARNA_NAMES']
+    return VARNA_NAMES[RASHI_VARNA[rashi_index % 12]]
+
+
+def get_rashi_yoga(rashi_index: int, lang: str = 'as') -> str:
+    """Get Rashi Yoga (মাহেন্দ্ৰ/বায়ু/বৰুণ/অগ্নি) determined by Moon Rashi (0-11)."""
+    names = get_panchanga_names_i18n(lang)
+    RASHI_YOGA_NAMES = names.get('RASHI_YOGA_NAMES', ["মাহেন্দ্ৰ", "বায়ু", "বৰুণ", "অগ্নি"])
+    return RASHI_YOGA_NAMES[RASHI_YOGA[rashi_index % 12]]
+
+
+def get_rashi_attributes(rashi_index: int, lang: str = 'as') -> dict:
+    """Get Varna, Rashi Yoga, and Rashi Lord determined by Moon Rashi (0-11)."""
+    return {
+        "varna": get_rashi_varna(rashi_index, lang),
+        "rashi_yoga": get_rashi_yoga(rashi_index, lang),
+        "rashi_lord": get_rashi_lord(rashi_index, lang),
+    }
+
+
+def get_nakshatra_attributes(nak_idx: int, lang: str = 'as', rashi_idx: int = None) -> dict:
+    """Get Gana, Yoni, Nadi from nakshatra index (0-26) and Varna from Rashi (if provided)."""
     names = get_panchanga_names_i18n(lang)
     VARNA_NAMES = names['VARNA_NAMES']
     GANA_NAMES = names['GANA_NAMES']
@@ -396,8 +426,13 @@ def get_nakshatra_attributes(nak_idx: int, lang: str = 'as') -> dict:
     YONI_NAMES = names.get('YONI_NAMES', NAKSHATRA_YONI)
     if nak_idx < 0 or nak_idx > 26:
         nak_idx = 0
+    varna_val = (
+        VARNA_NAMES[RASHI_VARNA[rashi_idx % 12]]
+        if rashi_idx is not None
+        else VARNA_NAMES[NAKSHATRA_VARNA[nak_idx]]
+    )
     return {
-        "varna": VARNA_NAMES[NAKSHATRA_VARNA[nak_idx]],
+        "varna": varna_val,
         "gana": GANA_NAMES[NAKSHATRA_GANA[nak_idx]],
         "yoni": YONI_NAMES[nak_idx],
         "nadi": NADI_NAMES[NAKSHATRA_NADI[nak_idx]],
@@ -416,7 +451,7 @@ def get_rashi_lord(rashi_index: int, lang: str = 'as') -> str:
 def get_full_panchanga(dt: datetime, lat: float, lon: float, tz_offset: float = 5.5, lang: str = 'as') -> dict:
     """
     Calculate complete Panchanga for a given datetime and location.
-    Returns all five limbs + additional Muhurta info + nakshatra attributes.
+    Returns all five limbs + additional Muhurta info + nakshatra & rashi attributes.
     tz_offset: timezone offset from UTC in hours (e.g., 5.5 for IST)
     lang: language code ('as', 'bn', 'hi', 'en')
     """
@@ -435,8 +470,10 @@ def get_full_panchanga(dt: datetime, lat: float, lon: float, tz_offset: float = 
     sunrise = calculate_sunrise(jd, lat, lon, tz_offset)
     sunset = calculate_sunset(jd, lat, lon, tz_offset)
 
-    # Nakshatra attributes
-    nak_attrs = get_nakshatra_attributes(nakshatra["index"], lang)
+    # Moon Rashi attributes (Varna, Rashi Yoga, Rashi Lord) & Nakshatra attributes
+    moon_rasi_idx = int(moon_lon / 30) % 12
+    rashi_attrs = get_rashi_attributes(moon_rasi_idx, lang)
+    nak_attrs = get_nakshatra_attributes(nakshatra["index"], lang, rashi_idx=moon_rasi_idx)
 
     # Day/Night duration
     divaman = get_divaman(sunrise, sunset, lang)
@@ -449,6 +486,9 @@ def get_full_panchanga(dt: datetime, lat: float, lon: float, tz_offset: float = 
         "tithi": tithi,
         "nakshatra": nakshatra,
         "yoga": yoga,
+        "rashi_yoga": rashi_attrs["rashi_yoga"],
+        "rashi_lord": rashi_attrs["rashi_lord"],
+        "moon_rashi_idx": moon_rasi_idx,
         "karana": karana,
         "vaar": vaar,
         "ritu": ritu,
@@ -468,7 +508,7 @@ def get_full_panchanga(dt: datetime, lat: float, lon: float, tz_offset: float = 
         "divaman": divaman,
         "ratriman": ratriman,
         "jata_danda": jata_danda,
-        "varna": nak_attrs["varna"],
+        "varna": rashi_attrs["varna"],
         "gana": nak_attrs["gana"],
         "yoni": nak_attrs["yoni"],
         "nadi": nak_attrs["nadi"],

@@ -15,7 +15,7 @@ from panchanga import (
     get_rahu_kalam, get_yama_gandam, get_gulika_kalam,
     get_abhijit_muhurta, get_yama_kaal, get_kaal_bela, get_rar_bela, get_bara_bela,
     get_divaman, get_ratriman, get_nakshatra_attributes, get_rashi_lord,
-    get_julian_day
+    get_rashi_varna, get_rashi_yoga, get_julian_day
 )
 from prediction_i18n import get_panchanga_names_i18n, get_panchanga_planet_name_i18n, get_panchanga_rashi_name_i18n, get_panchanga_yogini_direction_i18n
 from dasha_engine import check_bakri_by_degree_diff
@@ -691,11 +691,17 @@ def get_panchanga_with_times(dt: datetime, lat: float, lon: float, tz_offset: fl
         panchanga["karana"]["to_next_day"] = False
         panchanga["karana"]["next_name"] = ""
 
-    # Add Nakshatra attributes with time ranges
-    nak_attrs = panchanga.get("varna", ""), panchanga.get("gana", ""), panchanga.get("yoni", ""), panchanga.get("nadi", "")
-    # These attributes last as long as the nakshatra, so same time range
-    panchanga["varna_time_from"] = panchanga["nakshatra"].get("time_from", "--:--")
-    panchanga["varna_time_to"] = panchanga["nakshatra"].get("time_to", "--:--")
+    # Moon Rashi (Varna, Rashi Yoga, Lord come from Moon Rashi)
+    moon_rashi_idx = int(panchanga.get("moon_longitude", 0) // 30) % 12
+    panchanga["moon_rashi_idx"] = moon_rashi_idx
+    panchanga["moon_rashi_name"] = get_panchanga_rashi_name_i18n(moon_rashi_idx, lang)
+    panchanga["moon_rashi_icon"] = RASHI_ICONS[moon_rashi_idx]
+    panchanga["moon_rashi_lord"] = get_rashi_lord(moon_rashi_idx, lang)
+    panchanga["rashi_lord"] = panchanga["moon_rashi_lord"]
+    panchanga["varna"] = get_rashi_varna(moon_rashi_idx, lang)
+    panchanga["rashi_yoga"] = get_rashi_yoga(moon_rashi_idx, lang)
+
+    # Nakshatra attributes (Gana, Yoni, Nadi last for the Nakshatra duration)
     panchanga["gana_time_from"] = panchanga["nakshatra"].get("time_from", "--:--")
     panchanga["gana_time_to"] = panchanga["nakshatra"].get("time_to", "--:--")
     panchanga["yoni_time_from"] = panchanga["nakshatra"].get("time_from", "--:--")
@@ -706,14 +712,11 @@ def get_panchanga_with_times(dt: datetime, lat: float, lon: float, tz_offset: fl
     # ─── Next Nakshatra Attributes (for days with 2 nakshatras) ───
     if panchanga["nakshatra"].get("to_next_day") and panchanga["nakshatra"].get("next_name"):
         next_nak_idx = (panchanga["nakshatra"]["index"] + 1) % 27
-        next_attrs = get_nakshatra_attributes(next_nak_idx, lang)
-        panchanga["next_varna"] = next_attrs["varna"]
+        next_attrs = get_nakshatra_attributes(next_nak_idx, lang, rashi_idx=moon_rashi_idx)
         panchanga["next_gana"] = next_attrs["gana"]
         panchanga["next_yoni"] = next_attrs["yoni"]
         panchanga["next_nadi"] = next_attrs["nadi"]
         # Next nakshatra attributes start after current nakshatra ends
-        panchanga["next_varna_time_from"] = panchanga["nakshatra"].get("time_to", "--:--")
-        panchanga["next_varna_time_to"] = "--:--" + names['next_day_suffix']
         panchanga["next_gana_time_from"] = panchanga["nakshatra"].get("time_to", "--:--")
         panchanga["next_gana_time_to"] = "--:--" + names['next_day_suffix']
         panchanga["next_yoni_time_from"] = panchanga["nakshatra"].get("time_to", "--:--")
@@ -731,13 +734,6 @@ def get_panchanga_with_times(dt: datetime, lat: float, lon: float, tz_offset: fl
     panchanga["current_date"] = dt.strftime("%d/%m/%Y")
     panchanga["current_time"] = dt.strftime("%H:%M")
     panchanga["location_name"] = f"Lat: {lat:.4f}, Lon: {lon:.4f}"
-
-    # Add Moon Rashi metadata in target language
-    moon_rashi_idx = int(panchanga.get("moon_longitude", 0) // 30) % 12
-    panchanga["moon_rashi_idx"] = moon_rashi_idx
-    panchanga["moon_rashi_name"] = get_panchanga_rashi_name_i18n(moon_rashi_idx, lang)
-    panchanga["moon_rashi_icon"] = RASHI_ICONS[moon_rashi_idx]
-    panchanga["moon_rashi_lord"] = get_rashi_lord(moon_rashi_idx, lang)
 
     # ─── Yogini Direction & Nishedh Khadya ───
     # Tithi number 1-30 (full cycle) for yogini/khadya mapping
