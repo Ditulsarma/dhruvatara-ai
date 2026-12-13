@@ -3455,12 +3455,17 @@
                             {% endif %}
                         </div>
                         {% if d.present %}
-                        <div class="d-desc">{{ d.info.description[:200] if d.info else '' }}...</div>
+                        {% if d.reasons %}
+                        <div class="d-reasons" style="font-size:0.78rem;font-weight:600;color:#b71c1c;margin:3px 0 2px;">{{ d.reasons | join(' • ') }}</div>
+                        {% endif %}
+                        <div class="d-desc">{{ d.info.description if d.info else '' }}</div>
                         {% if d.info and d.info.remedies %}
                         <details class="d-remedies"><summary>{{ dosha_labels.remedies_heading }}</summary><ul>{% for r in d.info.remedies[:3] %}<li>{{ r }}</li>{% endfor %}</ul></details>
                         {% elif d.present %}
                         <details class="d-remedies"><summary>{{ dosha_labels.no_remedies }}</summary></details>
                         {% endif %}
+                        {% elif d.cancelled and d.cancellation_reasons %}
+                        <div class="d-desc" style="color:#1b5e20;font-weight:600;margin-top:3px;">{{ d.cancellation_reasons | join(' • ') }}</div>
                         {% endif %}
                     </div>
                 </div>
@@ -3512,7 +3517,7 @@
                     <div class="y-icon">{{ y.icon }}</div>
                     <div class="d-content">
                         <div><span class="y-name">{{ y.name }}</span><span class="y-category">{{ y.category }}</span></div>
-                        <div class="y-desc">{{ y.description[:250] }}...</div>
+                        <div class="y-desc">{{ y.description }}</div>
                         <div style="font-size:0.78rem;color:var(--green);margin-top:4px;"><b>{{ yoga_labels.effect_label }}:</b> {{ y.effect }}</div>
                     </div>
                 </div>

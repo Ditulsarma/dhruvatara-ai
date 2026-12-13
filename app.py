@@ -1602,11 +1602,11 @@ def calculate():
         panchanga = get_full_panchanga(ist_time, lat, lon, tz_offset, lang=lang)
 
         # Dosha Analysis (i18n)
-        dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes)
+        dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes, planet_signs=planet_signs, asc_rasi_idx=asc_rasi_idx)
         dosha_results = translate_dosha_result(dosha_results_raw, lang)
 
         # Yoga Analysis (i18n)
-        yoga_results_raw = get_complete_yoga_analysis(planet_houses, planet_signs, asc_rasi_idx)
+        yoga_results_raw = get_complete_yoga_analysis(planet_houses, planet_signs, asc_rasi_idx, planet_longitudes=p_sidereal_longitudes)
         yoga_results = translate_yoga_result(yoga_results_raw, lang)
 
         # Tripap Rista Analysis (i18n)
@@ -1855,9 +1855,9 @@ def download_pdf():
         lang = _pdf_lang
         dasa_hierarchy = localize_dasha_hierarchy(dasa_hierarchy, lang=lang)
         panchanga = get_full_panchanga(ist_time, lat, lon, tz_offset, lang=lang)
-        dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes)
+        dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes, planet_signs=planet_signs, asc_rasi_idx=asc_rasi_idx)
         dosha_results = translate_dosha_result(dosha_results_raw, lang)
-        yoga_results_raw = get_complete_yoga_analysis(planet_houses, planet_signs, asc_rasi_idx)
+        yoga_results_raw = get_complete_yoga_analysis(planet_houses, planet_signs, asc_rasi_idx, planet_longitudes=p_sidereal_longitudes)
         yoga_results = translate_yoga_result(yoga_results_raw, lang)
 
         # Calculate moon indices BEFORE AI interpretation
@@ -2382,9 +2382,9 @@ def download_patrika_pdf():
         lang = _pdf_lang
         dasa_hierarchy = localize_dasha_hierarchy(dasa_hierarchy, lang=lang)
         panchanga = get_full_panchanga(ist_time, lat, lon, tz_offset, lang=lang)
-        dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes)
+        dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes, planet_signs=planet_signs, asc_rasi_idx=asc_rasi_idx)
         dosha_results = translate_dosha_result(dosha_results_raw, lang)
-        yoga_results_raw = get_complete_yoga_analysis(planet_houses, planet_signs, asc_rasi_idx)
+        yoga_results_raw = get_complete_yoga_analysis(planet_houses, planet_signs, asc_rasi_idx, planet_longitudes=p_sidereal_longitudes)
         yoga_results = translate_yoga_result(yoga_results_raw, lang)
         
         moon_nak_idx = get_nakshatra_details(p_sidereal_longitudes["চন্দ্ৰ"])[0] + 1
@@ -2643,9 +2643,9 @@ def download_pratyantar_pdf():
         lang = _pdf_lang
         dasa_hierarchy = localize_dasha_hierarchy(dasa_hierarchy, lang=lang)
         panchanga = get_full_panchanga(ist_time, lat, lon, tz_offset, lang=lang)
-        dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes)
+        dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes, planet_signs=planet_signs, asc_rasi_idx=asc_rasi_idx)
         dosha_results = translate_dosha_result(dosha_results_raw, lang)
-        yoga_results_raw = get_complete_yoga_analysis(planet_houses, planet_signs, asc_rasi_idx)
+        yoga_results_raw = get_complete_yoga_analysis(planet_houses, planet_signs, asc_rasi_idx, planet_longitudes=p_sidereal_longitudes)
         yoga_results = translate_yoga_result(yoga_results_raw, lang)
 
         moon_nak_idx = get_nakshatra_details(p_sidereal_longitudes["চন্দ্ৰ"])[0] + 1
@@ -3091,9 +3091,9 @@ def api_pratyantar_print():
         dasa_hierarchy = get_full_dasa_hierarchy(p_sidereal_longitudes["চন্দ্ৰ"], ist_time)
         dasa_hierarchy = localize_dasha_hierarchy(dasa_hierarchy, lang=lang)
         panchanga = get_full_panchanga(ist_time, lat, lon, tz_offset, lang=lang)
-        dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes)
+        dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes, planet_signs=planet_signs, asc_rasi_idx=asc_rasi_idx)
         dosha_results = translate_dosha_result(dosha_results_raw, lang)
-        yoga_results_raw = get_complete_yoga_analysis(planet_houses, planet_signs, asc_rasi_idx)
+        yoga_results_raw = get_complete_yoga_analysis(planet_houses, planet_signs, asc_rasi_idx, planet_longitudes=p_sidereal_longitudes)
         yoga_results = translate_yoga_result(yoga_results_raw, lang)
 
         moon_nak_idx = get_nakshatra_details(p_sidereal_longitudes["চন্দ্ৰ"])[0] + 1
@@ -3461,9 +3461,9 @@ def custom_pdf():
         lang = _pdf_lang
         dasa_hierarchy = localize_dasha_hierarchy(dasa_hierarchy, lang=lang)
         panchanga = get_full_panchanga(ist_time, lat, lon, tz_offset, lang=lang)
-        dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes)
+        dosha_results_raw = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes, planet_signs=planet_signs, asc_rasi_idx=asc_rasi_idx)
         dosha_results = translate_dosha_result(dosha_results_raw, lang)
-        yoga_results_raw = get_complete_yoga_analysis(planet_houses, planet_signs, asc_rasi_idx)
+        yoga_results_raw = get_complete_yoga_analysis(planet_houses, planet_signs, asc_rasi_idx, planet_longitudes=p_sidereal_longitudes)
         yoga_results = translate_yoga_result(yoga_results_raw, lang)
 
         # Calculate moon indices BEFORE AI interpretation
@@ -5075,7 +5075,8 @@ def api_calculate_kundli():
 
         dasa_hierarchy = get_full_dasa_hierarchy(p_sidereal_longitudes["চন্দ্ৰ"], ist_time)
         dasa_hierarchy = localize_dasha_hierarchy(dasa_hierarchy, lang=get_current_language())
-        dosha_results = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes)
+        dosha_results = get_complete_dosha_analysis(planet_houses, p_sidereal_longitudes, planet_signs=planet_signs, asc_rasi_idx=asc_rasi_idx)
+        dosha_results = translate_dosha_result(dosha_results, get_current_language())
 
         lagna_lord = get_rashi_lord(asc_rasi_idx, lang=get_current_language())
         moon_rashi_lord = get_rashi_lord(moon_rasi_idx, lang=get_current_language())

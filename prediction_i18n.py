@@ -6580,83 +6580,36 @@ DOSHA_LABELS = {
 
 
         'descriptions': {
-
-
-            'mangal_dosha': "মঙ্গল গ্রহ লগ্ন, চতুর্থ, সপ্তম, অষ্টম বা দ্বাদশ ভাবত অবস্থান কৰিলে মঙ্গল দোষ হয়। ই বৈবাহিক জীৱনত সমস্যা, কলহ, আৰু বিলম্বিত বিবাহৰ কাৰণ হ'ব পাৰে।",
-
-
-            'kaal_sarp_dosha': "যতিয়া ৰাহু আৰু কেতুৰ মাজত সকলো গ্রহ আবদ্ধ থাকে, তেতিয়া কাল সর্প দোষ হয়। ই জীৱনত বাধা, ভয়, অনিদ্রা, আৰু কর্মক্ষেত্রত সংঘর্ষৰ সৃষ্টি কৰে।",
-
-
-            'pitra_dosha': "সূর্য্য ৰাহু বা শনিৰ সৈতে যুক্ত হ'লে বা ৰাহু-কেতু নবম ভাবত থাকিলে পিতৃ দোষ হয়। ই সন্তানহীনতা, পিতৃ-পুত্রৰ সম্পর্কত টান, আৰু পারিবারিক অশান্তিৰ কাৰণ হয়।",
-
-
-            'grahan_dosha': "সূর্য্য বা চন্দ্র ৰাহু-কেতুৰ সৈতে যুক্ত হ'লে গ্রহণ দোষ হয়। ই স্বাস্থ্যজনিত সমস্যা, মানসিক অস্থিৰতা, আৰু কর্মজীৱনত অনিশ্চয়তাৰ সৃষ্টি কৰে।",
-
-
-            'nadi_dosha': "বিবাহৰ বাবে গুরুত্বপূর্ণ। স্বামী-স্ত্রীৰ নক্ষত্র একে নাড়ীত পৰিলে নাড়ী দোষ হয়। ই সন্তানহীনতা, স্বাস্থ্যজনিত সমস্যা, আৰু দাম্পত্য কলহৰ কাৰণ হ'ব পাৰে।",
-
-
-            'shani_dosha': "শনি গ্রহৰ অশুভ প্রভাৱ। বিশেষকৈ সাড়ে সাতী (সাত বছৰৰ সময়) অতি কষ্টদায়ক। ই আর্থিক সংকট, স্বাস্থ্যহানি, আৰু মানসিক চাপৰ সৃষ্টি কৰে।",
-
-
-            'guru_chandal_dosha': "বৃহস্পতি আৰু ৰাহুৰ নাইবা কেতু গ্রহৰ সৈতে যুতি হ'লে গুরু-চাণ্ডাল দোষ হয়। ই জ্ঞান আৰু নীতিৰ বিরোধ, ধর্মীয় অনাস্থা, আৰু শিক্ষাত বাধাৰ সৃষ্টি কৰে।",
-
-
-            'kemadruma_dosha': "চন্দ্রৰ দুয়োফালে কোনো গ্রহ নাথাকিলে কেমদ্রুম দোষ হয়। ই মানসিক অস্থিৰতা, অকলশৰীয়া অনুভৱ, আৰু দরিদ্রতাৰ কাৰণ হ'ব পাৰে।",
-
-
+            'mangal_dosha': "মঙ্গল গ্ৰহ লগ্ন, চতুৰ্থ, সপ্তম, অষ্টম বা দ্বাদশ ভাৱত (বিশেষকৈ চন্দ্ৰ/শুক্ৰৰ পৰাও) অৱস্থান কৰিলে মঙ্গল দোষ হয়। স্বৰাশি, উচ্চ, বা শুভ গুৰুৰ দৃষ্টি/যোগকাৰক লগ্নত দোষ ভংগ হয়।",
+            'kaal_sarp_dosha': "যেতিয়া ৰাহু আৰু কেতুৰ অক্ষৰ এফালে ৭ওটা মূল গ্ৰহ (ৰবিৰ পৰা শনিলৈ) সম্পূৰ্ণভাৱে আবদ্ধ থাকে, তেতিয়া কাল সৰ্প দোষ হয়। ই জীৱনত বাধা, সংঘৰ্ষ, আৰু মানসিক অস্থিৰতা দিব পাৰে।",
+            'pitra_dosha': "সূৰ্য্য ৰাহু/কেতু বা শনিৰ সৈতে যুক্ত হ'লে, ৰাহু নৱম ভাৱত থাকিলে, বা নৱমপতি ৰাহু-কেতুৰ দ্বাৰা পীড়িত হ'লে পিতৃ দোষ হয়।",
+            'grahan_dosha': "সূৰ্য্য বা চন্দ্ৰ ৰাহু-কেতুৰ সৈতে যুক্ত হ'লে গ্ৰহণ দোষ হয়। ই স্বাস্থ্যজনিত সমস্যা, মানসিক অস্থিৰতা, আৰু কৰ্মজীৱনত অনিশ্চয়তাৰ সৃষ্টি কৰে।",
+            'nadi_dosha': "বিবাহৰ বাবে গুৰুত্বপূৰ্ণ। স্বামী-স্ত্ৰীৰ নক্ষত্ৰ একে নাড়ীত পৰিলে নাড়ী দোষ হয়।",
+            'shani_dosha': "বৰ্তমান গোচৰত শনি গ্ৰহ জন্ম চন্দ্ৰ ৰাশিৰ পৰা দ্বাদশ, প্ৰথম বা দ্বিতীয়ত থাকিলে সাড়ে সাতী, আৰু চতুৰ্থ বা অষ্টমত থাকিলে শনি ঢৈয়া হয়।",
+            'guru_chandal_dosha': "বৃহস্পতি গ্ৰহ ৰাহু অথবা কেতুৰ সৈতে যুক্ত হ'লে গুৰু-চাণ্ডাল দোষ/যোগ হয়। ইয়াৰ ফলত বিশেষকৈ জন্মৰ পৰা ৭ বছৰ বয়সলৈকে ঘৰখনৰ গুৰু (অভিভাৱক/গুৰুজন)ৰ ক্ষেত্ৰত সমস্যা আহিব পাৰে। তদুপৰি বৃহস্পতি + কেতু যুক্ত হ'লে ব্যক্তিজন আধ্যাত্মিক জগতখনৰ ফালে অধিক আকৰ্ষিত হয় আৰু অতি বুধিয়ক হয়।",
+            'kemadruma_dosha': "চন্দ্ৰৰ দ্বিতীয় আৰু দ্বাদশ ভাৱত কোনো তাৰাগ্ৰহ নাথাকিলে কেমদ্ৰুম দোষ হয়; কিন্তু চন্দ্ৰৰ পৰা কেন্দ্ৰত গ্ৰহ বা লগ্নকেন্দ্ৰত শুভ গ্ৰহ থাকিলে দোষ ভংগ হয়।",
         },
-
-
         'remedies_list': {
-
-
-            'mangal_dosha': ["প্রতিদিন হনুমান চালিচা পাঠ কৰক", "মঙ্গলবারে ব্রত ৰাখক", "সেন্দুৰ আৰু মঙ্গল ফুল চড়ক", "লাল পুরোহিত পরিধান কৰক", "তুলসী দূর্বা বলি দিয়ক"],
-
-
-            'kaal_sarp_dosha': ["নাগ পঞ্চমীৰ দিনা বিশেষ পূজা কৰক", "শিৱলিংগত দুগ্ধ অভিষেক কৰক", "রাহু-কেতু মন্ত্র জপ কৰক", "গরুৰ নাড়ী বলি দিয়ক", "নাগ দোষ নিবাৰণ যজ্ঞ কৰক"],
-
-
-            'pitra_dosha': ["পিতৃপক্ষত শ্রাদ্ধ কৰক", "প্রতিদিন সূর্য্যক অর্ঘ্য দিয়ক", "আহত গছৰ গুরত ফুল দিয়ক", "পিতৃ দোষ নিবাৰণ বন্দনা কৰক"],
-
-
-            'grahan_dosha': ["গ্রহণৰ সময়ত মন্ত্র জাপ কৰক", "দান-পুণ্য কৰক", "আদিত্য হৃদয় স্তোত্র পাঠ কৰক", "সূর্য্যক জল অর্পণ কৰক"],
-
-
-            'nadi_dosha': ["নাড়ী দোষ নিবাৰণ পূজা কৰাওক", "মহামৃত্যুঞ্জয় মন্ত্র জপ কৰক", "শিৱ-পার্বতীৰ উপাসনা কৰক", "সন্তানৰ বাবে বিশেষ অনুষ্ঠান কৰক"],
-
-
-            'shani_dosha': ["শনিবারে হনুমান মন্দিৰ দর্শন কৰক", "তিল তেলৰ দীপ জ্বলাওক", "শনি মন্ত্র জপ কৰক: 'ওঁ শং শনৈশ্চরায় নমঃ'", "কালা বস্ত্র আৰু তিল দান কৰক", "শনি চালিচা পাঠ কৰক"],
-
-
-            'guru_chandal_dosha': ["বৃহস্পতিবারে ব্রত ৰাখক", "হালধীয়া রঙৰ বস্ত্র পরিধান কৰক", "গুরু মন্ত্র জপ কৰক", "ব্রাহ্মণক খাদ্য দান কৰক", "গুরু-চাণ্ডাল দোষ নিবাৰণ জপ"],
-
-
-            'kemadruma_dosha': ["চন্দ্র গ্রহৰ মন্ত্র জপ কৰক: 'ওঁ শ্রাং শ্রীং শ্রৌং সঃ চন্দ্রায় নমঃ'", "চন্দ্র পূজা কৰক", "গরুৰ দুধ দান কৰক", "সরোবর মন্দিৰ দর্শন কৰক"],
-
-
+            'mangal_dosha': ["প্ৰতিদিন হনুমান চালিচা পাঠ কৰক", "মঙ্গলবাৰে ব্ৰত ৰাখক আৰু হনুমানক সেন্দুৰ অৰ্পণ কৰক", "মচুৰ দালি আৰু ৰঙা বস্ত্ৰ দান কৰক", "মঙ্গল গ্ৰহৰ মন্ত্ৰ জপ কৰক: 'ওঁ ক্ৰাং ক্ৰীং ক্ৰৌং সঃ ভৌমায় নমঃ'"],
+            'kaal_sarp_dosha': ["নাগ পঞ্চমীৰ দিনা বিশেষ পূজা কৰক", "শিৱলিংগত দুগ্ধ অভিষেক আৰু মহামৃত্যুঞ্জয় জপ কৰক", "ৰাহু-কেতু মন্ত্ৰ জপ কৰক: 'ওঁ ৰাং ৰাহবে নমঃ'", "কাল সৰ্প দোষ নিবাৰণ পূজা কৰাওক", "সোমবাৰে উপবাস ৰাখক"],
+            'pitra_dosha': ["পিতৃপক্ষত শ্ৰাদ্ধ আৰু তৰ্পণ কৰক", "প্ৰতিদিন সূৰ্য্যক জল অৰ্ঘ্য দিয়ক", "আঁহত গছৰ গুৰিত জল অৰ্পণ কৰক", "গয়াত পিণ্ডদান বা গীতা পাঠ কৰক"],
+            'grahan_dosha': ["গ্ৰহণৰ সময়ত মন্ত্ৰ জপ কৰক", "দান-পুণ্য কৰক", "আদিত্য হৃদয় স্তোত্ৰ পাঠ কৰক", "চন্দ্ৰ মন্ত্ৰ জপ কৰক আৰু শিৱ উপাসনা কৰক"],
+            'nadi_dosha': ["নাড়ী দোষ নিবাৰণ পূজা কৰাওক", "মহামৃত্যুঞ্জয় মন্ত্ৰ জপ কৰক", "শিৱ-পাৰ্বতীৰ উপাসনা কৰক", "সন্তানৰ বাবে বিশেষ অনুষ্ঠান কৰক"],
+            'shani_dosha': ["শনিবাৰে হনুমান মন্দিৰ দৰ্শন কৰক", "তিল তেলৰ দীপ জ্বলাওক", "শনি মন্ত্ৰ জপ কৰক: 'ওঁ শং শনৈশ্চৰায় নমঃ'", "ক'লা বস্ত্ৰ আৰু তিল দান কৰক", "শনি চালিচা পাঠ কৰক"],
+            'guru_chandal_dosha': ["বৃহস্পতিবাৰে ব্ৰত ৰাখক", "হালধীয়া ৰঙৰ বস্ত্ৰ পৰিধান কৰক", "গুৰু মন্ত্ৰ জপ কৰক: 'ওঁ গ্ৰাং গ্ৰীং গ্ৰৌং সঃ গুৰবে নমঃ'", "কল গছৰ পূজা কৰক", "আঁহত গছত জল অৰ্পণ কৰক"],
+            'kemadruma_dosha': ["চন্দ্ৰ গ্ৰহৰ মন্ত্ৰ জপ কৰক: 'ওঁ শ্ৰাং শ্ৰীং শ্ৰৌং সঃ চন্দ্ৰায় নমঃ'", "সোমবাৰে উপবাস ৰাখক", "শিৱলিংগত দুগ্ধ অভিষেক কৰক", "শ্বেত বস্ত্ৰ আৰু চাউল দান কৰক"],
         },
-
-
+        'grahan_types': {
+            'solar': 'সূৰ্য্য গ্ৰহণ', 'lunar': 'চন্দ্ৰ গ্ৰহণ', 'both': 'উভয় (সূৰ্য্য + চন্দ্ৰ)',
+        },
         'shani_phase_names': {
-
-
-            'Rising': 'উদীয়মান',
-
-
-            'Peak': 'শীৰ্ষ',
-
-
-            'Setting': 'অস্তগামী',
-
-
-            'Dhaiya': 'ঢৈয়া',
-
-
+            'Rising': 'সাড়ে সাতী (উদীয়মান)',
+            'Peak': 'সাড়ে সাতী (শীৰ্ষ চৰণ)',
+            'Setting': 'সাড়ে সাতী (অস্তগামী)',
+            'Dhaiya': 'শনি ঢৈয়া',
+            'Dhaiya_4': 'শনি ঢৈয়া (চতুৰ্থ)',
+            'Dhaiya_8': 'শনি ঢৈয়া (অষ্টম)',
             'Not Running': 'সাড়ে সাতী চলি থকা নাই',
-
-
         },
 
 
@@ -6721,83 +6674,40 @@ DOSHA_LABELS = {
 
 
         'descriptions': {
-
-
-            'mangal_dosha': '\'মঙ্গল গ্রহ লগ্ন, চতুর্থ, সপ্তম, অষ্টম বা দ্বাদশ ভাবত অবস্থান করলে মঙ্গল দোষ হয়। এটি বৈবাহিক জীবনত সমস্যা, কলহ, আৰু বিলম্বিত বিবাহৰ কাৰণ হ\'ব পাৰে।',
-
-
-            'kaal_sarp_dosha': 'যখন রাহু আৰু কেতুৰ মাজত সকলো গ্রহ আবদ্ধ থাকে, তখন কাল সর্প দোষ হয়। এটি জীবনত বাধা, ভয়, অনিদ্রা, আৰু কর্মক্ষেত্রত সংঘর্ষৰ সৃষ্টি কৰে।',
-
-
-            'pitra_dosha': '\'সূর্য্য রাহু বা শনিৰ সৈতে যুক্ত হ\'লে বা রাহু-কেতু নবম ভাবত থাকলে পিতৃ দোষ হয়। এটি সন্তানহীনতা, পিতৃ-পুত্রৰ সম্পর্কত টান, আৰু পারিবারিক অশান্তিৰ কাৰণ হয়।',
-
-
-            'grahan_dosha': '\'সূর্য্য বা চন্দ্র রাহু-কেতুৰ সৈতে যুক্ত হ\'লে গ্রহণ দোষ হয়। এটি স্বাস্থ্যজনিত সমস্যা, মানসিক অস্থিৰতা, আৰু কর্মজীবনত অনিশ্চয়তাৰ সৃষ্টি কৰে।',
-
-
-            'nadi_dosha': '\'বিবাহৰ বাবে গুরুত্বপূর্ণ। স্বামী-স্ত্রীৰ নক্ষত্র একে নাড়ীত পড়লে নাড়ী দোষ হয়। এটি সন্তানহীনতা, স্বাস্থ্যজনিত সমস্যা, আৰু দাম্পত্য কলহৰ কাৰণ হ\'ব পাৰে।',
-
-
-            'shani_dosha': 'শনি গ্রহৰ অশুভ প্রভাব। বিশেষকৈ সাড়ে সাতী (সাত বছরৰ সময়) অতি কষ্টদায়ক। এটি আর্থিক সংকট, স্বাস্থ্যহানি, আৰু মানসিক চাপৰ সৃষ্টি কৰে।',
-
-
-            'guru_chandal_dosha': '\'বৃহস্পতি আৰু রাহুৰ নাইবা কেতু গ্রহৰ সৈতে যুতি হ\'লে গুরু-চাণ্ডাল দোষ হয়। এটি জ্ঞান আৰু নীতিৰ বিৰোধ, ধর্মীয় অনাস্থা, আৰু শিক্ষাত বাধাৰ সৃষ্টি কৰে।',
-
-
-            'kemadruma_dosha': '\'চন্দ্রৰ দুইফালে কোনো গ্রহ নাथাকলে কেমদ্রুম দোষ হয়। এটি মানসিক অস্থিৰতা, একলশৰীয়া অনুভৱ, আৰু দারিদ্রতাৰ কাৰণ হ\'ব পাৰে।',
-
-
+            'mangal_dosha': "মঙ্গল গ্রহ লগ্ন, চতুর্থ, সপ্তম, অষ্টম বা দ্বাদশ ভাবে (বিশেষত চন্দ্র/শুক্র থেকেও) অবস্থান করলে মঙ্গল দোষ হয়। স্বরাশি, উচ্চ, বা শুভ বৃহস্পতির দৃষ্টি/যোগকারক লগ্নে দোষ ভঙ্গ হয়।",
+            'kaal_sarp_dosha': "যখন রাহু ও কেতুর অক্ষের একপাশে ৭টি মূল গ্রহ (রবি থেকে শনি) সম্পূর্ণভাবে আবদ্ধ থাকে, তখন কাল সর্প দোষ হয়। এটি জীবনে বাধা ও সংঘর্ষের সৃষ্টি করতে পারে।",
+            'pitra_dosha': "সূর্য রাহু/কেতু বা শনির সাথে যুক্ত হলে, রাহু নবম ভাবে থাকলে, বা নবমপতি রাহু-কেতু দ্বারা পীড়িত হলে পিতৃ দোষ হয়।",
+            'grahan_dosha': "সূর্য বা চন্দ্র রাহু-কেতুর সাথে যুক্ত হলে গ্রহণ দোষ হয়। এটি স্বাস্থ্য সমস্যা, মানসিক অস্থিরতা এবং কর্মজীবনে অনিশ্চয়তা সৃষ্টি করে।",
+            'nadi_dosha': "বিবাহের জন্য গুরুত্বপূর্ণ। স্বামী-স্ত্রীর নক্ষত্র একই নাড়ীতে পড়লে নাড়ী দোষ হয়।",
+            'shani_dosha': "বর্তমান গোচরে শনি গ্রহ জন্ম চন্দ্র রাশি থেকে দ্বাদশ, প্রথম বা দ্বিতীয় ভাবে থাকলে সাড়েসাতী এবং চতুর্থ বা অষ্টম ভাবে থাকলে শনি ঢৈয়া হয়।",
+            'guru_chandal_dosha': "বৃহস্পতি গ্রহ রাহু অথবা কেতুর সাথে যুক্ত হলে গুরু-চাণ্ডাল দোষ/যোগ হয়। এর ফলে বিশেষত জন্ম থেকে ৭ বছর বয়স পর্যন্ত ঘরের গুরু বা অভিভাবকের ক্ষেত্রে সমস্যা দেখা দিতে পারে। তবে বৃহস্পতি + কেতু হলে ব্যক্তি আধ্যাত্মিক জগতের প্রতি বেশি আকৃষ্ট হন এবং অত্যন্ত বুদ্ধিমান হন।",
+            'kemadruma_dosha': "চন্দ্রের দ্বিতীয় ও দ্বাদশ ভাবে কোনো তারাগ্রহ না থাকলে কেমদ্রুম দোষ হয়; তবে চন্দ্র থেকে কেন্দ্রে গ্রহ বা লগ্নকেন্দ্রে শুভ গ্রহ থাকলে দোষ ভঙ্গ হয়।",
         },
 
 
         'remedies_list': {
-
-
-            'mangal_dosha': ['প্রতিদিন হনুমান চালিচা পাঠ করুন', 'মঙ্গলবারে ব্রত রাখুন', 'সেন্দুর আৰু মছুর দালি দান করুন', 'লাল রঙৰ বস্ত্র পৰিহাৰ করুন', "মঙ্গল গ্রহৰ মন্ত্র জপ করুন: 'ওঁ ক্রাং ক্রীং ক্রৌং সঃ ভৌমায় নমঃ'"],
-
-
-            'kaal_sarp_dosha': ['নাগ পঞ্চমীৰ দিনা বিশেষ পূজা করুন', 'শিৱলিংগত দুগ্ধ অভিষেক করুন', "রাহু-কেতু মন্ত্র জপ করুন: 'ওঁ রাং রাহবে নমঃ'", 'কাল সর্প দোষ নিবারণ পূজা করুন', 'সোমবারে উপবাস রাখুন'],
-
-
-            'pitra_dosha': ['পিতৃপক্ষত শ্রাদ্ধ করুন', 'প্রতিদিন সূর্য্যক অর্ঘ্য দিয়ক', 'আহত গছৰ গুৰত জল অর্পণ করুন', 'গয়াত পিণ্ডদান করুন', 'পিতৃসকলৰ ফটোৰ সন্মুখত দীপ প্রজ্বলন করুন'],
-
-
-            'grahan_dosha': ['গ্রহণৰ সময়ত মন্ত্র জপ করুন', 'দান-পুণ্য করুন', 'আদিত্য হৃদয় স্তোত্র পাঠ করুন', 'চন্দ্র গ্রহ মন্ত্র জপ করুন', 'গ্রহণৰ পিছে স্নান করে শুদ্ধ থাকুন'],
-
-
-            'nadi_dosha': ['নাড়ী দোষ নিবারণ পূজা করুন', 'মহামৃত্যুঞ্জয় মন্ত্র জপ করুন', 'শিৱ-পার্বতীৰ উপাসনা করুন', 'সন্তানৰ বাবে বিশেষ অনুষ্ঠান করুন'],
-
-
-            'shani_dosha': ['শনিবারে হনুমান মন্দিৰ দর্শন করুন', 'তিল তেলৰ দীপ জ্বালাওক', "শনি মন্ত্র জপ করুন: 'ওঁ শং শনৈশ্চৰায় নমঃ'", 'কালা বস্ত্র আৰু তিল দান করুন', 'শনি চালিচা পাঠ করুন'],
-
-
-            'guru_chandal_dosha': ['বৃহস্পতিবারে ব্রত রাখুন', 'হলদে রঙৰ বস্ত্র পরিধান করুন', "গুরু গ্রহৰ মন্ত্র জপ করুন: 'ওঁ গ্রাং গ্রীং গ্রৌং সঃ গুৰবে নমঃ'", 'কল গছৰ পূজা করুন', 'আহত গছত জল অর্পণ করুন'],
-
-
-            'kemadruma_dosha': ["চন্দ্র গ্রহৰ মন্ত্র জপ করুন: 'ওঁ শ্রাং শ্রীং শ্রৌং সঃ চন্দ্রায় নমঃ'", 'সোমবারে উপবাস রাখুন', 'শিৱলিংগত দুগ্ধ অভিষেক করুন', 'মুক্তা ধাৰণ করুন', 'শ্বেত বস্ত্র দান করুন'],
-
-
+            'mangal_dosha': ['প্রতিদিন হনুমান চালিসা পাঠ করুন', 'মঙ্গলবার ব্রত রাখুন ও সিঁদুর অর্পণ করুন', 'মসুর ডাল ও লাল বস্ত্র দান করুন', "মঙ্গল মন্ত্র জপ করুন: 'ওঁ ক্রাং ক্রীং ক্রৌং সঃ ভৌমায় নমঃ'"],
+            'kaal_sarp_dosha': ['নাগ পঞ্চমীতে বিশেষ পূজা করুন', 'শিবলিঙ্গে দুগ্ধ অভিষেক করুন', "রাহু-কেতু মন্ত্র জপ করুন: 'ওঁ রাং রাহবে নমঃ'", 'কাল সর্প দোষ নিবারণ পূজা করুন', 'সোমবার উপবাস রাখুন'],
+            'pitra_dosha': ['পিতৃপক্ষে শ্রাদ্ধ ও তর্পণ করুন', 'প্রতিদিন সূর্যকে জল অর্ঘ্য দিন', 'অশ্বত্থ গাছের মূলে জল অর্পণ করুন', 'গয়ায় পিণ্ডদান ও গীতা পাঠ করুন'],
+            'grahan_dosha': ['গ্রহণের সময় মন্ত্র জপ করুন', 'দান-পুণ্য করুন', 'আদিত্য হৃদয় স্তোত্র পাঠ করুন', 'চন্দ্র মন্ত্র জপ করুন ও শিব উপাসনা করুন'],
+            'nadi_dosha': ['নাড়ী দোষ নিবারণ পূজা করুন', 'মহামৃত্যুঞ্জয় মন্ত্র জপ করুন', 'শিব-পার্বতীর উপাসনা করুন', 'সন্তানের মঙ্গলের জন্য বিশেষ অনুষ্ঠান করুন'],
+            'shani_dosha': ['শনিবার হনুমান মন্দির দর্শন করুন', 'তিল তেলের প্রদীপ জ্বালান', "শনি মন্ত্র জপ করুন: 'ওঁ শং শনৈশ্চরায় নমঃ'", 'কালো বস্ত্র ও তিল দান করুন', 'শনি চালিসা পাঠ করুন'],
+            'guru_chandal_dosha': ['বৃহস্পতিবার ব্রত রাখুন', 'হলুদ বস্ত্র পরিধান করুন', "গুরু মন্ত্র জপ করুন: 'ওঁ গ্রাং গ্রীং গ্রৌং সঃ গুরবে নমঃ'", 'কলাগাছের পূজা করুন', 'অশ্বত্থ গাছে জল অর্পণ করুন'],
+            'kemadruma_dosha': ["চন্দ্র মন্ত্র জপ করুন: 'ওঁ শ্রাং শ্রীং শ্রৌং সঃ চন্দ্রায় নমঃ'", 'সোমবার উপবাস রাখুন', 'শিবলিঙ্গে দুগ্ধ অভিষেক করুন', 'সাদা বস্ত্র ও চাল দান করুন'],
         },
 
 
+        'grahan_types': {
+            'solar': 'সূর্য গ্রহণ', 'lunar': 'চন্দ্র গ্রহণ', 'both': 'উভয় (সূর্য + চন্দ্র)',
+        },
         'shani_phase_names': {
-
-
-            'Rising': 'উদীয়মান',
-
-
-            'Peak': 'শীর্ষ',
-
-
-            'Setting': 'অস্তগামী',
-
-
-            'Dhaiya': 'ঢৈয়া',
-
-
+            'Rising': 'সাড়েসাতী (উদীয়মান)',
+            'Peak': 'সাড়েসাতী (শীর্ষ পর্যায়)',
+            'Setting': 'সাড়েসাতী (অস্তগামী)',
+            'Dhaiya': 'শনি ঢৈয়া',
+            'Dhaiya_4': 'শনি ঢৈয়া (চতুর্থ)',
+            'Dhaiya_8': 'শনি ঢৈয়া (অষ্টম)',
             'Not Running': 'সাড়েসাতী চলছে না',
-
-
         },
 
 
@@ -6862,83 +6772,36 @@ DOSHA_LABELS = {
 
 
         'descriptions': {
-
-
-            'mangal_dosha': 'मंगल ग्रह लग्न, चतुर्थ, सप्तम, अष्टम या द्वादश भाव में होने पर मंगल दोष होता है। यह विवाह जीवन में समस्या, कलह और विलंबित विवाह का कारण बन सकता है।',
-
-
-            'kaal_sarp_dosha': 'जब राहु और केतु के बीच सभी ग्रह बंद होते हैं, तब काल सर्प दोष होता है। यह जीवन में बाधा, भय, अनिद्रा और करियर में संघर्ष का कारण बनता है।',
-
-
-            'pitra_dosha': 'सूर्य राहु या शनि के साथ या राहु-केतु नवम भाव में होने पर पितृ दोष होता है। यह संतानहीनता, पिता-पुत्र संबंधों में तनाव और पारिवारिक अशांति का कारण बनता है।',
-
-
+            'mangal_dosha': 'मंगल ग्रह लग्न, चतुर्थ, सप्तम, अष्टम या द्वादश भाव में (विशेषकर चंद्र/शुक्र से भी) होने पर मंगल दोष होता है। स्वराशि, उच्च, या शुभ गुरु दृष्टि/योगकारक लग्न में दोष भंग होता है।',
+            'kaal_sarp_dosha': 'जब राहु और केतु के अक्ष के एक ही तरफ सभी 7 प्रमुख ग्रह (सूर्य से शनि तक) पूर्ण रूप से स्थित हों, तब काल सर्प दोष होता है। यह जीवन में बाधा और संघर्ष पैदा कर सकता है।',
+            'pitra_dosha': 'सूर्य राहु/केतु या शनि के साथ होने, राहु के नवम भाव में होने, या नवमेश के राहु-केतु से पीड़ित होने पर पितृ दोष होता है।',
             'grahan_dosha': 'सूर्य या चंद्रमा राहु-केतु के साथ होने पर ग्रहण दोष होता है। यह स्वास्थ्य संबंधी समस्याएं, मानसिक अस्थिरता और करियर में अनिश्चितता पैदा करता है।',
-
-
-            'nadi_dosha': 'विवाह के लिए महत्वपूर्ण। पति-पत्नी के नक्षत्र एक ही नाड़ी में पड़ने पर नाड़ी दोष होता है। यह संतानहीनता, स्वास्थ्य समस्याएं और दांपत्य कलह का कारण बन सकता है।',
-
-
-            'shani_dosha': 'शनि ग्रह की अशुभ प्रभाव। विशेषकर साढ़ेसाती (सात साल का समय) अत्यंत कष्टदायक। यह आर्थिक संकट, स्वास्थ्य हानि और मानसिक तनाव पैदा करता है।',
-
-
-            'guru_chandal_dosha': 'बृहस्पति और राहु या केतु के साथ होने पर गुरु-चांडाल दोष होता है। यह ज्ञान और नीति का विरोध, धार्मिक अविश्वास और शिक्षा में बाधा पैदा करता है।',
-
-
-            'kemadruma_dosha': 'चंद्रमा के दोनों तरफ कोई ग्रह नहीं होने पर केमद्रम दोष होता है। यह मानसिक अस्थिरता, अकेलापन और गरीबी का कारण बन सकता है।',
-
-
+            'nadi_dosha': 'विवाह के लिए महत्वपूर्ण। पति-पत्नी के नक्षत्र एक ही नाड़ी में पड़ने पर नाड़ी दोष होता है।',
+            'shani_dosha': 'वर्तमान गोचर में शनि जन्म चंद्र राशि से 12वें, 1ले या 2रे भाव में हो तो साढ़ेसाती, तथा 4थे या 8वें भाव में हो तो शनि ढैया होती है।',
+            'guru_chandal_dosha': 'बृहस्पति ग्रह राहु अथवा केतु के साथ होने पर गुरु-चांडाल दोष/योग होता है। इससे विशेषकर जन्म से 7 वर्ष की आयु तक घर के गुरु या अभिभावक से संबंधित समस्या हो सकती है। साथ ही बृहस्पति + केतु होने पर व्यक्ति आध्यात्मिक जगत की ओर अधिक आकर्षित और अत्यंत बुद्धिमान होता है।',
+            'kemadruma_dosha': 'चंद्रमा के 2रे व 12वें भाव में कोई ताराग्रह न हो तो केमद्रुम दोष होता है; परंतु चंद्र से केंद्र में ग्रह या लग्न-केंद्र में शुभ ग्रह होने पर दोष भंग हो जाता है।',
         },
-
-
         'remedies_list': {
-
-
-            'mangal_dosha': ['प्रतिदिन हनुमान चालीसा पाठ करें', 'मंगलवार को व्रत रखें', 'सेंदुर और मछली दाल दान करें', 'लाल रंग के कपड़े परिहार करें', "मंगल ग्रह का मंत्र जप करें: 'ओँ क्राँ क्रीं क्रौं सः भौमाय नमः'"],
-
-
-            'kaal_sarp_dosha': ['नाग पंचमी को विशेष पूजा करें', 'शिवलिंग पर दूध अभिषेक करें', "राहु-केतु मंत्र जप करें: 'ओँ राँ राहवे नमः'", 'काल सर्प दोष निवारण पूजा करवाएं', 'सोमवार को उपवास रखें'],
-
-
-            'pitra_dosha': ['पितृपक्ष में श्राद्ध करें', 'प्रतिदिन सूर्य को अर्घ्य दें', 'घायल वृक्ष की जड़ में जल अर्पण करें', 'गया में पिंडदान करें', 'पितरों की फोटो के सामने दीप प्रज्वलित करें'],
-
-
-            'grahan_dosha': ['ग्रहण के समय मंत्र जप करें', 'दान-पुण्य करें', 'आदित्य हृदय स्तोत्र पाठ करें', 'चंद्र ग्रह मंत्र जप करें', 'ग्रहण के बाद स्नान कर शुद्ध रहें'],
-
-
+            'mangal_dosha': ['प्रतिदिन हनुमान चालीसा पाठ करें', 'मंगलवार को व्रत रखें और सिंदूर अर्पित करें', 'मसूर दाल और लाल वस्त्र दान करें', "मंगल मंत्र जप करें: 'ॐ क्रां क्रीं क्रौं सः भौमाय नमः'"],
+            'kaal_sarp_dosha': ['नाग पंचमी को विशेष पूजा करें', 'शिवलिंग पर दुग्ध अभिषेक करें', "राहु-केतु मंत्र जप करें: 'ॐ रां राहवे नमः'", 'काल सर्प दोष निवारण पूजा करवाएं', 'सोमवार को उपवास रखें'],
+            'pitra_dosha': ['पितृपक्ष में श्राद्ध और तर्पण करें', 'प्रतिदिन सूर्य को जल अर्घ्य दें', 'पीपल के वृक्ष की जड़ में जल अर्पण करें', 'गया में पिंडदान और गीता पाठ करें'],
+            'grahan_dosha': ['ग्रहण के समय मंत्र जप करें', 'दान-पुण्य करें', 'आदित्य हृदय स्तोत्र पाठ करें', 'चंद्र मंत्र जप और शिव उपासना करें'],
             'nadi_dosha': ['नाड़ी दोष निवारण पूजा करवाएं', 'महामृत्युंजय मंत्र जप करें', 'शिव-पार्वती की उपासना करें', 'संतान के लिए विशेष अनुष्ठान करें'],
-
-
-            'shani_dosha': ['शनिवार को हनुमान मंदिर दर्शन करें', 'तिल तेल का दीपक जलाएं', "शनि मंत्र जप करें: 'ओँ शं शनैश्चराय नमः'", 'काले कपड़े और तिल दान करें', 'शनि चालीसा पाठ करें'],
-
-
-            'guru_chandal_dosha': ['बृहस्पतिवार को व्रत रखें', 'पीले रंग के कपड़े पहनें', "गुरु ग्रह का मंत्र जप करें: 'ओँ ग्राँ ग्रीं ग्रौं सः गुरवे नमः'", 'केले के पेड़ की पूजा करें', 'घायल वृक्ष पर जल अर्पण करें'],
-
-
-            'kemadruma_dosha': ["चंद्र ग्रह का मंत्र जप करें: 'ओँ श्राँ श्रीं श्रौं सः चंद्राय नमः'", 'सोमवार को उपवास रखें', 'शिवलिंग पर दूध अभिषेक करें', 'मोती (मोती) धारण करें', 'सफेद कपड़े दान करें'],
-
-
+            'shani_dosha': ['शनिवार को हनुमान मंदिर दर्शन करें', 'तिल के तेल का दीपक जलाएं', "शनि मंत्र जप करें: 'ॐ शं शनैश्चराय नमः'", 'काले वस्त्र और तिल दान करें', 'शनि चालीसा पाठ करें'],
+            'guru_chandal_dosha': ['बृहस्पतिवार को व्रत रखें', 'पीले रंग के वस्त्र पहनें', "गुरु मंत्र जप करें: 'ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः'", 'केले के वृक्ष की पूजा करें', 'पीपल के वृक्ष पर जल अर्पण करें'],
+            'kemadruma_dosha': ["चंद्र मंत्र जप करें: 'ॐ श्रां श्रीं श्रौं सः चंद्राय नमः'", 'सोमवार को उपवास रखें', 'शिवलिंग पर दुग्ध अभिषेक करें', 'सफेद वस्त्र और चावल दान करें'],
         },
-
-
+        'grahan_types': {
+            'solar': 'सूर्य ग्रहण', 'lunar': 'चंद्र ग्रहण', 'both': 'दोनों (सूर्य + चंद्र)',
+        },
         'shani_phase_names': {
-
-
-            'Rising': 'उदीयमान',
-
-
-            'Peak': 'शीर्ष',
-
-
-            'Setting': 'अस्तगामी',
-
-
-            'Dhaiya': 'ढैया',
-
-
+            'Rising': 'साढ़ेसाती (उदीयमान)',
+            'Peak': 'साढ़ेसाती (शिखर चरण)',
+            'Setting': 'साढ़ेसाती (अस्तगामी)',
+            'Dhaiya': 'शनि ढैया',
+            'Dhaiya_4': 'शनि ढैया (चतुर्थ)',
+            'Dhaiya_8': 'शनि ढैया (अष्टम)',
             'Not Running': 'साढ़ेसाती नहीं चल रही',
-
-
         },
 
 
@@ -7003,83 +6866,36 @@ DOSHA_LABELS = {
 
 
         'descriptions': {
-
-
-            'mangal_dosha': 'Mangal Dosha occurs when Mars is in the 1st, 4th, 7th, 8th, or 12th house. It can cause problems in married life, conflicts, and delayed marriage.',
-
-
-            'kaal_sarp_dosha': 'Kaal Sarp Dosha occurs when all planets are between Rahu and Ketu. It causes obstacles in life, fear, insomnia, and career conflicts.',
-
-
-            'pitra_dosha': 'Pitra Dosha occurs when Sun is with Rahu or Saturn, or when Rahu-Ketu are in the 9th house. It causes childlessness, strained father-son relationships, and family discord.',
-
-
-            'grahan_dosha': 'Grahan Dosha occurs when Sun or Moon is conjoined with Rahu-Ketu. It causes health issues, mental instability, and career uncertainty.',
-
-
-            'nadi_dosha': 'Nadi Dosha is important for marriage. It occurs when the nakshatras of husband and wife are in the same nadi. It can cause childlessness, health problems, and marital conflicts.',
-
-
-            'shani_dosha': 'Shani Dosha indicates the malefic influence of Saturn. Especially Sade Sati (7.5 years) is extremely painful. It causes financial crisis, health issues, and mental stress.',
-
-
-            'guru_chandal_dosha': 'Guru-Chandal Dosha occurs when Jupiter is conjoined with Rahu or Ketu. It causes opposition to knowledge and ethics, religious disbelief, and obstacles in education.',
-
-
-            'kemadruma_dosha': 'Kemadruma Dosha occurs when there are no planets on either side of Moon. It causes mental instability, feeling of loneliness, and poverty.',
-
-
+            'mangal_dosha': 'Mangal Dosha occurs when Mars is in the 1st, 4th, 7th, 8th, or 12th house (also checked from Moon/Venus). Cancelled if Mars is in own/exalted sign, Yoga-karaka (Cancer/Leo Lagna), or conjoined Jupiter.',
+            'kaal_sarp_dosha': 'Kaal Sarp Dosha occurs when all 7 physical planets (Sun to Saturn) are completely enclosed on one side of the Rahu-Ketu axis.',
+            'pitra_dosha': 'Pitra Dosha occurs when Sun conjoins Rahu/Ketu or Saturn, Rahu occupies the 9th house, or the 9th lord is afflicted by Rahu/Ketu.',
+            'grahan_dosha': 'Grahan Dosha occurs when Sun or Moon is conjoined with Rahu or Ketu. It can cause health issues, mental instability, and career uncertainty.',
+            'nadi_dosha': 'Nadi Dosha is important for marriage. It occurs when the nakshatras of husband and wife are in the same nadi.',
+            'shani_dosha': 'Active Gochar (transit) Shani Sade Sati occurs when Saturn transits 12th, 1st, or 2nd from Natal Moon, and Dhaiya when transiting 4th or 8th from Natal Moon.',
+            'guru_chandal_dosha': 'Guru-Chandal Dosha occurs when Jupiter conjoins Rahu or Ketu. It may bring challenges concerning family elders/mentors (Guru), especially up to age 7. Additionally, a Jupiter + Ketu conjunction makes the native deeply drawn toward spirituality and exceptionally intelligent.',
+            'kemadruma_dosha': 'Kemadruma Dosha occurs when the 2nd and 12th houses from Moon hold no natural planets; cancelled if Kendra from Moon or Lagna holds benefics or strong planets.',
         },
-
-
         'remedies_list': {
-
-
-            'mangal_dosha': ['Read Hanuman Chalisa daily', 'Keep fast on Tuesdays', 'Donate red cloth and lentils', 'Avoid wearing red clothes', "Chant Mars mantra: 'Om Kram Krim Kraum Sah Bhaumaya Namah'"],
-
-
-            'kaal_sarp_dosha': ['Perform special puja on Nag Panchami', 'Perform Abhishek with milk on Shivling', "Chant Rahu-Ketu mantra: 'Om Ram Rahube Namah'", 'Perform Kaal Sarp Dosha Nivaran puja', 'Keep fast on Mondays'],
-
-
-            'pitra_dosha': ['Perform Shradh during Pitru Paksha', 'Offer Arghya to Sun daily', 'Offer water at the root of a wounded tree', 'Perform Pindadan at Gaya', "Light a lamp in front of ancestors' photos"],
-
-
-            'grahan_dosha': ['Chant mantras during Grahan', 'Perform charity', 'Read Aditya Hridaya Stotram', 'Chant Moon mantra', 'Take bath and remain pure after Grahan'],
-
-
-            'nadi_dosha': ['Perform Nadi Dosha Nivaran puja', 'Chant Mahamrityunjaya mantra', 'Worship Shiv-Parvati', 'Perform special rituals for children'],
-
-
-            'shani_dosha': ['Visit Hanuman temple on Saturdays', 'Light a lamp with sesame oil', "Chant Saturn mantra: 'Om Sham Shanaischaraya Namah'", 'Donate black clothes and sesame', 'Read Shani Chalisa'],
-
-
-            'guru_chandal_dosha': ['Keep fast on Thursdays', 'Wear yellow clothes', "Chant Jupiter mantra: 'Om Gram Grim Graum Sah Gurave Namah'", 'Worship banana tree', 'Offer water to a wounded tree'],
-
-
-            'kemadruma_dosha': ["Chant Moon mantra: 'Om Shram Shrim Shraum Sah Chandraya Namah'", 'Keep fast on Mondays', 'Perform Abhishek with milk on Shivling', 'Wear pearl (motty)', 'Donate white clothes'],
-
-
+            'mangal_dosha': ['Read Hanuman Chalisa daily', 'Keep fast on Tuesdays and offer vermilion to Hanuman', 'Donate red cloth and masoor lentils', "Chant Mars mantra: 'Om Kram Krim Kraum Sah Bhaumaya Namah'"],
+            'kaal_sarp_dosha': ['Perform special puja on Nag Panchami', 'Perform Abhishek with milk on Shivling', "Chant Rahu mantra: 'Om Ram Rahave Namah'", 'Perform Kaal Sarp Dosha Nivaran puja', 'Keep fast on Mondays'],
+            'pitra_dosha': ['Perform Shradh during Pitru Paksha', 'Offer water Arghya to Sun daily', 'Offer water at the root of a Peepal tree', 'Perform Pindadan at Gaya or recite Bhagavad Gita'],
+            'grahan_dosha': ['Chant mantras during eclipses', 'Perform charity', 'Recite Aditya Hridaya Stotram', 'Chant Moon mantra and worship Lord Shiva'],
+            'nadi_dosha': ['Perform Nadi Dosha Nivaran puja', 'Chant Mahamrityunjaya mantra', 'Worship Shiva-Parvati', 'Perform special rituals for children'],
+            'shani_dosha': ['Visit Hanuman temple on Saturdays', 'Light a sesame oil lamp', "Chant Saturn mantra: 'Om Sham Shanaischaraya Namah'", 'Donate black clothes and sesame seeds', 'Recite Shani Chalisa'],
+            'guru_chandal_dosha': ['Keep fast on Thursdays', 'Wear yellow clothes', "Chant Jupiter mantra: 'Om Gram Grim Graum Sah Gurave Namah'", 'Worship banana tree', 'Offer water at a Peepal tree'],
+            'kemadruma_dosha': ["Chant Moon mantra: 'Om Shram Shrim Shraum Sah Chandraya Namah'", 'Keep fast on Mondays', 'Perform Abhishek with milk on Shivling', 'Donate white clothes and rice'],
         },
-
-
+        'grahan_types': {
+            'solar': 'Solar Eclipse', 'lunar': 'Lunar Eclipse', 'both': 'Both (Solar & Lunar)',
+        },
         'shani_phase_names': {
-
-
-            'Rising': 'Rising',
-
-
-            'Peak': 'Peak',
-
-
-            'Setting': 'Setting',
-
-
-            'Dhaiya': 'Dhaiya',
-
-
+            'Rising': 'Sade Sati (Rising)',
+            'Peak': 'Sade Sati (Peak)',
+            'Setting': 'Sade Sati (Setting)',
+            'Dhaiya': 'Shani Dhaiya',
+            'Dhaiya_4': 'Shani Dhaiya (4th)',
+            'Dhaiya_8': 'Shani Dhaiya (8th)',
             'Not Running': 'Sade Sati not running',
-
-
         },
 
 
@@ -7093,6 +6909,77 @@ DOSHA_LABELS = {
 
 
 
+
+
+_DOSHA_REASON_I18N = {
+    'কৰ্কট/সিংহ লগ্নত মংগল যোগকাৰক': {'bn': 'কর্কট/সিংহ লগ্নে মঙ্গল যোগকারক', 'hi': 'कर्क/सिंह लग्न में मंगल योगकारक', 'en': 'Mars is Yogakaraka for Cancer/Leo Lagna'},
+    'মংগল স্বগৃহী বা উচ্চ ৰাশিত': {'bn': 'মঙ্গল স্বগৃহী বা উচ্চ রাশিতে', 'hi': 'मंगल स्वगृही या उच्च राशि में', 'en': 'Mars is in own or exalted sign'},
+    'ভাৱ-ৰাশি বিশেষ নিয়ম অনুসৰি মংগল দোষ ভংগ': {'bn': 'ভাব-রাশি বিশেষ নিয়ম অনুযায়ী মঙ্গল দোষ ভঙ্গ', 'hi': 'भाव-राशि विशेष नियम से मंगल दोष भंग', 'en': 'Cancelled by classical house-sign exemption'},
+    'মংগল-বৃহস্পতি যুতিত দোষ ভংগ': {'bn': 'মঙ্গল-বৃহস্পতি যুতিতে দোষ ভঙ্গ', 'hi': 'मंगल-गुरु युति से दोष भंग', 'en': 'Cancelled by Mars-Jupiter conjunction'},
+    'বৃহস্পতিৰ দৃষ্টিত প্ৰভাৱ কিছু লঘু': {'bn': 'বৃহস্পতির দৃষ্টিতে প্রভাব কিছুটা লঘু', 'hi': 'बृहस्पति की दृष्टि से प्रभाव कुछ कम', 'en': 'Intensity softened by Jupiter aspect'},
+    'সূৰ্য্য-ৰাহু যুতি': {'bn': 'সূর্য-রাহু যুতি', 'hi': 'सूर्य-राहु युति', 'en': 'Sun-Rahu conjunction'},
+    'সূৰ্য্য-কেতু যুতি': {'bn': 'সূর্য-কেতু যুতি', 'hi': 'सूर्य-केतु युति', 'en': 'Sun-Ketu conjunction'},
+    'সূৰ্য্য-শনি যুতি': {'bn': 'সূর্য-শনি যুতি', 'hi': 'सूर्य-शनि युति', 'en': 'Sun-Saturn conjunction'},
+    'ৰাহু নৱম ভাৱত': {'bn': 'রাহু নবম ভাবে', 'hi': 'राहु नवम भाव में', 'en': 'Rahu in 9th house'},
+    'নৱমপতি ৰাহু/কেতুৰ সৈতে যুক্ত': {'bn': 'নবমপতি রাহু/কেতুর সাথে যুক্ত', 'hi': 'नवमेश राहु/केतु के साथ', 'en': '9th lord afflicted by Rahu/Ketu'},
+    'সূৰ্য্য-ৰাহু গ্ৰহণ যোগ': {'bn': 'সূর্য-রাহু গ্রহণ যোগ', 'hi': 'सूर्य-राहु ग्रहण योग', 'en': 'Sun-Rahu eclipse conjunction'},
+    'সূৰ্য্য-কেতু গ্ৰহণ যোগ': {'bn': 'সূর্য-কেতু গ্রহণ যোগ', 'hi': 'सूर्य-केतु ग्रहण योग', 'en': 'Sun-Ketu eclipse conjunction'},
+    'চন্দ্ৰ-ৰাহু গ্ৰহণ যোগ': {'bn': 'চন্দ্র-রাহু গ্রহণ যোগ', 'hi': 'चंद्र-राहु ग्रहण योग', 'en': 'Moon-Rahu eclipse conjunction'},
+    'চন্দ্ৰ-কেতু গ্ৰহণ যোগ': {'bn': 'চন্দ্র-কেতু গ্রহণ যোগ', 'hi': 'चंद्र-केतु ग्रहण योग', 'en': 'Moon-Ketu eclipse conjunction'},
+    'বৃহস্পতি-ৰাহু যুতি (৭ বছৰলৈকে ঘৰুৱা গুৰুৰ ক্ষেত্ৰত সাৱধানতা)': {'bn': 'বৃহস্পতি-রাহু যুতি (৭ বছর পর্যন্ত পারিবারিক গুরুর ক্ষেত্রে সতর্কতা)', 'hi': 'बृहस्पति-राहु युति (7 वर्ष तक घर के गुरु संबंधी सावधानी)', 'en': 'Jupiter-Rahu conjunction (caution regarding family elders/Guru up to age 7)'},
+    'বৃহস্পতি-কেতু যুতি (আধ্যাত্মিক জগতৰ প্ৰতি আকৰ্ষণ আৰু অতি বুধিয়ক • ৭ বছৰলৈকে ঘৰুৱা গুৰুৰ ক্ষেত্ৰত সাৱধানতা)': {'bn': 'বৃহস্পতি-কেতু যুতি (আধ্যাত্মিক জগতের প্রতি গভীর আকর্ষণ ও অত্যন্ত বুদ্ধিমান • ৭ বছর পর্যন্ত গুরুর ক্ষেত্রে সতর্কতা)', 'hi': 'बृहस्पति-केतु युति (आध्यात्मिक जगत के प्रति गहरा आकर्षण व अत्यंत बुद्धिमान • 7 वर्ष तक गुरु संबंधी सावधानी)', 'en': 'Jupiter-Ketu conjunction (deep spiritual inclination & sharp intellect • Guru caution up to age 7)'},
+    'বৃহস্পতি-ৰাহু যুতি': {'bn': 'বৃহস্পতি-রাহু যুতি', 'hi': 'बृहस्पति-राहु युति', 'en': 'Jupiter-Rahu conjunction'},
+    'বৃহস্পতি-কেতু যুতি': {'bn': 'বৃহস্পতি-কেতু যুতি', 'hi': 'बृहस्पति-केतु युति', 'en': 'Jupiter-Ketu conjunction'},
+    'চন্দ্ৰৰ সৈতে গ্ৰহৰ যুতি': {'bn': 'চন্দ্রের সাথে গ্রহের যুতি', 'hi': 'चंद्र के साथ ग्रह युति', 'en': 'Planet conjunct Moon'},
+    'চন্দ্ৰৰ পৰা কেন্দ্ৰত গ্ৰহ অৱস্থান (গজকেশৰী/কেন্দ্ৰ ভংগ)': {'bn': 'চন্দ্র থেকে কেন্দ্রে গ্রহ অবস্থান (কেন্দ্র ভঙ্গ)', 'hi': 'चंद्र से केंद्र में ग्रह (केंद्र भंग)', 'en': 'Planets in Kendra from Moon (Bhanga)'},
+    'লগ্ন কেন্দ্ৰত শুভ গ্ৰহ': {'bn': 'লগ্ন কেন্দ্রে শুভ গ্রহ', 'hi': 'लग्न केंद्र में शुभ ग्रह', 'en': 'Benefics in Kendra from Lagna'},
+    'চন্দ্ৰত বৃহস্পতিৰ শুভ দৃষ্টি': {'bn': 'চন্দ্রে বৃহস্পতির শুভ দৃষ্টি', 'hi': 'चंद्र पर बृहस्पति की शुभ दृष्टि', 'en': 'Moon aspected by Jupiter'},
+    'স্বৰাশি/উচ্চ চন্দ্ৰ কেন্দ্ৰ ভাৱত': {'bn': 'স্বরাশি/উচ্চ চন্দ্র কেন্দ্র ভাবে', 'hi': 'स्वराशि/उच्च चंद्र केंद्र भाव में', 'en': 'Strong/exalted Moon in Kendra'},
+    'চন্দ্ৰৰ দ্বিতীয় আৰু দ্বাদশত গ্ৰহশূন্য অৱস্থা (কোনো ভংগ যোগ নাই)': {'bn': 'চন্দ্রের দ্বিতীয় ও দ্বাদশে গ্রহশূন্য অবস্থা (ভঙ্গ নেই)', 'hi': 'चंद्र के 2रे व 12वें भाव में ग्रह नहीं (भंग नहीं)', 'en': 'No planets in 2nd/12th from Moon (uncancelled)'},
+}
+
+
+_KAAL_SARP_TYPE_I18N = {
+    'অনন্ত কাল সৰ্প': {'bn': 'অনন্ত কাল সর্প', 'hi': 'अनंत काल सर्प', 'en': 'Anant Kaal Sarp'},
+    'কুলিক কাল সৰ্প': {'bn': 'কুলিক কাল সর্প', 'hi': 'कुलिक काल सर्प', 'en': 'Kulik Kaal Sarp'},
+    'বাসুকি কাল সৰ্প': {'bn': 'বাসুকি কাল সর্প', 'hi': 'वासुकि काल सर्प', 'en': 'Vasuki Kaal Sarp'},
+    'শঙ্খপাল কাল সৰ্প': {'bn': 'শঙ্খপাল কাল সর্প', 'hi': 'शंखपाल काल सर्प', 'en': 'Shankhapal Kaal Sarp'},
+    'পদ্ম কাল সৰ্প': {'bn': 'পদ্ম কাল সর্প', 'hi': 'पद्म काल सर्प', 'en': 'Padma Kaal Sarp'},
+    'মহাপদ্ম কাল সৰ্প': {'bn': 'মহাপদ্ম কাল সর্প', 'hi': 'महापद्म काल सर्प', 'en': 'Mahapadma Kaal Sarp'},
+    'তক্ষক কাল সৰ্প': {'bn': 'তক্ষক কাল সর্প', 'hi': 'तक्षक काल सर्प', 'en': 'Takshak Kaal Sarp'},
+    'কাৰ্কোটক কাল সৰ্প': {'bn': 'কর্কটক কাল সর্প', 'hi': 'कर्कोटक काल सर्प', 'en': 'Karkotak Kaal Sarp'},
+    'শঙ্খচূড় কাল সৰ্প': {'bn': 'শঙ্খচূড় কাল সর্প', 'hi': 'शंखचूड़ काल सर्प', 'en': 'Shankhchood Kaal Sarp'},
+    'ঘাতক কাল সৰ্প': {'bn': 'ঘাতক কাল সর্প', 'hi': 'घातक काल सर्प', 'en': 'Ghatak Kaal Sarp'},
+    'বিষধৰ কাল সৰ্প': {'bn': 'বিষধর কাল সর্প', 'hi': 'विषधर काल सर्प', 'en': 'Vishdhar Kaal Sarp'},
+    'শেষনাগ কাল সৰ্প': {'bn': 'শেষনাগ কাল সর্প', 'hi': 'शेषनाग काल सर्प', 'en': 'Sheshnag Kaal Sarp'},
+}
+
+
+def _translate_dosha_reason_phrase(reason: str, lang: str) -> str:
+    """Translate Assamese dosha reason/cancellation strings to bn/hi/en."""
+    if not reason or lang == 'as':
+        return reason
+    if reason in _DOSHA_REASON_I18N:
+        return _DOSHA_REASON_I18N[reason].get(lang, reason)
+    if ' — ' in reason:
+        left, right = reason.split(' — ', 1)
+        ks_name = _KAAL_SARP_TYPE_I18N.get(left, {}).get(lang, left)
+        dir_map = {
+            'উদিত/পূৰ্ণ (লগ্ন সহ)': {'bn': 'পূর্ণ (লগ্ন সহ)', 'hi': 'पूर्ण (लग्न सहित)', 'en': 'Full (including Lagna)'},
+            'আংশিক লঘু (লগ্ন বিপৰীত দিশত)': {'bn': 'লগ্ন বিপরীত দিকে (কিছুটা লঘু)', 'hi': 'लग्न विपरीत दिशा में (कुछ कम)', 'en': 'Lagna outside axis (mitigated)'},
+        }
+        dir_txt = dir_map.get(right, {}).get(lang, right)
+        return f'{ks_name} — {dir_txt}'
+    import re
+    m = re.match(r'^লগ্নৰ পৰা (\d+)ম ভাৱত মংগল$', reason)
+    if m:
+        n = m.group(1)
+        return {'bn': f'লগ্ন থেকে {n}ম ভাবে মঙ্গল', 'hi': f'लग्न से {n}वें भाव में मंगल', 'en': f'Mars in house {n} from Lagna'}.get(lang, reason)
+    m = re.match(r'^চন্দ্ৰৰ পৰা (\d+)ম ভাৱতো মংগল$', reason)
+    if m:
+        n = m.group(1)
+        return {'bn': f'চন্দ্র থেকে {n}ম ভাবেও মঙ্গল', 'hi': f'चंद्र से {n}वें भाव में भी मंगल', 'en': f'Also in house {n} from Moon'}.get(lang, reason)
+    return reason
 
 
 def translate_dosha_result(results, lang='as'):
@@ -7176,9 +7063,19 @@ def translate_dosha_result(results, lang='as'):
                 info['description'] = desc_map[key]
 
 
-            if 'severity_text' in d:
-
-
+            if key == 'grahan_dosha' and d.get('present'):
+                g_types = L.get('grahan_types', {})
+                d['severity_text'] = g_types.get(d.get('grahan_type', ''), d.get('severity_text', ''))
+            elif key == 'shani_dosha' and d.get('present'):
+                shani_phases = L.get('shani_phase_names', {})
+                p_key = d.get('phase', '')
+                if p_key == 'Dhaiya' and d.get('relative_house_from_moon') == 4:
+                    p_key = 'Dhaiya_4'
+                elif p_key == 'Dhaiya' and d.get('relative_house_from_moon') == 8:
+                    p_key = 'Dhaiya_8'
+                d['severity_text'] = shani_phases.get(p_key, d.get('severity_text', ''))
+                d['phase'] = d['severity_text']
+            elif 'severity_text' in d:
                 d['severity_text'] = severity_map.get(str(d['severity']), d['severity_text'])
 
 
@@ -7194,13 +7091,20 @@ def translate_dosha_result(results, lang='as'):
 
 
 
-        if key == 'shani_dosha' and 'phase' in d:
+        if key == 'shani_dosha' and 'phase' in d and not d.get('present'):
 
 
             shani_phases = L.get('shani_phase_names', {})
 
 
             d['phase'] = shani_phases.get(d['phase'], d['phase'])
+
+
+        if lang != 'as':
+            if d.get('reasons'):
+                d['reasons'] = [_translate_dosha_reason_phrase(r, lang) for r in d['reasons']]
+            if d.get('cancellation_reasons'):
+                d['cancellation_reasons'] = [_translate_dosha_reason_phrase(r, lang) for r in d['cancellation_reasons']]
 
 
 

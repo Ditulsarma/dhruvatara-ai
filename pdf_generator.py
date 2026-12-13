@@ -544,7 +544,8 @@ def _build_html(
         if d.get('present'):
             sev = d.get('severity_text', t('pdf_dosha_present'))
             sev_class = 'high' if d.get('severity', 0) >= 3 else ('medium' if d.get('severity', 0) >= 2 else 'low')
-            desc = info.get('description', '')[:200]
+            desc = info.get('description', '')
+            reasons_html = f'<div style="font-size:8.5pt;font-weight:600;color:#9b1c1c;margin:2px 0;">{" • ".join(d["reasons"])}</div>' if d.get('reasons') else ''
             remedies_html = ""
             if info.get('remedies'):
                 remedies_html = '<ul>' + ''.join(f'<li>{r}</li>' for r in info['remedies'][:3]) + '</ul>'
@@ -553,16 +554,19 @@ def _build_html(
                 <div class="d-icon">{icon}</div>
                 <div class="d-content">
                     <div><span class="d-name">{name}</span><span class="d-severity {sev_class}">{sev}</span></div>
-                    <div class="d-desc">{desc}...</div>
+                    {reasons_html}
+                    <div class="d-desc">{desc}</div>
                     {remedies_html}
                 </div>
             </div>"""
         else:
+            cancel_html = f'<div style="font-size:8pt;font-weight:600;color:#1b5e20;margin-top:2px;">{" • ".join(d["cancellation_reasons"])}</div>' if d.get('cancelled') and d.get('cancellation_reasons') else ''
             dosha_html += f"""
             <div class="dosha-card safe">
                 <div class="d-icon">{icon}</div>
                 <div class="d-content">
                     <div><span class="d-name">{name}</span><span class="d-severity low">{t('pdf_dosha_absent')}</span></div>
+                    {cancel_html}
                 </div>
             </div>"""
 
@@ -575,7 +579,7 @@ def _build_html(
                 <div class="y-icon">{y.get('icon', '')}</div>
                 <div class="y-content">
                     <div><span class="y-name">{y.get('name', '')}</span><span class="y-category">{y.get('category', '')}</span></div>
-                    <div class="y-desc">{y.get('description', '')[:250]}...</div>
+                    <div class="y-desc">{y.get('description', '')}</div>
                     <div class="y-effect"><b>{t('pdf_yoga_effect')}:</b> {y.get('effect', '')}</div>
                 </div>
             </div>"""
