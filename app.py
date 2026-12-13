@@ -30,6 +30,8 @@ from lang_utils import (
 )
 from prediction_i18n import (
     get_lagna_phala_i18n, get_lagna_phala_html_i18n,
+    get_your_nature_i18n, get_your_nature_html_i18n,
+    get_your_characteristics_i18n, get_your_characteristics_html_i18n,
     get_rashi_phala_i18n, get_rashi_phala_html_i18n,
     get_nakshatra_phala_i18n, get_nakshatra_phala_html_i18n,
     get_antardasha_phala_i18n, get_important_antardasha_phala_i18n,
@@ -1625,9 +1627,11 @@ def calculate():
 
         # Nakshatra Phala (i18n)
         nakshatra_phala_text = apply_gender(get_nakshatra_phala_i18n(moon_nak_idx, lang), gender)
+        your_characteristics_text = get_your_characteristics_i18n(moon_nak_idx, lang)
 
-        # Lagna Phala (i18n)
+        # Lagna Phala & About You (i18n)
         lagna_phala_text = apply_gender(get_lagna_phala_i18n(asc_rasi_idx, lang), gender)
+        your_nature_text = apply_gender(get_your_nature_i18n(asc_rasi_idx, lang), gender)
 
         # Rashi Phala (Moon sign based) (i18n)
         moon_rasi_idx = get_rasi_and_degree(p_sidereal_longitudes["চন্দ্ৰ"])[0]
@@ -1722,7 +1726,9 @@ def calculate():
                            moon_nak_idx=moon_nak_idx,
                            navatara_data=navatara_data, navatara_svg=navatara_svg,
                            nakshatra_phala_text=nakshatra_phala_text,
+                           your_characteristics_text=your_characteristics_text,
                            lagna_phala_text=lagna_phala_text,
+                           your_nature_text=your_nature_text,
                            rashi_phala_text=rashi_phala_text,
                            moon_rasi=get_rashi_name_i18n(moon_rasi_idx, lang),
                            graha_bichar_data=graha_bichar_data,
@@ -1905,9 +1911,11 @@ def download_pdf():
 
         # Nakshatra Phala for PDF
         nakshatra_phala_html = apply_gender(get_nakshatra_phala_html_i18n(moon_nak_idx, lang), gender)
+        your_characteristics_html = get_your_characteristics_html_i18n(moon_nak_idx, lang)
 
         # Lagna Phala for PDF
         lagna_phala_html = apply_gender(get_lagna_phala_html_i18n(asc_rasi_idx, lang), gender)
+        your_nature_html = apply_gender(get_your_nature_html_i18n(asc_rasi_idx, lang), gender)
 
         # Rashi Phala for PDF (Moon sign based, all 4 languages via rashi_phala_{lang}.json)
         rashi_phala_html = apply_gender(get_rashi_phala_html_i18n(moon_rasi_idx, lang), gender)
@@ -2021,6 +2029,8 @@ def download_pdf():
             ashtakavarga_html=ashtakavarga_html,
             prastara_ashtakavarga_html=prastara_ashtakavarga_html,
             ratna_html=ratna_html,
+            your_nature_html=your_nature_html,
+            your_characteristics_html=your_characteristics_html,
             lang=lang,
             lat=lat,
             lon=lon,
@@ -2411,7 +2421,9 @@ def download_patrika_pdf():
         sannari_html = generate_sannari_html_table(moon_nak_idx, nakshatras[moon_nak_idx - 1], lang=lang)
         navatara_html = generate_navatara_html(moon_nak_idx, lang=lang)
         nakshatra_phala_html = apply_gender(get_nakshatra_phala_html_i18n(moon_nak_idx, lang), gender)
+        your_characteristics_html = get_your_characteristics_html_i18n(moon_nak_idx, lang)
         lagna_phala_html = apply_gender(get_lagna_phala_html_i18n(asc_rasi_idx, lang), gender)
+        your_nature_html = apply_gender(get_your_nature_html_i18n(asc_rasi_idx, lang), gender)
         rashi_phala_html = apply_gender(get_rashi_phala_html_i18n(moon_rasi_idx, lang), gender)
         lagna_lord = get_rashi_lord(asc_rasi_idx, lang)
         moon_rashi_lord = get_rashi_lord(moon_rasi_idx, lang)
@@ -2488,7 +2500,7 @@ def download_patrika_pdf():
         patrika_selected_sections = [
             'planets_table', 'kundli_chart', 'varga_charts', 'panchanga',
             'shani_sare_sati', 'dosha', 'yoga', 'sannari', 'navatara', 'tripap',
-            'graha_maitri', 'kartari', 'ashtakavarga', 'prastara_ashtakavarga', 'nakshatra_phala', 'lagna_phala',
+            'graha_maitri', 'kartari', 'ashtakavarga', 'prastara_ashtakavarga', 'nakshatra_phala', 'your_characteristics', 'your_nature', 'lagna_phala',
             'rashi_phala', 'graha_bichar', 'dwadash_bhab_phala',
             'dasha_summary', 'dasha_full', 'dasha_predictions', 'antardasha_phala',
             'ratna'
@@ -2514,6 +2526,8 @@ def download_patrika_pdf():
             ashtakavarga_html=ashtakavarga_html,
             prastara_ashtakavarga_html=prastara_ashtakavarga_html,
             ratna_html=ratna_html,
+            your_nature_html=your_nature_html,
+            your_characteristics_html=your_characteristics_html,
             lang=lang,
             lat=lat,
             lon=lon,
@@ -2672,7 +2686,9 @@ def download_pratyantar_pdf():
         sannari_html = generate_sannari_html_table(moon_nak_idx, nakshatras[moon_nak_idx - 1], lang=lang)
         navatara_html = generate_navatara_html(moon_nak_idx, lang=lang)
         nakshatra_phala_html = apply_gender(get_nakshatra_phala_html_i18n(moon_nak_idx, lang), gender)
+        your_characteristics_html = get_your_characteristics_html_i18n(moon_nak_idx, lang)
         lagna_phala_html = apply_gender(get_lagna_phala_html_i18n(asc_rasi_idx, lang), gender)
+        your_nature_html = apply_gender(get_your_nature_html_i18n(asc_rasi_idx, lang), gender)
         rashi_phala_html = apply_gender(get_rashi_phala_html_i18n(moon_rasi_idx, lang), gender)
         lagna_lord = get_rashi_lord(asc_rasi_idx, lang)
         moon_rashi_lord = get_rashi_lord(moon_rasi_idx, lang)
@@ -2783,6 +2799,8 @@ def download_pratyantar_pdf():
             ashtakavarga_html=ashtakavarga_html,
             prastara_ashtakavarga_html=prastara_ashtakavarga_html,
             ratna_html=ratna_html,
+            your_nature_html=your_nature_html,
+            your_characteristics_html=your_characteristics_html,
             lang=lang,
             lat=lat,
             lon=lon,
@@ -3126,9 +3144,11 @@ def api_pratyantar_print():
 
         # Nakshatra Phala
         nakshatra_phala_html = apply_gender(get_nakshatra_phala_html_i18n(moon_nak_idx, lang), gender)
+        your_characteristics_html = get_your_characteristics_html_i18n(moon_nak_idx, lang)
 
         # Lagna Phala
         lagna_phala_html = apply_gender(get_lagna_phala_html_i18n(asc_rasi_idx, lang), gender)
+        your_nature_html = apply_gender(get_your_nature_html_i18n(asc_rasi_idx, lang), gender)
 
         # Rashi Phala (Moon sign)
         rashi_phala_html = apply_gender(get_rashi_phala_html_i18n(moon_rasi_idx, lang), gender)
@@ -3220,6 +3240,8 @@ def api_pratyantar_print():
             graha_maitri_html=graha_maitri_html,
             kartari_html=kartari_html,
             ratna_html=ratna_html,
+            your_nature_html=your_nature_html,
+            your_characteristics_html=your_characteristics_html,
             lang=lang,
             lat=lat,
             lon=lon,
@@ -3509,7 +3531,9 @@ def custom_pdf():
         navatara_html = generate_navatara_html(moon_nak_idx, lang=lang)
 
         nakshatra_phala_html = apply_gender(get_nakshatra_phala_html_i18n(moon_nak_idx, lang), gender)
+        your_characteristics_html = get_your_characteristics_html_i18n(moon_nak_idx, lang)
         lagna_phala_html = apply_gender(get_lagna_phala_html_i18n(asc_rasi_idx, lang), gender)
+        your_nature_html = apply_gender(get_your_nature_html_i18n(asc_rasi_idx, lang), gender)
 
         rashi_phala_html = apply_gender(get_rashi_phala_html_i18n(moon_rasi_idx, lang), gender)
 
@@ -3657,6 +3681,8 @@ def custom_pdf():
             ashtakavarga_html=ashtakavarga_html,
             prastara_ashtakavarga_html=prastara_ashtakavarga_html,
             ratna_html=ratna_html,
+            your_nature_html=your_nature_html,
+            your_characteristics_html=your_characteristics_html,
             lang=lang,
             lat=lat,
             lon=lon,

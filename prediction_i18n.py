@@ -229,7 +229,7 @@ HOUSE_NAMES_I18N = {
 
 _LANG_JSON_CACHE = {}
 
-def _load_lang_json(filename_pattern, lang):
+def _load_lang_json(filename_pattern, lang, fallback_as=True):
 
 
     """Load and cache a language-specific JSON file. Pattern like 'lagna_phala_{lang}.json'"""
@@ -251,6 +251,9 @@ def _load_lang_json(filename_pattern, lang):
 
             _LANG_JSON_CACHE[cache_key] = json.load(f)
             return _LANG_JSON_CACHE[cache_key]
+
+    if not fallback_as:
+        return None
 
 
     # Fallback to Assamese
@@ -338,6 +341,38 @@ def get_lagna_phala_html_i18n(lagna_index, lang='as'):
     lagna_name = get_rashi_name_i18n(lagna_index, lang)
 
 
+    return f'<div style="font-size:0.85rem;line-height:1.8;text-align:justify;color:#2c3e50;white-space:pre-line;">{text}</div>'
+
+
+def get_your_nature_i18n(lagna_index, lang='as'):
+    """Get 'About You' / 'Your Nature' (আপোনাৰ বিষয়ে) text by Lagna index (0-11)."""
+    data = _load_lang_json('your_nature_{lang}.json', lang)
+    if data and str(lagna_index) in data:
+        return data[str(lagna_index)]
+    return ''
+
+
+def get_your_nature_html_i18n(lagna_index, lang='as'):
+    """Get 'About You' / 'Your Nature' HTML formatted cleanly for PDF reports."""
+    text = get_your_nature_i18n(lagna_index, lang)
+    if not text:
+        return ''
+    return f'<div style="font-size:0.85rem;line-height:1.8;text-align:justify;color:#2c3e50;white-space:pre-line;">{text}</div>'
+
+
+def get_your_characteristics_i18n(nak_index, lang='as'):
+    """Get 'About Your Qualities & Character' (আপোনাৰ গুণ তথা চৰিত্ৰ সম্পৰ্কে) text by Nakshatra index (1-27)."""
+    data = _load_lang_json('your_characteristics_{lang}.json', lang, fallback_as=False)
+    if data and str(nak_index) in data:
+        return data[str(nak_index)]
+    return ''
+
+
+def get_your_characteristics_html_i18n(nak_index, lang='as'):
+    """Get 'About Your Qualities & Character' HTML formatted cleanly for PDF reports."""
+    text = get_your_characteristics_i18n(nak_index, lang)
+    if not text:
+        return ''
     return f'<div style="font-size:0.85rem;line-height:1.8;text-align:justify;color:#2c3e50;white-space:pre-line;">{text}</div>'
 
 

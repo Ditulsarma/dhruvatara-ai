@@ -391,6 +391,8 @@ def _build_html(
     ashtakavarga_html: str = "",
     prastara_ashtakavarga_html: str = "",
     ratna_html: str = "",
+    your_nature_html: str = "",
+    your_characteristics_html: str = "",
     lang: str = "as",
     lat: float = None,
     lon: float = None,
@@ -2034,6 +2036,12 @@ def _build_html(
     if _include('nakshatra_phala'):
         html += '<h2 class="section-heading">🌟 ' + t('pdf_nakshatra_phala_section') + '</h2>' + nakshatra_phala_html
 
+    if your_characteristics_html and _include('your_characteristics'):
+        html += '<h2 class="section-heading">✨ ' + t('pdf_your_characteristics_section') + '</h2>' + your_characteristics_html
+
+    if your_nature_html and _include('your_nature'):
+        html += '<h2 class="section-heading">👤 ' + t('pdf_your_nature_section') + '</h2>' + your_nature_html
+
     if _include('lagna_phala'):
         html += '<h2 class="section-heading">🌅 ' + t('pdf_lagna_phala_section') + '</h2>' + lagna_phala_html
 
@@ -2135,6 +2143,8 @@ def generate_pdf_report(
     ashtakavarga_html: str = "",
     prastara_ashtakavarga_html: str = "",
     ratna_html: str = "",
+    your_nature_html: str = "",
+    your_characteristics_html: str = "",
     lang: str = "as",
     lat: float = None,
     lon: float = None,
@@ -2170,6 +2180,8 @@ def generate_pdf_report(
         ashtakavarga_html=ashtakavarga_html,
         prastara_ashtakavarga_html=prastara_ashtakavarga_html,
         ratna_html=ratna_html,
+        your_nature_html=your_nature_html,
+        your_characteristics_html=your_characteristics_html,
         lang=lang,
         lat=lat,
         lon=lon,

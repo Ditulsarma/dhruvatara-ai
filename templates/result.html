@@ -3843,6 +3843,42 @@
         </div></div>
     </div>
 
+    <div id="tab-your_characteristics" class="tab-content">
+        <div class="section"><div class="section-body">
+            {% if your_characteristics_text %}
+            <div style="max-width:800px;margin:0 auto;">
+                <h4 style="color:var(--deep-blue);margin-bottom:16px;text-align:center;">✨ {{ _('your_characteristics_heading') }}</h4>
+                <div class="reading-prose">
+                    {{ your_characteristics_text }}
+                </div>
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:30px;color:var(--text-light);">
+                <span style="font-size:2rem;">🔍</span>
+                <p>{{ _('your_characteristics_not_available') }}</p>
+            </div>
+            {% endif %}
+        </div></div>
+    </div>
+
+    <div id="tab-your_nature" class="tab-content">
+        <div class="section"><div class="section-body">
+            {% if your_nature_text %}
+            <div style="max-width:800px;margin:0 auto;">
+                <h4 style="color:var(--deep-blue);margin-bottom:16px;text-align:center;">👤 {{ _('your_nature_heading') }}</h4>
+                <div class="reading-prose">
+                    {{ your_nature_text }}
+                </div>
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:30px;color:var(--text-light);">
+                <span style="font-size:2rem;">🔍</span>
+                <p>{{ _('your_nature_not_available') }}</p>
+            </div>
+            {% endif %}
+        </div></div>
+    </div>
+
     <div id="tab-lagna_phala" class="tab-content">
         <div class="section"><div class="section-body">
             {% if lagna_phala_text %}
@@ -3973,8 +4009,10 @@
                 {% endif %}
                 {% if not user_features or user_features.get('nakshatra_phala', True) %}
                 <button type="button" class="tab-btn" onclick="switchTab('nakshatra_phala')">{{ _('tab_nakshatra_phala') }}</button>
+                <button type="button" class="tab-btn" onclick="switchTab('your_characteristics')">{{ _('tab_your_characteristics') }}</button>
                 {% endif %}
                 {% if not user_features or user_features.get('lagna_phala', True) %}
+                <button type="button" class="tab-btn" onclick="switchTab('your_nature')">{{ _('tab_your_nature') }}</button>
                 <button type="button" class="tab-btn" onclick="switchTab('lagna_phala')">{{ _('tab_lagna_phala') }}</button>
                 {% endif %}
                 {% if not user_features or user_features.get('rashi_phala', True) %}
@@ -4127,6 +4165,12 @@
 
                 <h4>{{ _('cp_group_nakshatra') }}</h4>
                 <div class="cb-row"><input type="checkbox" name="sections" value="nakshatra_phala" id="sec_nakshatra_phala" checked><label for="sec_nakshatra_phala">{{ _('cp_nakshatra') }}</label></div>
+
+                <h4>{{ _('cp_group_your_characteristics') }}</h4>
+                <div class="cb-row"><input type="checkbox" name="sections" value="your_characteristics" id="sec_your_characteristics" checked><label for="sec_your_characteristics">{{ _('cp_your_characteristics') }}</label></div>
+
+                <h4>{{ _('cp_group_your_nature') }}</h4>
+                <div class="cb-row"><input type="checkbox" name="sections" value="your_nature" id="sec_your_nature" checked><label for="sec_your_nature">{{ _('cp_your_nature') }}</label></div>
 
                 <h4>{{ _('cp_group_lagna') }}</h4>
                 <div class="cb-row"><input type="checkbox" name="sections" value="lagna_phala" id="sec_lagna_phala" checked><label for="sec_lagna_phala">{{ _('cp_lagna') }}</label></div>
