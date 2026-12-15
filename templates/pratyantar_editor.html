@@ -253,9 +253,12 @@
 <body>
 
 <!-- ─── Top Navigation ─── -->
-<nav class="top-nav">
+{% include '_mobile_toggle_support.html' %}
+<nav class="top-nav has-mobile-toggle">
     <div class="brand">{{ _('app_name') }} <span>✦</span></div>
+    <button type="button" class="blog-mobile-toggle" onclick="toggleNavActions(this)" aria-label="Menu" aria-expanded="false">☰</button>
     <div class="nav-actions">
+        <a href="/blog" class="btn-blog-cta">{{ _('nav_blog') }}</a>
         {% if user_sub_info.is_pro %}
         <span class="badge-pro">{{ user_sub_info.name_asm }}</span>
         {% else %}

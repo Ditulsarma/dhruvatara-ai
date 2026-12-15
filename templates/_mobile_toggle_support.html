@@ -1,0 +1,97 @@
+<style>
+    .top-nav .btn-blog-cta {
+        background: linear-gradient(135deg, #E65100, #FF8F00) !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        font-weight: 700 !important;
+        padding: 7px 14px;
+        border-radius: 9px;
+        font-size: 0.82rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+        min-height: 36px;
+        box-shadow: 0 2px 8px rgba(230, 81, 0, 0.25);
+        transition: transform 0.15s, opacity 0.15s;
+    }
+    .top-nav .btn-blog-cta:hover {
+        opacity: 0.94;
+        transform: translateY(-1px);
+    }
+    .top-nav .btn-blog-cta:active {
+        transform: scale(0.97);
+    }
+    .blog-mobile-toggle {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: 10px;
+        border: 1.5px solid rgba(26, 47, 108, 0.18);
+        background: #FFFDF7;
+        color: #1A2F6C;
+        font-size: 1.25rem;
+        cursor: pointer;
+        padding: 4px 10px;
+    }
+    @media (max-width: 768px) {
+        .top-nav.has-mobile-toggle {
+            flex-wrap: wrap !important;
+            gap: 8px !important;
+            padding: 8px 12px !important;
+        }
+        .top-nav.has-mobile-toggle .blog-mobile-toggle {
+            display: inline-flex !important;
+        }
+        .top-nav.has-mobile-toggle .nav-actions {
+            display: none !important;
+            width: 100% !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 8px !important;
+            padding-top: 10px !important;
+            margin-top: 4px !important;
+            border-top: 1px solid rgba(26, 47, 108, 0.12) !important;
+        }
+        .top-nav.has-mobile-toggle .nav-actions.mobile-open {
+            display: flex !important;
+        }
+        .top-nav.has-mobile-toggle .nav-actions > a,
+        .top-nav.has-mobile-toggle .nav-actions > button,
+        .top-nav.has-mobile-toggle .nav-actions > .btn-blog-cta {
+            width: 100% !important;
+            min-height: 44px !important;
+            justify-content: center !important;
+            text-align: center !important;
+        }
+        .top-nav.has-mobile-toggle .nav-actions > .lang-select,
+        .top-nav.has-mobile-toggle .nav-actions > select {
+            width: 100% !important;
+            min-height: 44px !important;
+        }
+    }
+</style>
+<script>
+    if (typeof window.toggleNavActions !== 'function') {
+        window.toggleNavActions = function (btn) {
+            var nav = btn.closest('.top-nav');
+            if (!nav) return;
+            var actions = nav.querySelector('.nav-actions');
+            if (!actions) return;
+            var isOpen = actions.classList.toggle('mobile-open');
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        };
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.top-nav.has-mobile-toggle .nav-actions.mobile-open').forEach(function (el) {
+                    el.classList.remove('mobile-open');
+                    var btn = el.closest('.top-nav').querySelector('.blog-mobile-toggle');
+                    if (btn) btn.setAttribute('aria-expanded', 'false');
+                });
+            }
+        });
+    }
+</script>

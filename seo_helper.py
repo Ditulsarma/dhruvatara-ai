@@ -45,6 +45,7 @@ PUBLIC_SITEMAP_ROUTES = [
     {"path": "/chat", "changefreq": "weekly", "priority": "0.8", "multilang": True},
     {"path": "/kp-chat", "changefreq": "weekly", "priority": "0.8", "multilang": True},
     {"path": "/numerology/chat", "changefreq": "weekly", "priority": "0.8", "multilang": True},
+    {"path": "/blog", "changefreq": "daily", "priority": "0.9", "multilang": True},
     {"path": "/subscription", "changefreq": "monthly", "priority": "0.75", "multilang": True},
     {"path": "/privacy-policy", "changefreq": "monthly", "priority": "0.5", "multilang": True},
     {"path": "/terms-of-service", "changefreq": "monthly", "priority": "0.5", "multilang": True},
@@ -379,6 +380,32 @@ PAGE_SEO = {
         "keywords": "Dhrubatara AI Terms of Service, dhrubataraai.com terms, Astrology platform terms",
         "breadcrumb_name": {"as": "Terms of Service", "bn": "Terms of Service", "hi": "Terms of Service", "en": "Terms of Service"},
     },
+    "/blog": {
+        "title": {
+            "as": "ধ্ৰুৱতৰা AI ব্লগ (Dhrubatara Ai Blog) — জ্যোতিষ, কুণ্ডলী আৰু ৰাশিফল প্ৰবন্ধ",
+            "bn": "ধ্রুবতারা AI ব্লগ (Dhrubatara Ai Blog) — জ্যোতিষ, কুণ্ডলী ও রাশিফল প্রবন্ধ",
+            "hi": "ध्रुवतारा AI ब्लॉग (Dhrubatara Ai Blog) — ज्योतिष, कुंडली और राशिफल लेख",
+            "en": "Dhrubatara Ai Blog — Vedic Astrology, Kundali, KP & Numerology Articles",
+        },
+        "description": {
+            "as": "বৈদিক জ্যোতিষ, কেপি জ্যোতিষ, জন্ম কুণ্ডলী, ৰাশিফল, গ্ৰহ দোষ আৰু লু চু গ্ৰীড সংখ্যাতত্ত্বৰ গভীৰ বিশ্লেষণাত্মক প্ৰবন্ধ পঢ়ক ধ্ৰুৱতৰা AI ব্লগত।",
+            "bn": "বৈদিক জ্যোতিষ, কেপি জ্যোতিষ, জন্ম কুণ্ডলী, রাশিফল, গ্রহ দোষ ও লো শু গ্রিড সংখ্যাতত্ত্বের গভীর বিশ্লেষণাত্মক প্রবন্ধ পড়ুন ধ্রুবতারা AI ব্লগে।",
+            "hi": "वैदिक ज्योतिष, केपी ज्योतिष, जन्म कुंडली, राशिफल, ग्रह दोष और लो शू ग्रिड अंकशास्त्र के गहन विश्लेषणात्मक लेख पढ़ें ध्रुवतारा AI ब्लॉग पर।",
+            "en": "Explore expert articles on Vedic Astrology, KP Astrology, Janma Kundali, Planetary Yogas & Doshas, Rashifal, and Lo Shu Grid Numerology on Dhrubatara Ai Blog.",
+        },
+        "keywords": {
+            "as": "Dhrubatara Ai Blog, ধ্ৰুৱতৰা AI ব্লগ, Assamese Astrology Blog, Vedic Astrology Articles, Kundali Guide",
+            "bn": "Dhrubatara Ai Blog, ধ্রুবতারা AI ব্লগ, Bengali Astrology Blog, Vedic Astrology Articles, Kundali Guide",
+            "hi": "Dhrubatara Ai Blog, ध्रुवतारा AI ब्लॉग, Hindi Astrology Blog, Vedic Astrology Articles, Kundali Guide",
+            "en": "Dhrubatara Ai Blog, Vedic Astrology Blog, KP Astrology Articles, Kundali Blog, Rashifal Articles",
+        },
+        "breadcrumb_name": {
+            "as": "Dhrubatara Ai Blog",
+            "bn": "Dhrubatara Ai Blog",
+            "hi": "Dhrubatara Ai Blog",
+            "en": "Dhrubatara Ai Blog",
+        },
+    },
 }
 
 
@@ -481,54 +508,119 @@ def build_seo_context(path: str, lang: str = "as", query_lang: str = None, overr
             },
         })
     elif not is_private:
-        bc_name = _pick_lang(meta_def.get("breadcrumb_name"), lang, title)
         home_bc = _pick_lang(PAGE_SEO["/"]["breadcrumb_name"], lang, "Home")
-        jsonld_schemas.append({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-                {
-                    "@type": "ListItem",
-                    "position": 1,
-                    "name": home_bc,
-                    "item": f"{SITE_URL}/",
+        art = (overrides or {}).get("article")
+        if art:
+            blog_bc = _pick_lang(PAGE_SEO["/blog"]["breadcrumb_name"], lang, "Dhrubatara Ai Blog")
+            jsonld_schemas.append({
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": home_bc,
+                        "item": f"{SITE_URL}/",
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": blog_bc,
+                        "item": f"{SITE_URL}/blog",
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 3,
+                        "name": art.get("headline", title),
+                        "item": canonical_url,
+                    },
+                ],
+            })
+            jsonld_schemas.append({
+                "@context": "https://schema.org",
+                "@type": "BlogPosting",
+                "headline": art.get("headline", title),
+                "description": art.get("description", description),
+                "keywords": art.get("keywords", keywords),
+                "image": art.get("image", og_image),
+                "datePublished": art.get("date_published", datetime.utcnow().strftime("%Y-%m-%d")),
+                "dateModified": art.get("date_modified", datetime.utcnow().strftime("%Y-%m-%d")),
+                "inLanguage": art.get("language", lang),
+                "author": {"@type": "Person", "name": art.get("author", "Ditul Sarma")},
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "Dhrubatara AI",
+                    "url": f"{SITE_URL}/",
+                    "logo": {"@type": "ImageObject", "url": DEFAULT_OG_IMAGE},
                 },
-                {
-                    "@type": "ListItem",
-                    "position": 2,
-                    "name": bc_name,
-                    "item": canonical_url,
+                "mainEntityOfPage": {"@type": "WebPage", "@id": canonical_url},
+            })
+        elif clean_path == "/blog":
+            bc_name = _pick_lang(meta_def.get("breadcrumb_name"), lang, "Dhrubatara Ai Blog")
+            jsonld_schemas.append({
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": home_bc,
+                        "item": f"{SITE_URL}/",
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": bc_name,
+                        "item": canonical_url,
+                    },
+                ],
+            })
+            jsonld_schemas.append({
+                "@context": "https://schema.org",
+                "@type": "Blog",
+                "name": "Dhrubatara Ai Blog",
+                "url": canonical_url,
+                "description": description,
+                "inLanguage": list(SUPPORTED_LANGUAGES),
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "Dhrubatara AI",
+                    "url": f"{SITE_URL}/",
                 },
-            ],
-        })
-        jsonld_schemas.append({
-            "@context": "https://schema.org",
-            "@type": "WebApplication",
-            "name": title,
-            "url": canonical_url,
-            "applicationCategory": "LifestyleApplication",
-            "operatingSystem": "All",
-            "description": description,
-            "inLanguage": lang,
-        })
-
-    # Optional Article schema (for blog pages or editorial overrides)
-    if overrides and overrides.get("article"):
-        art = overrides["article"]
-        jsonld_schemas.append({
-            "@context": "https://schema.org",
-            "@type": "Article",
-            "headline": art.get("headline", title),
-            "description": art.get("description", description),
-            "image": art.get("image", og_image),
-            "datePublished": art.get("date_published", datetime.utcnow().strftime("%Y-%m-%d")),
-            "dateModified": art.get("date_modified", datetime.utcnow().strftime("%Y-%m-%d")),
-            "author": {"@type": "Person", "name": art.get("author", "Ditul Sarma")},
-            "mainEntityOfPage": canonical_url,
-        })
+            })
+        else:
+            bc_name = _pick_lang(meta_def.get("breadcrumb_name"), lang, title)
+            jsonld_schemas.append({
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": home_bc,
+                        "item": f"{SITE_URL}/",
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": bc_name,
+                        "item": canonical_url,
+                    },
+                ],
+            })
+            jsonld_schemas.append({
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": title,
+                "url": canonical_url,
+                "applicationCategory": "LifestyleApplication",
+                "operatingSystem": "All",
+                "description": description,
+                "inLanguage": lang,
+            })
 
     # FAQPage schema for routes with structured FAQs
-    faqs = (overrides or {}).get("faqs") or meta_def.get("faqs")
+    faqs = (overrides or {}).get("faqs") or (meta_def.get("faqs") if (clean_path in PAGE_SEO and not (overrides or {}).get("article")) else None)
     if faqs and clean_path != "/login" and not is_private:
         jsonld_schemas.append({
             "@context": "https://schema.org",

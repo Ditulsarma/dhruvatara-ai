@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="{{ post.language or lang|default('en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    {% if blog_seo is defined %}
+        {% set seo = blog_seo %}
+        {% set seo_title = blog_seo.title %}
+        {% set seo_description = blog_seo.description %}
+        {% set seo_keywords = blog_seo.keywords %}
+        {% set seo_canonical = blog_seo.canonical_url %}
+        {% set seo_og_image = blog_seo.og_image %}
+        {% set seo_og_type = blog_seo.og_type %}
+        {% set seo_robots = blog_seo.robots %}
+    {% endif %}
+    {% if blog_seo_article is defined %}
+        {% set seo_article = blog_seo_article %}
+    {% endif %}
+    <title>{{ seo_title if seo_title is defined else (seo.title if seo is defined else 'Dhrubatara Ai Blog') }}</title>
+    {% include 'seo_head.html' %}
+    {% include 'pwa_head.html' %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-cream: #FFFDF7;
+            --navy: #0B193D;
+            --indigo: #1A2F6C;
+            --saffron: #E65100;
+            --border: rgba(26, 47, 108, 0.12);
+            --text-main: #1E293B;
+            --text-muted: #526077;
+            --shadow-sm: 0 2px 10px rgba(11, 25, 61, 0.06);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', 'Outfit', 'Noto Sans Bengali', 'Noto Sans Devanagari', sans-serif;
+            background: linear-gradient(180deg, #FFFDF7 0%, #FFF7E6 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+        a { text-decoration: none; color: inherit; }
+
+        /* Sticky Header */
+        .blog-top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            background: rgba(255, 253, 247, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1.5px solid rgba(230, 81, 0, 0.16);
+            box-shadow: 0 2px 14px rgba(11, 25, 61, 0.06);
+        }
+        .nav-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Outfit', 'Noto Sans Bengali', sans-serif;
+            font-weight: 800;
+            font-size: clamp(1.05rem, 2.2vw, 1.32rem);
+            color: var(--indigo);
+            white-space: nowrap;
+            min-height: 44px;
+        }
+        .brand-logo { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
+        .nav-desktop { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .nav-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            min-height: 44px; padding: 8px 14px; border-radius: 10px;
+            font-size: 0.88rem; font-weight: 600; color: var(--indigo);
+            background: #FFFFFF; border: 1.5px solid var(--border); white-space: nowrap;
+        }
+        .nav-pill:hover { background: #FFF3E0; border-color: rgba(230, 81, 0, 0.35); }
+        .nav-pill.active-blog {
+            background: linear-gradient(135deg, #E65100, #FF8F00);
+            color: #FFFFFF; border-color: transparent;
+        }
+        .nav-pill.btn-dashboard { background: var(--indigo); color: #FFFFFF; border-color: transparent; }
+        .nav-right-controls { display: flex; align-items: center; gap: 8px; }
+        .hamburger-btn {
+            display: none; align-items: center; justify-content: center;
+            width: 44px; height: 44px; border-radius: 10px;
+            border: 1.5px solid var(--border); background: #FFFFFF;
+            color: var(--indigo); font-size: 1.3rem; cursor: pointer;
+        }
+
+        /* Mobile Drawer */
+        .mobile-drawer-backdrop {
+            display: none; position: fixed; inset: 0;
+            background: rgba(11, 25, 61, 0.45); z-index: 950;
+        }
+        .mobile-drawer-backdrop.open { display: block; }
+        .mobile-drawer {
+            position: fixed; top: 0; right: -310px; width: min(300px, 85vw); height: 100vh;
+            background: #FFFDF7; z-index: 960; padding: 18px 16px;
+            box-shadow: -8px 0 32px rgba(11, 25, 61, 0.18);
+            transition: right 0.25s ease; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .mobile-drawer.open { right: 0; }
+        .drawer-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+        .drawer-close { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 1.2rem; cursor: pointer; }
+        .drawer-link { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 10px 14px; border-radius: 10px; font-weight: 600; color: var(--indigo); background: #FFF8EB; border: 1px solid var(--border); }
+        .drawer-link.active { background: linear-gradient(135deg, #E65100, #FF8F00); color: #fff; border-color: transparent; }
+
+        /* Mini Header Banner Strip */
+        .mini-hero-strip {
+            max-width: 1320px;
+            margin: 16px auto 0;
+            padding: 0 18px;
+        }
+        .mini-hero-banner {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            min-height: 92px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, #091334 0%, #192B68 65%, #311B5C 100%);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 193, 7, 0.35);
+        }
+        .mini-hero-banner img {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.34; z-index: 1;
+        }
+        .mini-hero-banner > * { position: relative; z-index: 2; }
+
+        /* Article Shell */
+        .article-shell {
+            max-width: 1320px;
+            margin: 22px auto 48px;
+            padding: 0 18px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 26px;
+            align-items: start;
+        }
+        .article-card {
+            background: #FFFFFF;
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: clamp(20px, 3.5vw, 38px);
+            box-shadow: var(--shadow-sm);
+        }
+        .breadcrumbs {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+        .breadcrumbs a { color: var(--saffron); font-weight: 600; }
+        .badge-cat {
+            display: inline-block;
+            background: #FFF0E0;
+            color: #BF360C;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+        }
+        .article-card h1 {
+            font-family: 'Outfit', 'Noto Sans Bengali', 'Noto Sans Devanagari', sans-serif;
+            font-size: clamp(1.55rem, 3.2vw, 2.3rem);
+            font-weight: 800;
+            color: var(--indigo);
+            line-height: 1.26;
+            margin-bottom: 14px;
+        }
+        .article-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(26, 47, 108, 0.10);
+        }
+        .admin-post-ribbon {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #EEF2FF;
+            border: 1px solid rgba(79, 70, 229, 0.25);
+        }
+        .admin-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            min-height: 38px; padding: 6px 13px; border-radius: 8px;
+            font-size: 0.85rem; font-weight: 700; cursor: pointer;
+            background: #FFFFFF; color: var(--indigo); border: 1px solid var(--border);
+        }
+        .admin-btn.del { background: #FEF2F2; color: #B91C1C; border-color: rgba(185, 28, 28, 0.25); }
+
+        .article-cover {
+            width: 100%;
+            max-height: 460px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 24px;
+            box-shadow: 0 6px 20px rgba(11, 25, 61, 0.12);
+        }
+
+        /* Typeset Rich Post Body (supports uploaded inline images seamlessly) */
+        .article-body {
+            font-size: clamp(1rem, 1.4vw, 1.09rem);
+            line-height: 1.85;
+            color: #1E293B;
+            word-wrap: break-word;
+        }
+        .article-body h2 {
+            font-family: 'Outfit', 'Noto Sans Bengali', 'Noto Sans Devanagari', sans-serif;
+            font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+            color: var(--indigo);
+            margin: 26px 0 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid rgba(230, 81, 0, 0.22);
+        }
+        .article-body h3 {
+            font-size: 1.18rem;
+            color: #2C489E;
+            margin: 20px 0 8px;
+        }
+        .article-body p { margin-bottom: 16px; }
+        .article-body ul, .article-body ol { margin: 0 0 18px 22px; }
+        .article-body li { margin-bottom: 7px; }
+        .article-body blockquote {
+            margin: 20px 0;
+            padding: 14px 18px;
+            background: #FFF8EB;
+            border-left: 4px solid var(--saffron);
+            border-radius: 0 12px 12px 0;
+            color: #334155;
+            font-style: italic;
+        }
+        .article-body img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            margin: 18px auto;
+            display: block;
+            box-shadow: 0 6px 18px rgba(11, 25, 61, 0.12);
+        }
+        .article-body figure { margin: 22px 0; text-align: center; }
+        .article-body figcaption { font-size: 0.85rem; color: var(--text-muted); margin-top: 6px; }
+        .article-body table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.94rem; overflow-x: auto; display: block; }
+        .article-body th, .article-body td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        .article-body th { background: #FFF8EB; color: var(--indigo); }
+        .article-body a { color: var(--saffron); text-decoration: underline; font-weight: 600; }
+
+        /* Share & Tags */
+        .article-tags {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(26, 47, 108, 0.10);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .tag-chip {
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #F1F5F9;
+            color: var(--indigo);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .share-row {
+            margin-top: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .share-btn {
+            min-height: 44px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            border: 1.5px solid var(--border);
+            background: #FFFDF7;
+            color: var(--indigo);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .share-btn:hover { background: #FFF3E0; }
+
+        /* Prev / Next Navigation */
+        .adj-nav {
+            margin-top: 26px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .adj-card {
+            background: #FFFDF8;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .adj-card:hover { background: #FFF3E0; border-color: rgba(230, 81, 0, 0.35); }
+        .adj-card small { font-size: 0.78rem; color: var(--saffron); font-weight: 700; }
+        .adj-card strong { font-size: 0.94rem; color: var(--indigo); }
+
+        /* Sidebar */
+        .blog-sidebar { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 82px; }
+        .sidebar-card { background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: var(--shadow-sm); }
+        .sidebar-title {
+            font-family: 'Outfit', 'Noto Sans Bengali', sans-serif;
+            font-size: 1.06rem; font-weight: 800; color: var(--indigo);
+            padding-bottom: 10px; margin-bottom: 12px;
+            border-bottom: 2px solid rgba(230, 81, 0, 0.20);
+        }
+        .prev-post-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+        .prev-post-item {
+            display: flex; gap: 10px; align-items: flex-start; padding: 8px;
+            border-radius: 10px; background: #FFFDF8; border: 1px solid rgba(26, 47, 108, 0.08);
+        }
+        .prev-post-item:hover { background: #FFF3E0; border-color: rgba(230, 81, 0, 0.30); }
+        .prev-thumb { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #1A2F6C; color: #FFE082; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+        .prev-info h4 { font-size: 0.89rem; font-weight: 700; color: var(--indigo); line-height: 1.35; margin-bottom: 3px; }
+        .prev-info span { font-size: 0.76rem; color: var(--text-muted); }
+        .tool-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 8px 12px; border-radius: 10px; background: #FFF8EB; border: 1px solid rgba(26, 47, 108, 0.10); font-weight: 600; font-size: 0.88rem; color: var(--indigo); margin-bottom: 8px; }
+
+        .blog-footer { background: #0B193D; color: rgba(255, 255, 255, 0.85); text-align: center; padding: 24px 18px; font-size: 0.88rem; }
+        .blog-footer a { color: #FFE082; font-weight: 600; margin: 0 8px; }
+
+        @media (max-width: 1024px) {
+            .article-shell { grid-template-columns: 1fr; }
+            .blog-sidebar { position: static; }
+        }
+        @media (max-width: 820px) {
+            .nav-desktop { display: none; }
+            .hamburger-btn { display: inline-flex; }
+            .adj-nav { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .nav-inner, .mini-hero-strip, .article-shell { padding-left: 12px; padding-right: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="blog-top-nav">
+        <div class="nav-inner">
+            <a href="/" class="brand">
+                <img src="/static/icons/Dhrubataraai_Logos.png" alt="Dhrubatara AI Logo" class="brand-logo" onerror="this.style.display='none'">
+                <span>{{ _('app_name') }}</span>
+            </a>
+            <nav class="nav-desktop" aria-label="Blog Post Navigation">
+                <a href="/kundli" class="nav-pill">🔮 Kundali</a>
+                <a href="/rashifal" class="nav-pill">⭐ Rashifal</a>
+                <a href="/jotok-milan" class="nav-pill">💍 Match Making</a>
+                <a href="/numerology" class="nav-pill">🔢 Numerology</a>
+                <a href="/blog" class="nav-pill active-blog">{{ _('nav_blog') }}</a>
+                {% if session.get('user_id') %}
+                <a href="/dashboard" class="nav-pill btn-dashboard">📋 Dashboard</a>
+                {% else %}
+                <a href="/login" class="nav-pill btn-dashboard">🔐 Login</a>
+                {% endif %}
+            </nav>
+            <div class="nav-right-controls">
+                {% include 'lang_selector.html' %}
+                <button type="button" class="hamburger-btn" id="blogPostMenuOpen" aria-label="Open menu">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="mobile-drawer-backdrop" id="blogPostDrawerBackdrop"></div>
+    <aside class="mobile-drawer" id="blogPostMobileDrawer" aria-label="Mobile Navigation Drawer">
+        <div class="drawer-head">
+            <strong style="color: var(--indigo);">🌟 {{ _('app_name') }}</strong>
+            <button type="button" class="drawer-close" id="blogPostMenuClose" aria-label="Close menu">✕</button>
+        </div>
+        <a href="/blog" class="drawer-link active">{{ _('nav_blog') }}</a>
+        <a href="/kundli" class="drawer-link">🔮 Janma Kundali</a>
+        <a href="/rashifal" class="drawer-link">⭐ Rashifal</a>
+        <a href="/jotok-milan" class="drawer-link">💍 Marriage Matching</a>
+        <a href="/lal-kitab" class="drawer-link">🪔 Lal Kitab</a>
+        <a href="/kp-astrology" class="drawer-link">🌟 KP Astrology</a>
+        <a href="/numerology" class="drawer-link">🔢 Lo Shu Numerology</a>
+        {% if session.get('user_id') %}
+        <a href="/dashboard" class="drawer-link">📋 Dashboard</a>
+        {% else %}
+        <a href="/login" class="drawer-link">🔐 Login / Sign Up</a>
+        {% endif %}
+    </aside>
+
+    <!-- Header Banner Strip -->
+    <div class="mini-hero-strip">
+        <div class="mini-hero-banner">
+            {% if header_cfg.image_url %}
+            <img src="{{ header_cfg.image_url }}" alt="{{ header_cfg.alt_text or 'Dhrubatara Ai Blog Banner' }}">
+            {% endif %}
+            <div>
+                <div style="font-weight: 800; font-size: 1.05rem;">{{ header_cfg.title or _('blog_title') }}</div>
+                <div style="font-size: 0.84rem; opacity: 0.9;">{{ header_cfg.subtitle or _('blog_subtitle') }}</div>
+            </div>
+            <a href="/blog" class="nav-pill" style="background: rgba(255,255,255,0.95); min-height: 40px;">{{ _('blog_back_to_blog') }}</a>
+        </div>
+    </div>
+
+    <main class="article-shell">
+        <article class="article-card">
+            <nav class="breadcrumbs" aria-label="Breadcrumb">
+                <a href="/">Home</a> <span>›</span>
+                <a href="/blog">Dhrubatara Ai Blog</a> <span>›</span>
+                <a href="/blog?category={{ post.category|urlencode }}">{{ post.category }}</a>
+            </nav>
+
+            <span class="badge-cat">{{ post.category }}</span>
+            <h1>{{ post.title }}</h1>
+
+            <div class="article-meta">
+                <span>✍️ {{ post.author_name or 'Ditul Sarma' }}</span>
+                <span>📅 {{ (post.published_at or post.created_at or '')[:10] }}</span>
+                {% if post.updated_at and (post.updated_at[:10] != (post.published_at or post.created_at or '')[:10]) %}
+                <span>🔄 Updated: {{ post.updated_at[:10] }}</span>
+                {% endif %}
+                <span>⏱️ {{ post.reading_time_min }} {{ _('blog_min_read') }}</span>
+                <span>👁️ {{ post.views }} views</span>
+                {% if not post.is_published %}
+                <span style="background:#FEF3C7;color:#92400E;padding:2px 8px;border-radius:6px;font-weight:700;">DRAFT</span>
+                {% endif %}
+            </div>
+
+            {% if session.get('admin_id') %}
+            <div class="admin-post-ribbon">
+                <a href="/admin?section=blog&edit={{ post.id }}" class="admin-btn">✏️ Edit This Post</a>
+                <a href="/admin?section=blog&action=new" class="admin-btn">➕ New Post</a>
+                <a href="/admin?section=blog#header-studio" class="admin-btn">🎨 Header Image</a>
+                <button type="button" class="admin-btn del" onclick="deleteCurrentPost({{ post.id }})">🗑️ Delete Post</button>
+            </div>
+            {% endif %}
+
+            {% if post.cover_image_url %}
+            <img src="{{ post.cover_image_url }}" alt="{{ post.title }}" class="article-cover">
+            {% endif %}
+
+            <div class="article-body">
+                {{ post.content_html|safe }}
+            </div>
+
+            {% if post.meta_keywords %}
+            <div class="article-tags">
+                <strong style="font-size: 0.85rem; color: var(--indigo);">🏷️ Topics:</strong>
+                {% for kw in post.meta_keywords.split(',') %}
+                    {% if kw.strip() %}
+                    <a href="/blog?q={{ kw.strip()|urlencode }}" class="tag-chip">#{{ kw.strip() }}</a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="share-row">
+                <button type="button" class="share-btn" onclick="copyPostLink()">🔗 Copy Link</button>
+                <a class="share-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text={{ (post.title + ' - ' + seo.canonical_url)|urlencode }}">💬 Share on WhatsApp</a>
+                <a class="share-btn" href="/blog">{{ _('blog_back_to_blog') }}</a>
+            </div>
+
+            {% if adjacent.prev or adjacent.next %}
+            <nav class="adj-nav" aria-label="Adjacent Posts">
+                {% if adjacent.prev %}
+                <a href="/blog/{{ adjacent.prev.slug }}" class="adj-card">
+                    <small>{{ _('blog_prev_post') }}</small>
+                    <strong>{{ adjacent.prev.title }}</strong>
+                </a>
+                {% else %}<div></div>{% endif %}
+                {% if adjacent.next %}
+                <a href="/blog/{{ adjacent.next.slug }}" class="adj-card" style="text-align: right;">
+                    <small>{{ _('blog_next_post') }}</small>
+                    <strong>{{ adjacent.next.title }}</strong>
+                </a>
+                {% endif %}
+            </nav>
+            {% endif %}
+        </article>
+
+        <!-- Previous Posts Sidebar -->
+        <aside class="blog-sidebar" aria-label="Previous Posts Sidebar">
+            <div class="sidebar-card">
+                <h3 class="sidebar-title">📚 {{ _('blog_previous_posts') }}</h3>
+                {% if previous_posts %}
+                <ul class="prev-post-list">
+                    {% for prev in previous_posts %}
+                    <li>
+                        <a href="/blog/{{ prev.slug }}" class="prev-post-item">
+                            {% if prev.cover_image_url %}
+                            <img src="{{ prev.cover_image_url }}" alt="{{ prev.title }}" class="prev-thumb" loading="lazy">
+                            {% else %}
+                            <div class="prev-thumb">📰</div>
+                            {% endif %}
+                            <div class="prev-info">
+                                <h4>{{ prev.title }}</h4>
+                                <span>{{ prev.category }} · {{ (prev.published_at or prev.created_at or '')[:10] }}</span>
+                            </div>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p style="font-size: 0.88rem; color: var(--text-muted);">More articles coming soon.</p>
+                {% endif %}
+            </div>
+
+            <div class="sidebar-card">
+                <h3 class="sidebar-title">🧭 {{ _('blog_explore_tools') }}</h3>
+                <a href="/kundli" class="tool-link"><span>🔮 Janma Kundali &amp; Panchanga</span><span>→</span></a>
+                <a href="/rashifal" class="tool-link"><span>⭐ Daily &amp; Monthly Rashifal</span><span>→</span></a>
+                <a href="/jotok-milan" class="tool-link"><span>💍 Marriage Matching</span><span>→</span></a>
+                <a href="/lal-kitab" class="tool-link"><span>🪔 Lal Kitab Kundali</span><span>→</span></a>
+                <a href="/numerology" class="tool-link"><span>🔢 Lo Shu Grid Numerology</span><span>→</span></a>
+            </div>
+        </aside>
+    </main>
+
+    <footer class="blog-footer">
+        <p>© 2026 Dhrubatara AI · Multi-Language Vedic Astrology Platform</p>
+        <p style="margin-top: 6px;">
+            <a href="/kundli">Kundali</a> ·
+            <a href="/rashifal">Rashifal</a> ·
+            <a href="/blog">Dhrubatara Ai Blog</a> ·
+            <a href="/privacy-policy">Privacy Policy</a> ·
+            <a href="/terms-of-service">Terms of Service</a>
+        </p>
+    </footer>
+
+    {% include 'pwa_install_popup.html' %}
+
+    <script>
+        (function () {
+            const openBtn = document.getElementById('blogPostMenuOpen');
+            const closeBtn = document.getElementById('blogPostMenuClose');
+            const drawer = document.getElementById('blogPostMobileDrawer');
+            const backdrop = document.getElementById('blogPostDrawerBackdrop');
+            function toggleDrawer(open) {
+                if (!drawer || !backdrop) return;
+                drawer.classList.toggle('open', open);
+                backdrop.classList.toggle('open', open);
+            }
+            if (openBtn) openBtn.addEventListener('click', () => toggleDrawer(true));
+            if (closeBtn) closeBtn.addEventListener('click', () => toggleDrawer(false));
+            if (backdrop) backdrop.addEventListener('click', () => toggleDrawer(false));
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleDrawer(false); });
+        })();
+
+        function copyPostLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                alert('Article link copied!');
+            });
+        }
+        async function deleteCurrentPost(postId) {
+            if (!confirm('Delete this post permanently?')) return;
+            const res = await fetch('/admin/api/blog/posts/' + postId, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) window.location.href = '/blog';
+            else alert(data.error || 'Delete failed');
+        }
+    </script>
+</body>
+</html>

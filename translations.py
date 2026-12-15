@@ -2814,6 +2814,22 @@ TRANSLATIONS = {
     "bd_nakshatra_yoga": {"as": "যোগ (তিথি-নক্ষত্ৰ)", "bn": "যোগ (তিথি-নক্ষত্র)", "hi": "योग (तिथि-नक्षत्र)", "en": "Yoga (Tithi/Nakshatra)"},
     "pdf_rashi_yoga": {"as": "যোগ (ৰাশি)", "bn": "যোগ (রাশি)", "hi": "योग (राशि)", "en": "Rashi Yoga"},
     "pdf_nakshatra_yoga": {"as": "যোগ (তিথি-নক্ষত্ৰ)", "bn": "যোগ (তিথি-নক্ষত্র)", "hi": "योग (तिथि-नक्षत्र)", "en": "Yoga (Tithi/Nakshatra)"},
+
+    # ─── Dhrubatara Ai Blog ───
+    "nav_blog": {"as": "📰 Dhrubatara Ai Blog", "bn": "📰 Dhrubatara Ai Blog", "hi": "📰 Dhrubatara Ai Blog", "en": "📰 Dhrubatara Ai Blog"},
+    "blog_title": {"as": "Dhrubatara Ai Blog", "bn": "Dhrubatara Ai Blog", "hi": "Dhrubatara Ai Blog", "en": "Dhrubatara Ai Blog"},
+    "blog_subtitle": {"as": "বৈদিক জ্যোতিষ, কেপি জ্যোতিষ, কুণ্ডলী, ৰাশিফল আৰু সংখ্যাতত্ত্বৰ গভীৰ বিশ্লেষণ", "bn": "বৈদিক জ্যোতিষ, কেপি জ্যোতিষ, কুণ্ডলী, রাশিফল ও সংখ্যাতত্ত্বের গভীর বিশ্লেষণ", "hi": "वैदिक ज्योतिष, केपी ज्योतिष, कुंडली, राशिफल और अंकशास्त्र का गहन विश्लेषण", "en": "Insights on Vedic Astrology, KP Systems, Kundali, Rashifal & Lo Shu Numerology"},
+    "blog_previous_posts": {"as": "পূৰ্বৱৰ্তী প্ৰবন্ধসমূহ", "bn": "পূর্ববর্তী প্রবন্ধসমূহ", "hi": "पिछले लेख", "en": "Previous Posts"},
+    "blog_read_more": {"as": "সম্পূৰ্ণ পঢ়ক →", "bn": "সম্পূর্ণ পড়ুন →", "hi": "पूरा पढ़ें →", "en": "Read Article →"},
+    "blog_all_categories": {"as": "সকলো শ্ৰেণী", "bn": "সব বিভাগ", "hi": "सभी श्रेणियाँ", "en": "All Topics"},
+    "blog_search_placeholder": {"as": "প্ৰবন্ধ বিচাৰক...", "bn": "প্রবন্ধ খুঁজুন...", "hi": "लेख खोजें...", "en": "Search articles..."},
+    "blog_no_posts": {"as": "বৰ্তমান কোনো প্ৰকাশিত প্ৰবন্ধ নাই। অতি সোনকালে নতুন জ্যোতিষ প্ৰবন্ধ প্ৰকাশ কৰা হ'ব।", "bn": "বর্তমানে কোনো প্রকাশিত প্রবন্ধ নেই। শীঘ্রই নতুন জ্যোতিষ প্রবন্ধ প্রকাশিত হবে।", "hi": "अभी कोई प्रकाशित लेख नहीं है। जल्द ही नए ज्योतिष लेख प्रकाशित किए जाएंगे।", "en": "No published articles yet. Check back soon for fresh Vedic Astrology insights."},
+    "blog_back_to_blog": {"as": "← সকলো ব্লগ প্ৰবন্ধলৈ উভতি যাওক", "bn": "← সব ব্লগ প্রবন্ধে ফিরে যান", "hi": "← सभी ब्लॉग लेखों पर लौटें", "en": "← Back to All Blog Posts"},
+    "blog_min_read": {"as": "মিনিট পঠন", "bn": "মিনিট পাঠ", "hi": "मिनट पढ़ें", "en": "min read"},
+    "blog_prev_post": {"as": "← পূৰ্বৱৰ্তী প্ৰবন্ধ", "bn": "← পূর্ববর্তী প্রবন্ধ", "hi": "← पिछला लेख", "en": "← Previous Post"},
+    "blog_next_post": {"as": "পৰৱৰ্তী প্ৰবন্ধ →", "bn": "পরবর্তী প্রবন্ধ →", "hi": "अगला लेख →", "en": "Next Post →"},
+    "blog_explore_tools": {"as": "জ্যোতিষ সঁজুলিসমূহ", "bn": "জ্যোতিষ টুলস", "hi": "ज्योतिष उपकरण", "en": "Astrology Tools"},
+    "blog_admin_manage": {"as": "⚙️ ব্লগ পৰিচালনা", "bn": "⚙️ ব্লগ পরিচালনা", "hi": "⚙️ ब्लॉग प्रबंधन", "en": "⚙️ Manage Blog"},
 }
 
 # ─── Supported languages ───

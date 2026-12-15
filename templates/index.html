@@ -374,11 +374,16 @@
 
 <div class="bg-pattern"></div>
 
-{% if session.get('user_id') %}
-<nav class="top-nav">
+{% include '_mobile_toggle_support.html' %}
+<nav class="top-nav has-mobile-toggle">
     <div class="brand">🌟 {{ _('app_name') }}</div>
+    <button type="button" class="blog-mobile-toggle" onclick="toggleNavActions(this)" aria-label="Menu" aria-expanded="false">☰</button>
     <div class="nav-actions">
         {% include 'lang_selector.html' %}
+        <a href="/blog" class="btn-blog-cta">{{ _('nav_blog') }}</a>
+        <a href="/rashifal" class="btn-sm btn-outline-sm">⭐ {{ _('rashifal_daily', 'Rashifal') }}</a>
+        <a href="/jotok-milan" class="btn-sm btn-outline-sm">💍 {{ _('nav_jotok_milan', 'Match Making') }}</a>
+        {% if session.get('user_id') %}
         {% if user_sub_info %}
         <span class="user-plan-badge {% if user_sub_info.is_pro %}pro{% else %}free{% endif %}">
             {{ _('pro_badge') if user_sub_info.is_pro else _('free_badge') }}
@@ -386,9 +391,11 @@
         {% endif %}
         <a href="/dashboard" class="btn-sm btn-outline-sm">📊 {{ _('nav_dashboard') }}</a>
         <a href="/logout" class="btn-sm btn-outline-sm">🚪 {{ _('nav_logout') }}</a>
+        {% else %}
+        <a href="/login" class="btn-sm btn-outline-sm">🔐 {{ _('login_btn', 'Login') }}</a>
+        {% endif %}
     </div>
 </nav>
-{% endif %}
 
 <header class="header">
     <div class="logo-icon">🌟</div>

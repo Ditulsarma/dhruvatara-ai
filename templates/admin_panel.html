@@ -232,6 +232,9 @@
         <button class="nav-item" onclick="showSection('analytics')">
             <span class="icon">📈</span> এনালাইটিক্স
         </button>
+        <button class="nav-item" onclick="showSection('blog')">
+            <span class="icon">📰</span> ব্লগ (Dhrubatara Ai Blog)
+        </button>
         <a href="/admin/logout" class="nav-item">
             <span class="icon">🚪</span> লগআউট
         </a>
@@ -639,6 +642,298 @@
                         </thead>
                         <tbody id="analyticsUsersBody">
                             <tr><td colspan="10">লোড হৈ আছে...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════ BLOG CMS SECTION (Dhrubatara Ai Blog) ═══════ -->
+        <div id="section-blog" class="section">
+            <style>
+                .blog-tb-btn {
+                    padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px;
+                    background: #fff; color: var(--deep-blue); font-size: 0.78rem;
+                    font-weight: 700; cursor: pointer;
+                }
+                .blog-tb-btn:hover { background: #FFF3E0; }
+            </style>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+                <div>
+                    <h2 style="color:var(--deep-blue);margin:0;">📰 Dhrubatara Ai Blog Studio</h2>
+                    <p style="font-size:0.85rem;color:var(--text-light);margin-top:4px;">প্ৰবন্ধ লিখক, সম্পাদনা কৰক, ফটো আপলোড কৰক, সম্পূৰ্ণ SEO আৰু ব্লগ হেডাৰ বেনাৰ তৈয়াৰ/পৰিৱৰ্তন কৰক।</p>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <a href="/blog" target="_blank" style="padding:9px 16px;border-radius:8px;background:#1A2F6C;color:#fff;text-decoration:none;font-weight:700;font-size:0.85rem;">🌐 View Public Blog ↗</a>
+                    <button type="button" onclick="resetBlogComposer()" style="padding:9px 16px;border-radius:8px;background:#E65100;color:#fff;border:none;cursor:pointer;font-weight:700;font-size:0.85rem;">➕ New Blog Post</button>
+                </div>
+            </div>
+
+            <div id="blogAdminAlert" class="alert" style="display:none;"></div>
+
+            <!-- 1. BLOG HEADER BANNER CREATOR & UPLOADER -->
+            <div id="header-studio" style="background:#fff;border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:22px;border:1px solid var(--border);">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+                    <h3 style="margin:0;color:var(--deep-blue);">🎨 Blog Header Image Studio (Create Banner or Upload Image)</h3>
+                    <button type="button" onclick="resetHeaderImageToDefault()" style="padding:7px 12px;border-radius:7px;border:1px solid #DC2626;background:#FEF2F2;color:#B91C1C;font-weight:700;font-size:0.8rem;cursor:pointer;">Reset to Default Gradient</button>
+                </div>
+
+                <!-- Live Active Header Preview -->
+                <div style="margin-bottom:16px;">
+                    <div style="font-size:0.82rem;font-weight:700;color:var(--text-light);margin-bottom:6px;">ACTIVE PUBLIC HEADER PREVIEW:</div>
+                    <div id="activeBlogHeaderPreviewBox" style="position:relative;border-radius:12px;overflow:hidden;min-height:130px;background:linear-gradient(135deg,#091334,#192B68,#311B5C);color:#fff;display:flex;align-items:center;padding:22px;">
+                        <img id="activeBlogHeaderImg" src="" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;">
+                        <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,17,46,0.84),rgba(15,29,74,0.45));"></div>
+                        <div style="position:relative;z-index:2;">
+                            <div id="activeBlogHeaderTitlePreview" style="font-size:1.35rem;font-weight:800;">Dhrubatara Ai Blog</div>
+                            <div id="activeBlogHeaderSubPreview" style="font-size:0.88rem;opacity:0.9;">Vedic Astrology, Kundali, KP &amp; Numerology Articles</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode Tabs: Canvas Generator vs Direct Upload -->
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                    <button type="button" id="hdrTabCreateBtn" onclick="switchHeaderStudioTab('create')" style="padding:8px 15px;border-radius:8px;border:none;background:#1A2F6C;color:#fff;font-weight:700;cursor:pointer;font-size:0.84rem;">🎨 Create Custom Header Banner</button>
+                    <button type="button" id="hdrTabUploadBtn" onclick="switchHeaderStudioTab('upload')" style="padding:8px 15px;border-radius:8px;border:1px solid var(--border);background:#F8FAFC;color:var(--deep-blue);font-weight:700;cursor:pointer;font-size:0.84rem;">⬆️ Upload Image File &amp; Manage Saved Headers</button>
+                </div>
+
+                <!-- Tab A: Interactive Canvas Banner Creator -->
+                <div id="hdrPanelCreate" style="background:#FFFDF7;border:1px solid rgba(230,81,0,0.2);border-radius:10px;padding:15px;">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px;">
+                        <div class="form-group" style="margin:0;">
+                            <label>Banner Headline Text</label>
+                            <input type="text" id="canvasHdrTitle" value="Dhrubatara Ai Blog" oninput="renderHeaderBannerCanvas()">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label>Banner Subtitle Text</label>
+                            <input type="text" id="canvasHdrSubtitle" value="Vedic Astrology • KP System • Kundali • Numerology" oninput="renderHeaderBannerCanvas()">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label>Top Badge</label>
+                            <input type="text" id="canvasHdrBadge" value="✨ DHRUBATARA AI EDITORIAL" oninput="renderHeaderBannerCanvas()">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label>Color Theme Preset</label>
+                            <select id="canvasHdrTheme" onchange="renderHeaderBannerCanvas()">
+                                <option value="cosmic">Cosmic Midnight Indigo &amp; Gold</option>
+                                <option value="saffron">Sacred Saffron &amp; Deep Maroon</option>
+                                <option value="emerald">Royal Emerald &amp; Gold</option>
+                                <option value="twilight">Mystic Twilight Violet</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:12px;">
+                        <canvas id="blogHeaderCanvas" width="1400" height="380" style="width:100%;max-width:900px;height:auto;border-radius:10px;border:1px solid #CBD5E1;display:block;box-shadow:0 4px 12px rgba(0,0,0,0.12);"></canvas>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button type="button" onclick="saveGeneratedHeaderBanner()" style="padding:10px 18px;border-radius:8px;border:none;background:#E65100;color:#fff;font-weight:700;cursor:pointer;font-size:0.86rem;">🚀 Create &amp; Set as Active Header Image</button>
+                        <button type="button" onclick="downloadGeneratedHeaderBanner()" style="padding:10px 16px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--deep-blue);font-weight:700;cursor:pointer;font-size:0.86rem;">💾 Download Banner PNG</button>
+                    </div>
+                </div>
+
+                <!-- Tab B: Upload File & Saved Header Gallery -->
+                <div id="hdrPanelUpload" style="display:none;background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:15px;">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px;">
+                        <div class="form-group" style="margin:0;">
+                            <label>Upload Header Image (PNG / JPG / WEBP)</label>
+                            <input type="file" id="blogHeaderFileInput" accept="image/*">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label>Image Alt Text (SEO)</label>
+                            <input type="text" id="blogHeaderAltInput" placeholder="Dhrubatara Ai Blog Header Banner">
+                        </div>
+                    </div>
+                    <button type="button" onclick="uploadBlogHeaderFile()" style="padding:9px 16px;border-radius:8px;border:none;background:#1A2F6C;color:#fff;font-weight:700;cursor:pointer;font-size:0.85rem;">⬆️ Upload &amp; Activate Header Image</button>
+
+                    <div style="margin-top:16px;padding-top:14px;border-top:1px solid #E2E8F0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+                        <div class="form-group" style="margin:0;">
+                            <label>Public Hero Heading (shown over banner)</label>
+                            <input type="text" id="blogHeaderTitleInput" placeholder="Dhrubatara Ai Blog">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label>Public Hero Subtitle</label>
+                            <input type="text" id="blogHeaderSubtitleInput" placeholder="Vedic Astrology &amp; Kundali Insights">
+                        </div>
+                    </div>
+                    <button type="button" onclick="saveBlogHeaderTextOnly()" style="margin-top:10px;padding:8px 14px;border-radius:8px;border:none;background:#0F766E;color:#fff;font-weight:700;cursor:pointer;font-size:0.83rem;">💾 Update Header Text / Alt</button>
+
+                    <div style="margin-top:16px;">
+                        <div style="font-size:0.82rem;font-weight:700;color:var(--deep-blue);margin-bottom:8px;">Saved Header Banners (Click to switch anytime):</div>
+                        <div id="savedBlogHeadersGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. BLOG POST COMPOSER / EDITOR WITH INLINE IMAGE UPLOAD & FULL SEO -->
+            <div id="blog-composer-card" style="background:#fff;border-radius:14px;padding:22px;box-shadow:var(--shadow);margin-bottom:22px;border:1px solid var(--border);">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+                    <h3 id="composerHeading" style="margin:0;color:var(--deep-blue);">✍️ Write New Blog Post</h3>
+                    <span id="editingPostBadge" style="display:none;background:#EEF2FF;color:#3730A3;padding:4px 10px;border-radius:6px;font-weight:700;font-size:0.8rem;"></span>
+                </div>
+
+                <input type="hidden" id="blogPostId" value="">
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+                    <div class="form-group">
+                        <label>Post Title *</label>
+                        <input type="text" id="blogTitleInput" placeholder="e.g., Mangal Dosha in Vedic Astrology: Effects &amp; Remedies" oninput="autoFillSlugAndSeo()">
+                    </div>
+                    <div class="form-group">
+                        <label>URL Slug (e.g. mangal-dosha-guide) *</label>
+                        <input type="text" id="blogSlugInput" placeholder="auto-generated-from-title">
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <input type="text" id="blogCategoryInput" list="blogCatSuggestions" value="Vedic Astrology">
+                        <datalist id="blogCatSuggestions">
+                            <option value="Vedic Astrology">
+                            <option value="KP Astrology">
+                            <option value="Kundali &amp; Yogas">
+                            <option value="Rashifal &amp; Transit">
+                            <option value="Numerology">
+                            <option value="Lal Kitab &amp; Remedies">
+                            <option value="Panchanga &amp; Muhurat">
+                            <option value="Marriage Matching">
+                        </datalist>
+                    </div>
+                    <div class="form-group">
+                        <label>Language</label>
+                        <select id="blogLanguageInput">
+                            <option value="as">Assamese (অসমীয়া)</option>
+                            <option value="bn">Bengali (বাংলা)</option>
+                            <option value="hi">Hindi (हिन्दी)</option>
+                            <option value="en" selected>English</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Author Name</label>
+                        <input type="text" id="blogAuthorInput" value="Ditul Sarma">
+                    </div>
+                    <div class="form-group">
+                        <label>Publish Status</label>
+                        <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#F8FAFC;border:1px solid var(--border);border-radius:6px;cursor:pointer;">
+                            <input type="checkbox" id="blogPublishedInput" checked style="width:auto;">
+                            <span>Published (Visible on /blog &amp; sitemap.xml)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Cover Image -->
+                <div style="background:#FFFDF7;border:1px solid rgba(26,47,108,0.12);border-radius:10px;padding:12px;margin:10px 0 14px;">
+                    <div style="font-weight:700;font-size:0.85rem;color:var(--deep-blue);margin-bottom:8px;">🖼️ Post Cover Image</div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:end;">
+                        <div class="form-group" style="margin:0;">
+                            <label>Cover Image URL (or upload file below)</label>
+                            <input type="text" id="blogCoverUrlInput" placeholder="/api/blog/images/1" oninput="updateCoverPreview()">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label>Upload Cover Image File</label>
+                            <div style="display:flex;gap:8px;">
+                                <input type="file" id="blogCoverFileInput" accept="image/*" style="flex:1;">
+                                <button type="button" onclick="uploadPostCoverImage()" style="padding:8px 14px;border:none;border-radius:6px;background:#1A2F6C;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap;">Upload Cover</button>
+                            </div>
+                        </div>
+                    </div>
+                    <img id="blogCoverPreviewImg" src="" alt="" style="display:none;max-height:130px;margin-top:10px;border-radius:8px;border:1px solid #CBD5E1;">
+                </div>
+
+                <!-- Rich HTML Content Editor + Upload Image Within Post -->
+                <div class="form-group">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+                        <label style="margin:0;">Post Content (HTML / Rich Text) *</label>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <button type="button" class="blog-tb-btn" onclick="wrapPostTag('h2')">H2</button>
+                            <button type="button" class="blog-tb-btn" onclick="wrapPostTag('h3')">H3</button>
+                            <button type="button" class="blog-tb-btn" onclick="wrapPostTag('p')">P</button>
+                            <button type="button" class="blog-tb-btn" onclick="wrapPostTag('strong')"><b>B</b></button>
+                            <button type="button" class="blog-tb-btn" onclick="wrapPostTag('blockquote')">Quote</button>
+                            <button type="button" class="blog-tb-btn" onclick="insertPostList()">• List</button>
+                            <button type="button" class="blog-tb-btn" onclick="togglePostBodyPreview()" style="background:#EEF2FF;color:#3730A3;">👁️ Preview Body</button>
+                        </div>
+                    </div>
+
+                    <!-- Inline Post Image Uploader Bar -->
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:8px;background:#FFF8EB;border:1px dashed #E65100;border-radius:8px;">
+                        <span style="font-size:0.82rem;font-weight:700;color:#BF360C;">📸 Upload Image Within Post:</span>
+                        <input type="file" id="inlinePostImageFile" accept="image/*" style="max-width:240px;font-size:0.8rem;">
+                        <input type="text" id="inlinePostImageAlt" placeholder="Image caption / alt text (SEO)" style="flex:1;min-width:160px;padding:6px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:0.82rem;">
+                        <button type="button" onclick="uploadAndInsertInlineImage()" style="padding:7px 14px;border:none;border-radius:7px;background:#E65100;color:#fff;font-weight:700;font-size:0.82rem;cursor:pointer;">⬆️ Upload &amp; Insert into Post</button>
+                        <button type="button" onclick="togglePostImagesLibrary()" style="padding:7px 12px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--deep-blue);font-weight:700;font-size:0.8rem;cursor:pointer;">🗂️ Uploaded Images</button>
+                    </div>
+
+                    <div id="blogImagesLibraryBox" style="display:none;padding:12px;margin-bottom:8px;background:#F8FAFC;border:1px solid var(--border);border-radius:8px;">
+                        <div style="font-size:0.8rem;font-weight:700;color:var(--deep-blue);margin-bottom:8px;">Click "Insert" to embed any uploaded image into this post:</div>
+                        <div id="blogImagesLibraryGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;"></div>
+                    </div>
+
+                    <textarea id="blogContentInput" rows="12" style="width:100%;padding:12px;border:2px solid var(--border);border-radius:8px;font-family:Consolas,monospace;font-size:0.9rem;line-height:1.55;background:#FAFAFA;" placeholder="<h2>Introduction</h2>&#10;<p>Write your Vedic Astrology article here. Use the Upload &amp; Insert button above to embed images anywhere inside your post...</p>"></textarea>
+                    <div id="blogBodyPreviewBox" style="display:none;padding:16px;border:2px solid #C7D2FE;border-radius:8px;background:#fff;min-height:220px;line-height:1.7;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Short Excerpt (Optional — auto-generated if left blank)</label>
+                    <textarea id="blogExcerptInput" rows="2" style="width:100%;padding:8px 12px;border:2px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.88rem;background:#FAFAFA;" placeholder="Brief summary shown in blog listing &amp; Previous Posts cards..."></textarea>
+                </div>
+
+                <!-- Full SEO Configuration Panel -->
+                <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:14px;margin:12px 0 16px;">
+                    <div style="font-weight:800;font-size:0.88rem;color:#166534;margin-bottom:10px;">🔍 Full Per-Post SEO Settings (Title, Meta Description, Keywords, Canonical, OG Image, JSON-LD Article)</div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+                        <div class="form-group" style="margin:0;">
+                            <label>SEO Title (&lt;title&gt; &amp; og:title) <span id="seoTitleLen" style="color:#64748B;">(0/60)</span></label>
+                            <input type="text" id="blogSeoTitleInput" placeholder="Optimal 50–65 characters" oninput="updateSeoCounters()">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label>Focus Keyword</label>
+                            <input type="text" id="blogFocusKwInput" placeholder="e.g., Mangal Dosha Remedies">
+                        </div>
+                        <div class="form-group" style="margin:0;grid-column:1 / -1;">
+                            <label>Meta Description <span id="seoDescLen" style="color:#64748B;">(0/160)</span></label>
+                            <textarea id="blogMetaDescInput" rows="2" style="width:100%;padding:8px 10px;border:1.5px solid #CBD5E1;border-radius:6px;font-family:inherit;font-size:0.86rem;background:#fff;" placeholder="Compelling 130–160 char summary for Google search snippets..." oninput="updateSeoCounters()"></textarea>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label>Meta Keywords / Tags (comma-separated)</label>
+                            <input type="text" id="blogMetaKwInput" placeholder="Vedic Astrology, Kundali, Mangal Dosha, Remedies">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label>Canonical URL (optional override)</label>
+                            <input type="text" id="blogCanonicalInput" placeholder="https://dhrubataraai.com/blog/your-slug">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label>OG Social Image URL (optional override)</label>
+                            <input type="text" id="blogOgImageInput" placeholder="Defaults to Cover or Blog Header Image">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button type="button" onclick="submitBlogPost(true)" style="padding:11px 22px;border:none;border-radius:8px;background:#E65100;color:#fff;font-weight:800;font-size:0.9rem;cursor:pointer;">🚀 Publish / Save Changes</button>
+                    <button type="button" onclick="submitBlogPost(false)" style="padding:11px 18px;border:1px solid #475569;border-radius:8px;background:#F1F5F9;color:#1E293B;font-weight:700;font-size:0.88rem;cursor:pointer;">💾 Save as Draft</button>
+                    <button type="button" onclick="resetBlogComposer()" style="padding:11px 16px;border:1px solid var(--border);border-radius:8px;background:#fff;color:#475569;font-weight:700;font-size:0.86rem;cursor:pointer;">🔄 Clear Form</button>
+                </div>
+            </div>
+
+            <!-- 3. POSTS MANAGEMENT TABLE -->
+            <div style="background:#fff;border-radius:14px;padding:20px;box-shadow:var(--shadow);border:1px solid var(--border);">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+                    <h3 style="margin:0;color:var(--deep-blue);">📚 All Blog Posts</h3>
+                    <button type="button" onclick="loadAdminBlogStudio()" style="padding:7px 12px;border-radius:7px;border:1px solid var(--border);background:#F8FAFC;cursor:pointer;font-weight:700;font-size:0.82rem;">🔄 Refresh List</button>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table style="width:100%;border-collapse:collapse;font-size:0.84rem;">
+                        <thead>
+                            <tr style="background:#F8FAFC;text-align:left;">
+                                <th style="padding:10px;">Title &amp; Slug</th>
+                                <th style="padding:10px;">Category</th>
+                                <th style="padding:10px;">Lang</th>
+                                <th style="padding:10px;">Status</th>
+                                <th style="padding:10px;">Views</th>
+                                <th style="padding:10px;">Updated</th>
+                                <th style="padding:10px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminBlogPostsTbody">
+                            <tr><td colspan="7" style="padding:18px;text-align:center;color:#64748B;">Loading blog posts...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1476,6 +1771,584 @@
 
         document.getElementById('userModalContent').innerHTML = html;
     }
+
+    // ══════════ DHRUBATARA AI BLOG STUDIO JS ══════════
+    let _blogHeaderCfg = {};
+    let _blogPostsCache = [];
+
+    function showBlogAlert(msg, isError) {
+        const el = document.getElementById('blogAdminAlert');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'alert ' + (isError ? 'alert-error' : 'alert-success');
+        el.style.display = 'block';
+        setTimeout(() => { el.style.display = 'none'; }, 5000);
+    }
+
+    function switchHeaderStudioTab(tab) {
+        const pCreate = document.getElementById('hdrPanelCreate');
+        const pUpload = document.getElementById('hdrPanelUpload');
+        const bCreate = document.getElementById('hdrTabCreateBtn');
+        const bUpload = document.getElementById('hdrTabUploadBtn');
+        if (tab === 'create') {
+            pCreate.style.display = 'block';
+            pUpload.style.display = 'none';
+            bCreate.style.background = '#1A2F6C'; bCreate.style.color = '#fff';
+            bUpload.style.background = '#F8FAFC'; bUpload.style.color = '#1A2F6C';
+            renderHeaderBannerCanvas();
+        } else {
+            pCreate.style.display = 'none';
+            pUpload.style.display = 'block';
+            bUpload.style.background = '#1A2F6C'; bUpload.style.color = '#fff';
+            bCreate.style.background = '#F8FAFC'; bCreate.style.color = '#1A2F6C';
+        }
+    }
+
+    function renderHeaderBannerCanvas() {
+        const canvas = document.getElementById('blogHeaderCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const theme = (document.getElementById('canvasHdrTheme') || {}).value || 'cosmic';
+        const title = (document.getElementById('canvasHdrTitle') || {}).value || 'Dhrubatara Ai Blog';
+        const sub = (document.getElementById('canvasHdrSubtitle') || {}).value || '';
+        const badge = (document.getElementById('canvasHdrBadge') || {}).value || '';
+
+        const palettes = {
+            cosmic: ['#070F2B', '#1B2D6B', '#3E1E68', '#F59E0B'],
+            saffron: ['#3B0A0A', '#8C1D18', '#D97706', '#FDE68A'],
+            emerald: ['#042F2E', '#0F524C', '#115E59', '#FBBF24'],
+            twilight: ['#1E1B4B', '#4338CA', '#7E22CE', '#FCD34D'],
+        };
+        const pal = palettes[theme] || palettes.cosmic;
+
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, pal[0]);
+        grad.addColorStop(0.55, pal[1]);
+        grad.addColorStop(1, pal[2]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        for (let i = 0; i < 65; i++) {
+            const x = ((i * 197 + 41) % W);
+            const y = ((i * 113 + 29) % H);
+            const r = (i % 3 === 0) ? 2.2 : 1.1;
+            ctx.fillStyle = i % 5 === 0 ? pal[3] : 'rgba(255,255,255,0.55)';
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        const cx = W - 210, cy = H / 2;
+        ctx.strokeStyle = 'rgba(255, 224, 130, 0.28)';
+        ctx.lineWidth = 2;
+        [65, 115, 165, 215].forEach(r => {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+        });
+        for (let a = 0; a < 12; a++) {
+            const ang = (a * Math.PI) / 6;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ang) * 65, cy + Math.sin(ang) * 65);
+            ctx.lineTo(cx + Math.cos(ang) * 215, cy + Math.sin(ang) * 215);
+            ctx.stroke();
+        }
+        ctx.restore();
+
+        let yPos = 108;
+        if (badge) {
+            ctx.font = 'bold 20px sans-serif';
+            const bw = ctx.measureText(badge).width + 36;
+            ctx.fillStyle = 'rgba(255, 193, 7, 0.22)';
+            ctx.fillRect(72, 62, bw, 38);
+            ctx.strokeStyle = 'rgba(255, 224, 130, 0.65)';
+            ctx.strokeRect(72, 62, bw, 38);
+            ctx.fillStyle = '#FFE082';
+            ctx.fillText(badge, 90, 88);
+            yPos = 175;
+        }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 58px sans-serif';
+        ctx.fillText(title.slice(0, 44), 72, yPos);
+
+        if (sub) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.font = '500 26px sans-serif';
+            ctx.fillText(sub.slice(0, 82), 72, yPos + 54);
+        }
+    }
+
+    async function saveGeneratedHeaderBanner() {
+        renderHeaderBannerCanvas();
+        const canvas = document.getElementById('blogHeaderCanvas');
+        const dataUrl = canvas.toDataURL('image/png');
+        const title = document.getElementById('canvasHdrTitle').value.trim() || 'Dhrubatara Ai Blog';
+        const subtitle = document.getElementById('canvasHdrSubtitle').value.trim();
+
+        const upRes = await fetch('/admin/api/blog/upload-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                purpose: 'header',
+                filename: 'blog_header_banner.png',
+                alt_text: title,
+                width: canvas.width,
+                height: canvas.height,
+                data_url: dataUrl
+            })
+        });
+        const upData = await upRes.json();
+        if (!upData.success) {
+            showBlogAlert(upData.error || 'Header banner upload failed', true);
+            return;
+        }
+        await setBlogHeaderConfig({ image_url: upData.url, title, subtitle, alt_text: title });
+        showBlogAlert('Custom header image created and activated!', false);
+        loadAdminBlogStudio();
+    }
+
+    function downloadGeneratedHeaderBanner() {
+        renderHeaderBannerCanvas();
+        const canvas = document.getElementById('blogHeaderCanvas');
+        const a = document.createElement('a');
+        a.download = 'dhrubatara-ai-blog-header.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+    }
+
+    async function uploadBlogHeaderFile() {
+        const fileEl = document.getElementById('blogHeaderFileInput');
+        if (!fileEl || !fileEl.files.length) {
+            showBlogAlert('Please choose a header image file first.', true);
+            return;
+        }
+        const fd = new FormData();
+        fd.append('file', fileEl.files[0]);
+        fd.append('purpose', 'header');
+        fd.append('alt_text', document.getElementById('blogHeaderAltInput').value.trim());
+
+        const res = await fetch('/admin/api/blog/upload-image', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!data.success) {
+            showBlogAlert(data.error || 'Header upload failed.', true);
+            return;
+        }
+        await setBlogHeaderConfig({
+            image_url: data.url,
+            title: document.getElementById('blogHeaderTitleInput').value,
+            subtitle: document.getElementById('blogHeaderSubtitleInput').value,
+            alt_text: document.getElementById('blogHeaderAltInput').value
+        });
+        fileEl.value = '';
+        showBlogAlert('Header image uploaded and activated!', false);
+        loadAdminBlogStudio();
+    }
+
+    async function saveBlogHeaderTextOnly() {
+        await setBlogHeaderConfig({
+            title: document.getElementById('blogHeaderTitleInput').value,
+            subtitle: document.getElementById('blogHeaderSubtitleInput').value,
+            alt_text: document.getElementById('blogHeaderAltInput').value
+        });
+        showBlogAlert('Header title & subtitle updated!', false);
+        loadAdminBlogStudio();
+    }
+
+    async function resetHeaderImageToDefault() {
+        if (!confirm('Reset blog header banner to the default celestial gradient?')) return;
+        await setBlogHeaderConfig({ image_url: '' });
+        showBlogAlert('Reset to default gradient header.', false);
+        loadAdminBlogStudio();
+    }
+
+    async function setBlogHeaderConfig(payload) {
+        const res = await fetch('/admin/api/blog/header', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        return res.json();
+    }
+
+    function autoFillSlugAndSeo() {
+        const title = document.getElementById('blogTitleInput').value;
+        const postId = document.getElementById('blogPostId').value;
+        if (!postId) {
+            const slug = title.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/^-+|-+$/g, '');
+            if (slug) document.getElementById('blogSlugInput').value = slug;
+            const seoEl = document.getElementById('blogSeoTitleInput');
+            if (seoEl && !seoEl.dataset.touched) {
+                seoEl.value = title ? (title + ' | Dhrubatara Ai Blog') : '';
+            }
+        }
+        updateSeoCounters();
+    }
+
+    function updateSeoCounters() {
+        const t = (document.getElementById('blogSeoTitleInput').value || '').length;
+        const d = (document.getElementById('blogMetaDescInput').value || '').length;
+        document.getElementById('seoTitleLen').textContent = `(${t}/60)`;
+        document.getElementById('seoDescLen').textContent = `(${d}/160)`;
+    }
+
+    function updateCoverPreview() {
+        const url = document.getElementById('blogCoverUrlInput').value.trim();
+        const img = document.getElementById('blogCoverPreviewImg');
+        if (url) { img.src = url; img.style.display = 'block'; }
+        else { img.style.display = 'none'; }
+    }
+
+    async function uploadPostCoverImage() {
+        const fileEl = document.getElementById('blogCoverFileInput');
+        if (!fileEl || !fileEl.files.length) {
+            showBlogAlert('Select a cover image file first.', true);
+            return;
+        }
+        const fd = new FormData();
+        fd.append('file', fileEl.files[0]);
+        fd.append('purpose', 'cover');
+        fd.append('alt_text', document.getElementById('blogTitleInput').value.trim());
+        const res = await fetch('/admin/api/blog/upload-image', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!data.success) { showBlogAlert(data.error || 'Cover upload failed', true); return; }
+        document.getElementById('blogCoverUrlInput').value = data.url;
+        updateCoverPreview();
+        fileEl.value = '';
+        showBlogAlert('Cover image uploaded!', false);
+    }
+
+    function insertTextAtCursor(textarea, snippet) {
+        const start = textarea.selectionStart || 0;
+        const end = textarea.selectionEnd || 0;
+        const val = textarea.value;
+        textarea.value = val.slice(0, start) + snippet + val.slice(end);
+        textarea.focus();
+        textarea.selectionStart = textarea.selectionEnd = start + snippet.length;
+    }
+
+    function wrapPostTag(tag) {
+        const ta = document.getElementById('blogContentInput');
+        const start = ta.selectionStart || 0;
+        const end = ta.selectionEnd || 0;
+        const selected = ta.value.slice(start, end) || 'Text here';
+        const wrapped = `<${tag}>${selected}</${tag}>`;
+        ta.value = ta.value.slice(0, start) + wrapped + ta.value.slice(end);
+        ta.focus();
+    }
+
+    function insertPostList() {
+        const ta = document.getElementById('blogContentInput');
+        insertTextAtCursor(ta, `\n<ul>\n  <li>Point 1</li>\n  <li>Point 2</li>\n</ul>\n`);
+    }
+
+    function togglePostBodyPreview() {
+        const ta = document.getElementById('blogContentInput');
+        const box = document.getElementById('blogBodyPreviewBox');
+        if (box.style.display === 'none') {
+            box.innerHTML = ta.value;
+            box.style.display = 'block';
+            ta.style.display = 'none';
+        } else {
+            box.style.display = 'none';
+            ta.style.display = 'block';
+        }
+    }
+
+    async function uploadAndInsertInlineImage() {
+        const fileEl = document.getElementById('inlinePostImageFile');
+        if (!fileEl || !fileEl.files.length) {
+            showBlogAlert('Select an image file to insert inside the post.', true);
+            return;
+        }
+        const alt = document.getElementById('inlinePostImageAlt').value.trim();
+        const fd = new FormData();
+        fd.append('file', fileEl.files[0]);
+        fd.append('purpose', 'post');
+        fd.append('alt_text', alt);
+        const res = await fetch('/admin/api/blog/upload-image', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!data.success) { showBlogAlert(data.error || 'Image upload failed', true); return; }
+
+        const safeAlt = (alt || data.filename || 'Astrology illustration').replace(/"/g, '&quot;');
+        const fig = alt
+            ? `\n<figure>\n  <img src="${data.url}" alt="${safeAlt}" loading="lazy">\n  <figcaption>${safeAlt}</figcaption>\n</figure>\n`
+            : `\n<p><img src="${data.url}" alt="${safeAlt}" loading="lazy"></p>\n`;
+        insertTextAtCursor(document.getElementById('blogContentInput'), fig);
+        fileEl.value = '';
+        document.getElementById('inlinePostImageAlt').value = '';
+        showBlogAlert('Image uploaded and inserted into your post!', false);
+        refreshPostImagesLibrary();
+    }
+
+    async function togglePostImagesLibrary() {
+        const box = document.getElementById('blogImagesLibraryBox');
+        if (box.style.display === 'none') {
+            box.style.display = 'block';
+            await refreshPostImagesLibrary();
+        } else {
+            box.style.display = 'none';
+        }
+    }
+
+    async function refreshPostImagesLibrary() {
+        const res = await fetch('/admin/api/blog/images');
+        const data = await res.json();
+        const grid = document.getElementById('blogImagesLibraryGrid');
+        if (!grid) return;
+        const imgs = (data.images || []).filter(i => i.purpose !== 'header');
+        if (!imgs.length) {
+            grid.innerHTML = '<div style="color:#64748B;font-size:0.82rem;">No post images uploaded yet.</div>';
+            return;
+        }
+        grid.innerHTML = imgs.map(img => `
+            <div style="background:#fff;border:1px solid #CBD5E1;border-radius:8px;padding:6px;text-align:center;">
+                <img src="${img.url}" style="width:100%;height:80px;object-fit:cover;border-radius:6px;margin-bottom:5px;">
+                <div style="font-size:0.72rem;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${img.filename}</div>
+                <div style="display:flex;gap:4px;justify-content:center;margin-top:5px;">
+                    <button type="button" onclick="insertExistingImgUrl('${img.url}', '${(img.alt_text || img.filename).replace(/'/g, '')}')" style="font-size:0.72rem;padding:3px 7px;border:none;border-radius:5px;background:#1A2F6C;color:#fff;cursor:pointer;">Insert</button>
+                    <button type="button" onclick="deleteUploadedBlogImage(${img.id})" style="font-size:0.72rem;padding:3px 7px;border:1px solid #DC2626;border-radius:5px;background:#FEF2F2;color:#B91C1C;cursor:pointer;">Del</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function insertExistingImgUrl(url, alt) {
+        insertTextAtCursor(document.getElementById('blogContentInput'), `\n<p><img src="${url}" alt="${alt}" loading="lazy"></p>\n`);
+        showBlogAlert('Inserted image into post content!', false);
+    }
+
+    async function deleteUploadedBlogImage(id) {
+        if (!confirm('Delete this image from library?')) return;
+        await fetch('/admin/api/blog/images/' + id, { method: 'DELETE' });
+        loadAdminBlogStudio();
+        refreshPostImagesLibrary();
+    }
+
+    function resetBlogComposer() {
+        document.getElementById('blogPostId').value = '';
+        document.getElementById('composerHeading').textContent = '✍️ Write New Blog Post';
+        document.getElementById('editingPostBadge').style.display = 'none';
+        document.getElementById('blogTitleInput').value = '';
+        document.getElementById('blogSlugInput').value = '';
+        document.getElementById('blogCategoryInput').value = 'Vedic Astrology';
+        document.getElementById('blogLanguageInput').value = 'en';
+        document.getElementById('blogAuthorInput').value = 'Ditul Sarma';
+        document.getElementById('blogPublishedInput').checked = true;
+        document.getElementById('blogCoverUrlInput').value = '';
+        updateCoverPreview();
+        document.getElementById('blogContentInput').value = '';
+        document.getElementById('blogExcerptInput').value = '';
+        document.getElementById('blogSeoTitleInput').value = '';
+        document.getElementById('blogSeoTitleInput').dataset.touched = '';
+        document.getElementById('blogFocusKwInput').value = '';
+        document.getElementById('blogMetaDescInput').value = '';
+        document.getElementById('blogMetaKwInput').value = '';
+        document.getElementById('blogCanonicalInput').value = '';
+        document.getElementById('blogOgImageInput').value = '';
+        document.getElementById('blogBodyPreviewBox').style.display = 'none';
+        document.getElementById('blogContentInput').style.display = 'block';
+        updateSeoCounters();
+    }
+
+    async function editBlogPostById(postId) {
+        const res = await fetch('/admin/api/blog/posts/' + postId);
+        const data = await res.json();
+        if (!data.success || !data.post) { showBlogAlert('Failed to load post.', true); return; }
+        const p = data.post;
+        document.getElementById('blogPostId').value = p.id;
+        document.getElementById('composerHeading').textContent = '✏️ Edit Blog Post #' + p.id;
+        const badge = document.getElementById('editingPostBadge');
+        badge.textContent = 'Editing: /blog/' + p.slug;
+        badge.style.display = 'inline-block';
+
+        document.getElementById('blogTitleInput').value = p.title || '';
+        document.getElementById('blogSlugInput').value = p.slug || '';
+        document.getElementById('blogCategoryInput').value = p.category || 'Vedic Astrology';
+        document.getElementById('blogLanguageInput').value = p.language || 'en';
+        document.getElementById('blogAuthorInput').value = p.author_name || 'Ditul Sarma';
+        document.getElementById('blogPublishedInput').checked = !!p.is_published;
+        document.getElementById('blogCoverUrlInput').value = p.cover_image_url || '';
+        updateCoverPreview();
+        document.getElementById('blogContentInput').value = p.content_html || '';
+        document.getElementById('blogExcerptInput').value = p.excerpt || '';
+        document.getElementById('blogSeoTitleInput').value = p.seo_title || '';
+        document.getElementById('blogSeoTitleInput').dataset.touched = '1';
+        document.getElementById('blogFocusKwInput').value = p.focus_keyword || '';
+        document.getElementById('blogMetaDescInput').value = p.meta_description || '';
+        document.getElementById('blogMetaKwInput').value = p.meta_keywords || '';
+        document.getElementById('blogCanonicalInput').value = p.canonical_url || '';
+        document.getElementById('blogOgImageInput').value = p.og_image || '';
+        updateSeoCounters();
+        document.getElementById('blog-composer-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function submitBlogPost(publishFlag) {
+        const postId = document.getElementById('blogPostId').value.trim();
+        const isPub = (publishFlag !== undefined) ? publishFlag : document.getElementById('blogPublishedInput').checked;
+        document.getElementById('blogPublishedInput').checked = isPub;
+
+        const payload = {
+            title: document.getElementById('blogTitleInput').value.trim(),
+            slug: document.getElementById('blogSlugInput').value.trim(),
+            category: document.getElementById('blogCategoryInput').value.trim() || 'Vedic Astrology',
+            language: document.getElementById('blogLanguageInput').value,
+            author_name: document.getElementById('blogAuthorInput').value.trim() || 'Ditul Sarma',
+            is_published: isPub,
+            cover_image_url: document.getElementById('blogCoverUrlInput').value.trim(),
+            content_html: document.getElementById('blogContentInput').value,
+            excerpt: document.getElementById('blogExcerptInput').value.trim(),
+            seo_title: document.getElementById('blogSeoTitleInput').value.trim(),
+            focus_keyword: document.getElementById('blogFocusKwInput').value.trim(),
+            meta_description: document.getElementById('blogMetaDescInput').value.trim(),
+            meta_keywords: document.getElementById('blogMetaKwInput').value.trim(),
+            canonical_url: document.getElementById('blogCanonicalInput').value.trim(),
+            og_image: document.getElementById('blogOgImageInput').value.trim(),
+        };
+        if (!payload.title || !payload.content_html.trim()) {
+            showBlogAlert('Title and Post Content are required!', true);
+            return;
+        }
+        const url = postId ? `/admin/api/blog/posts/${postId}` : '/admin/api/blog/posts';
+        const method = postId ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.success) {
+            showBlogAlert(data.error || 'Failed to save blog post.', true);
+            return;
+        }
+        showBlogAlert((postId ? 'Updated' : 'Created') + ' blog post: /blog/' + data.post.slug, false);
+        resetBlogComposer();
+        loadAdminBlogStudio();
+    }
+
+    async function togglePublishBlogPost(postId, currentPublished) {
+        const res = await fetch('/admin/api/blog/posts/' + postId, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ is_published: !currentPublished })
+        });
+        const data = await res.json();
+        if (data.success) loadAdminBlogStudio();
+    }
+
+    async function adminDeleteBlogPostRow(postId, title) {
+        if (!confirm(`Delete post "${title}" permanently?`)) return;
+        const res = await fetch('/admin/api/blog/posts/' + postId, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+            showBlogAlert('Blog post deleted.', false);
+            loadAdminBlogStudio();
+        } else {
+            showBlogAlert(data.error || 'Delete failed', true);
+        }
+    }
+
+    async function loadAdminBlogStudio() {
+        renderHeaderBannerCanvas();
+        const [postsRes, hdrRes] = await Promise.all([
+            fetch('/admin/api/blog/posts'),
+            fetch('/admin/api/blog/header')
+        ]);
+        const postsData = await postsRes.json();
+        const hdrData = await hdrRes.json();
+
+        if (hdrData && hdrData.header) {
+            const h = hdrData.header;
+            _blogHeaderCfg = h;
+            const imgEl = document.getElementById('activeBlogHeaderImg');
+            if (h.image_url) { imgEl.src = h.image_url; imgEl.style.display = 'block'; }
+            else { imgEl.style.display = 'none'; }
+            document.getElementById('activeBlogHeaderTitlePreview').textContent = h.title || 'Dhrubatara Ai Blog';
+            document.getElementById('activeBlogHeaderSubPreview').textContent = h.subtitle || '';
+            document.getElementById('blogHeaderTitleInput').value = h.title || '';
+            document.getElementById('blogHeaderSubtitleInput').value = h.subtitle || '';
+            document.getElementById('blogHeaderAltInput').value = h.alt_text || '';
+        }
+
+        const hdrGrid = document.getElementById('savedBlogHeadersGrid');
+        if (hdrGrid) {
+            const hImgs = (hdrData && hdrData.header_images) || [];
+            if (!hImgs.length) {
+                hdrGrid.innerHTML = '<div style="color:#64748B;font-size:0.82rem;">No header banners saved yet.</div>';
+            } else {
+                hdrGrid.innerHTML = hImgs.map(img => `
+                    <div style="background:#fff;border:1.5px solid ${(_blogHeaderCfg.image_url === img.url) ? '#E65100' : '#CBD5E1'};border-radius:8px;padding:8px;">
+                        <img src="${img.url}" style="width:100%;height:70px;object-fit:cover;border-radius:6px;margin-bottom:6px;">
+                        <div style="display:flex;gap:5px;">
+                            <button type="button" onclick="activateSavedHeader('${img.url}')" style="flex:1;padding:4px 6px;border:none;border-radius:5px;background:#1A2F6C;color:#fff;font-size:0.75rem;font-weight:700;cursor:pointer;">Use</button>
+                            <button type="button" onclick="deleteUploadedBlogImage(${img.id})" style="padding:4px 8px;border:1px solid #DC2626;border-radius:5px;background:#FEF2F2;color:#B91C1C;font-size:0.75rem;cursor:pointer;">Del</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        const tbody = document.getElementById('adminBlogPostsTbody');
+        if (tbody) {
+            const rows = (postsData && postsData.posts) || [];
+            _blogPostsCache = rows;
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="padding:20px;text-align:center;color:#64748B;">No blog posts yet. Write your first post above!</td></tr>';
+            } else {
+                tbody.innerHTML = rows.map(p => `
+                    <tr style="border-bottom:1px solid #E2E8F0;">
+                        <td style="padding:10px;">
+                            <strong style="color:#1A2F6C;">${p.title}</strong>
+                            <div style="font-size:0.75rem;color:#64748B;">/blog/${p.slug}</div>
+                        </td>
+                        <td style="padding:10px;">${p.category || '-'}</td>
+                        <td style="padding:10px;text-transform:uppercase;">${p.language || 'en'}</td>
+                        <td style="padding:10px;">
+                            <span style="padding:3px 9px;border-radius:999px;font-size:0.74rem;font-weight:700;background:${p.is_published ? '#DCFCE7' : '#FEF3C7'};color:${p.is_published ? '#166534' : '#92400E'};">
+                                ${p.is_published ? 'Published' : 'Draft'}
+                            </span>
+                        </td>
+                        <td style="padding:10px;">${p.views || 0}</td>
+                        <td style="padding:10px;font-size:0.76rem;color:#64748B;">${(p.updated_at || p.created_at || '').slice(0, 10)}</td>
+                        <td style="padding:10px;white-space:nowrap;">
+                            <a href="/blog/${p.slug}" target="_blank" style="padding:4px 8px;border-radius:5px;background:#F1F5F9;color:#1A2F6C;text-decoration:none;font-size:0.76rem;font-weight:700;">👁️</a>
+                            <button type="button" onclick="editBlogPostById(${p.id})" style="padding:4px 9px;border-radius:5px;border:none;background:#1A2F6C;color:#fff;font-size:0.76rem;font-weight:700;cursor:pointer;">✏️ Edit</button>
+                            <button type="button" onclick="togglePublishBlogPost(${p.id}, ${p.is_published ? 'true' : 'false'})" style="padding:4px 9px;border-radius:5px;border:1px solid #CBD5E1;background:#fff;color:#334155;font-size:0.76rem;cursor:pointer;">${p.is_published ? 'Unpublish' : 'Publish'}</button>
+                            <button type="button" onclick="adminDeleteBlogPostRow(${p.id}, '${(p.title || '').replace(/'/g, '')}')" style="padding:4px 9px;border-radius:5px;border:1px solid #DC2626;background:#FEF2F2;color:#B91C1C;font-size:0.76rem;cursor:pointer;">🗑️</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+    }
+
+    async function activateSavedHeader(url) {
+        await setBlogHeaderConfig({ image_url: url });
+        showBlogAlert('Blog header image changed!', false);
+        loadAdminBlogStudio();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const seoEl = document.getElementById('blogSeoTitleInput');
+        if (seoEl) {
+            seoEl.addEventListener('input', () => { seoEl.dataset.touched = '1'; });
+        }
+        const origSS = window.showSection;
+        if (typeof origSS === 'function') {
+            window.showSection = function(name) {
+                origSS(name);
+                if (name === 'blog') { loadAdminBlogStudio(); }
+            };
+        }
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('section') === 'blog') {
+            setTimeout(async () => {
+                if (typeof window.showSection === 'function') window.showSection('blog');
+                const editId = params.get('edit');
+                if (editId) await editBlogPostById(parseInt(editId, 10));
+            }, 120);
+        }
+    });
 </script>
 </body>
 </html>

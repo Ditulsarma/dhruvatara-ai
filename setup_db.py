@@ -304,6 +304,59 @@ def setup_database():
         )
     ''')
 
+    # ─── Blog Posts & Blog Images (Dhrubatara Ai Blog CMS) ───
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS blog_posts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            slug TEXT UNIQUE NOT NULL,
+            excerpt TEXT DEFAULT '',
+            content TEXT NOT NULL,
+            cover_image TEXT DEFAULT '',
+            category TEXT DEFAULT 'Vedic Astrology',
+            tags TEXT DEFAULT '',
+            author_name TEXT DEFAULT 'Ditul Sarma',
+            language TEXT DEFAULT 'all',
+            seo_title TEXT DEFAULT '',
+            meta_description TEXT DEFAULT '',
+            meta_keywords TEXT DEFAULT '',
+            focus_keyword TEXT DEFAULT '',
+            og_image TEXT DEFAULT '',
+            canonical_url TEXT DEFAULT '',
+            is_published INTEGER DEFAULT 1,
+            views INTEGER DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS blog_images (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            filename TEXT NOT NULL,
+            mime_type TEXT DEFAULT 'image/png',
+            alt_text TEXT DEFAULT '',
+            purpose TEXT DEFAULT 'post',
+            image_data BLOB NOT NULL,
+            width INTEGER DEFAULT 0,
+            height INTEGER DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+
+    # ─── Default Blog Header Settings ───
+    blog_defaults = [
+        ('blog_header_image_url', ''),
+        ('blog_header_title', 'Dhrubatara Ai Blog'),
+        ('blog_header_subtitle', 'Vedic Astrology, KP Paddhati, Panchanga & Numerology Insights'),
+        ('blog_header_alt', 'Dhrubatara Ai Blog Header Image'),
+    ]
+    for bkey, bval in blog_defaults:
+        cursor.execute('''
+            INSERT OR IGNORE INTO admin_settings (setting_key, setting_value)
+            VALUES (?, ?)
+        ''', (bkey, bval))
+
     # ─── Insert default admin astrologer profile (user_id=0 for admin fallback) ───
     cursor.execute('''
         INSERT OR IGNORE INTO astrologer_profiles (user_id, institution_name, astrologer_name, astrologer_bio, address, mobile)

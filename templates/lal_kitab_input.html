@@ -153,10 +153,13 @@
     </style>
 </head>
 <body>
-    <nav class="top-nav">
+    {% include '_mobile_toggle_support.html' %}
+    <nav class="top-nav has-mobile-toggle">
         <div class="brand">📕 <span>লাল কিতাব</span></div>
+        <button type="button" class="blog-mobile-toggle" onclick="toggleNavActions(this)" aria-label="Menu" aria-expanded="false">☰</button>
         <div class="nav-actions">
             {% include 'lang_selector.html' %}
+            <a href="/blog" class="btn-blog-cta">{{ _('nav_blog') }}</a>
             {% if session.get('user_id') %}
             <a href="/dashboard" class="btn btn-outline">{{ _('lk_back_to_dashboard') }}</a>
             {% else %}

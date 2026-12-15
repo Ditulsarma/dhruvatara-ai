@@ -345,6 +345,112 @@
     </style>
 </head>
 <body>
+<style>
+    .login-top-nav {
+        position: sticky;
+        top: 0;
+        z-index: 900;
+        width: 100%;
+        background: rgba(255, 253, 247, 0.96);
+        backdrop-filter: blur(12px);
+        border-bottom: 1.5px solid rgba(230, 81, 0, 0.16);
+        box-shadow: 0 2px 12px rgba(26, 47, 108, 0.08);
+    }
+    .login-top-nav-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 10px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .login-nav-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 800;
+        font-size: 1.08rem;
+        color: #1A2F6C;
+        text-decoration: none;
+        min-height: 44px;
+        white-space: nowrap;
+    }
+    .login-nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .login-nav-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #1A2F6C;
+        background: #FFFFFF;
+        border: 1.5px solid rgba(26, 47, 108, 0.14);
+        transition: transform 0.15s, background 0.15s;
+        white-space: nowrap;
+    }
+    .login-nav-btn:hover { background: #FFF3E0; }
+    .login-nav-btn.blog-cta {
+        background: linear-gradient(135deg, #E65100, #FF8F00);
+        color: #FFFFFF;
+        border-color: transparent;
+        box-shadow: 0 3px 10px rgba(230, 81, 0, 0.25);
+    }
+    .login-nav-toggle {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        border: 1.5px solid rgba(26, 47, 108, 0.16);
+        background: #FFFFFF;
+        color: #1A2F6C;
+        font-size: 1.25rem;
+        cursor: pointer;
+    }
+    .mobile-header-blog-cta { display: none; }
+    @media (max-width: 768px) {
+        .login-top-nav-inner { padding: 8px 12px; }
+        .mobile-header-blog-cta { display: inline-flex; min-height: 40px; padding: 6px 11px; font-size: 0.78rem; }
+        .login-nav-toggle { display: inline-flex; }
+        .login-nav-actions {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: stretch;
+            padding-top: 8px;
+            border-top: 1px solid rgba(26, 47, 108, 0.10);
+        }
+        .login-nav-actions.open { display: flex; }
+        .login-nav-btn { justify-content: center; width: 100%; }
+    }
+</style>
+<header class="login-top-nav">
+    <div class="login-top-nav-inner">
+        <a href="/" class="login-nav-brand">🌟 {{ _('app_name') }}</a>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <a href="/blog" class="login-nav-btn blog-cta mobile-header-blog-cta">{{ _('nav_blog') }}</a>
+            <button type="button" class="login-nav-toggle" id="loginNavToggle" aria-label="Toggle Menu" aria-expanded="false" onclick="var m=document.getElementById('loginNavMenu');m.classList.toggle('open');this.setAttribute('aria-expanded',m.classList.contains('open'))">☰</button>
+        </div>
+        <div class="login-nav-actions" id="loginNavMenu">
+            {% include 'lang_selector.html' %}
+            <a href="/blog" class="login-nav-btn blog-cta">{{ _('nav_blog') }}</a>
+            <a href="/rashifal" class="login-nav-btn">⭐ {{ _('nav_rashifal') if _('nav_rashifal') != 'nav_rashifal' else 'Rashifal' }}</a>
+            <a href="/kundli" class="login-nav-btn">🔮 Kundali</a>
+        </div>
+    </div>
+</header>
 <div class="bg-pattern"></div>
 <div class="page-wrapper">
     <!-- Left Column: Login/Register Form -->

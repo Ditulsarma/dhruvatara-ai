@@ -173,9 +173,12 @@
 </head>
 <body>
 
-<nav class="top-nav">
+{% include '_mobile_toggle_support.html' %}
+<nav class="top-nav has-mobile-toggle">
     <div class="brand">💬 ধ্ৰুৱতৰা<span> AI</span> অংক জ্যোতিষ</div>
+    <button type="button" class="blog-mobile-toggle" onclick="toggleNavActions(this)" aria-label="Menu" aria-expanded="false">☰</button>
     <div class="nav-actions">
+        <a href="/blog" class="btn-blog-cta">{{ _('nav_blog') }}</a>
         {% if user_sub_info %}
         <span class="user-plan-badge {% if user_sub_info.is_pro %}pro{% else %}free{% endif %}">
             {% if user_sub_info.is_pro %}⭐ PRO{% else %}🆓 FREE{% endif %}

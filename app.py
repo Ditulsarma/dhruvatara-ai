@@ -118,6 +118,33 @@ from numerology_engine import get_full_numerology_report
 from numerology_pdf import generate_numerology_pdf
 from numerology_chat import chat_numerology, NUMEROLOGY_QUESTIONS
 
+# ─── Blog CMS imports ───
+from blog_module import (
+    ensure_blog_tables,
+    get_published_posts,
+    count_published_posts,
+    get_all_posts_admin,
+    get_post_by_slug,
+    get_post_by_id,
+    increment_post_views,
+    get_previous_posts,
+    get_adjacent_posts,
+    get_blog_categories,
+    create_blog_post,
+    update_blog_post,
+    delete_blog_post,
+    save_blog_image,
+    get_blog_image,
+    list_blog_images,
+    delete_blog_image,
+    get_blog_header_config,
+    set_blog_header_config,
+)
+try:
+    ensure_blog_tables()
+except Exception:
+    pass
+
 # ─── Helper: Get user subscription badge info ───
 def get_user_sub_info(user_id=None):
     """Get subscription name and is_pro flag for displaying Free/Pro badge."""
@@ -1359,6 +1386,8 @@ def inject_images():
 def inject_seo_defaults():
     """Inject default centralized SEO context into all templates."""
     try:
+        if getattr(g, "seo_override", None):
+            return {"seo": g.seo_override}
         lang = get_current_language()
         query_lang = request.args.get('lang') if request else None
         req_path = request.path if request else "/"
@@ -4793,6 +4822,325 @@ def api_images_by_placement(placement):
     """Get images metadata for a placement."""
     images = get_images_by_placement(placement)
     return jsonify(images)
+
+
+# ─── Dhrubatara Ai Blog: Public Routes & Admin CMS APIs ───
+
+def _abs_seo_image_url(img_url: str | None) -> str | None:
+    if not img_url:
+        return None
+    u = str(img_url).strip()
+    if not u:
+        return None
+    if u.startswith("http://") or u.startswith("https://"):
+        return u
+    if u.startswith("/"):
+        return f"https://dhrubataraai.com{u}"
+    return f"https://dhrubataraai.com/{u}"
+
+
+@app.route("/blog")
+def blog_list_page():
+    """Public Dhrubatara Ai Blog listing page with Previous Posts sidebar & full SEO."""
+    ensure_blog_tables()
+    lang = get_current_language()
+    category = (request.args.get("category") or "").strip()
+    search_query = (request.args.get("q") or "").strip()
+    try:
+        page = max(1, int(request.args.get("page", 1) or 1))
+    except (TypeError, ValueError):
+        page = 1
+
+    per_page = 12
+    offset = (page - 1) * per_page
+
+    posts = get_published_posts(
+        category=category or None,
+        search=search_query or None,
+        limit=per_page,
+        offset=offset,
+    )
+    total_filtered = count_published_posts(
+        category=category or None,
+        search=search_query or None,
+    )
+    total_all_count = count_published_posts()
+    total_pages = max(1, (total_filtered + per_page - 1) // per_page)
+    previous_posts = get_previous_posts(limit=15)
+    categories = get_blog_categories()
+    header_cfg = get_blog_header_config()
+
+    seo_overrides = {
+        "canonical_url": "https://dhrubataraai.com/blog",
+    }
+    header_abs = _abs_seo_image_url(header_cfg.get("image_url"))
+    if header_abs:
+        seo_overrides["og_image"] = header_abs
+
+    seo = build_seo_context("/blog", lang=lang, overrides=seo_overrides)
+    g.seo_override = seo
+
+    return render_template(
+        "blog.html",
+        lang=lang,
+        posts=posts,
+        previous_posts=previous_posts,
+        categories=categories,
+        active_category=category,
+        search_query=search_query,
+        current_page=page,
+        total_pages=total_pages,
+        total_all_count=total_all_count,
+        header_cfg=header_cfg,
+        seo=seo,
+        blog_seo=seo,
+    )
+
+
+@app.route("/blog/<slug>")
+def blog_post_detail(slug):
+    """Single Blog Post reader with full Article SEO, Breadcrumbs & Previous Posts sidebar."""
+    ensure_blog_tables()
+    lang = get_current_language()
+    is_admin = bool(session.get("admin_id"))
+    post = get_post_by_slug(slug, published_only=not is_admin)
+    header_cfg = get_blog_header_config()
+
+    if not post:
+        seo = build_seo_context("/blog", lang=lang, overrides={"robots": "noindex, follow"})
+        g.seo_override = seo
+        return render_template(
+            "blog.html",
+            lang=lang,
+            posts=[],
+            previous_posts=get_previous_posts(limit=15),
+            categories=get_blog_categories(),
+            active_category="",
+            search_query="",
+            current_page=1,
+            total_pages=1,
+            total_all_count=count_published_posts(),
+            header_cfg=header_cfg,
+            seo=seo,
+            blog_seo=seo,
+        ), 404
+
+    if post.get("is_published") and not is_admin:
+        increment_post_views(post["id"])
+        post["views"] = int(post.get("views") or 0) + 1
+
+    previous_posts = get_previous_posts(exclude_id=post["id"], limit=15)
+    adjacent = get_adjacent_posts(post["id"])
+
+    abs_img = (
+        _abs_seo_image_url(post.get("og_image"))
+        or _abs_seo_image_url(post.get("cover_image_url"))
+        or _abs_seo_image_url(header_cfg.get("image_url"))
+        or "https://dhrubataraai.com/static/icons/icon-512.png"
+    )
+    canonical = (post.get("canonical_url") or "").strip() or f"https://dhrubataraai.com/blog/{post['slug']}"
+    seo_title = (post.get("seo_title") or "").strip() or f"{post['title']} | Dhrubatara Ai Blog"
+    seo_desc = (post.get("meta_description") or "").strip() or (post.get("excerpt") or "")[:160]
+    seo_kw = (post.get("meta_keywords") or "").strip() or f"{post.get('category', 'Astrology')}, Dhrubatara Ai Blog"
+    date_pub = (post.get("published_at") or post.get("created_at") or datetime.utcnow().strftime("%Y-%m-%d"))[:10]
+    date_mod = (post.get("updated_at") or post.get("published_at") or post.get("created_at") or datetime.utcnow().strftime("%Y-%m-%d"))[:10]
+
+    article_payload = {
+        "headline": post["title"],
+        "description": seo_desc,
+        "keywords": seo_kw,
+        "image": abs_img,
+        "date_published": date_pub,
+        "date_modified": date_mod,
+        "author": post.get("author_name") or "Ditul Sarma",
+        "language": post.get("language") or lang,
+    }
+    seo = build_seo_context(
+        f"/blog/{post['slug']}",
+        lang=post.get("language") or lang,
+        overrides={
+            "title": seo_title,
+            "description": seo_desc,
+            "keywords": seo_kw,
+            "canonical_url": canonical,
+            "og_image": abs_img,
+            "og_type": "article",
+            "robots": "index, follow" if post.get("is_published") else "noindex, nofollow",
+            "article": article_payload,
+        },
+    )
+    g.seo_override = seo
+
+    return render_template(
+        "blog_post.html",
+        lang=lang,
+        post=post,
+        previous_posts=previous_posts,
+        adjacent=adjacent,
+        header_cfg=header_cfg,
+        seo=seo,
+        blog_seo=seo,
+        blog_seo_article=article_payload,
+    )
+
+
+@app.route("/api/blog/images/<int:image_id>")
+def api_serve_blog_image(image_id):
+    """Serve blog post/cover/header images stored in SQLite."""
+    img = get_blog_image(image_id)
+    if img and img.get("image_data"):
+        resp = send_file(
+            io.BytesIO(img["image_data"]),
+            mimetype=img.get("mime_type", "image/png"),
+        )
+        resp.headers["Cache-Control"] = "public, max-age=86400"
+        return resp
+    return jsonify({"error": "Blog image not found"}), 404
+
+
+@app.route("/admin/api/blog/posts", methods=["GET", "POST"])
+@admin_required
+def admin_api_blog_posts():
+    """Admin API: List all posts or create a new post."""
+    ensure_blog_tables()
+    if request.method == "GET":
+        return jsonify({
+            "success": True,
+            "posts": get_all_posts_admin(),
+            "header": get_blog_header_config(),
+        })
+    data = request.get_json(silent=True) or {}
+    ok, result = create_blog_post(data)
+    if not ok:
+        return jsonify({"success": False, "error": str(result)}), 400
+    return jsonify({"success": True, "post": result, "message": "Blog post created successfully."}), 201
+
+
+@app.route("/admin/api/blog/posts/<int:post_id>", methods=["GET", "PUT", "DELETE"])
+@admin_required
+def admin_api_blog_post_item(post_id):
+    """Admin API: Fetch, update, or delete a specific blog post."""
+    ensure_blog_tables()
+    if request.method == "GET":
+        post = get_post_by_id(post_id)
+        if not post:
+            return jsonify({"success": False, "error": "Post not found"}), 404
+        return jsonify({"success": True, "post": post})
+    if request.method == "PUT":
+        data = request.get_json(silent=True) or {}
+        ok, result = update_blog_post(post_id, data)
+        if not ok:
+            status = 404 if result == "Post not found." else 400
+            return jsonify({"success": False, "error": str(result)}), status
+        return jsonify({"success": True, "post": result, "message": "Blog post updated successfully."})
+    deleted = delete_blog_post(post_id)
+    if not deleted:
+        return jsonify({"success": False, "error": "Post not found"}), 404
+    return jsonify({"success": True, "message": "Blog post deleted successfully."})
+
+
+@app.route("/admin/api/blog/upload-image", methods=["POST"])
+@admin_required
+def admin_api_blog_upload_image():
+    """Admin API: Upload a file OR canvas-generated PNG data URL for blog posts/headers."""
+    ensure_blog_tables()
+    purpose = (request.form.get("purpose") or (request.get_json(silent=True) or {}).get("purpose") or "post").strip()
+    if purpose not in ("post", "cover", "header"):
+        purpose = "post"
+
+    # Case 1: Multipart file upload
+    if "file" in request.files and request.files["file"].filename:
+        file = request.files["file"]
+        if not allowed_file(file.filename):
+            return jsonify({"success": False, "error": "Invalid file type. Allowed: PNG, JPG, GIF, WEBP, SVG."}), 400
+        filename = secure_filename(file.filename)
+        mime_type = file.content_type or "image/png"
+        alt_text = (request.form.get("alt_text") or "").strip()
+        try:
+            width = int(request.form.get("width") or 0)
+            height = int(request.form.get("height") or 0)
+        except (TypeError, ValueError):
+            width, height = 0, 0
+        image_data = file.read()
+        if not image_data:
+            return jsonify({"success": False, "error": "Empty image file."}), 400
+        img_id = save_blog_image(filename, mime_type, image_data, alt_text=alt_text, purpose=purpose, width=width, height=height)
+        return jsonify({
+            "success": True,
+            "id": img_id,
+            "url": f"/api/blog/images/{img_id}",
+            "filename": filename,
+            "mime_type": mime_type,
+            "purpose": purpose,
+        })
+
+    # Case 2: Base64 data URL (from interactive Header Image Creator canvas)
+    payload = request.get_json(silent=True) or {}
+    data_url = (payload.get("data_url") or request.form.get("data_url") or "").strip()
+    if data_url.startswith("data:image/"):
+        try:
+            header_part, b64_part = data_url.split(",", 1)
+            mime_type = header_part.split(";")[0].replace("data:", "").strip()
+            ext = "png" if "png" in mime_type else ("webp" if "webp" in mime_type else "jpg")
+            filename = secure_filename(payload.get("filename") or f"blog_{purpose}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.{ext}")
+            image_data = base64.b64decode(b64_part)
+            alt_text = (payload.get("alt_text") or "").strip()
+            width = int(payload.get("width") or 0)
+            height = int(payload.get("height") or 0)
+            img_id = save_blog_image(filename, mime_type, image_data, alt_text=alt_text, purpose=purpose, width=width, height=height)
+            return jsonify({
+                "success": True,
+                "id": img_id,
+                "url": f"/api/blog/images/{img_id}",
+                "filename": filename,
+                "mime_type": mime_type,
+                "purpose": purpose,
+            })
+        except Exception as e:
+            return jsonify({"success": False, "error": f"Failed to decode image data: {e}"}), 400
+
+    return jsonify({"success": False, "error": "No image file or data_url provided."}), 400
+
+
+@app.route("/admin/api/blog/images", methods=["GET"])
+@admin_required
+def admin_api_blog_images_list():
+    """Admin API: List saved blog images (optionally filtered by purpose)."""
+    ensure_blog_tables()
+    purpose = request.args.get("purpose")
+    return jsonify({"success": True, "images": list_blog_images(purpose=purpose, limit=80)})
+
+
+@app.route("/admin/api/blog/images/<int:image_id>", methods=["DELETE"])
+@admin_required
+def admin_api_blog_image_delete(image_id):
+    """Admin API: Delete a saved blog image."""
+    ensure_blog_tables()
+    ok = delete_blog_image(image_id)
+    if not ok:
+        return jsonify({"success": False, "error": "Image not found"}), 404
+    return jsonify({"success": True})
+
+
+@app.route("/admin/api/blog/header", methods=["GET", "POST"])
+@admin_required
+def admin_api_blog_header():
+    """Admin API: Get or update Blog header banner image & text."""
+    ensure_blog_tables()
+    if request.method == "GET":
+        return jsonify({
+            "success": True,
+            "header": get_blog_header_config(),
+            "header_images": list_blog_images(purpose="header", limit=30),
+        })
+    data = request.get_json(silent=True) or {}
+    cfg = set_blog_header_config(
+        image_url=data.get("image_url") if "image_url" in data else None,
+        title=data.get("title") if "title" in data else None,
+        subtitle=data.get("subtitle") if "subtitle" in data else None,
+        alt_text=data.get("alt_text") if "alt_text" in data else None,
+    )
+    return jsonify({"success": True, "header": cfg, "message": "Blog header updated successfully."})
 
 
 # ─── Adv_Nakshatra API ───

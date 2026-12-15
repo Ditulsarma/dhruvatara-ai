@@ -203,9 +203,12 @@
 <body>
 
 <!-- Top Navigation -->
-<nav class="top-nav">
+{% include '_mobile_toggle_support.html' %}
+<nav class="top-nav has-mobile-toggle">
     <div class="brand">{{ _('app_name') }} <span>✦</span></div>
+    <button type="button" class="blog-mobile-toggle" onclick="toggleNavActions(this)" aria-label="Menu" aria-expanded="false">☰</button>
     <div class="nav-actions">
+        <a href="/blog" class="btn-blog-cta">{{ _('nav_blog') }}</a>
         <select class="lang-select" onchange="changeLang(this.value)" id="langSwitcher">
             <option value="as" {% if lang == 'as' %}selected{% endif %}>অসমীয়া</option>
             <option value="bn" {% if lang == 'bn' %}selected{% endif %}>বাংলা</option>

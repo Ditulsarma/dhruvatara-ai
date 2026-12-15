@@ -904,8 +904,39 @@
             <span>🌟</span>
             <span>{{ _('app_name') }}</span>
         </a>
+        <style>
+            .rashifal-mobile-bar { display: none; align-items: center; gap: 8px; }
+            .rashifal-blog-pill {
+                background: linear-gradient(135deg, #E65100, #FF8F00) !important;
+                color: #FFFFFF !important;
+                border-color: transparent !important;
+                font-weight: 700 !important;
+                box-shadow: 0 2px 8px rgba(230, 81, 0, 0.25);
+            }
+            .rashifal-menu-toggle {
+                display: inline-flex; align-items: center; justify-content: center;
+                min-width: 44px; min-height: 44px; border-radius: 10px;
+                border: 1.5px solid rgba(26, 47, 108, 0.18); background: #FFFDF7;
+                color: #1A2F6C; font-size: 1.25rem; cursor: pointer;
+            }
+            @media (max-width: 768px) {
+                .top-bar-inner { flex-wrap: wrap !important; }
+                .rashifal-mobile-bar { display: inline-flex; }
+                .nav-bar {
+                    display: none !important; width: 100%; flex-direction: column !important;
+                    align-items: stretch !important; padding-top: 8px; gap: 6px !important;
+                }
+                .nav-bar.open { display: flex !important; }
+                .nav-bar a { width: 100%; min-height: 44px; justify-content: center; }
+            }
+        </style>
+        <div class="rashifal-mobile-bar">
+            <a href="/blog" class="rashifal-blog-pill" style="padding:8px 12px;border-radius:10px;text-decoration:none;font-size:0.8rem;min-height:40px;display:inline-flex;align-items:center;">{{ _('nav_blog') }}</a>
+            <button type="button" class="rashifal-menu-toggle" aria-label="Menu" aria-expanded="false" onclick="var nb=document.querySelector('.nav-bar');nb.classList.toggle('open');this.setAttribute('aria-expanded',nb.classList.contains('open'))">☰</button>
+        </div>
         <nav class="nav-bar" aria-label="Rashifal Navigation">
             {% include 'lang_selector.html' %}
+            <a href="/blog" class="rashifal-blog-pill">{{ _('nav_blog') }}</a>
             {% if session.get('user_id') %}
             <a href="/dashboard">🏠 {{ _('nav_dashboard') }}</a>
             {% else %}

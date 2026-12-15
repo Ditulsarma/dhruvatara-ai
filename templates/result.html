@@ -2990,6 +2990,7 @@
 
             <!-- Desktop Primary Navigation (>= 1024px) -->
             <nav class="desktop-nav-actions" aria-label="Primary actions">
+                <a href="/blog" class="btn-sm" style="background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;border:none;font-weight:700;">{{ _('nav_blog') }}</a>
                 <a href="/dashboard" class="btn-sm btn-outline">📊 {{ _('nav_dashboard') }}</a>
                 <a href="/kundli" class="btn-sm btn-outline">🏠 {{ _('nav_new_kundli') }}</a>
                 {% if session.get('user_id') %}
@@ -3056,6 +3057,7 @@
         <div>
             <div class="drawer-group-label">{{ ui.tools_section }}</div>
             <div class="drawer-group-list">
+                <a href="/blog" class="drawer-item" style="background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;border:none;" onclick="closeNavDrawer();">{{ _('nav_blog') }}</a>
                 <button type="button" class="drawer-item accent-blue js-btn-birth-details" onclick="closeNavDrawer(); toggleBirthDetails(true);">{{ _('btn_birth_details') }}</button>
                 <button type="button" class="drawer-item accent-green js-btn-patrika" onclick="closeNavDrawer(); togglePatrika(true);">{{ _('btn_patrika') }}</button>
                 <button type="button" class="drawer-item accent-purple" onclick="closeNavDrawer(); openKundliViewer();">{{ _('btn_show_charts') }}</button>
