@@ -28,34 +28,38 @@ SITE_NAMES = {
 }
 
 # Routes allowed in public sitemap (HTTP 200 GET pages without auth wall)
+# Only routes with substantially localized content across all 4 languages set multilang=True
 PUBLIC_SITEMAP_ROUTES = [
     {"path": "/", "changefreq": "daily", "priority": "1.0", "multilang": True},
     {"path": "/rashifal", "changefreq": "daily", "priority": "0.95", "multilang": True},
     {"path": "/kundli", "changefreq": "weekly", "priority": "0.95", "multilang": True},
-    {"path": "/jotok-milan", "changefreq": "weekly", "priority": "0.9", "multilang": True},
-    {"path": "/numerology", "changefreq": "weekly", "priority": "0.9", "multilang": True},
+    {"path": "/jotok-milan", "changefreq": "weekly", "priority": "0.9", "multilang": False},
+    {"path": "/numerology", "changefreq": "weekly", "priority": "0.9", "multilang": False},
     {"path": "/lal-kitab", "changefreq": "weekly", "priority": "0.9", "multilang": True},
-    {"path": "/kp-astrology", "changefreq": "weekly", "priority": "0.9", "multilang": True},
-    {"path": "/kp-horary", "changefreq": "weekly", "priority": "0.85", "multilang": True},
-    {"path": "/kp-btr", "changefreq": "weekly", "priority": "0.85", "multilang": True},
-    {"path": "/kp-event-timing", "changefreq": "weekly", "priority": "0.85", "multilang": True},
-    {"path": "/marriage-timing", "changefreq": "weekly", "priority": "0.85", "multilang": True},
+    {"path": "/kp-astrology", "changefreq": "weekly", "priority": "0.9", "multilang": False},
+    {"path": "/kp-horary", "changefreq": "weekly", "priority": "0.85", "multilang": False},
+    {"path": "/kp-btr", "changefreq": "weekly", "priority": "0.85", "multilang": False},
+    {"path": "/kp-event-timing", "changefreq": "weekly", "priority": "0.85", "multilang": False},
+    {"path": "/marriage-timing", "changefreq": "weekly", "priority": "0.85", "multilang": False},
     {"path": "/graha-maitri", "changefreq": "weekly", "priority": "0.8", "multilang": True},
     {"path": "/ratna", "changefreq": "weekly", "priority": "0.8", "multilang": True},
-    {"path": "/chat", "changefreq": "weekly", "priority": "0.8", "multilang": True},
-    {"path": "/kp-chat", "changefreq": "weekly", "priority": "0.8", "multilang": True},
-    {"path": "/numerology/chat", "changefreq": "weekly", "priority": "0.8", "multilang": True},
-    {"path": "/blog", "changefreq": "daily", "priority": "0.9", "multilang": True},
-    {"path": "/subscription", "changefreq": "monthly", "priority": "0.75", "multilang": True},
-    {"path": "/privacy-policy", "changefreq": "monthly", "priority": "0.5", "multilang": True},
-    {"path": "/terms-of-service", "changefreq": "monthly", "priority": "0.5", "multilang": True},
+    {"path": "/chat", "changefreq": "weekly", "priority": "0.8", "multilang": False},
+    {"path": "/kp-chat", "changefreq": "weekly", "priority": "0.8", "multilang": False},
+    {"path": "/numerology/chat", "changefreq": "weekly", "priority": "0.8", "multilang": False},
+    {"path": "/blog", "changefreq": "daily", "priority": "0.9", "multilang": False},
+    {"path": "/subscription", "changefreq": "monthly", "priority": "0.75", "multilang": False},
+    {"path": "/privacy-policy", "changefreq": "monthly", "priority": "0.5", "multilang": False},
+    {"path": "/terms-of-service", "changefreq": "monthly", "priority": "0.5", "multilang": False},
 ]
+
+MULTILINGUAL_SITEMAP_PATHS = {r["path"] for r in PUBLIC_SITEMAP_ROUTES if r.get("multilang")}
 
 # Paths that must not be indexed by search engines (private/admin/auth/dashboard only)
 NOINDEX_PATHS = {
     "/login", "/register", "/verify", "/logout", "/dashboard",
     "/admin", "/admin/login", "/traceback", "/pratyantar-editor",
     "/feature-locked", "/auth/google/callback", "/login/google",
+    "/kundli-view",
 }
 
 # Per-route multilingual SEO definitions
@@ -436,12 +440,16 @@ def build_seo_context(path: str, lang: str = "as", query_lang: str = None, overr
         or clean_path.startswith("/api/")
     )
     robots = "noindex, nofollow" if is_private else "index, follow"
-    if clean_path == "/login":
-        robots = "noindex, follow"
 
-    # Canonical target: /login canonicalizes cleanly to root /
-    canonical_path = "/" if clean_path == "/login" else clean_path
-    if query_lang and query_lang in SUPPORTED_LANGUAGES and not is_private:
+    # Every route must self-canonicalize to its clean URL (never canonicalize /login to /
+    # and never treat ?lang=as or untranslated ?lang= parameters as separate canonical URLs).
+    canonical_path = clean_path
+    is_multilang = (
+        clean_path in MULTILINGUAL_SITEMAP_PATHS
+        and not is_private
+        and not (overrides and overrides.get("article"))
+    )
+    if is_multilang and query_lang and query_lang in SUPPORTED_LANGUAGES and query_lang != "as":
         canonical_url = f"{SITE_URL}{canonical_path}?lang={query_lang}"
     else:
         canonical_url = f"{SITE_URL}{canonical_path}"
@@ -463,13 +471,17 @@ def build_seo_context(path: str, lang: str = "as", query_lang: str = None, overr
         if overrides.get("robots"):
             robots = str(overrides["robots"])
 
-    # Bi-directional hreflang alternates for public pages
+    # Bi-directional hreflang alternates ONLY for truly multi-language public pages.
+    # Default language (Assamese 'as') and x-default point directly to the clean root URL
+    # so ?lang=as never duplicates the bare URL.
     hreflang_links = []
-    if not is_private or clean_path == "/login":
+    if is_multilang:
         base_href = f"{SITE_URL}{canonical_path}"
         hreflang_links.append({"hreflang": "x-default", "href": base_href})
+        hreflang_links.append({"hreflang": "as", "href": base_href})
         for code in SUPPORTED_LANGUAGES:
-            hreflang_links.append({"hreflang": code, "href": f"{base_href}?lang={code}"})
+            if code != "as":
+                hreflang_links.append({"hreflang": code, "href": f"{base_href}?lang={code}"})
 
     # JSON-LD Structured Data
     jsonld_schemas = []
@@ -687,7 +699,7 @@ def _fetch_dynamic_blog_entries(db_path: str) -> list:
                         "lastmod": lastmod,
                         "changefreq": "weekly",
                         "priority": "0.7",
-                        "multilang": True,
+                        "multilang": False,
                     })
                 break
     except Exception:
@@ -731,9 +743,11 @@ def generate_sitemap_xml(db_path: str = None) -> str:
         if item.get("multilang"):
             base_u = item["base_url"]
             lines.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{base_u}"/>')
+            lines.append(f'    <xhtml:link rel="alternate" hreflang="as" href="{base_u}"/>')
             for code in SUPPORTED_LANGUAGES:
-                sep = "&amp;" if "?" in base_u else "?"
-                lines.append(f'    <xhtml:link rel="alternate" hreflang="{code}" href="{base_u}{sep}lang={code}"/>')
+                if code != "as":
+                    sep = "&amp;" if "?" in base_u else "?"
+                    lines.append(f'    <xhtml:link rel="alternate" hreflang="{code}" href="{base_u}{sep}lang={code}"/>')
         lines.append("  </url>")
 
     lines.append("</urlset>")
@@ -767,6 +781,7 @@ def generate_robots_txt() -> str:
         "Disallow: /generate-patrika",
         "Disallow: /pratyantar-editor",
         "Disallow: /feature-locked",
+        "Disallow: /kundli-view",
         "",
         f"Sitemap: {SITE_URL}/sitemap.xml",
     ]) + "\n"

@@ -474,7 +474,7 @@
                 <strong style="font-size: 0.85rem; color: var(--indigo);">🏷️ Topics:</strong>
                 {% for kw in post.meta_keywords.split(',') %}
                     {% if kw.strip() %}
-                    <a href="/blog?q={{ kw.strip()|urlencode }}" class="tag-chip">#{{ kw.strip() }}</a>
+                    <a href="/blog?q={{ kw.strip()|urlencode }}" rel="nofollow" class="tag-chip">#{{ kw.strip() }}</a>
                     {% endif %}
                 {% endfor %}
             </div>

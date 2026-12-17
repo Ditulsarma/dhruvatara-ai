@@ -17,11 +17,14 @@ LANG_COOKIE_MAX_AGE = 60 * 60 * 24 * 365  # 1 year
 def detect_language() -> str:
     """
     Detect the current language from:
-    1. URL prefix (e.g., /bn/...)
-    2. Session cookie
-    3. Persistent browser cookie (set on first language switch)
-    4. Accept-Language header
-    5. Default (Assamese)
+    1. Session cookie
+    2. Persistent browser cookie (set on language switch)
+    3. Default (Assamese)
+
+    Note: We intentionally do not override the bare canonical URL using the
+    HTTP Accept-Language header so search engine crawlers and first-time visits
+    to clean canonical URLs consistently receive the default language (as) while
+    ?lang=bn/hi/en and user-selected language preferences remain unambiguous.
     """
     # 1. Check session
     lang = session.get('lang', None)
@@ -36,24 +39,7 @@ def detect_language() -> str:
             session['lang'] = cookie_lang
             return cookie_lang
 
-    # 3. Check Accept-Language header
-    if request:
-        accept_lang = request.headers.get('Accept-Language', '')
-        if accept_lang:
-            # Parse the first language
-            first_lang = accept_lang.split(',')[0].split(';')[0].strip()
-            # Map common browser language codes
-            lang_map = {
-                'as': 'as', 'asm': 'as',
-                'bn': 'bn', 'ben': 'bn',
-                'hi': 'hi', 'hin': 'hi',
-                'en': 'en', 'eng': 'en', 'en-us': 'en', 'en-gb': 'en',
-            }
-            mapped = lang_map.get(first_lang.lower(), None)
-            if mapped and mapped in SUPPORTED_LANGUAGES:
-                return mapped
-
-    # 4. Default
+    # 3. Default
     return DEFAULT_LANGUAGE
 
 

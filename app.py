@@ -15,9 +15,16 @@ import gzip
 import json
 import base64
 import secrets
+from urllib.parse import urlencode
 from werkzeug.middleware.proxy_fix import ProxyFix
 from authlib.integrations.flask_client import OAuth
-from seo_helper import build_seo_context, generate_sitemap_xml, generate_robots_txt
+from seo_helper import (
+    build_seo_context,
+    generate_sitemap_xml,
+    generate_robots_txt,
+    MULTILINGUAL_SITEMAP_PATHS,
+    PAGE_SEO,
+)
 from functools import wraps
 from werkzeug.utils import secure_filename
 from config import DB_PATH
@@ -202,6 +209,46 @@ app.config['PROPAGATE_EXCEPTIONS'] = True
 register_template_helpers(app)
 app.jinja_env.globals['build_seo_context'] = build_seo_context
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 604800
+
+# ─── Canonical URL enforcement (301 www/http, trailing slashes, redundant ?lang=) ───
+@app.before_request
+def canonicalize_request_url():
+    """Enforce single canonical HTTPS apex domain and clean canonical URLs."""
+    if request.method not in ("GET", "HEAD"):
+        return None
+    path = request.path or "/"
+    if path == "/health" or path.startswith(("/static/", "/api/", "/set-language/")):
+        return None
+
+    host = (request.host or "").split(":")[0].lower()
+    proto = (request.headers.get("X-Forwarded-Proto") or request.scheme or "https").split(",")[0].strip().lower()
+
+    # 1. Production canonical domain & HTTPS 301 redirect (www -> apex, http -> https)
+    if host == "www.dhrubataraai.com" or (host == "dhrubataraai.com" and proto == "http"):
+        qs = request.query_string.decode("utf-8", "ignore")
+        clean_p = path.rstrip("/") or "/" if len(path) > 1 else path
+        target = f"https://dhrubataraai.com{clean_p}" + (f"?{qs}" if qs else "")
+        return redirect(target, code=301)
+
+    # 2. Strip duplicate trailing slashes on non-root GET paths
+    if len(path) > 1 and path.endswith("/"):
+        clean_p = path.rstrip("/") or "/"
+        qs = request.query_string.decode("utf-8", "ignore")
+        return redirect(clean_p + (f"?{qs}" if qs else ""), code=301)
+
+    # 3. Consolidate redundant ?lang=as and untranslated ?lang=* parameters via 301 after saving cookie
+    if request.method == "GET" and not path.startswith(("/admin", "/auth/", "/login")):
+        lang_param = request.args.get("lang")
+        if lang_param and lang_param in SUPPORTED_LANGUAGES:
+            clean_p = path.rstrip("/") or "/"
+            is_blog_article = clean_p.startswith("/blog/") and len(clean_p) > 6
+            if clean_p in PAGE_SEO or is_blog_article:
+                if lang_param == "as" or clean_p not in MULTILINGUAL_SITEMAP_PATHS or is_blog_article:
+                    set_language(lang_param)
+                    rem = [(k, v) for k, v in request.args.items(multi=True) if k != "lang"]
+                    qs = urlencode(rem)
+                    return redirect(clean_p + (f"?{qs}" if qs else ""), code=301)
+    return None
 
 # ─── Multi-language: Before request - detect/set language ───
 @app.before_request
@@ -4870,9 +4917,13 @@ def blog_list_page():
     categories = get_blog_categories()
     header_cfg = get_blog_header_config()
 
-    seo_overrides = {
-        "canonical_url": "https://dhrubataraai.com/blog",
-    }
+    seo_overrides = {}
+    if search_query or category or page > 1:
+        qs_url = request.full_path.rstrip("?")
+        seo_overrides["canonical_url"] = f"https://dhrubataraai.com{qs_url}"
+        seo_overrides["robots"] = "noindex, follow"
+    else:
+        seo_overrides["canonical_url"] = "https://dhrubataraai.com/blog"
     header_abs = _abs_seo_image_url(header_cfg.get("image_url"))
     if header_abs:
         seo_overrides["og_image"] = header_abs
