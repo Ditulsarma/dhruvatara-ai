@@ -15,8 +15,9 @@ ENV/
 # VS Code
 .vscode/
 
-# Database (SQLite)
+# Database (SQLite - keep expert master DB out of GitHub for security; deployed via `railway up`)
 *.db
+private_data/
 
 # Uploaded files (keep folder, ignore contents)
 static/uploads/*

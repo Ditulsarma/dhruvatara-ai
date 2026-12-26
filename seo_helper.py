@@ -782,6 +782,7 @@ def generate_robots_txt() -> str:
         "Disallow: /pratyantar-editor",
         "Disallow: /feature-locked",
         "Disallow: /kundli-view",
+        "Disallow: /private_data/",
         "",
         f"Sitemap: {SITE_URL}/sitemap.xml",
     ]) + "\n"

@@ -4,5 +4,10 @@ __pycache__/
 *.pyc
 *.pyo
 .DS_Store
+Thumbs.db
+dhrubatara.db
+dhrubatara.db-*
+.env
+.env.local
 static/uploads/*
 !static/uploads/.gitkeep

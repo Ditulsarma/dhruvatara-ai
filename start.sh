@@ -5,6 +5,11 @@ echo "Python: $(python --version)"
 echo "PWD: $(pwd)"
 echo "Files: $(ls)"
 
+# Sync private read-only expert DB into /data volume if present (survives future GitHub deploys without pushing .db to GitHub)
+if [ -d "/data" ] && [ -f "private_data/dhrubatara_expert_master.db" ]; then
+    cp -f "private_data/dhrubatara_expert_master.db" "/data/dhrubatara_expert_master.db" && echo "Synced expert master DB to /data"
+fi
+
 echo "--- DB Init ---"
 python -c "from setup_db import setup_database; setup_database(); print('OK')" || echo "DB init had issues but continuing..."
 

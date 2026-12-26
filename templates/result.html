@@ -3007,6 +3007,7 @@
                 <button type="button" class="btn-sm btn-fill" onclick="openUpgradePlansModal()" style="background:var(--deep-blue);">{{ _('btn_custom_pdf') }}</button>
                 {% endif %}
                 <button type="button" class="btn-sm btn-fill" onclick="openChatFromResult()" style="background:var(--purple);">{{ _('btn_ai_chat') }}</button>
+                <button type="button" class="btn-sm btn-fill" onclick="openAiLifeReport()" style="background:linear-gradient(135deg,#b8860b,#5d0b03);color:#fff8dc;font-weight:800;border:1px solid #f1d48a;">✨ Ai Life Report</button>
             </nav>
 
             <!-- Mobile/Tablet Hamburger Toggle (< 1024px) -->
@@ -3051,6 +3052,7 @@
                 <button type="button" class="drawer-item accent-blue" onclick="closeNavDrawer(); openUpgradePlansModal();">{{ _('btn_custom_pdf') }}</button>
                 {% endif %}
                 <button type="button" class="drawer-item accent-purple" onclick="closeNavDrawer(); openChatFromResult();">{{ _('btn_ai_chat') }}</button>
+                <button type="button" class="drawer-item" onclick="closeNavDrawer(); openAiLifeReport();" style="background:linear-gradient(135deg,#f8e6b8,#efce7d);color:#5d0b03;font-weight:800;border:1.5px solid #c69a3c;">✨ Ai Life Report</button>
             </div>
         </div>
 
@@ -3100,6 +3102,7 @@
                 <button type="button" class="btn-sm btn-fill" onclick="openAshtakavargaModal()" style="background:#E65100;">{{ _('btn_ashtakavarga') }}</button>
                 <button type="button" class="btn-sm btn-fill" onclick="openGrahaMaitri()" style="background:#00897B;">🤝 {{ _('graha_maitri_title') }}</button>
                 <button type="button" class="btn-sm btn-fill" onclick="openRatna()" style="background:#E91E63;">{{ _('btn_ratna') }}</button>
+                <button type="button" class="btn-sm btn-fill" onclick="openAiLifeReport()" style="background:linear-gradient(135deg,#f8e6b8,#e6bc5a);color:#5d0b03;font-weight:800;border:1.5px solid #9d7524;">✨ Ai Life Report</button>
             </div>
         </section>
     </aside>
@@ -5450,6 +5453,25 @@
         };
         sessionStorage.setItem('chatKundliData', JSON.stringify(kundliData));
         window.location.href = '/chat';
+    }
+
+    // ─── Open Ai Life Report from Result ───
+    function openAiLifeReport() {
+        const reportPayload = {
+            name: '{{ user_name }}',
+            dob: '{{ user_dob }}',
+            tob: '{{ user_tob }}',
+            place: '{{ user_place }}',
+            gender: '{{ gender }}',
+            lat: {{ lat }},
+            lon: {{ lon }},
+            timezone: {{ timezone }},
+            lang: '{{ lang or "as" }}'
+        };
+        try {
+            sessionStorage.setItem('aiLifeReportKundliData', JSON.stringify(reportPayload));
+        } catch (_) {}
+        window.location.href = '/ai-life-report?lang=' + encodeURIComponent(reportPayload.lang);
     }
 
     // ─── Birth Details Toggle ───

@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="{{ lang or 'as' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="index, follow">
+    <title>Ai Life Report — {{ _('app_title') }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold-bg: #f8e6b8;
+            --gold-grad: linear-gradient(135deg, #f8e6b8 0%, #f1d48a 52%, #e6bc5a 100%);
+            --maroon: #5d0b03;
+            --espresso: #1f1400;
+            --ink: #1a1105;
+            --border-gold: #c69a3c;
+            --crimson: #9b111e;
+            --bar-bg: #140e06;
+            --surface: #fffdf7;
+            --surface-soft: #fdf6e3;
+            --body-font-size: clamp(16.5px, 2vw, 19.5px);
+        }
+
+        html[data-lang="hi"] {
+            --body-font-size: clamp(17.5px, 2.2vw, 22px);
+        }
+
+        html[data-lang="en"] {
+            --body-font-size: clamp(15.5px, 1.8vw, 17.5px);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f5efe0;
+            color: var(--ink);
+            font-family: 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
+            font-size: var(--body-font-size);
+            line-height: 1.72;
+            padding-top: 72px;
+            padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+            overflow-x: hidden;
+        }
+
+        /* Strict Copy Protection on Report Content */
+        .no-copy-zone {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* Fixed AI Typing Status & Action Top Bar */
+        .ai-top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1200;
+            background: var(--bar-bg);
+            border-bottom: 2.5px solid #d4a644;
+            color: #f8e6b8;
+            padding: 8px 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+        }
+
+        .ai-bar-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .ai-status-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 220px;
+            flex: 1 1 260px;
+        }
+
+        .ai-pulse-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            animation: aiPulse 1.3s infinite;
+            flex-shrink: 0;
+        }
+
+        .ai-pulse-dot.done {
+            background: #f5b942;
+            animation: none;
+            box-shadow: 0 0 8px rgba(245, 185, 66, 0.7);
+        }
+
+        @keyframes aiPulse {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75); }
+            70% { box-shadow: 0 0 0 9px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        .ai-status-text {
+            font-size: 0.84rem;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            color: #fff3d6;
+        }
+
+        .ai-progress-track {
+            width: 110px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 166, 68, 0.45);
+            flex-shrink: 0;
+        }
+
+        .ai-progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #22c55e, #f5b942);
+            transition: width 0.18s linear;
+        }
+
+        .ai-pct-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #f5b942;
+            min-width: 38px;
+            text-align: right;
+        }
+
+        .ai-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-select {
+            min-height: 44px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #b68934;
+            background: #24190c;
+            color: #fff3d6;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .ai-btn {
+            min-height: 44px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #d4a644;
+            background: linear-gradient(135deg, #d4a644, #a87b22);
+            color: #1c1000;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: transform 0.12s ease, opacity 0.15s ease;
+        }
+
+        .ai-btn:active {
+            transform: scale(0.96);
+        }
+
+        .ai-btn-dark {
+            background: #2a1d0d;
+            color: #f8e6b8;
+            border-color: #9e7526;
+        }
+
+        /* Optional Vertical Left-Margin Astrologer Credit */
+        .astro-credit-strip {
+            position: fixed;
+            left: 4px;
+            top: 52%;
+            transform: translateY(-50%) rotate(180deg);
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: #6b4300;
+            background: rgba(248, 230, 184, 0.85);
+            border: 1px solid #d4a644;
+            padding: 10px 4px;
+            border-radius: 6px;
+            z-index: 900;
+            max-height: 82vh;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .astro-credit-print-strip {
+            display: none;
+        }
+
+        @media (max-width: 820px) {
+            body {
+                padding-top: 118px;
+            }
+            .astro-credit-strip {
+                display: none;
+            }
+        }
+
+        /* Main Container */
+        .report-shell {
+            max-width: 980px;
+            margin: 18px auto;
+            padding: 0 18px 24px 28px;
+        }
+
+        @media (max-width: 640px) {
+            .report-shell {
+                padding: 0 10px 24px 10px;
+            }
+        }
+
+        /* Royal Antique Gold Header */
+        .royal-header {
+            background: var(--gold-bg);
+            background: var(--gold-grad);
+            border: 2.5px solid var(--border-gold);
+            border-radius: 16px;
+            padding: 24px 26px;
+            box-shadow: 0 10px 28px rgba(93, 11, 3, 0.12);
+            margin-bottom: 22px;
+        }
+
+        .royal-title {
+            margin: 0 0 8px 0;
+            color: var(--maroon);
+            font-family: 'Noto Serif', 'Noto Sans Bengali', 'Noto Sans Devanagari', serif;
+            font-size: clamp(1.38rem, 3vw, 2.05rem);
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .royal-sub {
+            margin: 0;
+            color: var(--espresso);
+            font-weight: 700;
+            font-size: clamp(0.95rem, 1.8vw, 1.12rem);
+        }
+
+        .birth-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 10px;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1.5px solid rgba(93, 11, 3, 0.22);
+        }
+
+        .birth-pill {
+            background: rgba(255, 253, 245, 0.85);
+            border: 1px solid #d4aa4c;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.88rem;
+            color: var(--espresso);
+            font-weight: 700;
+        }
+
+        .birth-pill small {
+            display: block;
+            color: var(--maroon);
+            font-weight: 800;
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        /* Planetary Table */
+        .panel-card {
+            background: var(--surface);
+            border: 1.8px solid #dfc17d;
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 16px rgba(31, 20, 0, 0.06);
+        }
+
+        .panel-title {
+            margin: 0 0 12px 0;
+            color: var(--maroon);
+            font-size: 1.18rem;
+            font-weight: 800;
+            border-bottom: 2px solid #f0d797;
+            padding-bottom: 6px;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .vedic-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        .vedic-table th {
+            background: #f8e6b8;
+            color: var(--maroon);
+            font-weight: 800;
+            text-align: left;
+            padding: 9px 10px;
+            border: 1px solid #d6b25e;
+        }
+
+        .vedic-table td {
+            padding: 8px 10px;
+            border: 1px solid #ead8aa;
+            font-weight: 600;
+            color: var(--ink);
+            vertical-align: top;
+        }
+
+        .vedic-table tr:nth-child(even) td {
+            background: #fff9ec;
+        }
+
+        /* Scored Domain Cards */
+        .domain-card {
+            background: var(--surface);
+            border: 2px solid #dbba6d;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 22px;
+            box-shadow: 0 6px 20px rgba(31, 20, 0, 0.07);
+            page-break-inside: avoid;
+        }
+
+        .domain-head {
+            background: var(--gold-bg);
+            background: linear-gradient(135deg, #f8e6b8, #efce7d);
+            padding: 14px 20px;
+            border-bottom: 2px solid #cfa345;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .domain-head h2 {
+            margin: 0;
+            color: var(--maroon);
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .domain-score-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tier-badge {
+            background: var(--maroon);
+            color: #fff6de;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 800;
+        }
+
+        .score-num {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--espresso);
+        }
+
+        .score-bar-track {
+            height: 9px;
+            background: #efe3c6;
+            width: 100%;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .domain-body {
+            padding: 18px 22px;
+        }
+
+        .domain-para {
+            margin: 0 0 13px 0;
+            font-weight: 600;
+            color: var(--ink);
+            text-align: justify;
+        }
+
+        .remedy-box {
+            margin-top: 14px;
+            padding: 13px 16px;
+            background: #fef8e4;
+            border-left: 5px solid #c6922c;
+            border-radius: 8px;
+            font-weight: 700;
+            color: #3f2800;
+        }
+
+        /* Full Description Section (A - D) */
+        .desc-banner {
+            background: var(--gold-bg);
+            background: var(--gold-grad);
+            border: 2px solid var(--border-gold);
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin: 28px 0 18px 0;
+        }
+
+        .desc-banner h2 {
+            margin: 0 0 6px 0;
+            color: var(--maroon);
+            font-size: 1.32rem;
+            font-weight: 800;
+        }
+
+        .desc-banner p {
+            margin: 0;
+            color: var(--espresso);
+            font-weight: 700;
+        }
+
+        .sub-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .rule-card {
+            background: var(--surface-soft);
+            border: 1.5px solid #dec079;
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .rule-card h4 {
+            margin: 0 0 6px 0;
+            color: var(--maroon);
+            font-weight: 800;
+            font-size: 1.02rem;
+        }
+
+        .rule-card p {
+            margin: 0 0 6px 0;
+            font-weight: 600;
+        }
+
+        .badge-shubh {
+            border-left: 5px solid #1b7a3d;
+        }
+
+        .badge-paap {
+            border-left: 5px solid #b3261e;
+        }
+
+        .badge-mixed {
+            border-left: 5px solid #d48806;
+        }
+
+        /* AI Live Typing Visibility & Blinking Crimson Cursor */
+        .ai-hidden {
+            display: none !important;
+        }
+
+        .ai-cursor {
+            display: inline-block;
+            color: var(--crimson);
+            font-weight: 900;
+            margin-left: 2px;
+            animation: blinkCursor 0.72s steps(2, start) infinite;
+        }
+
+        @keyframes blinkCursor {
+            to { visibility: hidden; }
+        }
+
+        .auto-scroll-toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            z-index: 1250;
+            background: #140e06;
+            color: #f8e6b8;
+            border: 1.5px solid #d4a644;
+            border-radius: 999px;
+            padding: 10px 18px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            display: none;
+        }
+
+        /* Fallback input card if opened directly without sessionStorage */
+        .fallback-card {
+            max-width: 620px;
+            margin: 28px auto;
+            background: var(--surface);
+            border: 2px solid var(--border-gold);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .fallback-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .fallback-grid label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--maroon);
+            margin-bottom: 4px;
+        }
+
+        .fallback-grid input, .fallback-grid select {
+            width: 100%;
+            min-height: 46px;
+            padding: 8px 12px;
+            border: 1.5px solid #d4b062;
+            border-radius: 8px;
+            font-size: 16px;
+            background: #fffdf8;
+        }
+
+        /* Crisp A4 Print CSS */
+        @media print {
+            @page {
+                size: A4;
+                margin: 12mm 12mm 12mm 17mm;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body {
+                background: #ffffff !important;
+                padding-top: 0 !important;
+                padding-bottom: 0 !important;
+                font-size: 11.5pt !important;
+                line-height: 1.55 !important;
+            }
+            .ai-top-bar, .ai-cursor, .auto-scroll-toast, .astro-credit-strip, .no-print {
+                display: none !important;
+            }
+            .ai-hidden {
+                display: block !important;
+            }
+            tr.ai-hidden {
+                display: table-row !important;
+            }
+            .astro-credit-print-strip {
+                display: block !important;
+                position: fixed !important;
+                left: 2mm !important;
+                top: 50% !important;
+                transform: translateY(-50%) rotate(180deg) !important;
+                writing-mode: vertical-rl !important;
+                font-size: 8pt !important;
+                font-weight: 700 !important;
+                color: #5d0b03 !important;
+                letter-spacing: 0.3px !important;
+                white-space: nowrap !important;
+            }
+            .report-shell {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .royal-header, .domain-head, .desc-banner, .vedic-table th {
+                background: #f8e6b8 !important;
+                background-image: linear-gradient(135deg, #f8e6b8, #efc86b) !important;
+            }
+            .score-bar-fill {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Fixed AI Status & Action Bar -->
+    <header class="ai-top-bar no-print" id="aiTopBar">
+        <div class="ai-bar-inner">
+            <div class="ai-status-wrap">
+                <span class="ai-pulse-dot" id="aiDot"></span>
+                <span class="ai-status-text" id="aiStatusText">AI-এ আপোনাৰ বৈদিক বিশ্লেষণ লিখি আছে...</span>
+                <div class="ai-progress-track">
+                    <div class="ai-progress-fill" id="aiProgressFill"></div>
+                </div>
+                <span class="ai-pct-label" id="aiPctLabel">0%</span>
+            </div>
+            <div class="ai-controls">
+                <select id="langSelect" class="ai-select" aria-label="Language">
+                    <option value="as" {% if lang == 'as' %}selected{% endif %}>অসমীয়া (AS)</option>
+                    <option value="bn" {% if lang == 'bn' %}selected{% endif %}>বাংলা (BN)</option>
+                    <option value="hi" {% if lang == 'hi' %}selected{% endif %}>हिन्दी (HI)</option>
+                    <option value="en" {% if lang == 'en' %}selected{% endif %}>English (EN)</option>
+                </select>
+                <select id="mahaSelect" class="ai-select" aria-label="Mahadasha">
+                    <option value="">Mahadasha: Auto</option>
+                </select>
+                <select id="antarSelect" class="ai-select" aria-label="Antardasha">
+                    <option value="">Antardasha: Auto</option>
+                </select>
+                <button type="button" id="toggleShowAllBtn" class="ai-btn">⚡ Show All</button>
+                <button type="button" id="showHtmlPrintBtn" class="ai-btn">🖨️ Show HTML / Print</button>
+                <a href="/kundli" class="ai-btn ai-btn-dark">← Kundli</a>
+            </div>
+        </div>
+    </header>
+
+    {% if astro_credit %}
+    <aside class="astro-credit-strip" id="astroCreditScreen">{{ astro_credit }}</aside>
+    <div class="astro-credit-print-strip" id="astroCreditPrint">{{ astro_credit }}</div>
+    {% else %}
+    <aside class="astro-credit-strip" id="astroCreditScreen" style="display:none;"></aside>
+    <div class="astro-credit-print-strip" id="astroCreditPrint" style="display:none;"></div>
+    {% endif %}
+
+    <button type="button" class="auto-scroll-toast no-print" id="resumeAutoScrollBtn">↓ Resume AI Follow</button>
+
+    <main class="report-shell">
+        <div id="fallbackFormContainer" style="display:none;">
+            <div class="fallback-card">
+                <h2 style="margin:0 0 8px 0; color:var(--maroon);">✨ Ai Life Report</h2>
+                <p style="margin:0; font-size:0.95rem; font-weight:600;">Enter birth details to generate your complete Vedic Expert Report:</p>
+                <form id="fallbackBirthForm" class="fallback-grid">
+                    <div>
+                        <label for="fbName">Name</label>
+                        <input id="fbName" type="text" value="Native" required>
+                    </div>
+                    <div>
+                        <label for="fbGender">Gender</label>
+                        <select id="fbGender">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="fbDob">Date of Birth</label>
+                        <input id="fbDob" type="date" value="1992-05-14" required>
+                    </div>
+                    <div>
+                        <label for="fbTob">Time of Birth</label>
+                        <input id="fbTob" type="time" value="09:30" required>
+                    </div>
+                    <div>
+                        <label for="fbPlace">Place</label>
+                        <input id="fbPlace" type="text" value="Dispur, Guwahati, Assam">
+                    </div>
+                    <div>
+                        <label for="fbLat">Latitude / Longitude / TZ</label>
+                        <div style="display:flex; gap:6px;">
+                            <input id="fbLat" type="number" step="0.0001" value="26.1445" inputmode="decimal" aria-label="Latitude">
+                            <input id="fbLon" type="number" step="0.0001" value="91.7362" inputmode="decimal" aria-label="Longitude">
+                            <input id="fbTz" type="number" step="0.25" value="5.5" inputmode="decimal" aria-label="Timezone">
+                        </div>
+                    </div>
+                    <div style="grid-column: 1 / -1; margin-top: 8px;">
+                        <button type="submit" class="ai-btn" style="width:100%; justify-content:center; min-height:48px; font-size:1rem;">✨ Generate Ai Life Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="loadingBanner" class="panel-card" style="text-align:center; padding:34px 20px; display:none;">
+            <strong style="color:var(--maroon); font-size:1.1rem;">Calculating Sidereal Ephemeris & Preparing Your Expert Report...</strong>
+        </div>
+
+        <div id="errorBanner" class="panel-card" style="display:none; border-color:#b3261e; background:#fff5f5; color:#8b1111;"></div>
+
+        <!-- Report Output Stage (Copy-Protected) -->
+        <article id="reportStage" class="no-copy-zone" style="display:none;"></article>
+    </main>
+
+    <script>
+        (function() {
+            const SERVER_KUNDLI = {{ kundli_data | tojson | safe }};
+            const STATUS_LABELS = {
+                as: { writing: "AI-এ আপোনাৰ বৈদিক বিশ্লেষণ লিখি আছে...", done: "বৈদিক AI বিশ্লেষণ সম্পূৰ্ণ" },
+                bn: { writing: "AI আপনার বৈদিক বিশ্লেষণ লিখছে...", done: "বৈদিক AI বিশ্লেষণ সম্পন্ন" },
+                hi: { writing: "AI आपका वैदिक विश्लेषण लिख रहा है...", done: "वैदिक AI विश्लेषण पूर्ण" },
+                en: { writing: "AI is writing your Vedic analysis...", done: "Vedic AI Analysis Complete" }
+            };
+
+            let currentBirth = null;
+            let currentReport = null;
+            let typingTimer = null;
+            let typingTasks = [];
+            let taskIdx = 0;
+            let wordPos = 0;
+            let totalWords = 0;
+            let typedWords = 0;
+            let isTyping = false;
+            let autoFollow = true;
+            let programmaticScroll = false;
+
+            const langSel = document.getElementById("langSelect");
+            const mahaSel = document.getElementById("mahaSelect");
+            const antarSel = document.getElementById("antarSelect");
+            const toggleBtn = document.getElementById("toggleShowAllBtn");
+            const printBtn = document.getElementById("showHtmlPrintBtn");
+            const statusText = document.getElementById("aiStatusText");
+            const aiDot = document.getElementById("aiDot");
+            const progressFill = document.getElementById("aiProgressFill");
+            const pctLabel = document.getElementById("aiPctLabel");
+            const stage = document.getElementById("reportStage");
+            const loadingBanner = document.getElementById("loadingBanner");
+            const errorBanner = document.getElementById("errorBanner");
+            const fallbackBox = document.getElementById("fallbackFormContainer");
+            const resumeScrollBtn = document.getElementById("resumeAutoScrollBtn");
+
+            // Strict Copy Protection
+            function blockEvent(e) {
+                const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+                if (tag === "input" || tag === "select" || tag === "textarea") return true;
+                e.preventDefault();
+                return false;
+            }
+            ["contextmenu", "copy", "cut", "selectstart", "dragstart"].forEach(ev => {
+                document.addEventListener(ev, blockEvent, true);
+            });
+            document.addEventListener("keydown", function(e) {
+                const k = (e.key || "").toLowerCase();
+                if ((e.ctrlKey || e.metaKey) && ["a", "c", "x", "s", "u"].includes(k)) {
+                    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+                    if (tag !== "input" && tag !== "textarea") {
+                        e.preventDefault();
+                        return false;
+                    }
+                }
+            }, true);
+
+            // Detect user scroll-up to pause auto-follow cleanly
+            window.addEventListener("wheel", function(e) {
+                if (e.deltaY < 0 && isTyping) {
+                    autoFollow = false;
+                    resumeScrollBtn.style.display = "inline-flex";
+                }
+            }, { passive: true });
+            window.addEventListener("touchmove", function() {
+                if (isTyping) {
+                    autoFollow = false;
+                    resumeScrollBtn.style.display = "inline-flex";
+                }
+            }, { passive: true });
+            resumeScrollBtn.addEventListener("click", function() {
+                autoFollow = true;
+                resumeScrollBtn.style.display = "none";
+            });
+
+            function setLangAttr(code) {
+                document.documentElement.setAttribute("data-lang", code || "as");
+                document.documentElement.setAttribute("lang", code || "as");
+            }
+
+            function esc(str) {
+                if (str === null || str === undefined) return "";
+                return String(str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
+
+            function resolveInitialBirth() {
+                try {
+                    const raw = sessionStorage.getItem("aiLifeReportKundliData") || sessionStorage.getItem("kundliData");
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.dob) return parsed;
+                    }
+                } catch (_) {}
+                if (SERVER_KUNDLI && SERVER_KUNDLI.dob) return SERVER_KUNDLI;
+                return null;
+            }
+
+            function stopTimer() {
+                if (typingTimer) {
+                    clearTimeout(typingTimer);
+                    typingTimer = null;
+                }
+                isTyping = false;
+            }
+
+            function removeCursor() {
+                const prev = stage.querySelector(".ai-cursor");
+                if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+            }
+
+            function populateDashaSelectors(report) {
+                const tl = report.dashaTimeline || [];
+                const activeMaha = report.profile ? report.profile.mahaLordCode : "";
+                const activeAntar = report.profile ? report.profile.antarLordCode : "";
+                const prevMaha = mahaSel.value;
+
+                mahaSel.innerHTML = '<option value="">Mahadasha: Auto</option>';
+                tl.forEach(md => {
+                    const opt = document.createElement("option");
+                    opt.value = md.code;
+                    opt.textContent = `${md.name} (${md.start} - ${md.end})`;
+                    if (md.code === activeMaha && prevMaha !== "") opt.selected = true;
+                    mahaSel.appendChild(opt);
+                });
+                if (!mahaSel.value && activeMaha) {
+                    // Show selected in helper only if user chose manually; update Antar options for active Maha
+                }
+                const targetMahaCode = mahaSel.value || activeMaha;
+                const matchedMaha = tl.find(m => m.code === targetMahaCode) || tl[0];
+                const prevAntar = antarSel.value;
+                antarSel.innerHTML = '<option value="">Antardasha: Auto</option>';
+                if (matchedMaha && matchedMaha.subDasas) {
+                    matchedMaha.subDasas.forEach(ad => {
+                        const opt = document.createElement("option");
+                        opt.value = ad.code;
+                        opt.textContent = `${ad.name} (${ad.start})`;
+                        if (ad.code === activeAntar && prevAntar !== "") opt.selected = true;
+                        antarSel.appendChild(opt);
+                    });
+                }
+            }
+
+            // Tokenize into words preserving leading/trailing whitespace so Indic conjuncts & vowel signs NEVER break
+            function splitIndicTokens(text) {
+                return (text || "").match(/\S+\s*/g) || [];
+            }
+
+            function buildAndStreamReport(report) {
+                stopTimer();
+                currentReport = report;
+                const lang = report.language || "as";
+                setLangAttr(lang);
+
+                if (report.astroCredit) {
+                    document.getElementById("astroCreditScreen").textContent = report.astroCredit;
+                    document.getElementById("astroCreditScreen").style.display = "block";
+                    document.getElementById("astroCreditPrint").textContent = report.astroCredit;
+                    document.getElementById("astroCreditPrint").style.display = "block";
+                }
+
+                const p = report.profile || {};
+                const desc = report.description || {};
+                const lbl = STATUS_LABELS[lang] || STATUS_LABELS.as;
+
+                stage.innerHTML = "";
+                typingTasks = [];
+                totalWords = 0;
+                typedWords = 0;
+
+                // 1. Royal Header Card
+                const hdr = document.createElement("section");
+                hdr.className = "royal-header";
+                hdr.innerHTML = `
+                    <h1 class="royal-title">${esc(report.reportTitle)}</h1>
+                    <p class="royal-sub">${esc(p.name)} • ${esc(p.genderDisplay)} • ${esc(p.dob)} ${esc(p.tob)} • ${esc(p.place)}</p>
+                    <div class="birth-grid">
+                        <div class="birth-pill"><small>Lagna</small>${esc(p.lagnaRashi)} (${esc(p.lagnaDms)})</div>
+                        <div class="birth-pill"><small>Moon Sign / Nakshatra</small>${esc(p.moonRashi)} • ${esc(p.moonNakshatra)}</div>
+                        <div class="birth-pill"><small>Active Maha / Antar</small>${esc(p.mahaLordName)} → ${esc(p.antarLordName)}</div>
+                    </div>
+                `;
+                stage.appendChild(hdr);
+
+                // 2. Planetary Positions Table (rows reveal smoothly)
+                const planetPanel = document.createElement("section");
+                planetPanel.className = "panel-card ai-hidden";
+                planetPanel.innerHTML = `<h3 class="panel-title">Planetary Snapshots</h3>
+                    <div class="table-responsive"><table class="vedic-table">
+                        <thead><tr>
+                            <th>Planet</th><th>Sign</th><th>Degree</th><th>House</th><th>Nakshatra (Lord)</th><th>State</th>
+                        </tr></thead>
+                        <tbody id="planetTbody"></tbody>
+                    </table></div>`;
+                stage.appendChild(planetPanel);
+                const planetTbody = planetPanel.querySelector("#planetTbody");
+
+                typingTasks.push({ type: "reveal", el: planetPanel });
+                (report.planets || []).forEach(pl => {
+                    const tr = document.createElement("tr");
+                    tr.className = "ai-hidden";
+                    const tags = [pl.dignity];
+                    if (pl.retrograde) tags.push("Retrograde");
+                    if (pl.combust) tags.push("Combust");
+                    if (pl.tikshna) tags.push("Tikshna");
+                    tr.innerHTML = `<td><strong>${esc(pl.name)}</strong></td><td>${esc(pl.rashi)}</td><td>${esc(pl.dms)}</td><td>${esc(pl.house)}</td><td>${esc(pl.nakshatra)} (${esc(pl.nakLord)})</td><td>${esc(tags.join(" · "))}</td>`;
+                    planetTbody.appendChild(tr);
+                    typingTasks.push({ type: "revealRow", el: tr });
+                });
+
+                // 3. 10 Scored Domains
+                (report.domains || []).forEach((dom, idx) => {
+                    const card = document.createElement("section");
+                    card.className = "domain-card ai-hidden";
+                    card.innerHTML = `
+                        <div class="domain-head">
+                            <h2>${idx + 1}. ${esc(dom.title)}</h2>
+                            <div class="domain-score-box">
+                                <span class="tier-badge">${esc(dom.tierLabel)}</span>
+                                <span class="score-num">${dom.score} / 100</span>
+                            </div>
+                        </div>
+                        <div class="score-bar-track">
+                            <div class="score-bar-fill" data-score="${dom.score}" style="background:${esc(dom.barColor)};"></div>
+                        </div>
+                        <div class="domain-body"></div>
+                    `;
+                    stage.appendChild(card);
+                    const bodyEl = card.querySelector(".domain-body");
+                    const barFill = card.querySelector(".score-bar-fill");
+
+                    typingTasks.push({ type: "revealDomain", el: card, barFill, targetScore: dom.score });
+
+                    (dom.paragraphs || []).forEach(paraTxt => {
+                        const pEl = document.createElement("p");
+                        pEl.className = "domain-para ai-hidden";
+                        bodyEl.appendChild(pEl);
+                        const tokens = splitIndicTokens(paraTxt);
+                        totalWords += tokens.length;
+                        typingTasks.push({ type: "text", el: pEl, tokens, fullText: paraTxt });
+                    });
+
+                    if (dom.remedyText) {
+                        const remEl = document.createElement("div");
+                        remEl.className = "remedy-box ai-hidden";
+                        bodyEl.appendChild(remEl);
+                        const tokens = splitIndicTokens(dom.remedyText);
+                        totalWords += tokens.length;
+                        typingTasks.push({ type: "text", el: remEl, tokens, fullText: dom.remedyText });
+                    }
+                });
+
+                // 4. Detailed Planetary & House Description (A - D)
+                const bannerEl = document.createElement("section");
+                bannerEl.className = "desc-banner ai-hidden";
+                bannerEl.innerHTML = `<h2>${esc(desc.bannerTitle)}</h2><p>${esc(desc.bannerSub)}</p>`;
+                stage.appendChild(bannerEl);
+                typingTasks.push({ type: "reveal", el: bannerEl });
+
+                const genWrap = document.createElement("div");
+                genWrap.className = "sub-grid ai-hidden";
+                genWrap.innerHTML = `
+                    <div class="rule-card badge-paap"><h4>${esc(desc.generalTwoMaleficsHeading)}</h4><p>${esc(desc.generalTwoMalefics)}</p></div>
+                    <div class="rule-card badge-shubh"><h4>${esc(desc.generalTwoBeneficsHeading)}</h4><p>${esc(desc.generalTwoBenefics)}</p></div>
+                `;
+                stage.appendChild(genWrap);
+                typingTasks.push({ type: "reveal", el: genWrap });
+
+                // A. Conjunctions
+                if ((desc.conjunctions || []).length > 0) {
+                    const cPanel = document.createElement("section");
+                    cPanel.className = "panel-card ai-hidden";
+                    cPanel.innerHTML = `<h3 class="panel-title">A. Conjunction Analysis</h3><div class="sub-grid"></div>`;
+                    stage.appendChild(cPanel);
+                    typingTasks.push({ type: "reveal", el: cPanel });
+                    const cGrid = cPanel.querySelector(".sub-grid");
+                    desc.conjunctions.forEach(c => {
+                        const card = document.createElement("div");
+                        card.className = `rule-card ${c.polarity === "BENEFIC_PAIR" ? "badge-shubh" : "badge-paap"} ai-hidden`;
+                        const combined = `${c.description} ${c.houseImpact} ${c.remedy}`.trim();
+                        card.innerHTML = `<h4>${esc(c.house)} • ${esc(c.title)} (${esc(c.planets)})</h4><p class="stream-slot"></p>`;
+                        cGrid.appendChild(card);
+                        const slot = card.querySelector(".stream-slot");
+                        const tokens = splitIndicTokens(combined);
+                        totalWords += tokens.length;
+                        typingTasks.push({ type: "reveal", el: card });
+                        typingTasks.push({ type: "text", el: slot, tokens, fullText: combined });
+                    });
+                }
+
+                // B. Strict Kartari
+                if ((desc.strictKartari || []).length > 0) {
+                    const kPanel = document.createElement("section");
+                    kPanel.className = "panel-card ai-hidden";
+                    kPanel.innerHTML = `<h3 class="panel-title">B. Strict Kartari Yoga & 7th-House Reflection</h3><div class="sub-grid"></div>`;
+                    stage.appendChild(kPanel);
+                    typingTasks.push({ type: "reveal", el: kPanel });
+                    const kGrid = kPanel.querySelector(".sub-grid");
+                    desc.strictKartari.forEach(k => {
+                        const cls = k.type === "SHUBH" ? "badge-shubh" : (k.type === "PAAP" ? "badge-paap" : "badge-mixed");
+                        const card = document.createElement("div");
+                        card.className = `rule-card ${cls} ai-hidden`;
+                        const combined = `${k.text} ${k.reflection || ""}`.trim();
+                        card.innerHTML = `<h4>${esc(k.house)} • ${esc(k.heading)}</h4><p class="stream-slot"></p>`;
+                        kGrid.appendChild(card);
+                        const slot = card.querySelector(".stream-slot");
+                        const tokens = splitIndicTokens(combined);
+                        totalWords += tokens.length;
+                        typingTasks.push({ type: "reveal", el: card });
+                        typingTasks.push({ type: "text", el: slot, tokens, fullText: combined });
+                    });
+                }
+
+                // C. Surrounding Strength
+                if ((desc.surrounding || []).length > 0) {
+                    const sPanel = document.createElement("section");
+                    sPanel.className = "panel-card ai-hidden";
+                    sPanel.innerHTML = `<h3 class="panel-title">C. Occupation & Aspect Surrounding Strength</h3><div class="sub-grid"></div>`;
+                    stage.appendChild(sPanel);
+                    typingTasks.push({ type: "reveal", el: sPanel });
+                    const sGrid = sPanel.querySelector(".sub-grid");
+                    desc.surrounding.forEach(s => {
+                        const cls = s.type === "SHUBH" ? "badge-shubh" : "badge-paap";
+                        const card = document.createElement("div");
+                        card.className = `rule-card ${cls} ai-hidden`;
+                        const combined = `${s.text} ${s.reflection || ""}`.trim();
+                        card.innerHTML = `<h4>${esc(s.house)} • ${esc(s.heading)}</h4><p class="stream-slot"></p>`;
+                        sGrid.appendChild(card);
+                        const slot = card.querySelector(".stream-slot");
+                        const tokens = splitIndicTokens(combined);
+                        totalWords += tokens.length;
+                        typingTasks.push({ type: "reveal", el: card });
+                        typingTasks.push({ type: "text", el: slot, tokens, fullText: combined });
+                    });
+                }
+
+                // D. 12-House Summary Table (row by row reveal)
+                const tblHdrs = desc.tableHeaders || {};
+                const hPanel = document.createElement("section");
+                hPanel.className = "panel-card ai-hidden";
+                hPanel.innerHTML = `<h3 class="panel-title">D. ${esc(tblHdrs.title || "12-House Summary")}</h3>
+                    <div class="table-responsive"><table class="vedic-table">
+                        <thead><tr>
+                            <th>${esc(tblHdrs.colHouse || "House")}</th>
+                            <th>${esc(tblHdrs.colLord || "Lord")}</th>
+                            <th>${esc(tblHdrs.colPlanets || "Planets & Aspects")}</th>
+                            <th>${esc(tblHdrs.colNature || "Details & Status")}</th>
+                        </tr></thead>
+                        <tbody id="summaryTbody"></tbody>
+                    </table></div>`;
+                stage.appendChild(hPanel);
+                const sumTbody = hPanel.querySelector("#summaryTbody");
+                typingTasks.push({ type: "reveal", el: hPanel });
+
+                (desc.housesSummary || []).forEach(hs => {
+                    const tr = document.createElement("tr");
+                    tr.className = "ai-hidden";
+                    tr.innerHTML = `
+                        <td><strong>${esc(hs.houseName)}</strong></td>
+                        <td>${esc(hs.lordName)}<br><small>${esc(hs.status)}</small></td>
+                        <td>${esc(tblHdrs.occupantsLabel || "Occupants")}: ${esc(hs.occupants)}<br>${esc(tblHdrs.aspectsLabel || "Aspects")}: ${esc(hs.aspects)}</td>
+                        <td>${esc(hs.significations)}<br><small>${esc(hs.effectNote)}</small></td>
+                    `;
+                    sumTbody.appendChild(tr);
+                    typingTasks.push({ type: "revealRow", el: tr });
+                });
+
+                stage.style.display = "block";
+                startTypingAnimation(lang);
+            }
+
+            function updateProgressUI() {
+                const pct = totalWords > 0 ? Math.min(100, Math.round((typedWords / totalWords) * 100)) : 100;
+                progressFill.style.width = pct + "%";
+                pctLabel.textContent = pct + "%";
+            }
+
+            function getCadenceAndBatch(wordsSoFar) {
+                // Exact fast cadence: 1 word / 20ms for ~85w, 3 words / 14ms to ~280w, 5 words / 14ms after
+                if (wordsSoFar < 85) return { batch: 1, delay: 20 };
+                if (wordsSoFar < 280) return { batch: 3, delay: 14 };
+                return { batch: 5, delay: 14 };
+            }
+
+            function startTypingAnimation(lang) {
+                const lbl = STATUS_LABELS[lang] || STATUS_LABELS.as;
+                taskIdx = 0;
+                wordPos = 0;
+                isTyping = true;
+                autoFollow = true;
+                resumeScrollBtn.style.display = "none";
+                aiDot.classList.remove("done");
+                statusText.textContent = lbl.writing;
+                toggleBtn.textContent = "⚡ Show All";
+                progressFill.style.width = "0%";
+                pctLabel.textContent = "0%";
+
+                function step() {
+                    if (!isTyping) return;
+
+                    if (taskIdx >= typingTasks.length) {
+                        finishTyping(lang);
+                        return;
+                    }
+
+                    const cur = typingTasks[taskIdx];
+                    if (cur.type === "reveal") {
+                        cur.el.classList.remove("ai-hidden");
+                        taskIdx++;
+                        typingTimer = setTimeout(step, 18);
+                        return;
+                    }
+                    if (cur.type === "revealDomain") {
+                        cur.el.classList.remove("ai-hidden");
+                        requestAnimationFrame(() => {
+                            cur.barFill.style.width = cur.targetScore + "%";
+                        });
+                        taskIdx++;
+                        typingTimer = setTimeout(step, 26);
+                        return;
+                    }
+                    if (cur.type === "revealRow") {
+                        cur.el.classList.remove("ai-hidden");
+                        if (autoFollow) {
+                            cur.el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                        }
+                        taskIdx++;
+                        typingTimer = setTimeout(step, 22);
+                        return;
+                    }
+
+                    // Text streaming task
+                    cur.el.classList.remove("ai-hidden");
+                    const { batch, delay } = getCadenceAndBatch(typedWords);
+                    const endPos = Math.min(cur.tokens.length, wordPos + batch);
+                    const slice = cur.tokens.slice(wordPos, endPos).join("");
+
+                    removeCursor();
+                    cur.el.appendChild(document.createTextNode(slice));
+
+                    typedWords += (endPos - wordPos);
+                    wordPos = endPos;
+                    updateProgressUI();
+
+                    const cursor = document.createElement("span");
+                    cursor.className = "ai-cursor";
+                    cursor.textContent = "▌";
+                    cur.el.appendChild(cursor);
+
+                    if (autoFollow) {
+                        const rect = cursor.getBoundingClientRect();
+                        if (rect.bottom > window.innerHeight - 80 || rect.top < 80) {
+                            window.scrollBy({ top: rect.bottom - window.innerHeight + 130, behavior: "auto" });
+                        }
+                    }
+
+                    if (wordPos >= cur.tokens.length) {
+                        taskIdx++;
+                        wordPos = 0;
+                    }
+                    typingTimer = setTimeout(step, delay);
+                }
+
+                typingTimer = setTimeout(step, 25);
+            }
+
+            function finishTyping(lang) {
+                stopTimer();
+                removeCursor();
+                const lbl = STATUS_LABELS[lang] || STATUS_LABELS.as;
+                aiDot.classList.add("done");
+                statusText.textContent = lbl.done;
+                toggleBtn.textContent = "🔁 Replay";
+                progressFill.style.width = "100%";
+                pctLabel.textContent = "100%";
+                resumeScrollBtn.style.display = "none";
+            }
+
+            function revealAllImmediately() {
+                stopTimer();
+                removeCursor();
+                stage.querySelectorAll(".ai-hidden").forEach(el => el.classList.remove("ai-hidden"));
+                typingTasks.forEach(t => {
+                    if (t.type === "text" && t.el) {
+                        t.el.textContent = t.fullText;
+                    } else if (t.type === "revealDomain" && t.barFill) {
+                        t.barFill.style.width = t.targetScore + "%";
+                    }
+                });
+                const lang = (currentReport && currentReport.language) || langSel.value || "as";
+                finishTyping(lang);
+            }
+
+            toggleBtn.addEventListener("click", function() {
+                if (!currentReport) return;
+                if (isTyping) {
+                    revealAllImmediately();
+                } else {
+                    buildAndStreamReport(currentReport);
+                }
+            });
+
+            printBtn.addEventListener("click", function() {
+                if (!currentReport) return;
+                revealAllImmediately();
+                setTimeout(() => window.print(), 80);
+            });
+
+            window.addEventListener("beforeprint", function() {
+                if (currentReport) revealAllImmediately();
+            });
+
+            async function fetchAndRenderReport(birth) {
+                currentBirth = birth;
+                stopTimer();
+                fallbackBox.style.display = "none";
+                errorBanner.style.display = "none";
+                loadingBanner.style.display = "block";
+                stage.style.display = "none";
+
+                const reqLang = langSel.value || birth.lang || "as";
+                try {
+                    const res = await fetch("/api/expert-report", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            name: birth.name,
+                            gender: birth.gender,
+                            dob: birth.dob,
+                            tob: birth.tob,
+                            place: birth.place,
+                            lat: birth.lat,
+                            lon: birth.lon,
+                            timezone: birth.timezone,
+                            lang: reqLang,
+                            maha_lord: mahaSel.value || "",
+                            antar_lord: antarSel.value || ""
+                        })
+                    });
+                    const data = await res.json();
+                    loadingBanner.style.display = "none";
+                    if (!res.ok || !data.success) {
+                        errorBanner.textContent = data.message || "Failed to compute Vedic expert report.";
+                        errorBanner.style.display = "block";
+                        return;
+                    }
+                    populateDashaSelectors(data);
+                    buildAndStreamReport(data);
+                } catch (err) {
+                    loadingBanner.style.display = "none";
+                    errorBanner.textContent = "Network/Server error: " + err.message;
+                    errorBanner.style.display = "block";
+                }
+            }
+
+            langSel.addEventListener("change", function() {
+                if (currentBirth) fetchAndRenderReport(currentBirth);
+            });
+            mahaSel.addEventListener("change", function() {
+                antarSel.value = "";
+                if (currentBirth) fetchAndRenderReport(currentBirth);
+            });
+            antarSel.addEventListener("change", function() {
+                if (currentBirth) fetchAndRenderReport(currentBirth);
+            });
+
+            document.getElementById("fallbackBirthForm").addEventListener("submit", function(e) {
+                e.preventDefault();
+                const birth = {
+                    name: document.getElementById("fbName").value || "Native",
+                    gender: document.getElementById("fbGender").value || "male",
+                    dob: document.getElementById("fbDob").value,
+                    tob: document.getElementById("fbTob").value,
+                    place: document.getElementById("fbPlace").value || "Dispur, Guwahati, Assam",
+                    lat: parseFloat(document.getElementById("fbLat").value || "26.1445"),
+                    lon: parseFloat(document.getElementById("fbLon").value || "91.7362"),
+                    timezone: parseFloat(document.getElementById("fbTz").value || "5.5")
+                };
+                try {
+                    sessionStorage.setItem("aiLifeReportKundliData", JSON.stringify(birth));
+                } catch (_) {}
+                fetchAndRenderReport(birth);
+            });
+
+            // Initialize on load
+            const initBirth = resolveInitialBirth();
+            if (initBirth) {
+                if (initBirth.lang && ["as", "bn", "hi", "en"].includes(initBirth.lang)) {
+                    langSel.value = initBirth.lang;
+                }
+                fetchAndRenderReport(initBirth);
+            } else {
+                setLangAttr(langSel.value || "as");
+                fallbackBox.style.display = "block";
+                const lbl = STATUS_LABELS[langSel.value] || STATUS_LABELS.as;
+                statusText.textContent = lbl.done;
+                aiDot.classList.add("done");
+            }
+        })();
+    </script>
+</body>
+</html>

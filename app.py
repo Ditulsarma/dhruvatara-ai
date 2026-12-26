@@ -5,7 +5,7 @@ Powered by DhrubataraAi for high-precision calculations.
 With Subscription-based User & Admin Panel.
 """
 
-from flask import Flask, Response, render_template, request, send_file, jsonify, redirect, url_for, session, flash, g
+from flask import Flask, Response, render_template, request, send_file, jsonify, redirect, url_for, session, flash, g, abort
 import sqlite3
 import swisseph as swe
 from datetime import datetime, timedelta
@@ -58,6 +58,7 @@ import prediction_i18n
 prediction_i18n.YOGA_LABELS = YOGA_LABELS
 
 from panchanga import get_full_panchanga, get_rashi_lord
+from expert_engine import generate_expert_report, normalize_lang
 from panchanga_data import get_panchanga_with_times, get_all_planet_positions
 from dosha_engine import get_complete_dosha_analysis
 from yoga_engine import get_complete_yoga_analysis
@@ -214,6 +215,9 @@ app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 604800
 @app.before_request
 def canonicalize_request_url():
     """Enforce single canonical HTTPS apex domain and clean canonical URLs."""
+    lower_path = (request.path or "").lower()
+    if lower_path.startswith("/private_data") or lower_path.endswith((".db", ".sqlite", ".sqlite3")):
+        abort(403)
     if request.method not in ("GET", "HEAD"):
         return None
     path = request.path or "/"
@@ -7631,6 +7635,138 @@ def lal_kitab_chart_all():
         img.save(buf, format="PNG")
         buf.seek(0)
         return send_file(buf, mimetype="image/png")
+
+
+def _format_astrologer_credit(user_id: int = 0) -> str:
+    """Build single-line astrologer credit string if profile exists."""
+    try:
+        prof = get_astrologer_profile(user_id or 0) or {}
+    except Exception:
+        prof = {}
+    parts = [
+        (prof.get("institution_name") or "").strip(),
+        (prof.get("astrologer_name") or "").strip(),
+        (prof.get("astrologer_bio") or "").strip(),
+        (prof.get("address") or "").strip(),
+        (prof.get("mobile") or "").strip(),
+    ]
+    return "  |  ".join([p for p in parts if p])
+
+
+@app.route("/ai-life-report", methods=["GET", "POST"])
+def ai_life_report_page():
+    """Render the responsive AI Life Report view driven by server-side expert SQLite DB."""
+    lang = normalize_lang(request.values.get("lang") or get_current_language())
+    user_id = session.get("user_id")
+    kundli_data = None
+
+    # Accept explicit parameters if posted or queried
+    dob_param = (request.values.get("dob") or "").strip()
+    if dob_param:
+        kundli_data = {
+            "name": (request.values.get("name") or "").strip() or "Native",
+            "dob": dob_param,
+            "tob": (request.values.get("tob") or "12:00").strip(),
+            "place": (request.values.get("place") or "Dispur, Guwahati, Assam").strip(),
+            "gender": (request.values.get("gender") or "male").strip(),
+            "lat": float(request.values.get("lat") or 26.1445),
+            "lon": float(request.values.get("lon") or 91.7362),
+            "timezone": float(request.values.get("timezone") or request.values.get("tz") or 5.5),
+        }
+    elif user_id:
+        try:
+            conn = sqlite3.connect(DB_PATH)
+            conn.row_factory = sqlite3.Row
+            row = conn.execute(
+                "SELECT * FROM saved_kundlis WHERE user_id = ? ORDER BY created_at DESC LIMIT 1",
+                (user_id,),
+            ).fetchone()
+            conn.close()
+            if row:
+                d = dict(row)
+                kundli_data = {
+                    "name": d.get("name") or "Native",
+                    "dob": d.get("dob") or "",
+                    "tob": d.get("tob") or "12:00",
+                    "place": d.get("place") or "",
+                    "gender": d.get("gender") or "male",
+                    "lat": float(d.get("lat") or 26.1445),
+                    "lon": float(d.get("lon") or 91.7362),
+                    "timezone": float(d.get("timezone") or 5.5),
+                }
+        except Exception:
+            kundli_data = None
+
+    return render_template(
+        "ai_life_report.html",
+        lang=lang,
+        kundli_data=kundli_data,
+        astro_credit=_format_astrologer_credit(user_id or 0),
+        user_features=get_user_features(user_id or 0),
+        user_sub_info=get_user_sub_info(user_id or 0),
+    )
+
+
+@app.route("/api/expert-report", methods=["POST"])
+def api_expert_report():
+    """Server-side multilingual Vedic Expert Report API (read-only SQLite + Swiss Ephemeris)."""
+    try:
+        payload = request.get_json(silent=True) or request.form.to_dict() or {}
+        dob = (payload.get("dob") or "").strip()
+        tob = (payload.get("tob") or "12:00").strip()
+        if not dob:
+            return jsonify({"success": False, "message": "Birth date (dob) is required."}), 400
+
+        name = (payload.get("name") or "").strip() or "Native"
+        gender = (payload.get("gender") or "male").strip()
+        place = (payload.get("place") or "Dispur, Guwahati, Assam").strip()
+        lat = float(payload.get("lat") if payload.get("lat") not in (None, "") else 26.1445)
+        lon = float(payload.get("lon") if payload.get("lon") not in (None, "") else 91.7362)
+        tz_raw = payload.get("timezone") if payload.get("timezone") not in (None, "") else payload.get("tz")
+        timezone = float(tz_raw if tz_raw not in (None, "") else 5.5)
+        lang = normalize_lang(payload.get("lang") or payload.get("language") or get_current_language())
+        maha_lord = (payload.get("maha_lord") or "").strip() or None
+        antar_lord = (payload.get("antar_lord") or "").strip() or None
+
+        # Compute full Vimshottari hierarchy using the exact Swiss Ephemeris Sidereal Moon longitude
+        parts_d = dob.split("-")
+        parts_t = [int(x) for x in tob.split(":")[:3]]
+        birth_dt = datetime(
+            int(parts_d[0]), int(parts_d[1]), int(parts_d[2]),
+            parts_t[0] if len(parts_t) > 0 else 12,
+            parts_t[1] if len(parts_t) > 1 else 0,
+            parts_t[2] if len(parts_t) > 2 else 0,
+        )
+        hour_val = birth_dt.hour + birth_dt.minute / 60.0 + birth_dt.second / 3600.0
+        jd = swe.julday(birth_dt.year, birth_dt.month, birth_dt.day, hour_val - timezone)
+        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
+        moon_pos, _ = swe.calc_ut(jd, swe.MOON, swe.FLG_SIDEREAL | swe.FLG_SWIEPH)
+        dasa_hierarchy = get_full_dasa_hierarchy(moon_pos[0] % 360.0, birth_dt)
+
+        user_id = session.get("user_id", 0)
+        astro_credit = _format_astrologer_credit(user_id)
+
+        report = generate_expert_report(
+            name=name,
+            gender=gender,
+            dob=dob,
+            tob=tob,
+            place=place,
+            lat=lat,
+            lon=lon,
+            timezone=timezone,
+            language=lang,
+            maha_lord=maha_lord,
+            antar_lord=antar_lord,
+            dasa_hierarchy=dasa_hierarchy,
+            astro_credit=astro_credit,
+        )
+        return jsonify({"success": True, **report})
+    except ValueError as ve:
+        return jsonify({"success": False, "message": f"Invalid birth input: {ve}"}), 400
+    except Exception as e:
+        logger.error(f"Expert report error: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
 
 
 if __name__ == "__main__":
