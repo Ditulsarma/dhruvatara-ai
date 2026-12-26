@@ -217,10 +217,19 @@
 
         @media (max-width: 820px) {
             body {
-                padding-top: 118px;
+                padding-top: 128px;
             }
             .astro-credit-strip {
-                display: none;
+                left: 1px;
+                font-size: 7.5px;
+                line-height: 1.15;
+                padding: 5px 2px;
+                letter-spacing: 0.1px;
+                border-radius: 4px;
+                max-height: 76vh;
+            }
+            .report-shell {
+                padding: 0 10px 24px 23px;
             }
         }
 
@@ -233,7 +242,7 @@
 
         @media (max-width: 640px) {
             .report-shell {
-                padding: 0 10px 24px 10px;
+                padding: 0 10px 24px 23px;
             }
         }
 
@@ -640,7 +649,7 @@
                 </select>
                 <button type="button" id="toggleShowAllBtn" class="ai-btn">⚡ Show All</button>
                 <button type="button" id="showHtmlPrintBtn" class="ai-btn">🖨️ Show HTML / Print</button>
-                <a href="/kundli" class="ai-btn ai-btn-dark">← Kundli</a>
+                <button type="button" id="backToCalcBtn" class="ai-btn ai-btn-dark" title="Back to Calculation Page">← Back to Calculation Page</button>
             </div>
         </div>
     </header>
@@ -736,6 +745,49 @@
             const antarSel = document.getElementById("antarSelect");
             const toggleBtn = document.getElementById("toggleShowAllBtn");
             const printBtn = document.getElementById("showHtmlPrintBtn");
+            const backBtn = document.getElementById("backToCalcBtn");
+            const topBar = document.getElementById("aiTopBar");
+
+            function syncTopBarPadding() {
+                if (topBar) {
+                    document.body.style.paddingTop = (topBar.offsetHeight + 10) + "px";
+                }
+            }
+            window.addEventListener("resize", syncTopBarPadding);
+            syncTopBarPadding();
+
+            if (backBtn) {
+                backBtn.addEventListener("click", function() {
+                    const b = currentBirth || resolveInitialBirth();
+                    if (!b || !b.dob) {
+                        window.location.href = "/kundli";
+                        return;
+                    }
+                    const chosenLang = (langSel && langSel.value) || b.lang || "as";
+                    const form = document.createElement("form");
+                    form.method = "POST";
+                    form.action = "/calculate?lang=" + encodeURIComponent(chosenLang);
+                    const fields = {
+                        name: b.name || "Native",
+                        dob: b.dob || "",
+                        tob: b.tob || "12:00",
+                        place: b.place || "Dispur, Guwahati, Assam",
+                        gender: b.gender || "male",
+                        lat: b.lat !== undefined && b.lat !== null ? b.lat : "26.1445",
+                        lon: b.lon !== undefined && b.lon !== null ? b.lon : "91.7362",
+                        timezone: b.timezone !== undefined && b.timezone !== null ? b.timezone : "5.5"
+                    };
+                    Object.keys(fields).forEach(k => {
+                        const inp = document.createElement("input");
+                        inp.type = "hidden";
+                        inp.name = k;
+                        inp.value = String(fields[k]);
+                        form.appendChild(inp);
+                    });
+                    document.body.appendChild(form);
+                    form.submit();
+                });
+            }
             const statusText = document.getElementById("aiStatusText");
             const aiDot = document.getElementById("aiDot");
             const progressFill = document.getElementById("aiProgressFill");
