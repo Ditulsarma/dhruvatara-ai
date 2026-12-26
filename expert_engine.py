@@ -25,6 +25,17 @@ try:
 except ImportError:
     check_bakri_by_degree_diff = None
 
+from expert_domain_builders import (
+    build_accident_enrichment,
+    build_career_enrichment,
+    build_child_enrichment,
+    build_father_enrichment,
+    build_health_enrichment,
+    build_love_preamble,
+    build_marriage_d9_enrichment,
+    build_wealth_enrichment,
+)
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 EXPERT_DB_PATH = os.path.join(BASE_DIR, "private_data", "dhrubatara_expert_master.db")
 RAILWAY_VOLUME_EXPERT_DB = "/data/dhrubatara_expert_master.db"
@@ -286,7 +297,7 @@ def normalize_gender(gender: Optional[str]) -> str:
     return "Female" if g.startswith("f") else "Male"
 
 
-def sanitize_script(text: str, lang: str) -> str:
+def sanitize_script(text: str, lang: str, strip: bool = True) -> str:
     """Enforce zero Assamese/Bengali cross-script bleed and zero 'offline' wording."""
     if not text:
         return ""
@@ -301,7 +312,7 @@ def sanitize_script(text: str, lang: str) -> str:
     # Strip markdown bold/heading markers if any slipped in
     out = re.sub(r"\*\*(.+?)\*\*", r"\1", out)
     out = re.sub(r"(?m)^#{1,6}\s+", "", out)
-    return out.strip()
+    return out.strip() if strip else out
 
 
 def clean_unfinished_placeholders(text: str) -> str:
@@ -504,7 +515,7 @@ class ExpertDatabaseEngine:
             "SELECT slot_key, connector_text FROM stitch_connectors WHERE language=?",
             (self.lang,),
         ).fetchall():
-            self.stitch[row["slot_key"]] = sanitize_script(row["connector_text"], self.lang)
+            self.stitch[row["slot_key"]] = sanitize_script(row["connector_text"], self.lang, strip=False)
 
         self.house_descs: Dict[int, Dict[str, str]] = {}
         for row in c.execute(
@@ -939,13 +950,20 @@ class ExpertDatabaseEngine:
             "WHERE language=? AND planet_code=? AND house_num=? AND domain_key=? LIMIT 1",
             (self.lang, planet_code, house_num, domain_key),
         ).fetchone()
-        if not row:
-            row = c.execute(
-                "SELECT base_score, title, prediction_text, remedy_hint FROM base_predictions "
-                "WHERE language=? AND planet_code=? AND house_num=? AND domain_key='general' LIMIT 1",
-                (self.lang, planet_code, house_num),
-            ).fetchone()
-        return dict(row) if row else None
+        if row:
+            d = dict(row)
+            d["is_domain_specific"] = True
+            return d
+        row = c.execute(
+            "SELECT base_score, title, prediction_text, remedy_hint FROM base_predictions "
+            "WHERE language=? AND planet_code=? AND house_num=? AND domain_key='general' LIMIT 1",
+            (self.lang, planet_code, house_num),
+        ).fetchone()
+        if row:
+            d = dict(row)
+            d["is_domain_specific"] = False
+            return d
+        return None
 
     def _query_modifier(self, modifier_type: str, planet_code: str = "ALL") -> Optional[Dict[str, Any]]:
         c = self.conn.cursor()
@@ -1268,6 +1286,12 @@ class ExpertDatabaseEngine:
         if "MED_SECTION_HEAD" in self.health_templates:
             paragraphs.append(self.health_templates["MED_SECTION_HEAD"])
 
+        # Deep medical chart calculation: Lagna/Tridosha, Sun/Moon, 6th, 8th, 12th house/lords
+        enr_delta, enr_paras, enr_rems = build_health_enrichment(self, ctx)
+        delta += enr_delta
+        paragraphs.extend(enr_paras)
+        remedies.extend(enr_rems)
+
         planets = ctx["planets"]
         occ = ctx["house_occupants"]
         l1 = ctx["lagna_lord"]
@@ -1401,7 +1425,7 @@ class ExpertDatabaseEngine:
             if hk.get("preventive_tip"):
                 remedies.append(hk["preventive_tip"])
             shown += 1
-            if shown >= 3:
+            if shown >= 4:
                 break
 
         if "RECOVERY_VERDICT_SUFFIX" in self.health_templates:
@@ -1786,10 +1810,19 @@ class ExpertDatabaseEngine:
     def _append_domain_special_conditions(self, ctx: Dict[str, Any], domain_key: str) -> Tuple[int, List[str], List[str]]:
         if domain_key == "health":
             return self._build_medical_health_analysis(ctx)
+        if domain_key == "wealth":
+            return build_wealth_enrichment(self, ctx)
+        if domain_key == "child":
+            return build_child_enrichment(self, ctx)
         if domain_key == "love":
-            return self._build_love_yoga_analysis(ctx)
+            l_delta, l_paras, l_rems = self._build_love_yoga_analysis(ctx)
+            return l_delta, build_love_preamble(self, ctx) + l_paras, l_rems
         if domain_key == "marriage":
-            return self._build_marriage_sutra_analysis(ctx)
+            m_delta, m_paras, m_rems = self._build_marriage_sutra_analysis(ctx)
+            d9_paras = build_marriage_d9_enrichment(self, ctx)
+            if m_paras:
+                return m_delta, [m_paras[0]] + d9_paras + m_paras[1:], m_rems
+            return m_delta, d9_paras, m_rems
 
         delta = 0
         paragraphs: List[str] = []
@@ -1798,6 +1831,10 @@ class ExpertDatabaseEngine:
         occ = ctx["house_occupants"]
 
         if domain_key == "father":
+            f_delta, f_paras, f_rems = build_father_enrichment(self, ctx)
+            delta += f_delta
+            paragraphs.extend(f_paras)
+            remedies.extend(f_rems)
             for code in occ[9]:
                 if planets[code]["nak_lord_house"] in DUSTHANA_HOUSES:
                     r = self._query_special_nak("HOUSE9_NAK_LORD_BAD", code)
@@ -1812,12 +1849,22 @@ class ExpertDatabaseEngine:
                     paragraphs.append(self._format_placeholders(r["template_text"], ctx, jup))
 
         elif domain_key == "career":
+            c_delta, c_paras, c_rems = build_career_enrichment(self, ctx)
+            delta += c_delta
+            paragraphs.extend(c_paras)
+            remedies.extend(c_rems)
             jup = planets["Jupiter"]
             if jup["house"] == 12:
                 r = self._query_special_nak("JUPITER_HOUSE_12", "Jupiter")
                 if r:
                     delta += int(round(int(r["score_delta"]) * 0.5))
                     paragraphs.append(self._format_placeholders(r["template_text"], ctx, jup))
+
+        elif domain_key == "accident":
+            a_delta, a_paras, a_rems = build_accident_enrichment(self, ctx)
+            delta += a_delta
+            paragraphs.extend(a_paras)
+            remedies.extend(a_rems)
 
         elif domain_key == "gochar":
             # Gochar over TransitSigns (Saturn, Jupiter, Rahu, Ketu, Mars, Sun)
@@ -1917,6 +1964,16 @@ class ExpertDatabaseEngine:
         skip_custom_nak = domain_key == "marriage"
         planets = ctx["planets"]
 
+        # Domain-specific deep analysis FIRST (Health / Wealth / Child / Father / Love / Marriage / Career / Accident / Gochar / Dasha)
+        sp_delta, sp_paras, sp_rems = self._append_domain_special_conditions(ctx, domain_key)
+        for sp in sp_paras:
+            _add_p(sp)
+        for sr in sp_rems:
+            _add_r(sr)
+
+        domain_specific_paras: List[str] = []
+        key_driver_paras: List[str] = []
+
         p_sum = 0
         p_count = 0
 
@@ -1924,15 +1981,15 @@ class ExpertDatabaseEngine:
             p = planets[p_code]
             p_delta = 0
 
-            # 1. Base house prediction
+            # 1. Base house prediction (only display text if explicitly written for this domain; general rows score only!)
             base = self._query_base_prediction(p_code, p["house"], domain_key)
             if base:
                 p_delta += int(round((int(base["base_score"]) - 50) * 0.5))
-                intro_pref = self.stitch.get("DOMAIN_INTRO", "") if idx == 0 else ""
-                body = self._format_placeholders(base["prediction_text"], ctx, p)
-                _add_p(f"{intro_pref}{body}" if intro_pref and not body.startswith(intro_pref) else body)
-                if base.get("remedy_hint"):
-                    _add_r(self._format_placeholders(base["remedy_hint"], ctx, p))
+                if base.get("is_domain_specific"):
+                    body = self._format_placeholders(base["prediction_text"], ctx, p)
+                    domain_specific_paras.append(body)
+                    if base.get("remedy_hint"):
+                        _add_r(self._format_placeholders(base["remedy_hint"], ctx, p))
 
             # 2. Dignity (with EXALTED_VAKRI / DEBILITATED_VAKRI priority)
             dig_key = p["dignity"]
@@ -1944,19 +2001,20 @@ class ExpertDatabaseEngine:
             m_dig = self._query_modifier(dig_key, p_code)
             if m_dig:
                 p_delta += int(round(int(m_dig["score_delta"]) * 0.75))
-                _add_p(self._format_placeholders(m_dig["effect_text"], ctx, p))
+                if idx < 2 and dig_key in ("EXALTED", "EXALTED_VAKRI", "DEBILITATED", "DEBILITATED_VAKRI", "MOOLATRIKONA", "OWN_SIGN"):
+                    key_driver_paras.append(self._format_placeholders(m_dig["effect_text"], ctx, p))
 
             # 3. Combust / Vakri
             if p["is_combust"]:
                 m_c = self._query_modifier("COMBUST", p_code)
                 if m_c:
                     p_delta += int(round(int(m_c["score_delta"]) * 0.75))
-                    _add_p(self._format_placeholders(m_c["effect_text"], ctx, p))
+                    if idx < 2:
+                        key_driver_paras.append(self._format_placeholders(m_c["effect_text"], ctx, p))
             if p["is_retrograde"] and p_code not in ("Rahu", "Ketu") and dig_key not in ("EXALTED_VAKRI", "DEBILITATED_VAKRI"):
                 m_v = self._query_modifier("VAKRI", p_code)
                 if m_v:
                     p_delta += int(round(int(m_v["score_delta"]) * 0.5))
-                    _add_p(self._format_placeholders(m_v["effect_text"], ctx, p))
 
             # 4. Functional nature
             fn = p["func_nature"]
@@ -1969,8 +2027,8 @@ class ExpertDatabaseEngine:
             if p["has_digbala"]:
                 p_delta += 5
                 m_db = self._query_modifier("DIGBALA", p_code)
-                if m_db:
-                    _add_p(self._format_placeholders(m_db["effect_text"], ctx, p))
+                if m_db and idx < 2 and domain_key not in ("love", "health", "gochar", "dasha"):
+                    key_driver_paras.append(self._format_placeholders(m_db["effect_text"], ctx, p))
 
             # 6. Special Nakshatra & Conditional rules
             n_delta, n_texts = self._evaluate_special_nak_rules(
@@ -1980,17 +2038,18 @@ class ExpertDatabaseEngine:
                 include_custom_rules=not skip_custom_nak,
             )
             p_delta += n_delta
-            for nt in n_texts:
-                _add_p(nt)
+            if idx < 2 and domain_key not in ("health", "gochar", "dasha"):
+                key_driver_paras.extend(n_texts[:1])
 
-            # 7. Incoming planetary aspects on this planet
+            # 7. Incoming planetary aspects on this planet (score weighted; surface only primary significator aspects cleanly)
             for asp in ctx["aspects"]:
                 if asp["aspecting"] != p_code and p_code in asp["target_planets"]:
                     ar = self._query_aspect_rule(asp["aspecting"], p_code)
                     if ar:
                         p_delta += int(round(int(ar["score_delta"]) * 0.6))
-                        joiner = self.stitch.get("ASPECT_JOIN", "")
-                        _add_p(f"{joiner}{self._format_placeholders(ar['effect_text'], ctx, p)}".strip())
+                        if idx == 0 and domain_key not in ("health", "gochar", "dasha") and abs(int(ar["score_delta"])) >= 5:
+                            joiner = self.stitch.get("ASPECT_JOIN", "")
+                            key_driver_paras.append(f"{joiner}{self._format_placeholders(ar['effect_text'], ctx, p)}".strip())
 
             p_sum += p_delta
             p_count += 1
@@ -1998,13 +2057,14 @@ class ExpertDatabaseEngine:
         if p_count > 0:
             score += int(round(p_sum / p_count))
 
-        # Domain special conditions (Health / Love / Marriage / Gochar / Dasha / Father / Career)
-        sp_delta, sp_paras, sp_rems = self._append_domain_special_conditions(ctx, domain_key)
         score += sp_delta
-        for sp in sp_paras:
-            _add_p(sp)
-        for sr in sp_rems:
-            _add_r(sr)
+
+        # Append domain-specific DB house predictions cleanly BEFORE high-signal planetary drivers
+        for dp in domain_specific_paras:
+            _add_p(dp)
+        if domain_key not in ("health", "gochar", "dasha"):
+            for kd in key_driver_paras[:3]:
+                _add_p(kd)
 
         # Applicable Yogas & Doshas
         for y in detected_yogas:
@@ -2024,13 +2084,13 @@ class ExpertDatabaseEngine:
         if tmpl:
             title = sanitize_script(tmpl["domain_title"], self.lang)
             tier_label = sanitize_script(tmpl["tier_label"], self.lang)
-            verdict = self._format_placeholders(
-                tmpl["verdict_text"],
+            vj = self.stitch.get("VERDICT_JOIN", "")
+            combined_verdict = self._format_placeholders(
+                f"{vj}{tmpl['verdict_text']}",
                 ctx,
                 extra={"SCORE": str(final_score), "TIER": tier_label},
             )
-            vj = self.stitch.get("VERDICT_JOIN", "")
-            _add_p(f"{vj}{verdict}".strip())
+            _add_p(combined_verdict)
             tmpl_rem = self._format_placeholders(tmpl["remedy_text"], ctx)
             if tmpl_rem:
                 _add_r(tmpl_rem)
