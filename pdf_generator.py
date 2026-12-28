@@ -19,6 +19,9 @@ import base64
 ORANGE = '#D84315'
 DEEP_BLUE = '#0F1B66'
 DARK_GREY = '#0F172A'
+INK_BLACK = '#0A0D14'
+HEADER_NAVY = '#091147'
+ACCENT_CRIMSON = '#9A1B0C'
 SLATE_INK = '#1E293B'
 LIGHT_BG = '#FFF8EE'
 WHITE = '#FFFFFF'
@@ -1501,38 +1504,39 @@ def _build_html(
 
     /* Nakshatra / Lagna Phala */
     .nakshatra-phala-section {{
-        margin-bottom: 10px; page-break-inside: avoid;
+        margin-bottom: 10px; page-break-inside: auto;
     }}
     .nakshatra-para {{
-        font-size: 9.2pt; font-weight: 600; line-height: 1.8; text-align: justify;
-        margin-bottom: 8px; text-indent: 20px;
-        color: {DARK_GREY};
+        font-size: 11.4pt; font-weight: 700; line-height: 1.78; text-align: justify;
+        margin-bottom: 9px; text-indent: 20px;
+        color: {INK_BLACK};
     }}
 
     /* Lagna Phala */
     .lagna-phala-section {{
-        margin-bottom: 10px; page-break-inside: avoid;
+        margin-bottom: 10px; page-break-inside: auto;
     }}
     .lagna-para {{
-        font-size: 9.2pt; font-weight: 600; line-height: 1.8; text-align: justify;
-        margin-bottom: 8px; text-indent: 20px;
-        color: {DARK_GREY};
+        font-size: 11.4pt; font-weight: 700; line-height: 1.78; text-align: justify;
+        margin-bottom: 9px; text-indent: 20px;
+        color: {INK_BLACK};
     }}
 
     /* Dasha Prediction Blocks */
     .dasha-pred-block {{
-        margin-bottom: 5px; page-break-inside: avoid;
-        border: 1.5px solid #CBD5E1; border-radius: 4px;
+        margin-bottom: 9px; page-break-inside: avoid; break-inside: avoid;
+        border: 1.8px solid #94A3B8; border-radius: 6px;
         overflow: hidden;
     }}
     .dp-header {{
-        font-weight: 800; font-size: 8.8pt; color: {DEEP_BLUE};
-        background: #E0E7FF; padding: 4px 8px;
+        font-weight: 800; font-size: 11.6pt; color: {HEADER_NAVY};
+        background: #DBEAFE; padding: 7px 11px;
+        border-bottom: 1.5px solid #93C5FD;
     }}
-    .dp-dates {{ font-size: 7.5pt; color: {SLATE_INK}; font-weight: 700; }}
+    .dp-dates {{ font-size: 10pt; color: {SLATE_INK}; font-weight: 700; }}
     .dp-body {{
-        font-size: 8.5pt; font-weight: 600; padding: 5px 8px; line-height: 1.5;
-        color: {DARK_GREY};
+        font-size: 11.2pt; font-weight: 700; padding: 9px 12px; line-height: 1.72;
+        color: {INK_BLACK}; text-align: justify;
     }}
 
     /* ── Invocatory Shlokas ── */
@@ -1686,116 +1690,119 @@ def _build_html(
 
     .sare-sati-box {{
         background: #FFF9F1;
-        border: 1.5px solid #F59E0B;
+        border: 1.8px solid #D97706;
         border-radius: 8px;
-        padding: 12px 14px;
-        margin-bottom: 10px;
+        padding: 13px 16px;
+        margin-bottom: 12px;
     }}
     .sare-sati-note {{
-        font-size: 8.5pt;
+        font-size: 11pt;
         font-weight: 700;
-        color: {DARK_GREY};
-        margin-bottom: 8px;
-        line-height: 1.55;
+        color: {INK_BLACK};
+        margin-bottom: 10px;
+        line-height: 1.72;
     }}
     .sare-sati-table {{
         width: 100%;
         border-collapse: collapse;
-        font-size: 8.5pt;
+        font-size: 10.6pt;
     }}
     .sare-sati-table th, .sare-sati-table td {{
-        border: 1px solid #D6BFA0;
-        padding: 6px 8px;
+        border: 1.2px solid #B89B74;
+        padding: 7px 9px;
         text-align: left;
     }}
     .sare-sati-table th {{
         background: #FDE68A;
-        color: #78350F;
+        color: #451A03;
         font-weight: 800;
+        font-size: 10.8pt;
     }}
     .sare-sati-table td {{
-        color: {DARK_GREY};
-        font-weight: 600;
+        color: {INK_BLACK};
+        font-weight: 700;
     }}
 
     /* Sare Sati Detailed Analysis */
     .sare-sati-analysis {{
         margin-top: 0;
-        page-break-inside: avoid;
+        page-break-inside: auto;
     }}
     .ss-analysis-heading {{
-        font-size: 11.5pt;
-        font-weight: 800;
-        color: {DEEP_BLUE};
+        font-size: 13pt;
+        font-weight: 900;
+        color: {HEADER_NAVY};
         margin: 16px 0 10px;
-        padding-bottom: 4px;
-        border-bottom: 2px solid {ORANGE};
+        padding-bottom: 5px;
+        border-bottom: 2.5px solid {ORANGE};
     }}
     .ss-analysis-intro {{
-        font-size: 9.2pt;
-        font-weight: 600;
-        color: {DARK_GREY};
-        line-height: 1.75;
+        font-size: 11.3pt;
+        font-weight: 700;
+        color: {INK_BLACK};
+        line-height: 1.78;
         margin-bottom: 12px;
         text-align: justify;
     }}
     .ss-phase-card {{
         background: #FFFDF8;
-        border: 1.5px solid #FDBA74;
+        border: 1.8px solid #F59E0B;
         border-left: 5px solid {ORANGE};
         border-radius: 6px;
-        padding: 10px 14px;
-        margin-bottom: 10px;
+        padding: 12px 16px;
+        margin-bottom: 12px;
         page-break-inside: avoid;
+        break-inside: avoid;
     }}
     .ss-phase-title {{
-        font-size: 10.2pt;
-        font-weight: 800;
-        color: {ORANGE};
+        font-size: 12.2pt;
+        font-weight: 900;
+        color: {ACCENT_CRIMSON};
         margin-bottom: 8px;
-        padding-bottom: 4px;
-        border-bottom: 1.5px dashed #E2CBB0;
+        padding-bottom: 5px;
+        border-bottom: 1.5px dashed #D6BFA0;
     }}
     .ss-phase-body {{
-        font-size: 9pt;
-        font-weight: 600;
-        color: {DARK_GREY};
-        line-height: 1.8;
+        font-size: 11.2pt;
+        font-weight: 700;
+        color: {INK_BLACK};
+        line-height: 1.76;
         text-align: justify;
     }}
     .ss-phase-body p {{
-        margin-bottom: 6px;
-        color: {DARK_GREY};
-        font-weight: 600;
+        margin-bottom: 7px;
+        color: {INK_BLACK};
+        font-weight: 700;
     }}
     .ss-sub-heading {{
-        font-size: 9.5pt;
+        font-size: 11.6pt;
         font-weight: 800;
-        color: {DEEP_BLUE};
-        margin: 8px 0 4px;
+        color: {HEADER_NAVY};
+        margin: 9px 0 5px;
     }}
     .ss-phase-body ul {{
-        margin: 4px 0 8px 16px;
+        margin: 5px 0 8px 18px;
         list-style-type: disc;
     }}
     .ss-phase-body ul li {{
-        margin-bottom: 4px;
-        line-height: 1.7;
-        color: {DARK_GREY};
-        font-weight: 600;
+        margin-bottom: 5px;
+        line-height: 1.72;
+        color: {INK_BLACK};
+        font-weight: 700;
     }}
     .ss-note-box {{
         background: #FFF3E0;
-        border: 2px solid #F59E0B;
+        border: 2px solid #D97706;
         border-radius: 8px;
-        padding: 10px 14px;
+        padding: 12px 16px;
         margin: 12px 0;
-        font-size: 8.8pt;
+        font-size: 11pt;
         font-weight: 700;
-        color: {DARK_GREY};
-        line-height: 1.8;
+        color: {INK_BLACK};
+        line-height: 1.76;
         text-align: justify;
         page-break-inside: avoid;
+        break-inside: avoid;
     }}
 
     /* Dwadash Bhab Phala */
@@ -1803,40 +1810,258 @@ def _build_html(
         margin-bottom: 0;
     }}
     .dwadash-house-section {{
-        margin-bottom: 8px; padding: 10px 12px;
-        background: #FFFDF8; border: 2px solid #FDBA74;
-        border-radius: 6px;
+        margin-bottom: 11px; padding: 12px 14px;
+        background: #FFFDF8; border: 2px solid #F59E0B;
+        border-radius: 7px;
     }}
     .dwadash-house-title {{
-        font-size: 10.5pt; font-weight: 800; color: {ORANGE};
-        margin-bottom: 6px; border-bottom: 2px solid {ORANGE};
-        padding-bottom: 4px;
+        font-size: 12.8pt; font-weight: 900; color: {ACCENT_CRIMSON};
+        margin-bottom: 8px; border-bottom: 2px solid {ORANGE};
+        padding-bottom: 5px;
     }}
     .dwadash-house-title h4 {{
-        margin: 0; padding: 0; font-size: 10.5pt; font-weight: 800;
-        display: inline; color: {ORANGE};
+        margin: 0; padding: 0; font-size: 12.8pt; font-weight: 900;
+        display: inline; color: {ACCENT_CRIMSON};
     }}
     .dwadash-house-title .dwadash-badge {{
         background: {ORANGE}; color: #fff;
-        font-size: 7.5pt; font-weight: 800;
-        padding: 2px 8px; border-radius: 10px;
+        font-size: 9.2pt; font-weight: 800;
+        padding: 2px 9px; border-radius: 10px;
         margin-left: 8px;
     }}
     .dwadash-positions {{
-        font-size: 9pt; font-weight: 600; line-height: 1.8; color: {DARK_GREY};
+        font-size: 11.2pt; font-weight: 700; line-height: 1.76; color: {INK_BLACK};
     }}
     .dwadash-position-item {{
-        margin-bottom: 4px; padding: 6px 8px;
-        background: white; border-left: 4px solid {DEEP_BLUE};
-        border-radius: 4px;
+        margin-bottom: 8px; padding: 9px 12px;
+        background: white; border-left: 5px solid {HEADER_NAVY};
+        border-radius: 5px;
+        page-break-inside: avoid;
+        break-inside: avoid;
     }}
     .position-label {{
-        font-weight: 800; color: {ORANGE}; font-size: 9.2pt;
-        margin-bottom: 4px;
+        font-weight: 900; color: {ACCENT_CRIMSON}; font-size: 11.8pt;
+        margin-bottom: 5px;
     }}
     .position-phala {{
-        font-size: 9.2pt; font-weight: 600; color: {DARK_GREY}; text-align: justify;
-        margin-top: 2px; line-height: 1.8;
+        font-size: 11.3pt; font-weight: 700; color: {INK_BLACK}; text-align: justify;
+        margin-top: 2px; line-height: 1.76;
+    }}
+
+    /* ── Unified Bold, Dark, Enlarged Reading Sections for All Vedic PDFs ── */
+    h2.section-heading.reading-heading {{
+        font-size: 14pt;
+        font-weight: 900;
+        color: {HEADER_NAVY};
+        padding: 7px 14px;
+        margin: 13px 0 10px;
+    }}
+    .pdf-reading-section {{
+        color: {INK_BLACK};
+        font-weight: 700;
+        line-height: 1.78;
+    }}
+    .pdf-prose-section,
+    .pdf-prose-section div,
+    .pdf-prose-section p,
+    .pdf-prose-section li {{
+        font-size: 11.4pt !important;
+        font-weight: 700 !important;
+        color: {INK_BLACK} !important;
+        line-height: 1.78 !important;
+    }}
+    .pdf-rashi-section h3 {{
+        font-size: 13pt !important;
+        font-weight: 900 !important;
+        color: {HEADER_NAVY} !important;
+        margin-bottom: 10px !important;
+    }}
+    .pdf-rashi-section h4 {{
+        font-size: 12pt !important;
+        font-weight: 900 !important;
+        color: {ACCENT_CRIMSON} !important;
+        margin: 12px 0 6px !important;
+    }}
+    .pdf-rashi-section p,
+    .pdf-rashi-section ul,
+    .pdf-rashi-section li {{
+        font-size: 11.3pt !important;
+        font-weight: 700 !important;
+        color: {INK_BLACK} !important;
+        line-height: 1.76 !important;
+    }}
+    .pdf-graha-section .graha-card {{
+        border-left: 5px solid {ORANGE} !important;
+        border-top: 1.5px solid #E5C9A8 !important;
+        border-right: 1.5px solid #E5C9A8 !important;
+        border-bottom: 1.5px solid #E5C9A8 !important;
+        padding: 14px 16px !important;
+        margin: 12px 0 !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }}
+    .pdf-graha-section .graha-card h3 {{
+        font-size: 12.8pt !important;
+        font-weight: 900 !important;
+        color: {HEADER_NAVY} !important;
+        margin: 0 0 10px 0 !important;
+    }}
+    .pdf-graha-section .graha-card div,
+    .pdf-graha-section .graha-card p {{
+        font-size: 11.3pt !important;
+        font-weight: 700 !important;
+        color: {INK_BLACK} !important;
+        line-height: 1.76 !important;
+    }}
+    .pdf-graha-section .graha-card strong {{
+        font-weight: 900 !important;
+        color: {ACCENT_CRIMSON} !important;
+    }}
+    .pdf-antardasha-inline > div,
+    .pdf-antardasha-inline > div > div {{
+        font-size: 11.2pt !important;
+        font-weight: 700 !important;
+        color: {INK_BLACK} !important;
+        line-height: 1.74 !important;
+    }}
+    .pdf-antardasha-inline > div > div {{
+        border-left-width: 5px !important;
+        padding: 10px 14px !important;
+    }}
+    .pdf-antardasha-inline strong {{
+        font-size: 11.6pt !important;
+        font-weight: 900 !important;
+        color: {HEADER_NAVY} !important;
+    }}
+    .pdf-pratyantar-section > div {{
+        font-size: 11pt !important;
+        font-weight: 700 !important;
+        line-height: 1.7 !important;
+    }}
+    .pdf-pratyantar-section div[style*="linear-gradient"] {{
+        background: linear-gradient(135deg, #0F1B66, #1E3A8A) !important;
+        color: #FFFFFF !important;
+        padding: 10px 14px !important;
+        margin: 14px 0 10px !important;
+        border-radius: 6px !important;
+        page-break-after: avoid;
+        break-after: avoid;
+    }}
+    .pdf-pratyantar-section div[style*="linear-gradient"] strong {{
+        color: #FFFFFF !important;
+        font-size: 11.8pt !important;
+        font-weight: 900 !important;
+    }}
+    .pdf-pratyantar-section div[style*="linear-gradient"] span {{
+        color: #F8FAFC !important;
+        font-size: 10pt !important;
+        font-weight: 700 !important;
+        opacity: 1 !important;
+    }}
+    .pdf-pratyantar-section div[style*="border-left:3px solid #6A1B9A"] {{
+        border-left: 5px solid #4A0E78 !important;
+        background: #F5ECFC !important;
+        padding: 10px 14px !important;
+        margin-bottom: 9px !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }}
+    .pdf-pratyantar-section div[style*="border-left:3px solid #6A1B9A"] > strong {{
+        color: #4A0E78 !important;
+        font-size: 11.4pt !important;
+        font-weight: 900 !important;
+    }}
+    .pdf-pratyantar-section div[style*="border-left:3px solid #6A1B9A"] > span {{
+        color: {SLATE_INK} !important;
+        font-size: 9.8pt !important;
+        font-weight: 700 !important;
+    }}
+    .pdf-pratyantar-section div[style*="border-left:3px solid #6A1B9A"] > div {{
+        color: {INK_BLACK} !important;
+        font-size: 11pt !important;
+        font-weight: 700 !important;
+        line-height: 1.72 !important;
+        margin-top: 6px !important;
+    }}
+    .pdf-ratna-section .ratna-section-title {{
+        font-size: 14pt !important;
+        font-weight: 900 !important;
+        color: #3B126E !important;
+        margin-bottom: 14px !important;
+    }}
+    .pdf-ratna-section .ratna-gem-card {{
+        padding: 16px 14px !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }}
+    .pdf-ratna-section .ratna-gem-label {{
+        font-size: 11pt !important;
+        font-weight: 800 !important;
+        color: {INK_BLACK} !important;
+    }}
+    .pdf-ratna-section .ratna-gem-name {{
+        font-size: 12.8pt !important;
+        font-weight: 900 !important;
+        color: {HEADER_NAVY} !important;
+        margin-bottom: 8px !important;
+    }}
+    .pdf-ratna-section .ratna-gem-desc {{
+        font-size: 10.6pt !important;
+        font-weight: 700 !important;
+        color: {INK_BLACK} !important;
+        line-height: 1.66 !important;
+        text-align: justify !important;
+    }}
+    .pdf-ratna-section .ratna-remedies-title {{
+        font-size: 13.2pt !important;
+        font-weight: 900 !important;
+        color: #8E1111 !important;
+        margin: 0 0 12px !important;
+        page-break-before: always;
+        break-before: page;
+        page-break-after: avoid;
+        break-after: avoid;
+    }}
+    .pdf-ratna-section .ratna-remedy-card {{
+        padding: 8px 13px !important;
+        margin-bottom: 7px !important;
+        border: 1.6px solid #CBD5E1 !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }}
+    .pdf-ratna-section .ratna-remedy-planet {{
+        font-size: 11.6pt !important;
+        font-weight: 900 !important;
+        color: {HEADER_NAVY} !important;
+        margin-bottom: 3px !important;
+    }}
+    .pdf-ratna-section .ratna-remedy-effects {{
+        font-size: 10.3pt !important;
+        font-weight: 700 !important;
+        color: {INK_BLACK} !important;
+        line-height: 1.52 !important;
+        margin-bottom: 4px !important;
+    }}
+    .pdf-ratna-section .ratna-remedy-solution {{
+        font-size: 10.3pt !important;
+        font-weight: 800 !important;
+        color: #0F4A23 !important;
+        line-height: 1.5 !important;
+        margin-bottom: 3px !important;
+    }}
+    .pdf-ratna-section .ratna-remedy-mantra {{
+        font-size: 10.1pt !important;
+        font-weight: 800 !important;
+        color: #4A0E78 !important;
+        font-style: normal !important;
+        line-height: 1.48 !important;
+    }}
+    .pdf-ratna-section .ratna-closing {{
+        font-size: 11pt !important;
+        font-weight: 800 !important;
+        color: #2E0D59 !important;
+        margin-top: 4px !important;
+        padding: 3px !important;
     }}
 
     /* Ensure embedded sub-module classes render crisp, dark, and bold */
@@ -1941,7 +2166,7 @@ def _build_html(
     .pdf-kartari-wrap .kartari-house-status.gray {{ background: #475569; color: #FFFFFF; }}
 
     .footer {{
-        margin-top: 24px; padding-top: 10px; border-top: 2px solid {ORANGE};
+        margin-top: 10px; padding-top: 6px; border-top: 2px solid {ORANGE};
         text-align: center; font-size: 7.5pt; font-weight: 700; color: {SLATE_INK};
     }}
 </style>
@@ -2119,7 +2344,7 @@ def _build_html(
     shani_sare_sati_html = _render_shani_sare_sati_html(moon_rasi, planets_data, user_dob, lang=lang)
     if _include('shani_sare_sati'):
         html += '<div style="page-break-before: always;"></div>'
-        html += '<h2 class="section-heading">🌑 ' + t('pdf_shani_section') + '</h2>' + shani_sare_sati_html
+        html += '<h2 class="section-heading reading-heading">🌑 ' + t('pdf_shani_section') + '</h2><div class="pdf-reading-section pdf-sadesati-section">' + shani_sare_sati_html + '</div>'
 
     if _include('dosha'):
         html += '<div style="page-break-before: always;"></div>'
@@ -2151,26 +2376,26 @@ def _build_html(
         html += '<h2 class="section-heading">📋 ' + t('pdf_prastara_ashtakavarga_section') + '</h2>' + prastara_ashtakavarga_html
 
     if _include('nakshatra_phala'):
-        html += '<h2 class="section-heading">🌟 ' + t('pdf_nakshatra_phala_section') + '</h2>' + nakshatra_phala_html
+        html += '<h2 class="section-heading reading-heading">🌟 ' + t('pdf_nakshatra_phala_section') + '</h2><div class="pdf-reading-section pdf-prose-section">' + nakshatra_phala_html + '</div>'
 
     if your_characteristics_html and _include('your_characteristics'):
-        html += '<h2 class="section-heading">✨ ' + t('pdf_your_characteristics_section') + '</h2>' + your_characteristics_html
+        html += '<h2 class="section-heading reading-heading">✨ ' + t('pdf_your_characteristics_section') + '</h2><div class="pdf-reading-section pdf-prose-section">' + your_characteristics_html + '</div>'
 
     if your_nature_html and _include('your_nature'):
-        html += '<h2 class="section-heading">👤 ' + t('pdf_your_nature_section') + '</h2>' + your_nature_html
+        html += '<h2 class="section-heading reading-heading">👤 ' + t('pdf_your_nature_section') + '</h2><div class="pdf-reading-section pdf-prose-section">' + your_nature_html + '</div>'
 
     if _include('lagna_phala'):
-        html += '<h2 class="section-heading">🌅 ' + t('pdf_lagna_phala_section') + '</h2>' + lagna_phala_html
+        html += '<h2 class="section-heading reading-heading">🌅 ' + t('pdf_lagna_phala_section') + '</h2><div class="pdf-reading-section pdf-prose-section">' + lagna_phala_html + '</div>'
 
     if _include('rashi_phala'):
-        html += '<h2 class="section-heading">🌙 ' + t('pdf_rashi_phala_section') + '</h2>' + rashi_phala_html
+        html += '<h2 class="section-heading reading-heading">🌙 ' + t('pdf_rashi_phala_section') + '</h2><div class="pdf-reading-section pdf-rashi-section">' + rashi_phala_html + '</div>'
 
     if _include('graha_bichar'):
-        html += '<h2 class="section-heading">🪐 ' + t('pdf_graha_bichar_section') + '</h2>' + graha_bichar_html
+        html += '<h2 class="section-heading reading-heading">🪐 ' + t('pdf_graha_bichar_section') + '</h2><div class="pdf-reading-section pdf-graha-section">' + graha_bichar_html + '</div>'
 
     if _include('dwadash_bhab_phala'):
         html += '<div style="page-break-before: always;"></div>'
-        html += '<h2 class="section-heading">🏠 ' + t('pdf_dwadash_section') + '</h2>' + dwadash_html
+        html += '<h2 class="section-heading reading-heading">🏠 ' + t('pdf_dwadash_section') + '</h2><div class="pdf-reading-section pdf-dwadash-section">' + dwadash_html + '</div>'
 
     if vimsottari_summary and _include('dasha_summary'):
         html += '<h2 class="section-heading">📊 ' + t('pdf_dasha_summary_section') + '</h2><div style="background:#FFF8EE;border-left:5px solid #D84315;padding:12px 16px;font-size:9.2pt;font-weight:600;color:#0F172A;line-height:1.8;border-radius:6px;margin-bottom:10px;text-align:justify;font-family:\'Noto Sans Bengali\',\'Noto Sans Devanagari\',\'Nirmala UI\',sans-serif;">' + vimsottari_summary.replace('\n', '<br>') + '</div>'
@@ -2182,7 +2407,7 @@ def _build_html(
         html += '<h2 class="section-heading">⏳ ' + t('pdf_dasha_full_section') + '</h2>' + full_dasha_html
 
     if _include('dasha_predictions'):
-        html += '<h2 class="section-heading">📝 ' + t('pdf_dasha_predictions_section') + '</h2>' + dasha_predictions_html
+        html += '<h2 class="section-heading reading-heading">📝 ' + t('pdf_dasha_predictions_section') + '</h2><div class="pdf-reading-section pdf-antardasha-section">' + dasha_predictions_html + '</div>'
 
     # Language-specific font for content text
     if lang == 'hi':
@@ -2193,17 +2418,17 @@ def _build_html(
         content_font = "'Noto Sans Bengali', 'Nirmala UI', sans-serif"
 
     if _include('antardasha_phala'):
-        html += '<h2 class="section-heading">📖 ' + t('pdf_antardasha_section') + '</h2>'
-        html += f'<div style="font-family:{content_font};font-size:9pt;font-weight:600;color:#0F172A;line-height:1.65;">' + antardasha_phala_html + '</div>'
+        html += '<h2 class="section-heading reading-heading">📖 ' + t('pdf_antardasha_section') + '</h2>'
+        html += f'<div class="pdf-reading-section pdf-antardasha-inline" style="font-family:{content_font};font-size:11.2pt;font-weight:700;color:{INK_BLACK};line-height:1.74;">' + antardasha_phala_html + '</div>'
     
     if _include('pratyantar_dasha'):
         html += '<div style="page-break-before: always;"></div>'
-        html += '<h2 class="section-heading">🔮 ' + t('pdf_pratyantar_section') + '</h2>'
-        html += f'<div style="font-family:{content_font};font-size:9pt;font-weight:600;color:#0F172A;line-height:1.65;">' + pratyantar_dasha_html + '</div>'
+        html += '<h2 class="section-heading reading-heading">🔮 ' + t('pdf_pratyantar_section') + '</h2>'
+        html += f'<div class="pdf-reading-section pdf-pratyantar-section" style="font-family:{content_font};font-size:11pt;font-weight:700;color:{INK_BLACK};line-height:1.72;">' + pratyantar_dasha_html + '</div>'
 
     if _include('ratna'):
         html += '<div style="page-break-before: always;"></div>'
-        html += '<h2 class="section-heading">💎 ' + t('pdf_ratna_section') + '</h2>' + ratna_html
+        html += '<h2 class="section-heading reading-heading">💎 ' + t('pdf_ratna_section') + '</h2><div class="pdf-reading-section pdf-ratna-section">' + ratna_html + '</div>'
 
     if _include('ai'):
         html += ai_html
