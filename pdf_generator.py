@@ -651,9 +651,9 @@ def _build_html(
     if all_dasha_predictions:
         for dp in all_dasha_predictions:
             pred_text = dp.get('prediction', '').replace('\n', '<br>')
-            # Get language-specific planet names for the header
-            maha_planet_name = PLANET_NAMES_I18N.get(lang, PLANET_NAMES_I18N['as']).get(dp.get('maha_eng', ''), dp.get('maha_asm', ''))
-            antar_planet_name = PLANET_NAMES_I18N.get(lang, PLANET_NAMES_I18N['as']).get(dp.get('antar_eng', ''), dp.get('antar_asm', ''))
+            # Prefer pre-localized display fields, falling back to PLANET_NAMES_I18N lookup
+            maha_planet_name = dp.get('maha_display') or PLANET_NAMES_I18N.get(lang, PLANET_NAMES_I18N['as']).get(dp.get('maha_eng', ''), dp.get('maha_asm', ''))
+            antar_planet_name = dp.get('antar_display') or PLANET_NAMES_I18N.get(lang, PLANET_NAMES_I18N['as']).get(dp.get('antar_eng', ''), dp.get('antar_asm', ''))
             dasha_predictions_html += f"""
             <div class="dasha-pred-block">
                 <div class="dp-header">★ {maha_planet_name} {maha_dasha_label} → {antar_planet_name} {antar_dasha_label} <span class="dp-dates">({dp['start']} → {dp['end']})</span></div>
@@ -920,7 +920,7 @@ def _build_html(
     ganesh_image_html = f'<img src="{ganesh_image_src}" alt="Ganesh" />' if ganesh_image_src else ''
 
     html = f"""<!DOCTYPE html>
-<html lang="as">
+<html lang="{lang}">
 <head>
 <meta charset="UTF-8">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@500;600;700;800;900&family=Noto+Sans+Devanagari:wght@500;600;700;800;900&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">

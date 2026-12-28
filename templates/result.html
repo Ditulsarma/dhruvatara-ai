@@ -4132,6 +4132,176 @@
 </div>
 
 <!-- ─── Custom PDF Modal ─── -->
+{% set cp_ui = {
+    'as': {
+        'pdf_lang': 'PDF ভাষা (Language)',
+        'all_select': 'সকলো বাছনি',
+        'all_deselect': 'সকলো আঁতৰাওক',
+        'h_maitri': '🤝 গ্ৰহ মৈত্ৰী',
+        'maitri': 'গ্ৰহ মৈত্ৰী (নৈসৰ্গিক, তাৎকালীন, পঞ্চধা)',
+        'h_kartari': '🔮 কৰ্তৰী যোগ',
+        'kartari': 'কৰ্তৰী যোগ (শুভ কৰ্তৰী / পাপ কৰ্তৰী)',
+        'h_ashtak': '🔢 অষ্টকবৰ্গ',
+        'ashtak': 'অষ্টকবৰ্গ (BAV, SAV, যোগৰেখা, যোগবিন্দু)',
+        'pav': '📋 প্ৰস্তাৰ অষ্টকবৰ্গ (PAV — ৮ কক্ষ্যা বিশ্লেষণ)',
+        'h_gb': '🪐 গ্ৰহ বিচাৰ',
+        'gb': 'গ্ৰহ বিচাৰ (ভাব অনুসৰি)',
+        'h_dwadash': '🏠 দ্বাদশ ভাব ফল',
+        'dwadash': 'দ্বাদশ ভাব ফল (১২ ভাবৰ ফলাফল)',
+        'h_dasha': '⏳ দশা',
+        'dasha_sum': 'দশা সাৰাংশ',
+        'dasha_full': 'সম্পূৰ্ণ মহাদশা-অন্তৰ্দশা তালিকা',
+        'dasha_pred': 'মহাদশা-অন্তৰ্দশাৰ ফলাফল (Important Antardasha)',
+        'pratyantar': '🔮 প্ৰত্যন্তৰ দশা ফলাফল (আজিৰ পৰা চলি থকা)',
+        'mode_lbl': 'মহাদশা-অন্তৰ্দশাৰ ধৰণ:',
+        'mode_all_future': 'বৰ্তমান ও সকলো ভৱিষ্যত অন্তৰ্দশা',
+        'mode_current': 'বৰ্তমান মহাদশাৰ বাকী অন্তৰ্দশা',
+        'mode_selected': 'নিৰ্বাচিত মহাদশাৰ অন্তৰ্দশা',
+        'mode_all_81': 'সকলো (৮১ টা সংযোগ)',
+        'maha_lbl': 'মহাদশা বাছক:',
+        'maha_ph': '-- মহাদশা বাছক --',
+        'limit_lbl': 'অন্তৰ্দশাৰ সীমা:',
+        'limit_all': 'সকলো (৮১)',
+        'grp_first': '── প্ৰথম কেইটামান লওক ──',
+        'grp_skip': '── প্ৰথম কেইটামান বাদ দিয়ক ──',
+        'first_n': 'প্ৰথম',
+        'skip_n': 'প্ৰথম',
+        'skip_sfx': 'বাতিল',
+        'h_ratna': '💎 ৰত্ন',
+        'ratna': 'ৰত্ন (জীৱন ৰত্ন / পুণ্য ৰত্ন / ভাগ্য ৰত্ন + গ্ৰহৰ অশুভ ফল)',
+        'h_ai': '🤖 AI বিশ্লেষণ',
+        'ai': 'AI বিশ্লেষণ আৰু পৰামৰ্শ',
+        'cancel': 'বাতিল',
+        'generate': '📥 PDF সৃষ্টি কৰক',
+        'busy': '⏳ সৃষ্টি কৰি আছে...'
+    },
+    'bn': {
+        'pdf_lang': 'PDF ভাষা (Language)',
+        'all_select': 'সব নির্বাচন',
+        'all_deselect': 'সব বাদ দিন',
+        'h_maitri': '🤝 গ্রহ মৈত্রী',
+        'maitri': 'গ্রহ মৈত্রী (নৈসর্গিক, তাৎকালিক, পঞ্চধা)',
+        'h_kartari': '🔮 কর্তরী যোগ',
+        'kartari': 'কর্তরী যোগ (শুভ কর্তরী / পাপ কর্তরী)',
+        'h_ashtak': '🔢 অষ্টকবর্গ',
+        'ashtak': 'অষ্টকবর্গ (BAV, SAV, যোগরেখা, যোগবিন্দু)',
+        'pav': '📋 প্রস্তার অষ্টকবর্গ (PAV — ৮ কক্ষ্যা বিশ্লেষণ)',
+        'h_gb': '🪐 গ্রহ বিচার',
+        'gb': 'গ্রহ বিচার (ভাব অনুসারে)',
+        'h_dwadash': '🏠 দ্বাদশ ভাব ফল',
+        'dwadash': 'দ্বাদশ ভাব ফল (১২ ভাবের ফলাফল)',
+        'h_dasha': '⏳ দশা',
+        'dasha_sum': 'দশা সারাংশ',
+        'dasha_full': 'সম্পূর্ণ মহাদশা-অন্তর্দশা তালিকা',
+        'dasha_pred': 'মহাদশা-অন্তর্দশার ফলাফল (Important Antardasha)',
+        'pratyantar': '🔮 প্রত্যন্তর দশা ফলাফল (আজ থেকে চলমান)',
+        'mode_lbl': 'মহাদশা-অন্তর্দশার ধরন:',
+        'mode_all_future': 'বর্তমান ও সকল ভবিষ্যৎ অন্তর্দশা',
+        'mode_current': 'বর্তমান মহাদশার বাকি অন্তর্দশা',
+        'mode_selected': 'নির্বাচিত মহাদশার অন্তর্দশা',
+        'mode_all_81': 'সকল (৮১টি সংযোগ)',
+        'maha_lbl': 'মহাদশা নির্বাচন করুন:',
+        'maha_ph': '-- মহাদশা নির্বাচন করুন --',
+        'limit_lbl': 'অন্তর্দশার সীমা:',
+        'limit_all': 'সব (৮১)',
+        'grp_first': '── প্রথম কয়েকটি নিন ──',
+        'grp_skip': '── প্রথম কয়েকটি বাদ দিন ──',
+        'first_n': 'প্রথম',
+        'skip_n': 'প্রথম',
+        'skip_sfx': 'বাদ',
+        'h_ratna': '💎 রত্ন',
+        'ratna': 'রত্ন (জীবন রত্ন / পুণ্য রত্ন / ভাগ্য রত্ন)',
+        'h_ai': '🤖 AI বিশ্লেষণ',
+        'ai': 'AI বিশ্লেষণ ও পরামর্শ',
+        'cancel': 'বাতিল',
+        'generate': '📥 PDF তৈরি করুন',
+        'busy': '⏳ তৈরি হচ্ছে...'
+    },
+    'hi': {
+        'pdf_lang': 'PDF भाषा (Language)',
+        'all_select': 'सभी चुनें',
+        'all_deselect': 'सभी हटाएँ',
+        'h_maitri': '🤝 ग्रह मैत्री',
+        'maitri': 'ग्रह मैत्री (नैसर्गिक, तात्कालिक, पंचधा)',
+        'h_kartari': '🔮 कर्तरी योग',
+        'kartari': 'कर्तरी योग (शुभ कर्तरी / पाप कर्तरी)',
+        'h_ashtak': '🔢 अष्टकवर्ग',
+        'ashtak': 'अष्टकवर्ग (BAV, SAV, योगरेखा, योगबिंदु)',
+        'pav': '📋 प्रस्तार अष्टकवर्ग (PAV — 8 कक्ष्या विश्लेषण)',
+        'h_gb': '🪐 ग्रह विचार',
+        'gb': 'ग्रह विचार (भाव अनुसार)',
+        'h_dwadash': '🏠 द्वादश भाव फल',
+        'dwadash': 'द्वादश भाव फल (12 भावों के परिणाम)',
+        'h_dasha': '⏳ दशा',
+        'dasha_sum': 'दशा सारांश',
+        'dasha_full': 'पूर्ण महादशा-अंतर्दशा तालिका',
+        'dasha_pred': 'महादशा-अंतर्दशा फल (Important Antardasha)',
+        'pratyantar': '🔮 प्रत्यंतर दशा फल (आज से आगे)',
+        'mode_lbl': 'महादशा-अंतर्दशा प्रकार:',
+        'mode_all_future': 'वर्तमान व सभी आगामी अंतर्दशा',
+        'mode_current': 'वर्तमान महादशा की शेष अंतर्दशा',
+        'mode_selected': 'चयनित महादशा की अंतर्दशा',
+        'mode_all_81': 'सभी (81 संयोजन)',
+        'maha_lbl': 'महादशा चुनें:',
+        'maha_ph': '-- महादशा चुनें --',
+        'limit_lbl': 'अंतर्दशा सीमा:',
+        'limit_all': 'सभी (81)',
+        'grp_first': '── प्रथम कुछ लें ──',
+        'grp_skip': '── प्रथम कुछ छोड़ें ──',
+        'first_n': 'प्रथम',
+        'skip_n': 'प्रथम',
+        'skip_sfx': 'छोड़ें',
+        'h_ratna': '💎 रत्न',
+        'ratna': 'रत्न (जीवन रत्न / पुण्य रत्न / भाग्य रत्न)',
+        'h_ai': '🤖 AI विश्लेषण',
+        'ai': 'AI विश्लेषण और सलाह',
+        'cancel': 'रद्द करें',
+        'generate': '📥 PDF बनाएँ',
+        'busy': '⏳ बन रहा है...'
+    },
+    'en': {
+        'pdf_lang': 'PDF Language',
+        'all_select': 'Select All',
+        'all_deselect': 'Deselect All',
+        'h_maitri': '🤝 Graha Maitri',
+        'maitri': 'Graha Maitri (Natural, Temporal, Five-fold)',
+        'h_kartari': '🔮 Kartari Yoga',
+        'kartari': 'Kartari Yoga (Shubh Kartari / Paap Kartari)',
+        'h_ashtak': '🔢 Ashtakavarga',
+        'ashtak': 'Ashtakavarga (BAV, SAV, Yogarekha, Yogabindu)',
+        'pav': '📋 Prastara Ashtakavarga (PAV — 8 Kakshya)',
+        'h_gb': '🪐 Graha Bichar',
+        'gb': 'Graha Bichar (House-wise Analysis)',
+        'h_dwadash': '🏠 12 House Results',
+        'dwadash': 'Dwadash Bhab Phala (12 House Results)',
+        'h_dasha': '⏳ Dasha',
+        'dasha_sum': 'Dasha Summary',
+        'dasha_full': 'Complete Mahadasha–Antardasha Table',
+        'dasha_pred': 'Mahadasha–Antardasha Phala (Important Antardasha)',
+        'pratyantar': '🔮 Pratyantar Dasha Phala (Current & Upcoming)',
+        'mode_lbl': 'Dasha Range:',
+        'mode_all_future': 'Current & All Upcoming Antardashas',
+        'mode_current': 'Remaining of Current Mahadasha',
+        'mode_selected': 'Selected Mahadasha Only',
+        'mode_all_81': 'All 81 Combinations (From Birth)',
+        'maha_lbl': 'Select Mahadasha:',
+        'maha_ph': '-- Select Mahadasha --',
+        'limit_lbl': 'Antardasha Limit:',
+        'limit_all': 'All (81)',
+        'grp_first': '── Take First N ──',
+        'grp_skip': '── Skip First N ──',
+        'first_n': 'First',
+        'skip_n': 'Skip first',
+        'skip_sfx': '',
+        'h_ratna': '💎 Gemstones (Ratna)',
+        'ratna': 'Gemstones (Life / Lucky / Fortune Stones)',
+        'h_ai': '🤖 AI Analysis',
+        'ai': 'AI Astrology Analysis & Guidance',
+        'cancel': 'Cancel',
+        'generate': '📥 Generate PDF',
+        'busy': '⏳ Generating...'
+    }
+}.get(lang if lang in ('as','bn','hi','en') else 'as') %}
 <div class="modal-overlay" id="customPdfModal" role="dialog" aria-modal="true" aria-labelledby="customPdfModalTitle">
     <div class="modal-box">
         <div class="modal-header">
@@ -4155,7 +4325,17 @@
                 <input type="hidden" name="lat" value="{{ lat }}">
                 <input type="hidden" name="lon" value="{{ lon }}">
                 <input type="hidden" name="timezone" value="{{ timezone }}">
-                <input type="hidden" name="lang" value="{{ lang }}">
+
+                <h4>🌐 {{ cp_ui.pdf_lang }}</h4>
+                <div class="dasha-select-row" style="margin-bottom:8px;">
+                    <label for="customPdfLang" style="font-weight:700;color:var(--deep-blue);">{{ cp_ui.pdf_lang }}:</label>
+                    <select name="lang" id="customPdfLang">
+                        <option value="as" {% if lang == 'as' %}selected{% endif %}>অসমীয়া (Assamese)</option>
+                        <option value="bn" {% if lang == 'bn' %}selected{% endif %}>বাংলা (Bengali)</option>
+                        <option value="hi" {% if lang == 'hi' %}selected{% endif %}>हिन्दी (Hindi)</option>
+                        <option value="en" {% if lang == 'en' %}selected{% endif %}>English</option>
+                    </select>
+                </div>
 
                 <h4>📐 {{ chart_picker_ui.label }}</h4>
                 <div class="dasha-select-row" style="margin-bottom:10px;">
@@ -4164,6 +4344,11 @@
                         <option value="bengali" selected>{{ chart_picker_ui.bengali }}</option>
                         <option value="north">{{ chart_picker_ui.north }}</option>
                     </select>
+                </div>
+
+                <div class="select-all-row" style="margin:8px 0 12px;">
+                    <button type="button" onclick="toggleAllCustomPdfSections(true)">✅ {{ cp_ui.all_select }}</button>
+                    <button type="button" onclick="toggleAllCustomPdfSections(false)">⬜ {{ cp_ui.all_deselect }}</button>
                 </div>
 
                 <h4>{{ _('cp_group_planets') }}</h4>
@@ -4196,15 +4381,15 @@
                 <h4>{{ _('cp_group_tripap') }}</h4>
                 <div class="cb-row"><input type="checkbox" name="sections" value="tripap" id="sec_tripap" checked><label for="sec_tripap">{{ _('cp_tripap') }}</label></div>
 
-                <h4>🤝 গ্ৰহ মৈত্ৰী</h4>
-                <div class="cb-row"><input type="checkbox" name="sections" value="graha_maitri" id="sec_graha_maitri" checked><label for="sec_graha_maitri">গ্ৰহ মৈত্ৰী (নৈসৰ্গিক, তাৎকালীন, পঞ্চধা)</label></div>
+                <h4>{{ cp_ui.h_maitri }}</h4>
+                <div class="cb-row"><input type="checkbox" name="sections" value="graha_maitri" id="sec_graha_maitri" checked><label for="sec_graha_maitri">{{ cp_ui.maitri }}</label></div>
 
-                <h4>🔮 কৰ্তৰী যোগ</h4>
-                <div class="cb-row"><input type="checkbox" name="sections" value="kartari" id="sec_kartari" checked><label for="sec_kartari">কৰ্তৰী যোগ (শুভ কৰ্তৰী / পাপ কৰ্তৰী)</label></div>
+                <h4>{{ cp_ui.h_kartari }}</h4>
+                <div class="cb-row"><input type="checkbox" name="sections" value="kartari" id="sec_kartari" checked><label for="sec_kartari">{{ cp_ui.kartari }}</label></div>
 
-                <h4>🔢 অষ্টকবৰ্গ</h4>
-                <div class="cb-row"><input type="checkbox" name="sections" value="ashtakavarga" id="sec_ashtakavarga" checked><label for="sec_ashtakavarga">অষ্টকবৰ্গ (BAV, SAV, যোগৰেখা, যোগবিন্দু)</label></div>
-                <div class="cb-row"><input type="checkbox" name="sections" value="prastara_ashtakavarga" id="sec_prastara_ashtakavarga" checked><label for="sec_prastara_ashtakavarga">📋 প্ৰস্তাৰ অষ্টকবৰ্গ (PAV — ৮ কক্ষ্যা বিশ্লেষণ)</label></div>
+                <h4>{{ cp_ui.h_ashtak }}</h4>
+                <div class="cb-row"><input type="checkbox" name="sections" value="ashtakavarga" id="sec_ashtakavarga" checked><label for="sec_ashtakavarga">{{ cp_ui.ashtak }}</label></div>
+                <div class="cb-row"><input type="checkbox" name="sections" value="prastara_ashtakavarga" id="sec_prastara_ashtakavarga" checked><label for="sec_prastara_ashtakavarga">{{ cp_ui.pav }}</label></div>
 
                 <h4>{{ _('cp_group_nakshatra') }}</h4>
                 <div class="cb-row"><input type="checkbox" name="sections" value="nakshatra_phala" id="sec_nakshatra_phala" checked><label for="sec_nakshatra_phala">{{ _('cp_nakshatra') }}</label></div>
@@ -4221,69 +4406,72 @@
                 <h4>{{ _('cp_group_rashi') }}</h4>
                 <div class="cb-row"><input type="checkbox" name="sections" value="rashi_phala" id="sec_rashi_phala" checked><label for="sec_rashi_phala">{{ _('cp_rashi') }}</label></div>
 
-                <h4>🪐 গ্ৰহ বিচাৰ</h4>
-                <div class="cb-row"><input type="checkbox" name="sections" value="graha_bichar" id="sec_graha_bichar" checked><label for="sec_graha_bichar">গ্ৰহ বিচাৰ (ভাব অনুসৰি)</label></div>
+                <h4>{{ cp_ui.h_gb }}</h4>
+                <div class="cb-row"><input type="checkbox" name="sections" value="graha_bichar" id="sec_graha_bichar" checked><label for="sec_graha_bichar">{{ cp_ui.gb }}</label></div>
 
-                <h4>⏳ দশা</h4>
-                <div class="cb-row"><input type="checkbox" name="sections" value="dasha_summary" id="sec_dasha_summary" checked><label for="sec_dasha_summary">দশা সাৰাংশ</label></div>
-                <div class="cb-row"><input type="checkbox" name="sections" value="dasha_full" id="sec_dasha_full" checked><label for="sec_dasha_full">সম্পূৰ্ণ মহাদশা-অন্তৰ্দশা তালিকা</label></div>
-                <div class="cb-row"><input type="checkbox" name="sections" value="dasha_predictions" id="sec_dasha_predictions" checked><label for="sec_dasha_predictions">মহাদশা-অন্তৰ্দশাৰ ফলাফল</label></div>
-                <div class="cb-row"><input type="checkbox" name="sections" value="antardasha_phala" id="sec_antardasha_phala"><label for="sec_antardasha_phala">📖 অন্তৰদশা ফলাফল (small_antardasaphal)</label></div>
-                <div class="cb-row"><input type="checkbox" name="sections" value="pratyantar_dasha" id="sec_pratyantar_dasha"><label for="sec_pratyantar_dasha">🔮 প্ৰত্যন্তৰ দশা ফলাফল (আজিৰ পৰা চলি থকা)</label></div>
-                <div class="dasha-select-row" id="antardashaModeRow" style="display:none;">
-                    <label for="antardasha_mode" style="font-size:0.85rem;">অন্তৰ্দশাৰ ধৰণ:</label>
+                <h4>{{ cp_ui.h_dwadash }}</h4>
+                <div class="cb-row"><input type="checkbox" name="sections" value="dwadash_bhab_phala" id="sec_dwadash_bhab_phala" checked><label for="sec_dwadash_bhab_phala">{{ cp_ui.dwadash }}</label></div>
+
+                <h4>{{ cp_ui.h_dasha }}</h4>
+                <div class="cb-row"><input type="checkbox" name="sections" value="dasha_summary" id="sec_dasha_summary" checked><label for="sec_dasha_summary">{{ cp_ui.dasha_sum }}</label></div>
+                <div class="cb-row"><input type="checkbox" name="sections" value="dasha_full" id="sec_dasha_full" checked><label for="sec_dasha_full">{{ cp_ui.dasha_full }}</label></div>
+                <div class="cb-row"><input type="checkbox" name="sections" value="dasha_predictions" id="sec_dasha_predictions" checked><label for="sec_dasha_predictions">{{ cp_ui.dasha_pred }}</label></div>
+                <div class="dasha-select-row" id="antardashaModeRow">
+                    <label for="antardasha_mode" style="font-size:0.85rem;">{{ cp_ui.mode_lbl }}</label>
                     <select name="antardasha_mode" id="antardasha_mode">
-                        <option value="current_onward">বৰ্তমানৰ পৰা শেষলৈকে</option>
-                        <option value="all_future">সকলো ভবিষ্যত অন্তৰ্দশা</option>
-                        <option value="selected_maha">নিৰ্বাচিত মহাদশাৰ</option>
+                        <option value="all_future">{{ cp_ui.mode_all_future }}</option>
+                        <option value="current_onward">{{ cp_ui.mode_current }}</option>
+                        <option value="selected_maha">{{ cp_ui.mode_selected }}</option>
+                        <option value="all_dashas">{{ cp_ui.mode_all_81 }}</option>
                     </select>
                 </div>
                 <div class="dasha-select-row" id="antardashaMahaRow" style="display:none;">
-                    <label for="antardasha_maha" style="font-size:0.85rem;">মহাদশা বাছক:</label>
+                    <label for="antardasha_maha" style="font-size:0.85rem;">{{ cp_ui.maha_lbl }}</label>
                     <select name="antardasha_maha" id="antardasha_maha">
-                        <option value="">-- মহাদশা বাছক --</option>
+                        <option value="">{{ cp_ui.maha_ph }}</option>
                         {% for md in dasa_data %}
                         <option value="{{ md.md_lord_en }}">{{ md.md_lord_display or md.md_lord }} ({{ md.start }} → {{ md.end }})</option>
                         {% endfor %}
                     </select>
                 </div>
-                <div class="dasha-select-row">
-                    <label for="dasha_limit" style="font-size:0.85rem;">অন্তৰ্দশাৰ সীমা:</label>
+                <div class="dasha-select-row" id="dashaLimitRow">
+                    <label for="dasha_limit" style="font-size:0.85rem;">{{ cp_ui.limit_lbl }}</label>
                     <select name="dasha_limit" id="dasha_limit">
-                        <option value="0">সকলো (৮১)</option>
-                        <optgroup label="── প্ৰথম কেইটামান লওক ──">
-                            <option value="9">প্ৰথম ৯</option>
-                            <option value="18">প্ৰথম ১৮</option>
-                            <option value="27">প্ৰথম ২৭</option>
-                            <option value="36">প্ৰথম ৩৬</option>
-                            <option value="45">প্ৰথম ৪৫</option>
-                            <option value="54">প্ৰথম ৫৪</option>
-                            <option value="63">প্ৰথম ৬৩</option>
-                            <option value="72">প্ৰথম ৭২</option>
+                        <option value="0">{{ cp_ui.limit_all }}</option>
+                        <optgroup label="{{ cp_ui.grp_first }}">
+                            <option value="9">{{ cp_ui.first_n }} 9</option>
+                            <option value="18">{{ cp_ui.first_n }} 18</option>
+                            <option value="27">{{ cp_ui.first_n }} 27</option>
+                            <option value="36">{{ cp_ui.first_n }} 36</option>
+                            <option value="45">{{ cp_ui.first_n }} 45</option>
+                            <option value="54">{{ cp_ui.first_n }} 54</option>
+                            <option value="63">{{ cp_ui.first_n }} 63</option>
+                            <option value="72">{{ cp_ui.first_n }} 72</option>
                         </optgroup>
-                        <optgroup label="── প্ৰথম কেইটামান বাদ দিয়ক ──">
-                            <option value="s9">প্ৰথম ৯ বাতিল (১০-৮১)</option>
-                            <option value="s18">প্ৰথম ১৮ বাতিল (১৯-৮১)</option>
-                            <option value="s27">প্ৰথম ২৭ বাতিল (২৮-৮১)</option>
-                            <option value="s36">প্ৰথম ৩৬ বাতিল (৩৭-৮১)</option>
-                            <option value="s45">প্ৰথম ৪৫ বাতিল (৪৬-৮১)</option>
-                            <option value="s54">প্ৰথম ৫৪ বাতিল (৫৫-৮১)</option>
-                            <option value="s63">প্ৰথম ৬৩ বাতিল (৬৪-৮১)</option>
-                            <option value="s72">প্ৰথম ৭২ বাতিল (৭৩-৮১)</option>
+                        <optgroup label="{{ cp_ui.grp_skip }}">
+                            <option value="s9">{{ cp_ui.skip_n }} 9 {{ cp_ui.skip_sfx }} (10-81)</option>
+                            <option value="s18">{{ cp_ui.skip_n }} 18 {{ cp_ui.skip_sfx }} (19-81)</option>
+                            <option value="s27">{{ cp_ui.skip_n }} 27 {{ cp_ui.skip_sfx }} (28-81)</option>
+                            <option value="s36">{{ cp_ui.skip_n }} 36 {{ cp_ui.skip_sfx }} (37-81)</option>
+                            <option value="s45">{{ cp_ui.skip_n }} 45 {{ cp_ui.skip_sfx }} (46-81)</option>
+                            <option value="s54">{{ cp_ui.skip_n }} 54 {{ cp_ui.skip_sfx }} (55-81)</option>
+                            <option value="s63">{{ cp_ui.skip_n }} 63 {{ cp_ui.skip_sfx }} (64-81)</option>
+                            <option value="s72">{{ cp_ui.skip_n }} 72 {{ cp_ui.skip_sfx }} (73-81)</option>
                         </optgroup>
                     </select>
                 </div>
+                <div class="cb-row"><input type="checkbox" name="sections" value="pratyantar_dasha" id="sec_pratyantar_dasha"><label for="sec_pratyantar_dasha">{{ cp_ui.pratyantar }}</label></div>
 
-                <h4>💎 ৰত্ন</h4>
-                <div class="cb-row"><input type="checkbox" name="sections" value="ratna" id="sec_ratna" checked><label for="sec_ratna">ৰত্ন (জীৱন ৰত্ন / পুণ্য ৰত্ন / ভাগ্য ৰত্ন + গ্ৰহৰ অশুভ ফল)</label></div>
+                <h4>{{ cp_ui.h_ratna }}</h4>
+                <div class="cb-row"><input type="checkbox" name="sections" value="ratna" id="sec_ratna" checked><label for="sec_ratna">{{ cp_ui.ratna }}</label></div>
 
-                <h4>🤖 AI বিশ্লেষণ</h4>
-                <div class="cb-row"><input type="checkbox" name="sections" value="ai" id="sec_ai" checked><label for="sec_ai">AI বিশ্লেষণ আৰু পৰামৰ্শ</label></div>
+                <h4>{{ cp_ui.h_ai }}</h4>
+                <div class="cb-row"><input type="checkbox" name="sections" value="ai" id="sec_ai" checked><label for="sec_ai">{{ cp_ui.ai }}</label></div>
             </form>
         </div>
         <div class="modal-footer">
-            <button class="btn-modal btn-modal-cancel" onclick="closeCustomPdfModal()">বাতিল</button>
-            <button class="btn-modal btn-modal-generate" id="btnGeneratePdf" onclick="generateCustomPdf()">📥 PDF সৃষ্টি কৰক</button>
+            <button class="btn-modal btn-modal-cancel" onclick="closeCustomPdfModal()">{{ cp_ui.cancel }}</button>
+            <button class="btn-modal btn-modal-generate" id="btnGeneratePdf" onclick="generateCustomPdf()">{{ cp_ui.generate }}</button>
         </div>
     </div>
 </div>
@@ -5490,16 +5678,28 @@
         document.querySelectorAll('.' + groupClass).forEach(cb => { cb.checked = selectAll; });
     }
 
-    // ─── Antardasha Phala dropdown toggles ───
+    function toggleAllCustomPdfSections(checked) {
+        const form = document.getElementById('customPdfForm');
+        if (!form) return;
+        form.querySelectorAll('input[name="sections"]').forEach(cb => {
+            cb.checked = !!checked;
+        });
+        const predCb = document.getElementById('sec_dasha_predictions');
+        if (predCb) predCb.dispatchEvent(new Event('change'));
+    }
+
+    // ─── Mahadasha-Antardasha (Important Antardasha JSON) dropdown toggles ───
     (function() {
-        const cb = document.getElementById('sec_antardasha_phala');
+        const cb = document.getElementById('sec_dasha_predictions');
         const modeRow = document.getElementById('antardashaModeRow');
         const mahaRow = document.getElementById('antardashaMahaRow');
+        const limitRow = document.getElementById('dashaLimitRow');
         const modeSel = document.getElementById('antardasha_mode');
 
         function updateVisibility() {
             const checked = cb && cb.checked;
             if (modeRow) modeRow.style.display = checked ? '' : 'none';
+            if (limitRow) limitRow.style.display = checked ? '' : 'none';
             if (checked && modeSel && modeSel.value === 'selected_maha') {
                 if (mahaRow) mahaRow.style.display = '';
             } else {
@@ -5509,7 +5709,6 @@
 
         if (cb) cb.addEventListener('change', updateVisibility);
         if (modeSel) modeSel.addEventListener('change', updateVisibility);
-        // initial state
         updateVisibility();
     })();
 
@@ -5521,11 +5720,13 @@
         const form = document.getElementById('customPdfForm');
         if (!form) return;
         const formData = new FormData(form);
+        const langSel = document.getElementById('customPdfLang');
+        const pdfLang = (langSel && langSel.value) ? langSel.value : activeChartLang;
 
         fetchPdfWithWaiting('/custom-pdf', formData, {
             triggerBtn: btn,
-            busyBtnText: '⏳ সৃষ্টি কৰি আছে...',
-            defaultFilename: 'Dhruvatara_AI_Custom.pdf',
+            busyBtnText: {{ cp_ui.busy | tojson }},
+            defaultFilename: `Dhruvatara_AI_Custom_${pdfLang}.pdf`,
             onSuccess: () => closeCustomPdfModal()
         });
     }

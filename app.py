@@ -1044,6 +1044,103 @@ def build_important_antardasha_html(dasa_hierarchy, gender='male', lang=None):
     html += '</div>'
     return html
 
+
+def build_important_dasha_predictions_list(
+    dasa_hierarchy,
+    gender='male',
+    lang='as',
+    mode='all_future',
+    selected_maha=None,
+    dasha_limit=0,
+    dasha_skip=0,
+):
+    """Build Mahadasha-Antardasha predictions strictly from important_antardasha_{lang}.json.
+
+    Modes:
+      - 'all_future': all antardashas ending today or later (default)
+      - 'current_onward': current antardasha through end of current mahadasha
+      - 'selected_maha': all antardashas of selected_maha (matched by English or Assamese lord)
+      - 'all_dashas': all 81 Mahadasha-Antardasha combinations from birth
+    Applies dasha_skip / dasha_limit afterward so users can select any exact range.
+    """
+    today = datetime.now()
+    sel_maha_norm = (selected_maha or "").strip().lower()
+    items = []
+
+    current_md_lord_en = None
+    if mode == "current_onward":
+        for md in dasa_hierarchy:
+            try:
+                md_start = parse_dasha_date(md.get('start', ''))
+                md_end = parse_dasha_date(md.get('end', ''))
+                if md_start <= today <= md_end:
+                    current_md_lord_en = (md.get('md_lord_en') or "").strip().lower()
+                    break
+            except Exception:
+                continue
+
+    for md in dasa_hierarchy:
+        maha_asm = md.get('md_lord', '')
+        maha_en = md.get('md_lord_en') or get_eng_planet(maha_asm)
+        maha_display = md.get('md_lord_display') or get_planet_name_i18n(maha_en, lang)
+
+        if mode == "selected_maha" and sel_maha_norm:
+            if maha_en.lower() != sel_maha_norm and maha_asm.lower() != sel_maha_norm:
+                continue
+        elif mode == "current_onward" and current_md_lord_en:
+            if maha_en.lower() != current_md_lord_en:
+                continue
+
+        for ad in md.get('sub_dasas', []):
+            try:
+                ad_end = parse_dasha_date(ad.get('end', ''))
+            except Exception:
+                ad_end = datetime(1900, 1, 1)
+
+            if mode in ("all_future", "current_onward") and ad_end < today:
+                continue
+
+            antar_asm = ad.get('ad_lord', '')
+            antar_en = ad.get('ad_lord_en') or get_eng_planet(antar_asm)
+            antar_display = ad.get('ad_lord_display') or get_planet_name_i18n(antar_en, lang)
+
+            try:
+                phala_text = get_important_antardasha_phala_i18n(maha_asm, antar_asm, lang)
+            except Exception:
+                phala_text = ''
+            if phala_text:
+                phala_text = apply_gender(phala_text, gender)
+
+            items.append({
+                "maha_asm": maha_asm,
+                "maha_eng": maha_en,
+                "maha_display": maha_display,
+                "antar_asm": antar_asm,
+                "antar_eng": antar_en,
+                "antar_display": antar_display,
+                "start": ad.get("start", ""),
+                "end": ad.get("end", ""),
+                "prediction": phala_text,
+            })
+
+    if mode == "current_onward" and not items:
+        return build_important_dasha_predictions_list(
+            dasa_hierarchy,
+            gender=gender,
+            lang=lang,
+            mode="all_future",
+            selected_maha=None,
+            dasha_limit=dasha_limit,
+            dasha_skip=dasha_skip,
+        )
+
+    if dasha_skip > 0 and dasha_skip < len(items):
+        items = items[dasha_skip:]
+    elif dasha_limit > 0 and dasha_limit < len(items):
+        items = items[:dasha_limit]
+    return items
+
+
 def build_pratyantar_dasha_html(dasa_hierarchy, planet_degrees, lagna_sign_index, gender='male', lang=None):
     """
     Build HTML for pratyantar dasha phala (3rd level dasha).
@@ -3704,8 +3801,8 @@ def custom_pdf():
             pos, _ = swe.calc_ut(jd, p_id, swe.FLG_SIDEREAL | swe.FLG_SWIEPH)
             p_sidereal_longitudes[p_name] = pos[0]
             is_bakri = check_bakri_by_degree_diff(ist_time, p_id)
-            r_idx, rasi, deg = get_rasi_and_degree(pos[0])
-            nak_idx, nak, lord = get_nakshatra_details(pos[0])
+            r_idx, rasi, deg = get_rasi_and_degree(pos[0], lang=_pdf_lang)
+            nak_idx, nak, lord = get_nakshatra_details(pos[0], lang=_pdf_lang)
             state = get_planet_state(p_name, r_idx, is_bakri,
                                      p_sidereal_longitudes.get("ৰবি", 0), pos[0], _pdf_lang)
             # Use language-localized planet name to fix the mixing bug
@@ -3715,8 +3812,8 @@ def custom_pdf():
             planet_signs[p_name] = r_idx
 
         p_sidereal_longitudes["কেতু"] = (p_sidereal_longitudes["ৰাহু"] + 180) % 360
-        r_idx_k, ketu_rasi, ketu_deg = get_rasi_and_degree(p_sidereal_longitudes["কেতু"])
-        ketu_idx, ketu_nak, ketu_lord = get_nakshatra_details(p_sidereal_longitudes["কেতু"])
+        r_idx_k, ketu_rasi, ketu_deg = get_rasi_and_degree(p_sidereal_longitudes["কেতু"], lang=_pdf_lang)
+        ketu_idx, ketu_nak, ketu_lord = get_nakshatra_details(p_sidereal_longitudes["কেতু"], lang=_pdf_lang)
         ketu_state = get_planet_state("কেতু", r_idx_k, True,
                                       p_sidereal_longitudes.get("ৰবি", 0), p_sidereal_longitudes["কেতু"], _pdf_lang)
         planets_data.append({"name": pnames.get("কেতু", "কেতু"), "name_asm": "কেতু", "name_en": "Ketu", "rasi": ketu_rasi, "rasi_idx": r_idx_k, "degree": ketu_deg,
@@ -3726,8 +3823,9 @@ def custom_pdf():
         cusps, ascmc = swe.houses(jd, lat, lon, b'P')
         asc_sidereal = (ascmc[0] - ayanamsa) % 360
         p_sidereal_longitudes["লগ্ন"] = asc_sidereal
-        asc_rasi_idx, asc_rasi, asc_deg = get_rasi_and_degree(asc_sidereal)
-        asc_nak_idx, asc_nak, asc_nak_lord = get_nakshatra_details(asc_sidereal)
+        asc_rasi_idx, asc_rasi, asc_deg = get_rasi_and_degree(asc_sidereal, lang=_pdf_lang)
+        asc_rasi = get_rashi_name_i18n(asc_rasi_idx, _pdf_lang)
+        asc_nak_idx, asc_nak, asc_nak_lord = get_nakshatra_details(asc_sidereal, lang=_pdf_lang)
         lagna_state = get_planet_state("লগ্ন", asc_rasi_idx, False,
                                        p_sidereal_longitudes.get("ৰবি", 0), asc_sidereal, _pdf_lang)
         planets_data.append({"name": pnames.get("লগ্ন", "লগ্ন"), "name_asm": "লগ্ন", "name_en": "Lagna", "rasi": asc_rasi, "rasi_idx": asc_rasi_idx, "degree": asc_deg,
@@ -3804,22 +3902,22 @@ def custom_pdf():
         # Graha Bichar for PDF (i18n)
         graha_bichar_html = get_graha_bichar_html_i18n(planet_houses, lang)
 
-        all_dasha_predictions = get_all_maha_antar_predictions(
-            dasa_hierarchy, p_sidereal_longitudes, asc_rasi_idx
-        )
-        for dp in all_dasha_predictions:
-            dp["prediction"] = apply_gender(dp["prediction"], gender)
-
-        # Filter: only include antardashas that end today or later (not past)
-        all_dasha_predictions = filter_future_dasha_predictions(all_dasha_predictions)
+        # Custom PDF Mahadasha-Antardasha predictions: strictly from important_antardasha_{lang}.json ONLY
+        antardasha_mode = (request.form.get("antardasha_mode") or "all_future").strip()
+        antardasha_maha = (request.form.get("antardasha_maha") or "").strip()
+        all_dasha_predictions = []
+        if 'dasha_predictions' in selected_sections:
+            all_dasha_predictions = build_important_dasha_predictions_list(
+                dasa_hierarchy,
+                gender=gender,
+                lang=lang,
+                mode=antardasha_mode,
+                selected_maha=antardasha_maha or None,
+                dasha_limit=dasha_limit,
+                dasha_skip=dasha_skip,
+            )
 
         ai_interpretation = apply_gender(ai_interpretation, gender)
-
-        # Apply dasha limit/skip
-        if dasha_skip > 0 and dasha_skip < len(all_dasha_predictions):
-            all_dasha_predictions = all_dasha_predictions[dasha_skip:]
-        elif dasha_limit > 0 and dasha_limit < len(all_dasha_predictions):
-            all_dasha_predictions = all_dasha_predictions[:dasha_limit]
 
         # Generate patrika text for custom PDF
         patrika_text = generate_patrika_text(
@@ -3844,30 +3942,13 @@ def custom_pdf():
         # Get astrologer profile for PDF footer (user's profile, fallback to admin)
         astrologer_profile = get_astrologer_profile(session.get('user_id', 0))
 
-        # Build antardasha phala HTML for custom PDF (only if selected)
+        # Backwards-compat: if a legacy request sends 'antardasha_phala' without 'dasha_predictions',
+        # serve ONLY important_antardasha_{lang}.json (never old small_antardasaphal / dasha_engine text).
         antardasha_phala_html = ""
-        if 'antardasha_phala' in selected_sections:
-            antardasha_mode = request.form.get("antardasha_mode", "current_onward")
-            antardasha_maha = request.form.get("antardasha_maha", "").strip()
-
-            if antardasha_mode == "selected_maha" and antardasha_maha:
-                # Show all antardashas of the selected mahadasha (future only)
-                antardasha_phala_html = build_antardasha_html(
-                    dasa_hierarchy, p_sidereal_longitudes, asc_rasi_idx,
-                    selected_maha=antardasha_maha, include_current_and_future_only=True, gender=gender, lang=lang
-                )
-            elif antardasha_mode == "all_future":
-                # Show all future antardashas across all mahadashas
-                antardasha_phala_html = build_antardasha_html(
-                    dasa_hierarchy, p_sidereal_longitudes, asc_rasi_idx,
-                    selected_maha=None, include_current_and_future_only=True, gender=gender, lang=lang
-                )
-            else:
-                # current_onward: current antardasha → end of current mahadasha
-                antardasha_phala_html = build_antardasha_html(
-                    dasa_hierarchy, p_sidereal_longitudes, asc_rasi_idx,
-                    selected_maha=None, include_current_and_future_only=True, gender=gender, lang=lang
-                )
+        if 'antardasha_phala' in selected_sections and 'dasha_predictions' not in selected_sections:
+            antardasha_phala_html = build_important_antardasha_html(
+                dasa_hierarchy, gender=gender, lang=lang
+            )
 
         # Build pratyantar dasha phala HTML for custom PDF (only if selected)
         pratyantar_dasha_html = ""
@@ -5820,8 +5901,8 @@ def api_calculate_kundli():
             pos, _ = swe.calc_ut(jd, p_id, swe.FLG_SIDEREAL | swe.FLG_SWIEPH)
             p_sidereal_longitudes[p_name] = pos[0]
             is_bakri = check_bakri_by_degree_diff(ist_time, p_id)
-            r_idx, rasi, deg = get_rasi_and_degree(pos[0])
-            nak_idx, nak, lord = get_nakshatra_details(pos[0])
+            r_idx, rasi, deg = get_rasi_and_degree(pos[0], lang=_pdf_lang)
+            nak_idx, nak, lord = get_nakshatra_details(pos[0], lang=_pdf_lang)
             state = get_planet_state(p_name, r_idx, is_bakri,
                                      p_sidereal_longitudes.get("ৰবি", 0), pos[0], _pdf_lang)
             # Use language-localized planet name to fix the mixing bug
@@ -5831,8 +5912,8 @@ def api_calculate_kundli():
             planet_signs[p_name] = r_idx
 
         p_sidereal_longitudes["কেতু"] = (p_sidereal_longitudes["ৰাহু"] + 180) % 360
-        r_idx_k, ketu_rasi, ketu_deg = get_rasi_and_degree(p_sidereal_longitudes["কেতু"])
-        ketu_idx, ketu_nak, ketu_lord = get_nakshatra_details(p_sidereal_longitudes["কেতু"])
+        r_idx_k, ketu_rasi, ketu_deg = get_rasi_and_degree(p_sidereal_longitudes["কেতু"], lang=_pdf_lang)
+        ketu_idx, ketu_nak, ketu_lord = get_nakshatra_details(p_sidereal_longitudes["কেতু"], lang=_pdf_lang)
         ketu_state = get_planet_state("কেতু", r_idx_k, True,
                                       p_sidereal_longitudes.get("ৰবি", 0), p_sidereal_longitudes["কেতু"], _pdf_lang)
         planets_data.append({"name": pnames.get("কেতু", "কেতু"), "name_asm": "কেতু", "name_en": "Ketu", "rasi": ketu_rasi, "rasi_idx": r_idx_k, "degree": ketu_deg,
@@ -5842,8 +5923,9 @@ def api_calculate_kundli():
         cusps, ascmc = swe.houses(jd, lat, lon, b'P')
         asc_sidereal = (ascmc[0] - ayanamsa) % 360
         p_sidereal_longitudes["লগ্ন"] = asc_sidereal
-        asc_rasi_idx, asc_rasi, asc_deg = get_rasi_and_degree(asc_sidereal)
-        asc_nak_idx, asc_nak, asc_nak_lord = get_nakshatra_details(asc_sidereal)
+        asc_rasi_idx, asc_rasi, asc_deg = get_rasi_and_degree(asc_sidereal, lang=_pdf_lang)
+        asc_rasi = get_rashi_name_i18n(asc_rasi_idx, _pdf_lang)
+        asc_nak_idx, asc_nak, asc_nak_lord = get_nakshatra_details(asc_sidereal, lang=_pdf_lang)
         lagna_state = get_planet_state("লগ্ন", asc_rasi_idx, False,
                                        p_sidereal_longitudes.get("ৰবি", 0), asc_sidereal, _pdf_lang)
         planets_data.append({"name": pnames.get("লগ্ন", "লগ্ন"), "name_asm": "লগ্ন", "name_en": "Lagna", "rasi": asc_rasi, "rasi_idx": asc_rasi_idx, "degree": asc_deg,
