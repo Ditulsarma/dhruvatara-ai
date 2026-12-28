@@ -11,6 +11,10 @@ import swisseph as swe
 from datetime import datetime, timedelta
 import io
 import os
+import re
+import sys
+import subprocess
+import tempfile
 import gzip
 import json
 import base64
@@ -59,6 +63,7 @@ prediction_i18n.YOGA_LABELS = YOGA_LABELS
 
 from panchanga import get_full_panchanga, get_rashi_lord
 from expert_engine import generate_expert_report, normalize_lang
+from expert_a4_html import build_expert_a4_html
 from panchanga_data import get_panchanga_with_times, get_all_planet_positions
 from dosha_engine import get_complete_dosha_analysis
 from yoga_engine import get_complete_yoga_analysis
@@ -7707,66 +7712,142 @@ def ai_life_report_page():
     )
 
 
+def _compute_expert_report_from_payload(payload: dict):
+    """Parse birth payload, run Swiss Ephemeris Lahiri + Dasha + Expert SQLite DB."""
+    dob = (payload.get("dob") or "").strip()
+    tob = (payload.get("tob") or "12:00").strip()
+    if not dob:
+        raise ValueError("Birth date (dob) is required.")
+
+    name = (payload.get("name") or "").strip() or "Native"
+    gender = (payload.get("gender") or "male").strip()
+    place = (payload.get("place") or "Dispur, Guwahati, Assam").strip()
+    lat = float(payload.get("lat") if payload.get("lat") not in (None, "") else 26.1445)
+    lon = float(payload.get("lon") if payload.get("lon") not in (None, "") else 91.7362)
+    tz_raw = payload.get("timezone") if payload.get("timezone") not in (None, "") else payload.get("tz")
+    timezone = float(tz_raw if tz_raw not in (None, "") else 5.5)
+    lang = normalize_lang(payload.get("lang") or payload.get("language") or get_current_language())
+    maha_lord = (payload.get("maha_lord") or "").strip() or None
+    antar_lord = (payload.get("antar_lord") or "").strip() or None
+
+    parts_d = dob.split("-")
+    parts_t = [int(x) for x in tob.split(":")[:3]]
+    birth_dt = datetime(
+        int(parts_d[0]), int(parts_d[1]), int(parts_d[2]),
+        parts_t[0] if len(parts_t) > 0 else 12,
+        parts_t[1] if len(parts_t) > 1 else 0,
+        parts_t[2] if len(parts_t) > 2 else 0,
+    )
+    hour_val = birth_dt.hour + birth_dt.minute / 60.0 + birth_dt.second / 3600.0
+    jd = swe.julday(birth_dt.year, birth_dt.month, birth_dt.day, hour_val - timezone)
+    swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
+    moon_pos, _ = swe.calc_ut(jd, swe.MOON, swe.FLG_SIDEREAL | swe.FLG_SWIEPH)
+    dasa_hierarchy = get_full_dasa_hierarchy(moon_pos[0] % 360.0, birth_dt)
+
+    user_id = session.get("user_id", 0)
+    astro_credit = _format_astrologer_credit(user_id)
+
+    report = generate_expert_report(
+        name=name,
+        gender=gender,
+        dob=dob,
+        tob=tob,
+        place=place,
+        lat=lat,
+        lon=lon,
+        timezone=timezone,
+        language=lang,
+        maha_lord=maha_lord,
+        antar_lord=antar_lord,
+        dasa_hierarchy=dasa_hierarchy,
+        astro_credit=astro_credit,
+    )
+    safe_name = re.sub(r"[^A-Za-z0-9_-]+", "_", name).strip("_") or "Native"
+    return report, safe_name, lang
+
+
 @app.route("/api/expert-report", methods=["POST"])
 def api_expert_report():
     """Server-side multilingual Vedic Expert Report API (read-only SQLite + Swiss Ephemeris)."""
     try:
         payload = request.get_json(silent=True) or request.form.to_dict() or {}
-        dob = (payload.get("dob") or "").strip()
-        tob = (payload.get("tob") or "12:00").strip()
-        if not dob:
-            return jsonify({"success": False, "message": "Birth date (dob) is required."}), 400
-
-        name = (payload.get("name") or "").strip() or "Native"
-        gender = (payload.get("gender") or "male").strip()
-        place = (payload.get("place") or "Dispur, Guwahati, Assam").strip()
-        lat = float(payload.get("lat") if payload.get("lat") not in (None, "") else 26.1445)
-        lon = float(payload.get("lon") if payload.get("lon") not in (None, "") else 91.7362)
-        tz_raw = payload.get("timezone") if payload.get("timezone") not in (None, "") else payload.get("tz")
-        timezone = float(tz_raw if tz_raw not in (None, "") else 5.5)
-        lang = normalize_lang(payload.get("lang") or payload.get("language") or get_current_language())
-        maha_lord = (payload.get("maha_lord") or "").strip() or None
-        antar_lord = (payload.get("antar_lord") or "").strip() or None
-
-        # Compute full Vimshottari hierarchy using the exact Swiss Ephemeris Sidereal Moon longitude
-        parts_d = dob.split("-")
-        parts_t = [int(x) for x in tob.split(":")[:3]]
-        birth_dt = datetime(
-            int(parts_d[0]), int(parts_d[1]), int(parts_d[2]),
-            parts_t[0] if len(parts_t) > 0 else 12,
-            parts_t[1] if len(parts_t) > 1 else 0,
-            parts_t[2] if len(parts_t) > 2 else 0,
-        )
-        hour_val = birth_dt.hour + birth_dt.minute / 60.0 + birth_dt.second / 3600.0
-        jd = swe.julday(birth_dt.year, birth_dt.month, birth_dt.day, hour_val - timezone)
-        swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
-        moon_pos, _ = swe.calc_ut(jd, swe.MOON, swe.FLG_SIDEREAL | swe.FLG_SWIEPH)
-        dasa_hierarchy = get_full_dasa_hierarchy(moon_pos[0] % 360.0, birth_dt)
-
-        user_id = session.get("user_id", 0)
-        astro_credit = _format_astrologer_credit(user_id)
-
-        report = generate_expert_report(
-            name=name,
-            gender=gender,
-            dob=dob,
-            tob=tob,
-            place=place,
-            lat=lat,
-            lon=lon,
-            timezone=timezone,
-            language=lang,
-            maha_lord=maha_lord,
-            antar_lord=antar_lord,
-            dasa_hierarchy=dasa_hierarchy,
-            astro_credit=astro_credit,
-        )
+        report, _, _ = _compute_expert_report_from_payload(payload)
         return jsonify({"success": True, **report})
     except ValueError as ve:
         return jsonify({"success": False, "message": f"Invalid birth input: {ve}"}), 400
     except Exception as e:
         logger.error(f"Expert report error: {e}")
         return jsonify({"success": False, "message": str(e)}), 500
+
+
+@app.route("/api/expert-report-html", methods=["POST"])
+def api_expert_report_html():
+    """Return or download standalone A4-sized printable HTML for the AI Life Report."""
+    try:
+        payload = request.get_json(silent=True) or request.form.to_dict() or {}
+        report, safe_name, lang = _compute_expert_report_from_payload(payload)
+        html_doc = build_expert_a4_html(report, for_playwright_pdf=False)
+        dl_flag = str(payload.get("download") or request.args.get("download") or "").lower() in ("1", "true", "yes")
+        headers = {"Content-Type": "text/html; charset=utf-8"}
+        if dl_flag:
+            fname = f"Ai_Life_Report_{safe_name}_{lang}_A4.html"
+            headers["Content-Disposition"] = f'attachment; filename="{fname}"'
+        return Response(html_doc, status=200, headers=headers)
+    except ValueError as ve:
+        return jsonify({"success": False, "message": f"Invalid birth input: {ve}"}), 400
+    except Exception as e:
+        logger.error(f"Expert report HTML error: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+
+
+@app.route("/api/expert-report-pdf", methods=["POST"])
+def api_expert_report_pdf():
+    """Render AI Life Report as A4 PDF via Playwright Chromium."""
+    html_path = None
+    pdf_path = None
+    try:
+        payload = request.get_json(silent=True) or request.form.to_dict() or {}
+        report, safe_name, lang = _compute_expert_report_from_payload(payload)
+        html_doc = build_expert_a4_html(report, for_playwright_pdf=True)
+
+        worker_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pdf_worker.py")
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".html", encoding="utf-8", delete=False) as hf:
+            hf.write(html_doc)
+            html_path = hf.name
+        pdf_path = html_path + ".pdf"
+
+        res = subprocess.run(
+            [sys.executable, worker_script, html_path, pdf_path],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        if res.returncode != 0 or not os.path.exists(pdf_path):
+            raise RuntimeError(f"A4 PDF generation failed: {res.stderr or 'worker error'}")
+
+        with open(pdf_path, "rb") as pf:
+            pdf_bytes = pf.read()
+
+        buf = io.BytesIO(pdf_bytes)
+        buf.seek(0)
+        return send_file(
+            buf,
+            mimetype="application/pdf",
+            as_attachment=True,
+            download_name=f"Ai_Life_Report_{safe_name}_{lang}_A4.pdf",
+        )
+    except ValueError as ve:
+        return jsonify({"success": False, "message": f"Invalid birth input: {ve}"}), 400
+    except Exception as e:
+        logger.error(f"Expert report PDF error: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        for fp in (html_path, pdf_path):
+            if fp and os.path.exists(fp):
+                try:
+                    os.remove(fp)
+                except OSError:
+                    pass
 
 
 if __name__ == "__main__":

@@ -360,7 +360,6 @@
             overflow: hidden;
             margin-bottom: 22px;
             box-shadow: 0 6px 20px rgba(31, 20, 0, 0.07);
-            page-break-inside: avoid;
         }
 
         .domain-head {
@@ -373,6 +372,10 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+            break-after: avoid;
+            page-break-after: avoid;
         }
 
         .domain-head h2 {
@@ -425,6 +428,8 @@
             font-weight: 600;
             color: var(--ink);
             text-align: justify;
+            break-inside: avoid;
+            page-break-inside: avoid;
         }
 
         .remedy-box {
@@ -435,6 +440,8 @@
             border-radius: 8px;
             font-weight: 700;
             color: #3f2800;
+            break-inside: avoid;
+            page-break-inside: avoid;
         }
 
         /* Full Description Section (A - D) */
@@ -648,7 +655,9 @@
                     <option value="">Antardasha: Auto</option>
                 </select>
                 <button type="button" id="toggleShowAllBtn" class="ai-btn">⚡ Show All</button>
-                <button type="button" id="showHtmlPrintBtn" class="ai-btn">🖨️ Show HTML / Print</button>
+                <button type="button" id="showHtmlPrintBtn" class="ai-btn" title="Open static A4 HTML view & Print">🖨️ Print A4 (HTML)</button>
+                <button type="button" id="saveHtmlBtn" class="ai-btn" title="Save standalone A4 HTML file">💾 Save A4 HTML</button>
+                <button type="button" id="savePdfBtn" class="ai-btn" title="Download A4 PDF file">📥 Save A4 PDF</button>
                 <button type="button" id="backToCalcBtn" class="ai-btn ai-btn-dark" title="Back to Calculation Page">← Back to Calculation Page</button>
             </div>
         </div>
@@ -745,6 +754,8 @@
             const antarSel = document.getElementById("antarSelect");
             const toggleBtn = document.getElementById("toggleShowAllBtn");
             const printBtn = document.getElementById("showHtmlPrintBtn");
+            const saveHtmlBtn = document.getElementById("saveHtmlBtn");
+            const savePdfBtn = document.getElementById("savePdfBtn");
             const backBtn = document.getElementById("backToCalcBtn");
             const topBar = document.getElementById("aiTopBar");
 
@@ -1272,6 +1283,76 @@
                 revealAllImmediately();
                 setTimeout(() => window.print(), 80);
             });
+
+            function buildExportPayload(extra) {
+                const b = currentBirth || resolveInitialBirth();
+                if (!b || !b.dob) return null;
+                return Object.assign({
+                    name: b.name || "Native",
+                    gender: b.gender || "male",
+                    dob: b.dob,
+                    tob: b.tob || "12:00",
+                    place: b.place || "Dispur, Guwahati, Assam",
+                    lat: b.lat !== undefined && b.lat !== null ? b.lat : 26.1445,
+                    lon: b.lon !== undefined && b.lon !== null ? b.lon : 91.7362,
+                    timezone: b.timezone !== undefined && b.timezone !== null ? b.timezone : 5.5,
+                    lang: (langSel && langSel.value) || b.lang || "as",
+                    maha_lord: (mahaSel && mahaSel.value) || "",
+                    antar_lord: (antarSel && antarSel.value) || ""
+                }, extra || {});
+            }
+
+            async function triggerBlobDownload(url, payload, fallbackExt, btnEl, busyLabel) {
+                if (!payload) return;
+                const origLabel = btnEl.textContent;
+                btnEl.disabled = true;
+                btnEl.textContent = busyLabel;
+                try {
+                    const res = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) {
+                        let msg = "Export failed (" + res.status + ")";
+                        try { const errJ = await res.json(); if (errJ.message) msg = errJ.message; } catch (_) {}
+                        alert(msg);
+                        return;
+                    }
+                    const blob = await res.blob();
+                    const cd = res.headers.get("Content-Disposition") || "";
+                    const m = cd.match(/filename="?([^"]+)"?/i);
+                    const safeName = (payload.name || "Native").replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "Native";
+                    const fname = (m && m[1]) ? m[1] : `Ai_Life_Report_${safeName}_${payload.lang}_A4.${fallbackExt}`;
+                    const objUrl = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = objUrl;
+                    a.download = fname;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
+                } catch (err) {
+                    alert("Download error: " + err.message);
+                } finally {
+                    btnEl.disabled = false;
+                    btnEl.textContent = origLabel;
+                }
+            }
+
+            if (saveHtmlBtn) {
+                saveHtmlBtn.addEventListener("click", function() {
+                    const p = buildExportPayload({ download: true });
+                    triggerBlobDownload("/api/expert-report-html", p, "html", saveHtmlBtn, "⏳ Saving A4 HTML...");
+                });
+            }
+
+            if (savePdfBtn) {
+                savePdfBtn.addEventListener("click", function() {
+                    const p = buildExportPayload();
+                    triggerBlobDownload("/api/expert-report-pdf", p, "pdf", savePdfBtn, "⏳ Preparing A4 PDF...");
+                });
+            }
 
             window.addEventListener("beforeprint", function() {
                 if (currentReport) revealAllImmediately();
