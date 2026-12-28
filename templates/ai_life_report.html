@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ lang or 'as' }}">
+<html lang="{{ lang or 'as' }}" class="{{ '' if can_export_ai_report else 'free-no-print' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -575,11 +575,158 @@
             background: #fffdf8;
         }
 
+        /* Upgrade Plans Modal (Matches Main Download Upgrade Dialog) */
+        .free-print-block-msg {
+            display: none;
+            padding: 32px 20px;
+            text-align: center;
+            color: #5d0b03;
+            font-weight: 800;
+            font-size: 14pt;
+            border: 2px solid #c69a3c;
+            border-radius: 12px;
+            background: #fffdf7;
+            margin: 20px auto;
+            max-width: 600px;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(3px);
+            z-index: 2500;
+            justify-content: center;
+            align-items: flex-end;
+            padding: 0;
+            overflow-y: auto;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: #ffffff;
+            border-radius: 20px 20px 0 0;
+            width: 100%;
+            max-width: 100%;
+            max-height: 92dvh;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+            padding: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            color: #1f2937;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        @media (min-width: 640px) {
+            .modal-overlay { align-items: center; padding: 20px; }
+            .modal-box { border-radius: 16px; width: 92%; max-width: 750px; max-height: 90vh; }
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: #ffffff;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .modal-header h3 { font-size: clamp(1rem, 0.94rem + 0.3vw, 1.15rem); margin: 0; }
+        .modal-close {
+            background: rgba(255, 255, 255, 0.14);
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            min-width: 44px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        .modal-body {
+            padding: 16px 18px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            flex: 1;
+        }
+        .plan-cards {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        @media (min-width: 640px) {
+            .plan-cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+        }
+        .plan-card {
+            background: #fffdf8;
+            border-radius: 12px;
+            padding: 14px;
+            border: 2px solid #eadcc0;
+            text-align: center;
+        }
+        .plan-card.current { border-color: #16a34a; background: #f1f8e9; }
+        .plan-card .plan-name { font-weight: 800; font-size: 1rem; color: #1a237e; }
+        .plan-card .plan-price { font-size: 1.45rem; font-weight: 800; color: #ff6600; margin: 6px 0; }
+        .plan-card .plan-duration { font-size: 0.8rem; color: #64748b; }
+        .plan-card .plan-desc { font-size: 0.82rem; color: #475569; margin: 8px 0; }
+        .plan-card .plan-current-badge {
+            display: inline-block;
+            background: #16a34a;
+            color: #ffffff;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+        .modal-footer {
+            padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+            border-top: 1px solid #eadcc0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end;
+            flex-shrink: 0;
+            background: #ffffff;
+        }
+        .btn-modal {
+            min-height: 44px;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-modal-cancel { background: #eee; color: #1f2937; }
+        .btn-modal-upgrade {
+            background: linear-gradient(135deg, #ff6600, #d9480f);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(255, 102, 0, 0.3);
+        }
+
         /* Crisp A4 Print CSS */
         @media print {
             @page {
                 size: A4;
                 margin: 12mm 12mm 12mm 17mm;
+            }
+            html.free-no-print .report-shell,
+            html.free-no-print .astro-credit-print-strip {
+                display: none !important;
+            }
+            html.free-no-print .free-print-block-msg {
+                display: block !important;
             }
             * {
                 -webkit-print-color-adjust: exact !important;
@@ -655,9 +802,9 @@
                     <option value="">Antardasha: Auto</option>
                 </select>
                 <button type="button" id="toggleShowAllBtn" class="ai-btn">⚡ Show All</button>
-                <button type="button" id="showHtmlPrintBtn" class="ai-btn" title="Open static A4 HTML view & Print">🖨️ Print A4 (HTML)</button>
-                <button type="button" id="saveHtmlBtn" class="ai-btn" title="Save standalone A4 HTML file">💾 Save A4 HTML</button>
-                <button type="button" id="savePdfBtn" class="ai-btn" title="Download A4 PDF file">📥 Save A4 PDF</button>
+                <button type="button" id="showHtmlPrintBtn" class="ai-btn"{% if not can_export_ai_report %} data-pro-locked="1"{% endif %} title="Open static A4 HTML view & Print">🖨️ Print A4 (HTML)</button>
+                <button type="button" id="saveHtmlBtn" class="ai-btn"{% if not can_export_ai_report %} data-pro-locked="1"{% endif %} title="Save standalone A4 HTML file">💾 Save A4 HTML</button>
+                <button type="button" id="savePdfBtn" class="ai-btn"{% if not can_export_ai_report %} data-pro-locked="1"{% endif %} title="Download A4 PDF file">📥 Save A4 PDF</button>
                 <button type="button" id="backToCalcBtn" class="ai-btn ai-btn-dark" title="Back to Calculation Page">← Back to Calculation Page</button>
             </div>
         </div>
@@ -672,6 +819,10 @@
     {% endif %}
 
     <button type="button" class="auto-scroll-toast no-print" id="resumeAutoScrollBtn">↓ Resume AI Follow</button>
+
+    <div class="free-print-block-msg" aria-hidden="true">
+        🔒 Print A4 (HTML), Save A4 HTML আৰু Save A4 PDF সুবিধা ব্যৱহাৰ কৰিবলৈ প্ৰ' (Basic / Premium / Pro) প্লেনলৈ আপগ্ৰেড কৰক।
+    </div>
 
     <main class="report-shell">
         <div id="fallbackFormContainer" style="display:none;">
@@ -727,8 +878,75 @@
         <article id="reportStage" class="no-copy-zone" style="display:none;"></article>
     </main>
 
+    <!-- Upgrade Plans Modal (Same style & message as main PDF Download button) -->
+    <div class="modal-overlay no-print" id="upgradePlansModal" role="dialog" aria-modal="true" aria-labelledby="upgradeModalTitle">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="upgradeModalTitle">💳 চাবস্ক্ৰিপশ্যন প্লেনসমূহ</h3>
+                <button type="button" class="modal-close" onclick="closeUpgradePlansModal()" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:0.9rem;color:#475569;margin:0 0 12px 0;">
+                    আপোনাৰ বৰ্তমানৰ প্লেন: <strong style="color:#1a237e;">{{ user_subscription_name or 'বিনামূলীয়া' }}</strong>।
+                    Print A4 HTML, Save A4 HTML আৰু Save A4 PDF সহ উন্নত সুবিধাৰ বাবে তলৰ প্লেনসমূহৰ পৰা আপগ্ৰেড কৰক।
+                </p>
+                <div class="plan-cards">
+                    {% for sub in all_subscriptions %}
+                    <div class="plan-card {% if sub.id == user_subscription_id %}current{% endif %}">
+                        <div class="plan-name">{{ sub.name_asm }}</div>
+                        <div class="plan-price">₹{{ sub.price }}</div>
+                        <div class="plan-duration">{% if sub.id == 1 %}বিনামূলীয়া (সীমিত){% else %}{{ sub.duration_days }} দিনৰ বাবে{% endif %}</div>
+                        <div class="plan-desc">{{ sub.description }}</div>
+                        {% if sub.id == user_subscription_id %}
+                        <span class="plan-current-badge">✅ বৰ্তমানৰ প্লেন</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <p style="font-size:0.84rem;color:#475569;margin-top:16px;text-align:center;">
+                    আপগ্ৰেড কৰিবলৈ এডমিনৰ সৈতে যোগাযোগ কৰক। 📧
+                </p>
+                {% if plans_images %}
+                <div class="plans-images-wrap" style="text-align:center;margin-top:12px;padding-top:12px;border-top:1px solid #eadcc0;">
+                    {% for img in plans_images %}
+                    <img src="/api/images/{{ img.id }}" alt="{{ img.alt_text or (_('app_name') ~ ' Image') }}" loading="lazy" decoding="async" style="width:{{ img.width }}px;height:{{ img.height }}px;object-fit:contain;margin:4px 8px;border-radius:6px;display:inline-block;">
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                {% if not session.get('user_id') %}
+                <a href="/login" class="btn-modal btn-modal-upgrade">🔐 লগইন / পঞ্জীয়ন কৰক</a>
+                {% endif %}
+                <a href="/subscription" class="btn-modal btn-modal-upgrade">⭐ Upgrade to Pro</a>
+                <button type="button" class="btn-modal btn-modal-cancel" onclick="closeUpgradePlansModal()">বন্ধ কৰক</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        function openUpgradePlansModal() {
+            const modal = document.getElementById("upgradePlansModal");
+            if (modal) {
+                modal.classList.add("show");
+                document.body.style.overflow = "hidden";
+            }
+        }
+        function closeUpgradePlansModal() {
+            const modal = document.getElementById("upgradePlansModal");
+            if (modal) {
+                modal.classList.remove("show");
+                document.body.style.overflow = "";
+            }
+        }
         (function() {
+            const upgradeModalEl = document.getElementById("upgradePlansModal");
+            if (upgradeModalEl) {
+                upgradeModalEl.addEventListener("click", function(e) {
+                    if (e.target === this) closeUpgradePlansModal();
+                });
+            }
+            const CAN_EXPORT_AI_REPORT = {{ 'true' if can_export_ai_report else 'false' }};
             const SERVER_KUNDLI = {{ kundli_data | tojson | safe }};
             const STATUS_LABELS = {
                 as: { writing: "AI-এ আপোনাৰ বৈদিক বিশ্লেষণ লিখি আছে...", done: "বৈদিক AI বিশ্লেষণ সম্পূৰ্ণ" },
@@ -821,6 +1039,14 @@
             });
             document.addEventListener("keydown", function(e) {
                 const k = (e.key || "").toLowerCase();
+                if (k === "escape") {
+                    closeUpgradePlansModal();
+                }
+                if ((e.ctrlKey || e.metaKey) && k === "p" && !CAN_EXPORT_AI_REPORT) {
+                    e.preventDefault();
+                    openUpgradePlansModal();
+                    return false;
+                }
                 if ((e.ctrlKey || e.metaKey) && ["a", "c", "x", "s", "u"].includes(k)) {
                     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
                     if (tag !== "input" && tag !== "textarea") {
@@ -1279,6 +1505,10 @@
             });
 
             printBtn.addEventListener("click", function() {
+                if (!CAN_EXPORT_AI_REPORT) {
+                    openUpgradePlansModal();
+                    return;
+                }
                 if (!currentReport) return;
                 revealAllImmediately();
                 setTimeout(() => window.print(), 80);
@@ -1315,7 +1545,12 @@
                     });
                     if (!res.ok) {
                         let msg = "Export failed (" + res.status + ")";
-                        try { const errJ = await res.json(); if (errJ.message) msg = errJ.message; } catch (_) {}
+                        let errJ = {};
+                        try { errJ = await res.json(); if (errJ.message) msg = errJ.message; } catch (_) {}
+                        if (errJ.upgrade_needed || res.status === 403) {
+                            openUpgradePlansModal();
+                            return;
+                        }
                         alert(msg);
                         return;
                     }
@@ -1342,6 +1577,10 @@
 
             if (saveHtmlBtn) {
                 saveHtmlBtn.addEventListener("click", function() {
+                    if (!CAN_EXPORT_AI_REPORT) {
+                        openUpgradePlansModal();
+                        return;
+                    }
                     const p = buildExportPayload({ download: true });
                     triggerBlobDownload("/api/expert-report-html", p, "html", saveHtmlBtn, "⏳ Saving A4 HTML...");
                 });
@@ -1349,13 +1588,17 @@
 
             if (savePdfBtn) {
                 savePdfBtn.addEventListener("click", function() {
+                    if (!CAN_EXPORT_AI_REPORT) {
+                        openUpgradePlansModal();
+                        return;
+                    }
                     const p = buildExportPayload();
                     triggerBlobDownload("/api/expert-report-pdf", p, "pdf", savePdfBtn, "⏳ Preparing A4 PDF...");
                 });
             }
 
             window.addEventListener("beforeprint", function() {
-                if (currentReport) revealAllImmediately();
+                if (CAN_EXPORT_AI_REPORT && currentReport) revealAllImmediately();
             });
 
             async function fetchAndRenderReport(birth) {

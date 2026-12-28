@@ -7966,13 +7966,24 @@ def ai_life_report_page():
         except Exception:
             kundli_data = None
 
+    user_features = get_user_features(user_id or 0)
+    user_sub_info = get_user_sub_info(user_id or 0)
+    all_subscriptions = get_all_subscriptions()
+    user_subscription_id = user_sub_info.get("id", 1) if user_id else 1
+    user_subscription_name = user_sub_info.get("name_asm", "বিনামূলীয়া") if user_id else "বিনামূলীয়া"
+    can_export_ai_report = bool(user_features and user_features.get("pdf_report", False))
+
     return render_template(
         "ai_life_report.html",
         lang=lang,
         kundli_data=kundli_data,
         astro_credit=_format_astrologer_credit(user_id or 0),
-        user_features=get_user_features(user_id or 0),
-        user_sub_info=get_user_sub_info(user_id or 0),
+        user_features=user_features,
+        user_sub_info=user_sub_info,
+        all_subscriptions=all_subscriptions,
+        user_subscription_id=user_subscription_id,
+        user_subscription_name=user_subscription_name,
+        can_export_ai_report=can_export_ai_report,
     )
 
 
@@ -8048,6 +8059,13 @@ def api_expert_report():
 def api_expert_report_html():
     """Return or download standalone A4-sized printable HTML for the AI Life Report."""
     try:
+        uid = session.get("user_id")
+        if uid and not check_feature_access(uid, "pdf_report"):
+            return jsonify({
+                "success": False,
+                "upgrade_needed": True,
+                "message": "Print/Save A4 HTML ব্যৱহাৰ কৰিবলৈ প্ৰ' (Pro/Basic/Premium) ভাৰ্চনলৈ আপগ্ৰেড কৰক।",
+            }), 403
         payload = request.get_json(silent=True) or request.form.to_dict() or {}
         report, safe_name, lang = _compute_expert_report_from_payload(payload)
         html_doc = build_expert_a4_html(report, for_playwright_pdf=False)
@@ -8070,6 +8088,13 @@ def api_expert_report_pdf():
     html_path = None
     pdf_path = None
     try:
+        uid = session.get("user_id")
+        if uid and not check_feature_access(uid, "pdf_report"):
+            return jsonify({
+                "success": False,
+                "upgrade_needed": True,
+                "message": "Save A4 PDF ডাউনলোড কৰিবলৈ প্ৰ' (Pro/Basic/Premium) ভাৰ্চনলৈ আপগ্ৰেড কৰক।",
+            }), 403
         payload = request.get_json(silent=True) or request.form.to_dict() or {}
         report, safe_name, lang = _compute_expert_report_from_payload(payload)
         html_doc = build_expert_a4_html(report, for_playwright_pdf=True)
