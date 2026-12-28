@@ -5,7 +5,7 @@ Powered by DhrubataraAi for high-precision calculations.
 With Subscription-based User & Admin Panel.
 """
 
-from flask import Flask, Response, render_template, request, send_file, jsonify, redirect, url_for, session, flash, g, abort
+from flask import Flask, Response, render_template, request, send_file, send_from_directory, jsonify, redirect, url_for, session, flash, g, abort
 import sqlite3
 import swisseph as swe
 from datetime import datetime, timedelta
@@ -4161,6 +4161,43 @@ def api_important_antardasha_phala():
 #  AUTH ROUTES (Login, Register, Verify)
 # ═══════════════════════════════════════════
 
+SAMPLE_KUNDALI_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Patrika Sample")
+
+
+def get_sample_kundali_pdfs():
+    """Return metadata for all sample PDFs inside the 'Patrika Sample' folder."""
+    if not os.path.isdir(SAMPLE_KUNDALI_DIR):
+        return []
+    pdfs = []
+    for fname in sorted(os.listdir(SAMPLE_KUNDALI_DIR)):
+        if not fname.lower().endswith(".pdf"):
+            continue
+        fpath = os.path.join(SAMPLE_KUNDALI_DIR, fname)
+        if not os.path.isfile(fpath):
+            continue
+        size_mb = os.path.getsize(fpath) / (1024 * 1024)
+        stem = os.path.splitext(fname)[0]
+        parts = [p.strip() for p in stem.split("_") if p.strip()]
+        if parts and parts[0].lower().startswith("ai life report"):
+            category = "ai_life"
+            suffix = " ".join(parts[1:]) if len(parts) > 1 else stem
+            label = f"Ai Life Report — {suffix}"
+        else:
+            category = "patrika"
+            sub_parts = parts[1:] if len(parts) > 1 else [stem]
+            if len(sub_parts) >= 2 and sub_parts[-1].lower() == "pratyantar":
+                label = f"Patrika Sample — {' '.join(sub_parts[:-1])} (Pratyantar)"
+            else:
+                label = f"Patrika Sample — {' '.join(sub_parts)}"
+        pdfs.append({
+            "filename": fname,
+            "label": label,
+            "category": category,
+            "size_label": f"{size_mb:.1f} MB",
+        })
+    return pdfs
+
+
 @app.route("/login")
 def login_page():
     """User login/register page."""
@@ -4175,7 +4212,34 @@ def login_page():
     panchanga = get_panchanga_with_times(datetime.now(), default_lat, default_lon, default_tz, lang=lang)
     return render_template("login.html", panchanga=panchanga,
                            lat=default_lat, lon=default_lon, tz=default_tz,
-                           default_place=default_place)
+                           default_place=default_place,
+                           sample_pdfs=get_sample_kundali_pdfs())
+
+
+@app.route("/sample-kundali/<path:filename>")
+def serve_sample_kundali(filename):
+    """Serve any PDF safely from the 'Patrika Sample' directory."""
+    clean_name = os.path.basename(filename or "")
+    if (
+        not clean_name
+        or clean_name != filename
+        or ".." in clean_name
+        or not clean_name.lower().endswith(".pdf")
+    ):
+        abort(404)
+    full_path = os.path.join(SAMPLE_KUNDALI_DIR, clean_name)
+    if not os.path.isfile(full_path):
+        abort(404)
+    as_dl = str(request.args.get("download", "")).lower() in ("1", "true", "yes")
+    resp = send_from_directory(
+        SAMPLE_KUNDALI_DIR,
+        clean_name,
+        mimetype="application/pdf",
+        as_attachment=as_dl,
+        download_name=clean_name,
+    )
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
 
 
 def _complete_user_login_session(user_data, success_msg, visit_title, visit_path, ip):

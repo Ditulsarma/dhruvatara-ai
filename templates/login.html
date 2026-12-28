@@ -56,6 +56,138 @@
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             background-clip: text;
         }
+
+        /* ─── Sample Kundali Dropdown Above Logo ─── */
+        .sample-kundali-wrap {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 14px;
+            z-index: 40;
+        }
+        .sample-kundali-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 9px 18px;
+            border-radius: 999px;
+            border: 1.5px solid #e6a82e;
+            background: linear-gradient(135deg, #fffdf6 0%, #fff3d6 100%);
+            color: #5d0b03;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(184, 134, 11, 0.18);
+            transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .sample-kundali-btn:hover {
+            border-color: var(--orange);
+            box-shadow: 0 6px 18px rgba(255, 102, 0, 0.22);
+            transform: translateY(-1px);
+        }
+        .sample-kundali-btn:active { transform: scale(0.97); }
+        .sample-kundali-count {
+            background: linear-gradient(135deg, var(--orange), #d9480f);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        .sample-kundali-arrow {
+            font-size: 0.75rem;
+            transition: transform 0.2s ease;
+        }
+        .sample-kundali-wrap.open .sample-kundali-arrow {
+            transform: rotate(180deg);
+        }
+        .sample-kundali-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(390px, 92vw);
+            max-height: 390px;
+            overflow-y: auto;
+            background: #ffffff;
+            border: 1.5px solid #e6c67c;
+            border-radius: 14px;
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
+            padding: 8px;
+            text-align: left;
+            z-index: 950;
+        }
+        .sample-kundali-wrap.open .sample-kundali-menu {
+            display: block;
+        }
+        .sample-cat-title {
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--deep-blue);
+            padding: 6px 10px 4px;
+            margin-top: 4px;
+            border-bottom: 1px solid #f3ead8;
+        }
+        .sample-cat-title:first-child { margin-top: 0; }
+        .sample-pdf-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px;
+            border-radius: 10px;
+            transition: background 0.15s ease;
+        }
+        .sample-pdf-row:hover { background: #fff7eb; }
+        .sample-pdf-view {
+            flex: 1;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 10px;
+            text-decoration: none;
+            color: #1f2937;
+            font-size: 0.84rem;
+            font-weight: 700;
+            border-radius: 8px;
+        }
+        .sample-pdf-size {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #7c2d12;
+            background: #ffedd5;
+            padding: 2px 7px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .sample-pdf-dl {
+            min-width: 38px;
+            min-height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: #f1f5f9;
+            color: var(--deep-blue);
+            text-decoration: none;
+            font-size: 0.9rem;
+            border: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+        .sample-pdf-dl:hover {
+            background: var(--orange);
+            color: #ffffff;
+            border-color: var(--orange);
+        }
         .card {
             background: var(--card-bg); border-radius: var(--radius);
             box-shadow: var(--shadow); padding: 32px 28px;
@@ -455,6 +587,43 @@
 <div class="page-wrapper">
     <!-- Left Column: Login/Register Form -->
     <div class="login-column">
+        {% if sample_pdfs %}
+        <div class="sample-kundali-wrap" id="sampleKundaliWrap">
+            <button type="button" class="sample-kundali-btn" id="sampleKundaliToggle" aria-expanded="false" aria-haspopup="true" aria-controls="sampleKundaliMenu" onclick="toggleSampleKundaliMenu(event)">
+                <span>📄 Sample Kundali</span>
+                <span class="sample-kundali-count">{{ sample_pdfs|length }} PDF</span>
+                <span class="sample-kundali-arrow">▼</span>
+            </button>
+            <div class="sample-kundali-menu" id="sampleKundaliMenu" role="menu">
+                {% set ai_pdfs = sample_pdfs | selectattr('category', 'equalto', 'ai_life') | list %}
+                {% set pat_pdfs = sample_pdfs | selectattr('category', 'equalto', 'patrika') | list %}
+                {% if ai_pdfs %}
+                <div class="sample-cat-title">✨ Ai Life Report Samples</div>
+                {% for pdf in ai_pdfs %}
+                <div class="sample-pdf-row">
+                    <a href="{{ url_for('serve_sample_kundali', filename=pdf.filename) }}" target="_blank" rel="noopener" class="sample-pdf-view" role="menuitem">
+                        <span>📖 {{ pdf.label }}</span>
+                        <span class="sample-pdf-size">{{ pdf.size_label }}</span>
+                    </a>
+                    <a href="{{ url_for('serve_sample_kundali', filename=pdf.filename, download=1) }}" class="sample-pdf-dl" title="Download {{ pdf.filename }}" aria-label="Download {{ pdf.label }}">⬇️</a>
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% if pat_pdfs %}
+                <div class="sample-cat-title">📜 Patrika Kundali Samples</div>
+                {% for pdf in pat_pdfs %}
+                <div class="sample-pdf-row">
+                    <a href="{{ url_for('serve_sample_kundali', filename=pdf.filename) }}" target="_blank" rel="noopener" class="sample-pdf-view" role="menuitem">
+                        <span>📑 {{ pdf.label }}</span>
+                        <span class="sample-pdf-size">{{ pdf.size_label }}</span>
+                    </a>
+                    <a href="{{ url_for('serve_sample_kundali', filename=pdf.filename, download=1) }}" class="sample-pdf-dl" title="Download {{ pdf.filename }}" aria-label="Download {{ pdf.label }}">⬇️</a>
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
         <div class="logo">
             <span class="icon">🌟</span>
             <h1>{{ _('app_name') }}</h1>
@@ -591,6 +760,34 @@
             e.preventDefault();
             alert('{{ _("password_mismatch") }}');
         }
+    });
+
+    // Toggle Sample Kundali PDF Dropdown
+    function toggleSampleKundaliMenu(e) {
+        if (e) e.stopPropagation();
+        const wrap = document.getElementById('sampleKundaliWrap');
+        const btn = document.getElementById('sampleKundaliToggle');
+        if (!wrap || !btn) return;
+        const isOpen = wrap.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    function closeSampleKundaliMenu() {
+        const wrap = document.getElementById('sampleKundaliWrap');
+        const btn = document.getElementById('sampleKundaliToggle');
+        if (wrap) wrap.classList.remove('open');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', function(e) {
+        const wrap = document.getElementById('sampleKundaliWrap');
+        if (wrap && !wrap.contains(e.target)) {
+            closeSampleKundaliMenu();
+        }
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeSampleKundaliMenu();
     });
 
     // Toggle Panchanga on mobile
