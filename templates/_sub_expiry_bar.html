@@ -1,0 +1,58 @@
+{% if user_sub_info and user_sub_info.get('id', 0) >= 1 %}
+{% set _slang = lang or session.get('language', 'as') %}
+<style>@media print { #globalSubExpiryBar { display: none !important; } }</style>
+<div id="globalSubExpiryBar" class="no-print" style="
+    position: fixed;
+    left: 12px;
+    bottom: 74px;
+    z-index: 950;
+    max-width: calc(100vw - 24px);
+    background: {% if user_sub_info.get('is_pro') %}linear-gradient(135deg, #2b1305, #5d0b03){% else %}linear-gradient(135deg, #1e293b, #334155){% endif %};
+    color: #fff8e7;
+    border: 1.5px solid {% if user_sub_info.get('is_pro') %}#f1c453{% else %}#94a3b8{% endif %};
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.35;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+">
+    {% if user_sub_info.get('is_pro') %}
+        <span>👑 <strong>{{ user_sub_info.get('name_asm') if _slang != 'en' else user_sub_info.get('name') }}</strong></span>
+        {% if user_sub_info.get('expiry_display') %}
+            <span style="color:#fde68a;">
+                {% if _slang == 'bn' %}
+                    মেয়াদ শেষ: {{ user_sub_info.expiry_display }} (রাত ১২:০০ টায়) • {{ user_sub_info.days_left }} দিন বাকি
+                {% elif _slang == 'hi' %}
+                    समाप्ति: {{ user_sub_info.expiry_display }} (रात्रि 12:00 बजे) • {{ user_sub_info.days_left }} दिन शेष
+                {% elif _slang == 'en' %}
+                    Ends: {{ user_sub_info.expiry_display }} (12:00 AM IST) • {{ user_sub_info.days_left }} day(s) left
+                {% else %}
+                    ম্যাদ শেষ: {{ user_sub_info.expiry_display }} (ৰাতি ১২:০০ বজাত) • {{ user_sub_info.days_left }} দিন বাকী
+                {% endif %}
+            </span>
+        {% endif %}
+    {% else %}
+        <span>🆓
+            {% if _slang == 'bn' %}
+                ফ্রি (Free প্ল্যান)
+            {% elif _slang == 'hi' %}
+                निःशुल्क (Free प्लान)
+            {% elif _slang == 'en' %}
+                Free Plan
+            {% else %}
+                বিনামূলীয়া (Free প্লেন)
+            {% endif %}
+        </span>
+        <a href="/subscription" style="color:#fde68a;text-decoration:underline;font-weight:800;">
+            {% if _slang == 'en' %}Upgrade{% elif _slang == 'hi' %}अपग्रेड{% elif _slang == 'bn' %}আপগ্রেড{% else %}আপগ্ৰেড কৰক{% endif %}
+        </a>
+    {% endif %}
+    <button type="button" onclick="var el=document.getElementById('globalSubExpiryBar'); if(el) el.style.display='none';" aria-label="Close" style="background:none;border:none;color:#cbd5e1;font-size:14px;cursor:pointer;padding:0 2px;line-height:1;">✕</button>
+</div>
+{% endif %}

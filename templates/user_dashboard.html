@@ -161,7 +161,7 @@
             <a href="/blog" class="btn-blog-cta">{{ _('nav_blog') }}</a>
             {% if user_sub_info %}
             <span class="user-plan-badge {% if user_sub_info.is_pro %}pro{% else %}free{% endif %}">
-                {{ _('pro_badge') if user_sub_info.is_pro else _('free_badge') }}
+                {% if user_sub_info.is_pro %}⭐ {{ user_sub_info.name_asm if lang != 'en' else user_sub_info.name }}{% if user_sub_info.expiry_display %} ({{ user_sub_info.days_left }}d){% endif %}{% else %}{{ _('free_badge') }}{% endif %}
             </span>
             {% endif %}
             <span style="font-size:0.85rem;color:var(--text-light);display:inline-flex;align-items:center;gap:6px;">
@@ -185,7 +185,19 @@
             <h1>{{ _('dashboard_welcome') }} {{ user.name }}! 🙏</h1>
             <div class="sub">{{ _('login_welcome') }}</div>
             <span class="plan-badge">💳 {{ plan_label }} {{ _('dashboard_plan_word') }}</span>
-            {% if user.subscription_expiry %}
+            {% if user_sub_info and user_sub_info.is_pro and user_sub_info.expiry_display %}
+            <div style="margin-top:8px;font-size:0.88rem;font-weight:700;color:#FFF8E7;">
+                {% if lang == 'en' %}
+                    ⏳ Ends on: {{ user_sub_info.expiry_display }} at 12:00 AM (IST) • {{ user_sub_info.days_left }} day(s) remaining (Auto-converts to Free plan)
+                {% elif lang == 'hi' %}
+                    ⏳ समाप्ति: {{ user_sub_info.expiry_display }} (रात्रि 12:00 बजे) • {{ user_sub_info.days_left }} दिन शेष (समाप्ति पर स्वतः Free प्लान में बदलेगा)
+                {% elif lang == 'bn' %}
+                    ⏳ মেয়াদ শেষ: {{ user_sub_info.expiry_display }} (রাত ১২:০০ টায়) • {{ user_sub_info.days_left }} দিন বাকি (শেষে স্বয়ংক্রিয়ভাবে Free প্ল্যানে যাবে)
+                {% else %}
+                    ⏳ ম্যাদ শেষ হ'ব: {{ user_sub_info.expiry_display }} (ৰাতি ১২:০০ বজাত) • {{ user_sub_info.days_left }} দিন বাকী (ম্যাদ শেষ হ'লে স্বয়ংক্ৰিয়ভাৱে Free হ'ব)
+                {% endif %}
+            </div>
+            {% elif user.subscription_expiry %}
             <div style="margin-top:6px;font-size:0.8rem;opacity:0.8;">{{ _('dashboard_expiry') }}: {{ user.subscription_expiry }}</div>
             {% endif %}
         </div>

@@ -529,21 +529,25 @@
                                             {% endif %}
                                         </td>
                                         <td>
-                                            {% if u.subscription_expiry %}
+                                            {% if sub.id > 1 and u.subscription_expiry %}
                                                 <span>{{ u.subscription_expiry[:10] }}</span>
+                                                <div style="font-size:0.72rem;color:var(--text-light);">১২:০০ AM IST</div>
                                                 {% if u.is_sub_expired %}
-                                                <br><span class="exp-badge-over">ম্যাদ উকলিছে</span>
+                                                <span class="exp-badge-over">ম্যাদ উকলিছে</span>
                                                 {% else %}
-                                                <br><span class="exp-badge-ok">বৈধ</span>
+                                                <span class="exp-badge-ok">বৈধ</span>
                                                 {% endif %}
                                             {% else %}
-                                                <span style="color:var(--text-light);">—</span>
+                                                <span style="color:var(--text-light);">সীমাহীন (Free)</span>
                                             {% endif %}
                                         </td>
                                         <td style="font-size:0.78rem;color:var(--text-light);">{{ (u.created_at or '')[:10] }}</td>
                                         <td>
                                             <div class="action-btn-group">
                                                 <button type="button" class="btn btn-sm btn-primary" onclick="openSubUserEditModal({{ u.id }})">✏️ চাবস্ক্ৰিপশ্যন সম্পাদনা</button>
+                                                {% if sub.id > 1 %}
+                                                <button type="button" class="btn btn-sm btn-danger" onclick="endUserSubscriptionNow({{ u.id }}, '{{ u.name|e }}')">⛔ শেষ কৰক</button>
+                                                {% endif %}
                                                 <button type="button" class="btn btn-sm btn-outline" onclick="openUserModal({{ u.id }})">⚙️ ফিচাৰ</button>
                                             </div>
                                         </td>
@@ -1146,20 +1150,70 @@
         });
     }
 
+    async function safeAdminJsonFetch(url, options) {
+        const opts = Object.assign({ credentials: 'same-origin' }, options || {});
+        const headers = Object.assign({ 'X-Requested-With': 'XMLHttpRequest' }, opts.headers || {});
+        opts.headers = headers;
+        const res = await fetch(url, opts);
+        const rawText = await res.text();
+        if (!rawText || !rawText.trim()) {
+            return {
+                success: false,
+                error: `চাৰ্ভাৰৰ পৰা খালী উত্তৰ আহিছে (HTTP ${res.status})। পুনৰ চেষ্টা কৰক।`,
+                message: `চাৰ্ভাৰৰ পৰা খালী উত্তৰ আহিছে (HTTP ${res.status})। পুনৰ চেষ্টা কৰক।`,
+                httpStatus: res.status
+            };
+        }
+        let parsed = null;
+        try {
+            parsed = JSON.parse(rawText);
+        } catch (parseErr) {
+            if (rawText.trim().startsWith('<')) {
+                return {
+                    success: false,
+                    require_login: true,
+                    error: 'এডমিন ছেচন উকলি গৈছে। অনুগ্ৰহ কৰি পুনৰ লগইন কৰক।',
+                    message: 'এডমিন ছেচন উকলি গৈছে। অনুগ্ৰহ কৰি পুনৰ লগইন কৰক।',
+                    httpStatus: res.status
+                };
+            }
+            return {
+                success: false,
+                error: `অবৈধ চাৰ্ভাৰ উত্তৰ (HTTP ${res.status}): ${rawText.slice(0, 120)}`,
+                message: `অবৈধ চাৰ্ভাৰ উত্তৰ (HTTP ${res.status})`,
+                httpStatus: res.status
+            };
+        }
+        if (parsed && parsed.require_login) {
+            alert(parsed.message || parsed.error || 'এডমিন ছেচন উকলি গৈছে। পুনৰ লগইন কৰক।');
+            window.location.href = '/admin/login';
+        }
+        if (parsed && parsed.success === undefined && res.status >= 400) {
+            parsed.success = false;
+        }
+        return parsed;
+    }
+
+    function getIstDatePlusDays(days) {
+        const nowIstStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+        const parts = nowIstStr.split('-').map(Number);
+        const utcMs = Date.UTC(parts[0], parts[1] - 1, parts[2] + Number(days || 0));
+        return new Date(utcMs).toISOString().slice(0, 10);
+    }
+
     function openUserModal(userId) {
         document.getElementById('userModal').classList.add('show');
         document.getElementById('userModalContent').innerHTML = '<p style="text-align:center;padding:20px;">লোড হৈ আছে...</p>';
-        fetch('/admin/api/user/' + userId)
-            .then(r => r.json())
+        safeAdminJsonFetch('/admin/api/user/' + userId)
             .then(data => {
-                if (data.error) {
-                    document.getElementById('userModalContent').innerHTML = '<p style="color:red;">' + data.error + '</p>';
+                if (data.error || data.success === false) {
+                    document.getElementById('userModalContent').innerHTML = '<p style="color:red;">' + escAdminHtml(data.error || data.message) + '</p>';
                     return;
                 }
                 renderUserModal(data);
             })
             .catch(e => {
-                document.getElementById('userModalContent').innerHTML = '<p style="color:red;">ত্ৰুটি: ' + e + '</p>';
+                document.getElementById('userModalContent').innerHTML = '<p style="color:red;">ত্ৰুটি: ' + escAdminHtml(e) + '</p>';
             });
     }
 
@@ -1222,6 +1276,10 @@
                     ${subsOptions}
                 </select>
                 <button class="btn btn-sm btn-primary" onclick="updateSubscription(${u.id})" style="margin-left:8px;">আপডেট</button>
+                ${Number(u.subscription_id) > 1 ? `<button class="btn btn-sm btn-danger" onclick="endUserSubscriptionNow(${u.id}, '${escAdminHtml(u.name || '')}')" style="margin-left:6px;">⛔ এতিয়াই শেষ কৰক</button>` : ''}
+                <div style="font-size:0.82rem;color:var(--text-light);margin-top:4px;">
+                    ${Number(u.subscription_id) > 1 && u.subscription_expiry ? 'ম্যাদ শেষ: ' + escAdminHtml(String(u.subscription_expiry).slice(0, 10)) + ' (ৰাতি ১২:০০ AM IST)' : 'বৰ্তমান বিনামূলীয়া (Free) প্লেন — কোনো ম্যাদ নাই'}
+                </div>
             </div>
 
             <h4 style="margin-bottom:12px;">⚙️ ফিচাৰ টগল (প্ৰতি-ব্যৱহাৰকাৰী অভাৰৰাইড)</h4>
@@ -1230,55 +1288,77 @@
     }
 
     function toggleUserActive(userId, makeActive) {
-        fetch('/admin/api/user/' + userId + '/toggle-active', {
+        safeAdminJsonFetch('/admin/api/user/' + userId + '/toggle-active', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({is_active: makeActive})
         })
-        .then(r => r.json())
         .then(data => {
-            alert(data.message);
-            location.reload();
-        });
+            alert(data.message || data.error || 'সম্পন্ন');
+            if (data.success) location.reload();
+        })
+        .catch(e => alert('ত্ৰুটি: ' + e));
     }
 
     function updateSubscription(userId) {
-        const subId = document.getElementById('subSelect_' + userId).value;
-        fetch('/admin/api/user/' + userId + '/subscription', {
+        const subId = parseInt(document.getElementById('subSelect_' + userId).value, 10);
+        safeAdminJsonFetch('/admin/api/user/' + userId + '/subscription', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({subscription_id: parseInt(subId)})
+            body: JSON.stringify({subscription_id: subId})
         })
-        .then(r => r.json())
         .then(data => {
-            alert(data.message);
-            location.reload();
-        });
+            alert(data.message || data.error || 'আপডেট সম্পন্ন');
+            if (data.success) location.reload();
+        })
+        .catch(e => alert('ত্ৰুটি: ' + e));
+    }
+
+    function endUserSubscriptionNow(userId, userName) {
+        const label = userName ? `"${userName}"` : `ব্যৱহাৰকাৰী #${userId}`;
+        if (!confirm(`${label}-ৰ পেইড চাবস্ক্ৰিপশ্যন এতিয়াই শেষ কৰি Free প্লেনলৈ পৰিৱৰ্তন কৰিব বিচাৰেনে?`)) {
+            return;
+        }
+        try { sessionStorage.setItem('adminActiveSection', 'subscriptions'); } catch (_) {}
+        safeAdminJsonFetch('/admin/api/user/' + userId + '/end-subscription', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({})
+        })
+        .then(data => {
+            alert(data.message || data.error || 'সম্পন্ন');
+            if (data.success) {
+                closeSubUserEditModal();
+                closeUserModal();
+                location.reload();
+            }
+        })
+        .catch(e => alert('ত্ৰুটি: ' + e));
     }
 
     function toggleUserFeature(userId, featureKey, enabled) {
-        fetch('/admin/api/user/' + userId + '/feature', {
+        safeAdminJsonFetch('/admin/api/user/' + userId + '/feature', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({feature_key: featureKey, enabled: enabled})
         })
-        .then(r => r.json())
         .then(data => {
-            if (!data.success) alert(data.message);
-        });
+            if (!data.success) alert(data.message || data.error);
+        })
+        .catch(e => alert('ত্ৰুটি: ' + e));
     }
 
     function resetUserFeature(userId, featureKey) {
-        fetch('/admin/api/user/' + userId + '/feature/reset', {
+        safeAdminJsonFetch('/admin/api/user/' + userId + '/feature/reset', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({feature_key: featureKey})
         })
-        .then(r => r.json())
         .then(data => {
-            alert(data.message);
+            alert(data.message || data.error || 'সম্পন্ন');
             openUserModal(userId); // refresh modal
-        });
+        })
+        .catch(e => alert('ত্ৰুটি: ' + e));
     }
 
     // Close modal on overlay click
@@ -1291,17 +1371,16 @@
     function openSubModal(subId) {
         document.getElementById('subModal').classList.add('show');
         document.getElementById('subModalContent').innerHTML = '<p style="text-align:center;padding:20px;">লোড হৈ আছে...</p>';
-        fetch('/admin/api/subscription/' + subId)
-            .then(r => r.json())
+        safeAdminJsonFetch('/admin/api/subscription/' + subId)
             .then(data => {
-                if (data.error) {
-                    document.getElementById('subModalContent').innerHTML = '<p style="color:red;">' + data.error + '</p>';
+                if (data.error || data.success === false) {
+                    document.getElementById('subModalContent').innerHTML = '<p style="color:red;">' + escAdminHtml(data.error || data.message) + '</p>';
                     return;
                 }
                 renderSubModal(data, subId);
             })
             .catch(e => {
-                document.getElementById('subModalContent').innerHTML = '<p style="color:red;">ত্ৰুটি: ' + e + '</p>';
+                document.getElementById('subModalContent').innerHTML = '<p style="color:red;">ত্ৰুটি: ' + escAdminHtml(e) + '</p>';
             });
     }
 
@@ -1370,28 +1449,28 @@
             duration_days: parseInt(document.getElementById('subDuration').value),
             description: document.getElementById('subDesc').value
         };
-        fetch('/admin/api/subscription/' + subId + '/update', {
+        safeAdminJsonFetch('/admin/api/subscription/' + subId + '/update', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(data)
         })
-        .then(r => r.json())
         .then(data => {
-            alert(data.message);
+            alert(data.message || data.error || 'আপডেট সম্পন্ন');
             if (data.success) location.reload();
-        });
+        })
+        .catch(e => alert('ত্ৰুটি: ' + e));
     }
 
     function toggleSubFeature(subId, featureKey, enabled) {
-        fetch('/admin/api/subscription/' + subId + '/feature', {
+        safeAdminJsonFetch('/admin/api/subscription/' + subId + '/feature', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({feature_key: featureKey, enabled: enabled})
         })
-        .then(r => r.json())
         .then(data => {
-            if (!data.success) alert(data.message);
-        });
+            if (!data.success) alert(data.message || data.error);
+        })
+        .catch(e => alert('ত্ৰুটি: ' + e));
     }
 
     // Close sub modal on overlay click
@@ -1435,20 +1514,23 @@
             return;
         }
         const subs = window.ADMIN_SUBS_LIST || [];
-        const currentSubId = u.subscription_id || 1;
-        const matchedSub = subs.find(s => Number(s.id) === Number(currentSubId)) || subs[0] || { duration_days: 30 };
-        const expDate = (u.subscription_expiry || '').slice(0, 10);
+        const currentSubId = Number(u.subscription_id || 1);
+        const matchedSub = subs.find(s => Number(s.id) === currentSubId) || subs[0] || { duration_days: 30 };
+        const expDate = currentSubId > 1 ? (u.subscription_expiry || '').slice(0, 10) : '';
+        const isFreePlan = currentSubId <= 1;
 
-        const optionsHtml = subs.map(s =>
-            `<option value="${s.id}" data-days="${s.duration_days}" ${Number(s.id) === Number(currentSubId) ? 'selected' : ''}>${escAdminHtml(s.name_asm)} (${escAdminHtml(s.name)}) — ₹${s.price} / ${s.duration_days} দিন</option>`
-        ).join('');
+        const optionsHtml = subs.map(s => {
+            const isFreeOpt = Number(s.id) <= 1;
+            const labelMeta = isFreeOpt ? '₹0 / সীমাহীন' : `₹${s.price} / ${s.duration_days} দিন`;
+            return `<option value="${s.id}" data-days="${isFreeOpt ? 0 : s.duration_days}" ${Number(s.id) === currentSubId ? 'selected' : ''}>${escAdminHtml(s.name_asm)} (${escAdminHtml(s.name)}) — ${labelMeta}</option>`;
+        }).join('');
 
         document.getElementById('subUserEditContent').innerHTML = `
             <div style="background:#FFF8F0;border:1px solid #F0D797;border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:0.88rem;">
                 <div><strong>ব্যৱহাৰকাৰী:</strong> ${escAdminHtml(u.name || '-')} (ID: ${u.id})</div>
                 <div><strong>ইমেইল:</strong> ${escAdminHtml(u.email || '-')}</div>
                 <div><strong>মোবাইল:</strong> ${escAdminHtml(u.mobile || 'নাই')}</div>
-                <div><strong>বৰ্তমান প্লেন:</strong> ${escAdminHtml(u.subscription_name || 'বিনামূলীয়া')} ${expDate ? '(ম্যাদ: ' + escAdminHtml(expDate) + ')' : ''}</div>
+                <div><strong>বৰ্তমান প্লেন:</strong> ${escAdminHtml(u.subscription_name || 'বিনামূলীয়া')} ${expDate ? '(ম্যাদ শেষ: ' + escAdminHtml(expDate) + ' ৰাতি ১২:০০ AM IST)' : '(কোনো ম্যাদ শেষ তাৰিখ নাই)'}</div>
             </div>
             <div class="form-group">
                 <label for="editUserPlanSelect">💳 নতুন চাবস্ক্ৰিপশ্যন প্লেন বাছনি কৰক</label>
@@ -1457,12 +1539,17 @@
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <div class="form-group">
                     <label for="editUserDaysInput">⏳ ম্যাদৰ দিন (Duration Days)</label>
-                    <input type="number" id="editUserDaysInput" min="1" value="${matchedSub.duration_days || 30}" oninput="onSubUserDaysChange()">
+                    <input type="number" id="editUserDaysInput" min="1" value="${isFreePlan ? '' : (matchedSub.duration_days || 30)}" placeholder="${isFreePlan ? 'Free (সীমাহীন)' : '30'}" ${isFreePlan ? 'disabled' : ''} oninput="onSubUserDaysChange()">
                 </div>
                 <div class="form-group">
                     <label for="editUserExpiryInput">📅 ম্যাদ শেষ তাৰিখ (Expiry Date)</label>
-                    <input type="date" id="editUserExpiryInput" value="${expDate}">
+                    <input type="date" id="editUserExpiryInput" value="${expDate}" ${isFreePlan ? 'disabled' : ''}>
                 </div>
+            </div>
+            <div id="editUserExpiryHelp" style="font-size:0.78rem;color:#78350F;background:#FEF3C7;border-radius:6px;padding:7px 10px;margin-bottom:10px;">
+                ${isFreePlan
+                    ? 'ℹ️ বিনামূলীয়া (Free) প্লেনত কোনো ম্যাদ শেষ তাৰিখ নাথাকে।'
+                    : '🕛 পেইড চাবস্ক্ৰিপশ্যন নিৰ্বাচিত তাৰিখৰ ৰাতি ১২:০০ বজাত (12:00 AM IST) স্বয়ংক্ৰিয়ভাৱে Free প্লেনলৈ পৰিৱৰ্তন হ\'ব।'}
             </div>
             <div class="form-group">
                 <label for="editUserActiveSelect">🔐 একাউণ্ট স্থিতি (Status)</label>
@@ -1471,8 +1558,9 @@
                     <option value="0" ${!u.is_active ? 'selected' : ''}>🔒 নিষ্ক্ৰিয় (Inactive)</option>
                 </select>
             </div>
-            <div style="display:flex;gap:10px;margin-top:16px;">
+            <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveSubUserEdit(${u.id})">💾 চাবস্ক্ৰিপশ্যন আপডেট কৰক</button>
+                ${currentSubId > 1 ? `<button type="button" class="btn btn-danger" onclick="endUserSubscriptionNow(${u.id}, '${escAdminHtml(u.name || '')}')">⛔ এতিয়াই শেষ কৰক</button>` : ''}
                 <button type="button" class="btn btn-outline" onclick="closeSubUserEditModal()">বাতিল</button>
             </div>
         `;
@@ -1481,19 +1569,40 @@
 
     function onSubUserPlanChange() {
         const sel = document.getElementById('editUserPlanSelect');
+        const subId = parseInt(sel.value || '1', 10);
+        const daysEl = document.getElementById('editUserDaysInput');
+        const expEl = document.getElementById('editUserExpiryInput');
+        const helpEl = document.getElementById('editUserExpiryHelp');
+
+        if (subId <= 1) {
+            daysEl.value = '';
+            daysEl.placeholder = 'Free (সীমাহীন)';
+            daysEl.disabled = true;
+            expEl.value = '';
+            expEl.disabled = true;
+            if (helpEl) {
+                helpEl.textContent = 'ℹ️ বিনামূলীয়া (Free) প্লেনত কোনো ম্যাদ শেষ তাৰিখ নাথাকে।';
+            }
+            return;
+        }
+
         const opt = sel.options[sel.selectedIndex];
-        const days = parseInt((opt && opt.getAttribute('data-days')) || '30', 10);
-        document.getElementById('editUserDaysInput').value = days;
+        const days = Math.max(1, parseInt((opt && opt.getAttribute('data-days')) || '30', 10));
+        daysEl.disabled = false;
+        expEl.disabled = false;
+        daysEl.value = days;
+        if (helpEl) {
+            helpEl.textContent = '🕛 পেইড চাবস্ক্ৰিপশ্যন নিৰ্বাচিত তাৰিখৰ ৰাতি ১২:০০ বজাত (12:00 AM IST) স্বয়ংক্ৰিয়ভাৱে Free প্লেনলৈ পৰিৱৰ্তন হ\'ব।';
+        }
         onSubUserDaysChange();
     }
 
     function onSubUserDaysChange() {
+        const sel = document.getElementById('editUserPlanSelect');
+        if (sel && parseInt(sel.value || '1', 10) <= 1) return;
         const days = parseInt(document.getElementById('editUserDaysInput').value || '0', 10);
         if (days > 0) {
-            const dt = new Date();
-            dt.setDate(dt.getDate() + days);
-            const iso = dt.toISOString().slice(0, 10);
-            document.getElementById('editUserExpiryInput').value = iso;
+            document.getElementById('editUserExpiryInput').value = getIstDatePlusDays(days);
         }
     }
 
@@ -1503,12 +1612,12 @@
 
     function saveSubUserEdit(userId) {
         const subId = parseInt(document.getElementById('editUserPlanSelect').value, 10);
-        const daysVal = document.getElementById('editUserDaysInput').value;
-        const expiryVal = (document.getElementById('editUserExpiryInput').value || '').trim();
+        const daysVal = subId <= 1 ? '' : document.getElementById('editUserDaysInput').value;
+        const expiryVal = subId <= 1 ? '' : (document.getElementById('editUserExpiryInput').value || '').trim();
         const isActiveVal = parseInt(document.getElementById('editUserActiveSelect').value, 10);
         try { sessionStorage.setItem('adminActiveSection', 'subscriptions'); } catch (_) {}
 
-        fetch('/admin/api/user/' + userId + '/subscription', {
+        safeAdminJsonFetch('/admin/api/user/' + userId + '/subscription', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({
@@ -1518,9 +1627,8 @@
                 is_active: isActiveVal
             })
         })
-        .then(r => r.json())
         .then(data => {
-            alert(data.message || 'আপডেট সম্পন্ন হ\'ল');
+            alert(data.message || data.error || 'আপডেট সম্পন্ন হ\'ল');
             if (data.success) {
                 closeSubUserEditModal();
                 location.reload();
@@ -1539,12 +1647,11 @@
         const value = select.value;
         const statusEl = document.getElementById('accessModeStatus');
 
-        fetch('/admin/api/settings', {
+        safeAdminJsonFetch('/admin/api/settings', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({key: 'user_auto_activate', value: value})
         })
-        .then(r => r.json())
         .then(data => {
             if (data.success) {
                 if (value === 'direct') {
@@ -1853,9 +1960,12 @@
     }
 
     function loadAnalyticsDashboard() {
-        fetch('/admin/api/analytics/dashboard')
-            .then(r => r.json())
+        safeAdminJsonFetch('/admin/api/analytics/dashboard')
             .then(data => {
+                if (data.error || data.success === false) {
+                    console.error('Analytics load failed:', data);
+                    return;
+                }
                 // Update stat cards
                 document.getElementById('statTodayLogins').textContent = data.today_logins || 0;
                 document.getElementById('statTodayActive').textContent = data.today_active || 0;

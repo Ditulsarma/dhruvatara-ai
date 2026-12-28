@@ -19,6 +19,8 @@ import gzip
 import json
 import base64
 import secrets
+import threading
+import time
 from urllib.parse import urlencode
 from werkzeug.middleware.proxy_fix import ProxyFix
 from authlib.integrations.flask_client import OAuth
@@ -109,11 +111,12 @@ from auth_module import (
     resend_otp, get_user_features, check_feature_access,
     get_all_feature_definitions, get_all_subscriptions, get_subscription_features,
     get_all_users, get_user_by_id, admin_toggle_user_active,
-    admin_set_user_subscription, admin_toggle_user_feature,
+    admin_set_user_subscription, admin_end_user_subscription, admin_toggle_user_feature,
     admin_remove_user_feature_override, get_user_feature_overrides,
     login_required, admin_required,
     admin_update_subscription, admin_toggle_subscription_feature,
-    get_subscription_by_id
+    get_subscription_by_id,
+    ist_now, ist_today, sync_expired_subscriptions
 )
 
 # ─── Activity Tracking imports ───
@@ -160,21 +163,70 @@ except Exception:
 
 # ─── Helper: Get user subscription badge info ───
 def get_user_sub_info(user_id=None):
-    """Get subscription name and is_pro flag for displaying Free/Pro badge."""
+    """Get subscription name, is_pro flag, and IST midnight expiry info."""
     if user_id is None:
-        user_id = session.get('user_id', 0)
+        try:
+            user_id = session.get('user_id', 0)
+        except RuntimeError:
+            user_id = 0
     if not user_id:
-        return {'name_asm': 'অতিথি', 'is_pro': False, 'id': 0}
-    conn = sqlite3.connect(DB_PATH)
+        return {
+            'name_asm': 'অতিথি',
+            'name': 'Guest',
+            'is_pro': False,
+            'id': 0,
+            'expiry_date': None,
+            'expiry_display': None,
+            'days_left': None,
+        }
+    conn = sqlite3.connect(DB_PATH, timeout=15.0)
     conn.row_factory = sqlite3.Row
     try:
+        try:
+            sync_expired_subscriptions(conn, user_id=user_id)
+        except Exception as exc:
+            logger.warning(f"Subscription sync skipped in get_user_sub_info: {exc}")
         row = conn.execute(
-            "SELECT s.name_asm, s.id FROM users u JOIN subscriptions s ON u.subscription_id = s.id WHERE u.id = ?",
+            "SELECT s.name_asm, s.name, s.id, u.subscription_expiry FROM users u JOIN subscriptions s ON u.subscription_id = s.id WHERE u.id = ?",
             (user_id,)
         ).fetchone()
         if row:
-            return {'name_asm': row['name_asm'], 'is_pro': row['id'] > 1, 'id': row['id']}
-        return {'name_asm': 'বিনামূলীয়া', 'is_pro': False, 'id': 1}
+            is_pro = row['id'] > 1
+            raw_exp = (row['subscription_expiry'] or '').strip()[:10]
+            expiry_date = raw_exp if (is_pro and raw_exp) else None
+            expiry_display = None
+            days_left = None
+            if expiry_date:
+                try:
+                    exp_dt = datetime.strptime(expiry_date, "%Y-%m-%d").date()
+                    expiry_display = exp_dt.strftime("%d-%m-%Y")
+                    days_left = max(0, (exp_dt - ist_today()).days)
+                except ValueError:
+                    pass
+            try:
+                if session.get('user_id') == user_id:
+                    session['subscription_id'] = row['id']
+                    session['subscription_name'] = row['name_asm']
+            except RuntimeError:
+                pass
+            return {
+                'name_asm': row['name_asm'],
+                'name': row['name'] or row['name_asm'],
+                'is_pro': is_pro,
+                'id': row['id'],
+                'expiry_date': expiry_date,
+                'expiry_display': expiry_display,
+                'days_left': days_left,
+            }
+        return {
+            'name_asm': 'বিনামূলীয়া',
+            'name': 'Free',
+            'is_pro': False,
+            'id': 1,
+            'expiry_date': None,
+            'expiry_display': None,
+            'days_left': None,
+        }
     finally:
         conn.close()
 
@@ -269,6 +321,76 @@ def before_request_language():
         set_language(lang_param)
     # Initialize language for this request
     init_language_for_request()
+
+
+_LAST_SUB_SWEEP_MONOTONIC = 0.0
+_SUB_SWEEP_LOCK = threading.Lock()
+_SUB_SWEEPER_STARTED = False
+
+
+def _run_throttled_sub_sweep(user_id=None, min_interval_sec=45.0):
+    """Keep active user session synced and periodically downgrade expired subscriptions in IST."""
+    global _LAST_SUB_SWEEP_MONOTONIC
+    if user_id:
+        try:
+            conn = sqlite3.connect(DB_PATH, timeout=15.0)
+            conn.row_factory = sqlite3.Row
+            try:
+                sync_expired_subscriptions(conn, user_id=user_id)
+                row = conn.execute(
+                    "SELECT u.subscription_id, s.name_asm FROM users u LEFT JOIN subscriptions s ON u.subscription_id = s.id WHERE u.id = ?",
+                    (user_id,)
+                ).fetchone()
+                if row:
+                    session['subscription_id'] = row['subscription_id']
+                    if row['name_asm']:
+                        session['subscription_name'] = row['name_asm']
+            finally:
+                conn.close()
+        except Exception as exc:
+            logger.warning(f"User subscription sync skipped: {exc}")
+    now_m = time.monotonic()
+    if now_m - _LAST_SUB_SWEEP_MONOTONIC >= min_interval_sec:
+        if _SUB_SWEEP_LOCK.acquire(blocking=False):
+            try:
+                _LAST_SUB_SWEEP_MONOTONIC = now_m
+                sync_expired_subscriptions()
+            except Exception as exc:
+                logger.warning(f"Global subscription sweep skipped: {exc}")
+            finally:
+                _SUB_SWEEP_LOCK.release()
+
+
+def _start_midnight_sub_sweeper():
+    """Start daemon thread that sweeps expired subscriptions every 60s (12:00 AM IST midnight)."""
+    global _SUB_SWEEPER_STARTED
+    if _SUB_SWEEPER_STARTED:
+        return
+    if os.environ.get("FLASK_SKIP_SWEEPER") == "1":
+        return
+    _SUB_SWEEPER_STARTED = True
+
+    def _sweeper_loop():
+        while True:
+            try:
+                sync_expired_subscriptions()
+            except Exception as exc:
+                logger.warning(f"Background midnight sub sweeper error: {exc}")
+            time.sleep(60)
+
+    t = threading.Thread(target=_sweeper_loop, name="MidnightSubSweeper", daemon=True)
+    t.start()
+
+
+@app.before_request
+def before_request_sync_subscriptions():
+    """Ensure paid subscriptions past IST midnight expiry auto-downgrade cleanly."""
+    path = request.path or "/"
+    if path == "/health" or path.startswith("/static/"):
+        return None
+    _start_midnight_sub_sweeper()
+    _run_throttled_sub_sweep(user_id=session.get('user_id'), min_interval_sec=45.0)
+    return None
 
 # ─── Language switcher route ───
 @app.route("/set-language/<lang>")
@@ -503,6 +625,17 @@ def inject_pwa_assets(response):
             parts = html.rsplit("</body>", 1)
             if len(parts) == 2:
                 html = f"{parts[0]}\n{popup_snippet}\n</body>{parts[1]}"
+                changed = True
+        uid = session.get('user_id')
+        if uid and 'id="globalSubExpiryBar"' not in html:
+            sub_bar_html = render_template(
+                "_sub_expiry_bar.html",
+                user_sub_info=get_user_sub_info(uid),
+                lang=get_current_language(),
+            )
+            parts = html.rsplit("</body>", 1)
+            if len(parts) == 2:
+                html = f"{parts[0]}\n{sub_bar_html}\n</body>{parts[1]}"
                 changed = True
         if changed:
             response.set_data(html)
@@ -1451,6 +1584,27 @@ def inject_seo_defaults():
     except Exception as e:
         logger.warning(f"SEO context injection fallback: {e}")
         return {"seo": build_seo_context("/", lang="as")}
+
+
+@app.context_processor
+def inject_user_sub_context():
+    """Provide active user subscription metadata to all templates."""
+    try:
+        uid = session.get('user_id', 0) if session else 0
+        return {"user_sub_info": get_user_sub_info(uid)}
+    except Exception as e:
+        logger.warning(f"user_sub_info context injection fallback: {e}")
+        return {
+            "user_sub_info": {
+                'name_asm': 'অতিথি',
+                'name': 'Guest',
+                'is_pro': False,
+                'id': 0,
+                'expiry_date': None,
+                'expiry_display': None,
+                'days_left': None,
+            }
+        }
 
 # ─── Jinja2 Filter: Check if image should show on current page ───
 @app.template_filter('should_show')
@@ -4282,24 +4436,25 @@ def api_heartbeat():
 @app.route("/subscription")
 def subscription_page():
     """Subscription/upgrade page showing all plans."""
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=15.0)
     conn.row_factory = sqlite3.Row
+    try:
+        sync_expired_subscriptions(conn)
+    except Exception as exc:
+        logger.warning(f"subscription_page sync skipped: {exc}")
 
     # Get all subscriptions
     subs = conn.execute("SELECT * FROM subscriptions WHERE is_active = 1 ORDER BY id").fetchall()
     all_subscriptions = [dict(s) for s in subs]
 
     # Get user info if logged in
-    user_subscription_name = "বিনামূলীয়া"
-    user_subscription_id = 1
-    if session.get('user_id'):
-        row = conn.execute(
-            "SELECT s.name_asm, s.id FROM users u JOIN subscriptions s ON u.subscription_id = s.id WHERE u.id = ?",
-            (session['user_id'],)
-        ).fetchone()
-        if row:
-            user_subscription_name = row['name_asm']
-            user_subscription_id = row['id']
+    uid = session.get('user_id', 0)
+    user_sub_info = get_user_sub_info(uid) if uid else {
+        'name_asm': 'অতিথি', 'name': 'Guest', 'is_pro': False, 'id': 0,
+        'expiry_date': None, 'expiry_display': None, 'days_left': None,
+    }
+    user_subscription_name = user_sub_info['name_asm'] if uid else "বিনামূলীয়া"
+    user_subscription_id = user_sub_info['id'] if uid else 1
 
     # Get subscription features for each plan
     sub_features = {}
@@ -4320,7 +4475,7 @@ def subscription_page():
                            user_subscription_name=user_subscription_name,
                            user_subscription_id=user_subscription_id,
                            sub_features=sub_features,
-                           user_sub_info=get_user_sub_info(session.get('user_id', 0)))
+                           user_sub_info=user_sub_info)
 
 
 # ═══════════════════════════════════════════
@@ -4331,8 +4486,12 @@ def subscription_page():
 @login_required
 def user_dashboard():
     """User dashboard showing available features."""
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=15.0)
     conn.row_factory = sqlite3.Row
+    try:
+        sync_expired_subscriptions(conn, user_id=session['user_id'])
+    except Exception as exc:
+        logger.warning(f"dashboard subscription sync skipped: {exc}")
 
     user = conn.execute('''
         SELECT u.*, s.name_asm as subscription_name, s.name as subscription_name_en
@@ -4588,8 +4747,12 @@ def admin_logout():
 @admin_required
 def admin_panel():
     """Admin panel dashboard."""
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=15.0)
     conn.row_factory = sqlite3.Row
+    try:
+        sync_expired_subscriptions(conn)
+    except Exception as exc:
+        logger.warning(f"admin_panel sync skipped: {exc}")
 
     # Stats
     total_users = conn.execute("SELECT COUNT(*) as c FROM users").fetchone()['c']
@@ -4615,7 +4778,7 @@ def admin_panel():
     subscriptions = conn.execute("SELECT * FROM subscriptions WHERE is_active = 1 ORDER BY id").fetchall()
 
     # Group users separately by Subscription Tier (Free, Basic, Premium, Pro)
-    today_iso = datetime.now().strftime("%Y-%m-%d")
+    today_iso = ist_today().strftime("%Y-%m-%d")
     sub_groups_map = {}
     sub_order = []
     for sub in subscriptions:
@@ -4632,7 +4795,8 @@ def admin_panel():
     for row in all_users:
         u_dict = dict(row)
         exp_val = (u_dict.get('subscription_expiry') or '').strip()
-        u_dict['is_sub_expired'] = bool(exp_val and exp_val[:10] < today_iso)
+        is_paid_tier = (u_dict.get('subscription_id') or 1) > 1
+        u_dict['is_sub_expired'] = bool(is_paid_tier and exp_val and exp_val[:10] <= today_iso)
         all_users_list.append(u_dict)
         target_sid = u_dict.get('subscription_id')
         if target_sid not in sub_groups_map:
@@ -4681,98 +4845,135 @@ def admin_panel():
 @admin_required
 def admin_api_get_user(user_id):
     """API: Get user details with features and overrides."""
-    user = get_user_by_id(user_id)
-    if not user:
-        return jsonify({"error": "ব্যৱহাৰকাৰী পোৱা নগল"}), 404
+    try:
+        try:
+            sync_expired_subscriptions(user_id=user_id)
+        except Exception as exc:
+            logger.warning(f"admin_api_get_user sync skipped: {exc}")
+        user = get_user_by_id(user_id)
+        if not user:
+            return jsonify({"error": "ব্যৱহাৰকাৰী পোৱা নগল"}), 404
 
-    features = get_all_feature_definitions()
-    overrides = get_user_feature_overrides(user_id)
-    subscriptions = get_all_subscriptions()
+        features = get_all_feature_definitions()
+        overrides = get_user_feature_overrides(user_id)
+        subscriptions = get_all_subscriptions()
 
-    # Get subscription features
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    sub_features = conn.execute(
-        "SELECT feature_key FROM subscription_features WHERE subscription_id = ? AND enabled = 1",
-        (user['subscription_id'],)
-    ).fetchall()
-    conn.close()
+        # Get subscription features
+        conn = sqlite3.connect(DB_PATH, timeout=15.0)
+        conn.row_factory = sqlite3.Row
+        try:
+            sub_features = conn.execute(
+                "SELECT feature_key FROM subscription_features WHERE subscription_id = ? AND enabled = 1",
+                (user['subscription_id'],)
+            ).fetchall()
+        finally:
+            conn.close()
 
-    return jsonify({
-        "user": user,
-        "features": features,
-        "overrides": overrides,
-        "subscriptions": subscriptions,
-        "sub_features": [f['feature_key'] for f in sub_features]
-    })
+        return jsonify({
+            "user": user,
+            "features": features,
+            "overrides": overrides,
+            "subscriptions": subscriptions,
+            "sub_features": [f['feature_key'] for f in sub_features]
+        })
+    except Exception as exc:
+        logger.error(f"admin_api_get_user error for user {user_id}: {exc}")
+        return jsonify({"error": f"তথ্য লোড কৰিব পৰা নগল: {exc}"}), 500
 
 
 @app.route("/admin/api/user/<int:user_id>/toggle-active", methods=["POST"])
 @admin_required
 def admin_api_toggle_active(user_id):
     """API: Toggle user active status."""
-    data = request.get_json()
-    is_active = data.get("is_active", 0)
-    success, message = admin_toggle_user_active(user_id, is_active)
-    return jsonify({"success": success, "message": message})
+    try:
+        data = request.get_json(silent=True) or {}
+        is_active = data.get("is_active", 0)
+        success, message = admin_toggle_user_active(user_id, is_active)
+        return jsonify({"success": success, "message": message})
+    except Exception as exc:
+        logger.error(f"admin_api_toggle_active error for user {user_id}: {exc}")
+        return jsonify({"success": False, "message": f"স্থিতি সলনি কৰিব পৰা নগল: {exc}"}), 500
 
 
 @app.route("/admin/api/user/<int:user_id>/subscription", methods=["POST"])
 @admin_required
 def admin_api_set_subscription(user_id):
     """API: Set user subscription (plan, optional custom duration/expiry, and optional active status)."""
-    data = request.get_json(silent=True) or {}
-    sub_id = int(data.get("subscription_id", 1) or 1)
-    custom_expiry = (data.get("custom_expiry") or "").strip() or None
-    custom_duration = data.get("duration_days")
-
-    if custom_expiry:
+    try:
+        data = request.get_json(silent=True) or {}
         try:
-            datetime.strptime(custom_expiry, "%Y-%m-%d")
-        except ValueError:
-            return jsonify({"success": False, "message": "অবৈধ তাৰিখ ফৰ্মেট (YYYY-MM-DD হ'ব লাগে)।"}), 400
-
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    sub = conn.execute("SELECT duration_days FROM subscriptions WHERE id = ?", (sub_id,)).fetchone()
-    conn.close()
-
-    if custom_duration not in (None, ""):
-        try:
-            duration = max(1, int(custom_duration))
+            sub_id = int(data.get("subscription_id", 1) or 1)
         except (ValueError, TypeError):
-            duration = sub['duration_days'] if sub else None
-    else:
-        duration = sub['duration_days'] if sub else None
+            return jsonify({"success": False, "message": "অবৈধ চাবস্ক্ৰিপশ্যন প্লেন আইডি।"}), 400
 
-    success, message = admin_set_user_subscription(user_id, sub_id, duration, custom_expiry=custom_expiry)
+        custom_expiry = (data.get("custom_expiry") or "").strip() or None
+        custom_duration = data.get("duration_days")
 
-    if success and "is_active" in data and data["is_active"] is not None:
-        try:
-            admin_toggle_user_active(user_id, 1 if int(data["is_active"]) else 0)
-        except Exception:
-            pass
-
-    if success:
-        # Auto-manage feature overrides based on new subscription
-        if sub_id == 1:
-            # Free user: remove rashi_phala and PDF feature overrides
-            admin_remove_user_feature_override(user_id, 'rashi_phala')
-            for feat in ['pdf_report', 'custom_pdf', 'patrika_pdf', 'pratyantar_dasha_pdf']:
-                admin_remove_user_feature_override(user_id, feat)
+        if sub_id <= 1:
+            # Free plan never stores an expiry date or duration
+            custom_expiry = None
+            duration = None
         else:
-            # Paid user: remove ALL overrides so they get full subscription features
-            conn2 = sqlite3.connect(DB_PATH)
-            try:
-                conn2.execute(
-                    "DELETE FROM user_feature_overrides WHERE user_id = ?",
-                    (user_id,)
-                )
-                conn2.commit()
-            finally:
-                conn2.close()
+            if custom_expiry:
+                try:
+                    datetime.strptime(custom_expiry, "%Y-%m-%d")
+                except ValueError:
+                    return jsonify({"success": False, "message": "অবৈধ তাৰিখ ফৰ্মেট (YYYY-MM-DD হ'ব লাগে)।"}), 400
 
-    return jsonify({"success": success, "message": message})
+            conn = sqlite3.connect(DB_PATH, timeout=15.0)
+            conn.row_factory = sqlite3.Row
+            try:
+                sub = conn.execute("SELECT duration_days FROM subscriptions WHERE id = ?", (sub_id,)).fetchone()
+            finally:
+                conn.close()
+
+            if not sub:
+                return jsonify({"success": False, "message": "চাবস্ক্ৰিপশ্যন প্লেন পোৱা নগল।"}), 404
+
+            if custom_duration not in (None, ""):
+                try:
+                    duration = max(1, int(custom_duration))
+                except (ValueError, TypeError):
+                    duration = sub['duration_days']
+            else:
+                duration = sub['duration_days']
+
+        success, message = admin_set_user_subscription(user_id, sub_id, duration, custom_expiry=custom_expiry)
+
+        if success and "is_active" in data and data["is_active"] is not None:
+            try:
+                admin_toggle_user_active(user_id, 1 if int(data["is_active"]) else 0)
+            except Exception as active_exc:
+                logger.warning(f"Optional active status toggle skipped for user {user_id}: {active_exc}")
+
+        updated_user = get_user_by_id(user_id) if success else None
+        return jsonify({
+            "success": success,
+            "message": message,
+            "subscription_id": updated_user.get("subscription_id") if updated_user else sub_id,
+            "subscription_expiry": updated_user.get("subscription_expiry") if updated_user else None,
+        }), (200 if success else 400)
+    except Exception as exc:
+        logger.error(f"admin_api_set_subscription error for user {user_id}: {exc}")
+        return jsonify({"success": False, "message": f"চাবস্ক্ৰিপশ্যন আপডেট ত্ৰুটি: {exc}"}), 500
+
+
+@app.route("/admin/api/user/<int:user_id>/end-subscription", methods=["POST"])
+@admin_required
+def admin_api_end_subscription(user_id):
+    """API: Immediately terminate user's paid subscription and revert to Free plan."""
+    try:
+        success, message = admin_end_user_subscription(user_id)
+        updated_user = get_user_by_id(user_id) if success else None
+        return jsonify({
+            "success": success,
+            "message": message,
+            "subscription_id": updated_user.get("subscription_id") if updated_user else 1,
+            "subscription_expiry": updated_user.get("subscription_expiry") if updated_user else None,
+        }), (200 if success else 400)
+    except Exception as exc:
+        logger.error(f"admin_api_end_subscription error for user {user_id}: {exc}")
+        return jsonify({"success": False, "message": f"চাবস্ক্ৰিপশ্যন শেষ কৰিব পৰা নগল: {exc}"}), 500
 
 
 @app.route("/admin/api/user/<int:user_id>/feature", methods=["POST"])
@@ -5311,26 +5512,34 @@ def admin_api_get_subscription(sub_id):
 @admin_required
 def admin_api_update_subscription(sub_id):
     """API: Update subscription plan details."""
-    data = request.get_json()
-    name = data.get("name", "")
-    name_asm = data.get("name_asm", "")
-    price = float(data.get("price", 0))
-    duration_days = int(data.get("duration_days", 30))
-    description = data.get("description", "")
+    try:
+        data = request.get_json(silent=True) or {}
+        name = data.get("name", "")
+        name_asm = data.get("name_asm", "")
+        price = float(data.get("price", 0))
+        duration_days = int(data.get("duration_days", 30))
+        description = data.get("description", "")
 
-    success, message = admin_update_subscription(sub_id, name, name_asm, price, duration_days, description)
-    return jsonify({"success": success, "message": message})
+        success, message = admin_update_subscription(sub_id, name, name_asm, price, duration_days, description)
+        return jsonify({"success": success, "message": message})
+    except Exception as exc:
+        logger.error(f"admin_api_update_subscription error: {exc}")
+        return jsonify({"success": False, "message": f"আপডেট ত্ৰুটি: {exc}"}), 500
 
 
 @app.route("/admin/api/subscription/<int:sub_id>/feature", methods=["POST"])
 @admin_required
 def admin_api_toggle_sub_feature(sub_id):
     """API: Toggle feature for a subscription plan."""
-    data = request.get_json()
-    feature_key = data.get("feature_key", "")
-    enabled = data.get("enabled", True)
-    success, message = admin_toggle_subscription_feature(sub_id, feature_key, enabled)
-    return jsonify({"success": success, "message": message})
+    try:
+        data = request.get_json(silent=True) or {}
+        feature_key = data.get("feature_key", "")
+        enabled = data.get("enabled", True)
+        success, message = admin_toggle_subscription_feature(sub_id, feature_key, enabled)
+        return jsonify({"success": success, "message": message})
+    except Exception as exc:
+        logger.error(f"admin_api_toggle_sub_feature error: {exc}")
+        return jsonify({"success": False, "message": f"ত্ৰুটি: {exc}"}), 500
 
 
 # ═══════════════════════════════════════════
@@ -5341,10 +5550,14 @@ def admin_api_toggle_sub_feature(sub_id):
 @admin_required
 def admin_api_analytics_dashboard():
     """API: Get comprehensive analytics dashboard data."""
-    stats = get_admin_dashboard_stats()
-    special_topics = get_special_topic_usage()
-    stats['special_topics'] = special_topics
-    return jsonify(stats)
+    try:
+        stats = get_admin_dashboard_stats()
+        special_topics = get_special_topic_usage()
+        stats['special_topics'] = special_topics
+        return jsonify(stats)
+    except Exception as exc:
+        logger.error(f"admin_api_analytics_dashboard error: {exc}")
+        return jsonify({"error": f"এনালাইটিক্স ডাটা লোড বিফল: {exc}"}), 500
 
 
 @app.route("/admin/api/analytics/users-summary")
@@ -7902,4 +8115,5 @@ def api_expert_report_pdf():
 
 
 if __name__ == "__main__":
+    _start_midnight_sub_sweeper()
     app.run(debug=True, host="0.0.0.0", port=5000)

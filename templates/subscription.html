@@ -179,7 +179,12 @@
 
         {% if session.get('user_id') %}
         <div style="text-align:center;">
-            <span class="current-plan-badge">আপোনাৰ বৰ্তমানৰ প্লেন: {{ user_subscription_name }}</span>
+            <span class="current-plan-badge">
+                আপোনাৰ বৰ্তমানৰ প্লেন: {{ user_subscription_name }}
+                {% if user_sub_info and user_sub_info.is_pro and user_sub_info.expiry_display %}
+                    • ম্যাদ শেষ: {{ user_sub_info.expiry_display }} (ৰাতি ১২:০০ বজাত) • {{ user_sub_info.days_left }} দিন বাকী
+                {% endif %}
+            </span>
         </div>
         {% endif %}
 

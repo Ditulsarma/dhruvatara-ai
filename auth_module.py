@@ -8,17 +8,32 @@ import random
 import string
 import hashlib
 import secrets
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 from flask import session, redirect, url_for, request, jsonify
 from config import DB_PATH
 
+IST_OFFSET = timedelta(hours=5, minutes=30)
+RESTRICTED_PAID_FEATURES = (
+    'rashi_phala', 'pdf_report', 'custom_pdf', 'patrika_pdf', 'pratyantar_dasha_pdf'
+)
+
+
+def ist_now() -> datetime:
+    """Return current Indian Standard Time (UTC+5:30) as naive datetime."""
+    return (datetime.now(timezone.utc) + IST_OFFSET).replace(tzinfo=None)
+
+
+def ist_today():
+    """Return current Indian Standard Time calendar date."""
+    return ist_now().date()
+
 
 # ─── Database helpers ───
 
 def get_db():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=15.0)
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -270,16 +285,68 @@ def _record_login_log(conn, user_id, is_admin, ip_address, success):
     )
 
 
-def _refresh_user_subscription(conn, user):
-    """Downgrade expired paid subscription to free (id=1) and return fresh Row."""
-    if user["subscription_expiry"]:
-        expiry = datetime.strptime(user["subscription_expiry"], "%Y-%m-%d")
-        if datetime.now().date() > expiry.date():
+def sync_expired_subscriptions(conn=None, user_id=None) -> int:
+    """
+    Automatically downgrade any paid subscription whose expiry date has arrived
+    at 12:00 AM IST back to the Free plan (subscription_id = 1) and clear restricted overrides.
+    For example, a 30-day plan added on Dec 28 sets expiry='2027-01-27'; at 00:00 IST on
+    2027-01-27 (`today_iso >= expiry`), it automatically converts back to Free.
+    """
+    own_conn = conn is None
+    if own_conn:
+        conn = get_db()
+    today_iso = ist_today().strftime("%Y-%m-%d")
+    downgraded = 0
+    try:
+        if user_id is not None:
+            rows = conn.execute(
+                """
+                SELECT id FROM users
+                WHERE id = ? AND subscription_id > 1
+                  AND subscription_expiry IS NOT NULL
+                  AND TRIM(subscription_expiry) != ''
+                  AND substr(TRIM(subscription_expiry), 1, 10) <= ?
+                """,
+                (user_id, today_iso),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT id FROM users
+                WHERE subscription_id > 1
+                  AND subscription_expiry IS NOT NULL
+                  AND TRIM(subscription_expiry) != ''
+                  AND substr(TRIM(subscription_expiry), 1, 10) <= ?
+                """,
+                (today_iso,),
+            ).fetchall()
+
+        if rows:
+            expired_ids = [r["id"] for r in rows]
+            placeholders = ",".join("?" for _ in expired_ids)
             conn.execute(
-                "UPDATE users SET subscription_id = 1, subscription_expiry = NULL WHERE id = ?",
-                (user["id"],)
+                f"UPDATE users SET subscription_id = 1, subscription_expiry = NULL WHERE id IN ({placeholders})",
+                expired_ids,
+            )
+            feat_placeholders = ",".join("?" for _ in RESTRICTED_PAID_FEATURES)
+            conn.execute(
+                f"DELETE FROM user_feature_overrides WHERE user_id IN ({placeholders}) AND feature_key IN ({feat_placeholders})",
+                (*expired_ids, *RESTRICTED_PAID_FEATURES),
             )
             conn.commit()
+            downgraded = len(expired_ids)
+    except Exception:
+        pass
+    finally:
+        if own_conn:
+            conn.close()
+    return downgraded
+
+
+def _refresh_user_subscription(conn, user):
+    """Downgrade expired paid subscription to free (id=1) at 12:00 AM IST and return fresh Row."""
+    if user and user["subscription_expiry"]:
+        if sync_expired_subscriptions(conn=conn, user_id=user["id"]):
             user = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
     return user
 
@@ -450,12 +517,16 @@ def login_admin(username, password, ip_address=None):
 def get_user_features(user_id):
     """
     Get all features available to a user, considering:
-    1. Subscription plan features
-    2. Per-user overrides (admin can enable/disable per user)
+    1. Auto-downgrade at 12:00 AM IST if subscription expired
+    2. Subscription plan features
+    3. Per-user overrides (admin can enable/disable per user)
     Returns dict of {feature_key: enabled_bool}
     """
     conn = get_db()
     try:
+        # Ensure expired subscription converts immediately to Free before reading features
+        sync_expired_subscriptions(conn=conn, user_id=user_id)
+
         # Get user's subscription
         user = conn.execute(
             "SELECT subscription_id FROM users WHERE id = ?",
@@ -585,31 +656,50 @@ def admin_toggle_user_active(user_id, is_active):
 
 
 def admin_set_user_subscription(user_id, subscription_id, duration_days=None, custom_expiry=None):
-    """Admin: Set user's subscription plan with optional custom duration or expiry date."""
+    """Admin: Set user's subscription plan with IST midnight expiry or Free lifetime (NULL expiry)."""
     conn = get_db()
     try:
-        expiry = None
-        if custom_expiry:
-            expiry = str(custom_expiry).strip()[:10]
-        elif duration_days is not None:
-            expiry = (datetime.now() + timedelta(days=int(duration_days))).strftime("%Y-%m-%d")
-
-        if expiry:
+        sub_id = int(subscription_id or 1)
+        if sub_id <= 1:
+            # Free plan has no expiry date
             conn.execute(
-                "UPDATE users SET subscription_id = ?, subscription_expiry = ? WHERE id = ?",
-                (subscription_id, expiry, user_id)
+                "UPDATE users SET subscription_id = 1, subscription_expiry = NULL WHERE id = ?",
+                (user_id,)
+            )
+            feat_ph = ",".join("?" for _ in RESTRICTED_PAID_FEATURES)
+            conn.execute(
+                f"DELETE FROM user_feature_overrides WHERE user_id = ? AND feature_key IN ({feat_ph})",
+                (user_id, *RESTRICTED_PAID_FEATURES),
             )
         else:
-            conn.execute(
-                "UPDATE users SET subscription_id = ? WHERE id = ?",
-                (subscription_id, user_id)
-            )
+            expiry = None
+            if custom_expiry:
+                expiry = str(custom_expiry).strip()[:10]
+            elif duration_days is not None:
+                expiry = (ist_today() + timedelta(days=int(duration_days))).strftime("%Y-%m-%d")
+
+            if expiry:
+                conn.execute(
+                    "UPDATE users SET subscription_id = ?, subscription_expiry = ? WHERE id = ?",
+                    (sub_id, expiry, user_id)
+                )
+            else:
+                conn.execute(
+                    "UPDATE users SET subscription_id = ? WHERE id = ?",
+                    (sub_id, user_id)
+                )
+            conn.execute("DELETE FROM user_feature_overrides WHERE user_id = ?", (user_id,))
         conn.commit()
         return True, "চাবস্ক্ৰিপশ্যন সফলভাৱে আপডেট কৰা হ'ল।"
     except Exception as e:
         return False, f"ত্ৰুটি: {str(e)}"
     finally:
         conn.close()
+
+
+def admin_end_user_subscription(user_id):
+    """Admin: Immediately end a user's paid subscription and revert to Free plan."""
+    return admin_set_user_subscription(user_id, 1, duration_days=None, custom_expiry=None)
 
 
 def admin_toggle_user_feature(user_id, feature_key, enabled):
@@ -722,10 +812,16 @@ def login_required(f):
 
 
 def admin_required(f):
-    """Decorator to require admin login."""
+    """Decorator to require admin login; returns clean 401 JSON for /admin/api/* calls."""
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if 'admin_id' not in session:
+            if request.path.startswith('/admin/api/'):
+                return jsonify({
+                    "success": False,
+                    "error": "এডমিন ছেচন ম্যাদ উকলিছে — অনুগ্ৰহ কৰি পুনৰ লগইন কৰক।",
+                    "require_login": True
+                }), 401
             return redirect(url_for('admin_login_page'))
         return f(*args, **kwargs)
     return decorated_function

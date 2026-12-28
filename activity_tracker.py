@@ -382,7 +382,7 @@ def get_special_topic_usage():
             count = conn.execute('''
                 SELECT COUNT(*) as cnt FROM user_activity
                 WHERE (activity_name LIKE ? OR activity_name_asm LIKE ? OR page_url LIKE ?)
-            ''', (f'%{key}%', f'%{name}%', f'%{key}%')).fetchone()['c']
+            ''', (f'%{key}%', f'%{name}%', f'%{key}%')).fetchone()['cnt']
             results[key] = {'name': name, 'total_uses': count}
 
         return results
