@@ -409,7 +409,8 @@ def _build_html(
     lat: float = None,
     lon: float = None,
     tz_offset: float = 5.5,
-    chart_style: str = "bengali"
+    chart_style: str = "bengali",
+    ai_life_report_html: str = ""
 ) -> str:
     """Build complete HTML for the PDF report.
     selected_sections: list of section keys to include. If None, include all.
@@ -2165,6 +2166,246 @@ def _build_html(
     .pdf-kartari-wrap .kartari-house-status.yellow {{ background: #B45309; color: #FFFFFF; }}
     .pdf-kartari-wrap .kartari-house-status.gray {{ background: #475569; color: #FFFFFF; }}
 
+    /* ── AI Life Report (Custom PDF Royal Antique-Gold Section after Dwadash Bhab) ── */
+    .ai-life-pdf-wrap {{
+        color: {INK_BLACK};
+        font-family: 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Nirmala UI', 'Vrinda', sans-serif;
+        font-size: 11pt;
+        font-weight: 700;
+        line-height: 1.7;
+    }}
+    .ai-life-pdf-wrap .royal-header {{
+        background: linear-gradient(135deg, #f8e6b8 0%, #f1d48a 52%, #e6bc5a 100%) !important;
+        border: 2px solid #c69a3c !important;
+        border-radius: 12px;
+        padding: 15px 18px;
+        margin-bottom: 14px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }}
+    .ai-life-pdf-wrap .royal-title {{
+        margin: 0 0 6px 0;
+        color: #5d0b03 !important;
+        font-size: 16.5pt !important;
+        font-weight: 900 !important;
+        line-height: 1.25;
+    }}
+    .ai-life-pdf-wrap .royal-sub {{
+        margin: 0;
+        color: #1f1400 !important;
+        font-weight: 800 !important;
+        font-size: 10.5pt !important;
+    }}
+    .ai-life-pdf-wrap .birth-grid {{
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1.4px solid rgba(93, 11, 3, 0.25);
+    }}
+    .ai-life-pdf-wrap .birth-pill {{
+        background: rgba(255, 253, 245, 0.94);
+        border: 1.2px solid #c69a3c;
+        border-radius: 8px;
+        padding: 6px 9px;
+        font-size: 9.6pt !important;
+        color: #1f1400 !important;
+        font-weight: 800 !important;
+    }}
+    .ai-life-pdf-wrap .birth-pill small {{
+        display: block;
+        color: #5d0b03 !important;
+        font-weight: 900 !important;
+        font-size: 8pt !important;
+        text-transform: uppercase;
+    }}
+    .ai-life-pdf-wrap .panel-card {{
+        background: #fffdf7;
+        border: 1.6px solid #c69a3c;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 13px;
+    }}
+    .ai-life-pdf-wrap .panel-title {{
+        margin: 0 0 9px 0;
+        color: #5d0b03 !important;
+        font-size: 12.6pt !important;
+        font-weight: 900 !important;
+        border-bottom: 1.8px solid #e6c675;
+        padding-bottom: 4px;
+        page-break-after: avoid;
+        break-after: avoid;
+    }}
+    .ai-life-pdf-wrap .vedic-table {{
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9.6pt !important;
+        margin-bottom: 2px;
+    }}
+    .ai-life-pdf-wrap .vedic-table th {{
+        background: #f8e6b8 !important;
+        color: #5d0b03 !important;
+        font-weight: 900 !important;
+        text-align: left !important;
+        padding: 6px 8px !important;
+        border: 1.2px solid #c69a3c !important;
+        font-size: 9.8pt !important;
+    }}
+    .ai-life-pdf-wrap .vedic-table td {{
+        padding: 6px 8px !important;
+        border: 1px solid #dcc07c !important;
+        color: {INK_BLACK} !important;
+        font-weight: 700 !important;
+        text-align: left !important;
+        vertical-align: top;
+        font-size: 9.5pt !important;
+        line-height: 1.48;
+    }}
+    .ai-life-pdf-wrap .vedic-table td strong {{
+        color: #5d0b03 !important;
+        font-weight: 900 !important;
+    }}
+    .ai-life-pdf-wrap .vedic-table tr {{
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }}
+    .ai-life-pdf-wrap .vedic-table tr:nth-child(even) td {{
+        background: #fff9ec !important;
+    }}
+    .ai-life-pdf-wrap .domain-card {{
+        background: #fffdf7;
+        border: 1.8px solid #c69a3c;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 14px;
+    }}
+    .ai-life-pdf-wrap .domain-head {{
+        background: linear-gradient(135deg, #f8e6b8, #efce7d) !important;
+        padding: 9px 14px;
+        border-bottom: 1.6px solid #c69a3c;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        page-break-after: avoid;
+        break-after: avoid;
+    }}
+    .ai-life-pdf-wrap .domain-head h2 {{
+        margin: 0;
+        color: #5d0b03 !important;
+        font-size: 13pt !important;
+        font-weight: 900 !important;
+    }}
+    .ai-life-pdf-wrap .domain-score-box {{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }}
+    .ai-life-pdf-wrap .tier-badge {{
+        background: #5d0b03 !important;
+        color: #fff6de !important;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 9pt !important;
+        font-weight: 800 !important;
+    }}
+    .ai-life-pdf-wrap .score-num {{
+        font-size: 11pt !important;
+        font-weight: 900 !important;
+        color: #1f1400 !important;
+    }}
+    .ai-life-pdf-wrap .score-bar-track {{
+        height: 8px;
+        background: #efe3c6;
+        width: 100%;
+    }}
+    .ai-life-pdf-wrap .score-bar-fill {{
+        height: 100%;
+    }}
+    .ai-life-pdf-wrap .domain-body {{
+        padding: 12px 15px;
+    }}
+    .ai-life-pdf-wrap .domain-para {{
+        margin: 0 0 9px 0;
+        font-size: 11pt !important;
+        font-weight: 700 !important;
+        color: {INK_BLACK} !important;
+        line-height: 1.72 !important;
+        text-align: justify;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }}
+    .ai-life-pdf-wrap .remedy-box {{
+        margin-top: 10px;
+        padding: 9px 13px;
+        background: #fef8e4;
+        border-left: 5px solid #c6922c;
+        border-radius: 6px;
+        font-size: 10.8pt !important;
+        font-weight: 800 !important;
+        color: #3a2300 !important;
+        line-height: 1.66 !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }}
+    .ai-life-pdf-wrap .desc-banner {{
+        background: linear-gradient(135deg, #f8e6b8 0%, #f1d48a 52%, #e6bc5a 100%) !important;
+        border: 1.8px solid #c69a3c !important;
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin: 14px 0 12px 0;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        page-break-after: avoid;
+        break-after: avoid;
+    }}
+    .ai-life-pdf-wrap .desc-banner h2 {{
+        margin: 0 0 4px 0;
+        color: #5d0b03 !important;
+        font-size: 13.5pt !important;
+        font-weight: 900 !important;
+    }}
+    .ai-life-pdf-wrap .desc-banner p {{
+        margin: 0;
+        color: #1f1400 !important;
+        font-weight: 800 !important;
+        font-size: 10.2pt !important;
+    }}
+    .ai-life-pdf-wrap .sub-grid {{
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 10px;
+    }}
+    .ai-life-pdf-wrap .rule-card {{
+        background: #fdf6e3;
+        border: 1.4px solid #c69a3c;
+        border-radius: 8px;
+        padding: 10px 12px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }}
+    .ai-life-pdf-wrap .rule-card h4 {{
+        margin: 0 0 5px 0;
+        color: #5d0b03 !important;
+        font-weight: 900 !important;
+        font-size: 10.6pt !important;
+    }}
+    .ai-life-pdf-wrap .rule-card p {{
+        margin: 0;
+        font-weight: 700 !important;
+        font-size: 10.1pt !important;
+        color: {INK_BLACK} !important;
+        line-height: 1.62 !important;
+    }}
+    .ai-life-pdf-wrap .badge-shubh {{ border-left: 5px solid #14532D !important; }}
+    .ai-life-pdf-wrap .badge-paap {{ border-left: 5px solid #991B1B !important; }}
+    .ai-life-pdf-wrap .badge-mixed {{ border-left: 5px solid #B45309 !important; }}
+
     .footer {{
         margin-top: 10px; padding-top: 6px; border-top: 2px solid {ORANGE};
         text-align: center; font-size: 7.5pt; font-weight: 700; color: {SLATE_INK};
@@ -2397,6 +2638,10 @@ def _build_html(
         html += '<div style="page-break-before: always;"></div>'
         html += '<h2 class="section-heading reading-heading">🏠 ' + t('pdf_dwadash_section') + '</h2><div class="pdf-reading-section pdf-dwadash-section">' + dwadash_html + '</div>'
 
+    if ai_life_report_html and selected_sections and 'ai_life_report' in selected_sections:
+        html += '<div style="page-break-before: always;"></div>'
+        html += '<div class="ai-life-pdf-wrap">' + ai_life_report_html + '</div>'
+
     if vimsottari_summary and _include('dasha_summary'):
         html += '<h2 class="section-heading">📊 ' + t('pdf_dasha_summary_section') + '</h2><div style="background:#FFF8EE;border-left:5px solid #D84315;padding:12px 16px;font-size:9.2pt;font-weight:600;color:#0F172A;line-height:1.8;border-radius:6px;margin-bottom:10px;text-align:justify;font-family:\'Noto Sans Bengali\',\'Noto Sans Devanagari\',\'Nirmala UI\',sans-serif;">' + vimsottari_summary.replace('\n', '<br>') + '</div>'
         html += '<table class="dasha-table"><thead><tr><th>' + t('pdf_dasha_mahadasha') + '</th><th>' + t('pdf_dasha_start') + '</th><th>' + t('pdf_dasha_end') + '</th><th>' + t('pdf_dasha_first3') + '</th></tr></thead><tbody>' + dasha_rows + '</tbody></table>'
@@ -2491,7 +2736,8 @@ def generate_pdf_report(
     lat: float = None,
     lon: float = None,
     tz_offset: float = 5.5,
-    chart_style: str = "bengali"
+    chart_style: str = "bengali",
+    ai_life_report_html: str = ""
 ) -> bytes:
     """
     Generate a complete professional PDF astrology report.
@@ -2530,7 +2776,8 @@ def generate_pdf_report(
         lat=lat,
         lon=lon,
         tz_offset=tz_offset,
-        chart_style=chart_style
+        chart_style=chart_style,
+        ai_life_report_html=ai_life_report_html
     )
 
     # Write HTML to temp file, call pdf_worker.py in subprocess, read PDF back

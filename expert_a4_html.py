@@ -40,33 +40,12 @@ def _local_font_faces_css() -> str:
     return "\n".join(blocks)
 
 
-def build_expert_a4_html(report: Dict[str, Any], for_playwright_pdf: bool = False) -> str:
-    """Build complete self-contained A4-sized royal antique-gold HTML for the Expert Report."""
-    lang = (report.get("language") or "as").strip().lower()
+def _render_expert_inner_markup(report: Dict[str, Any]) -> str:
+    """Render inner HTML markup for the royal AI Life Report (shared by A4 standalone & Custom PDF)."""
     p = report.get("profile") or {}
     desc = report.get("description") or {}
     domains = report.get("domains") or []
     planets = report.get("planets") or []
-    astro_credit = (report.get("astroCredit") or "").strip()
-
-    body_font_pt = "11.5pt" if lang == "hi" else ("10.2pt" if lang == "en" else "10.8pt")
-    screen_font_px = "18px" if lang == "hi" else ("15.5px" if lang == "en" else "16.5px")
-
-    local_fonts = _local_font_faces_css() if for_playwright_pdf else ""
-    google_fonts_link = (
-        ""
-        if for_playwright_pdf
-        else '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
-        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-        '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">'
-    )
-
-    toolbar_labels = {
-        "as": {"badge": "A4 Print-Ready HTML Report", "print": "🖨️ Print A4 / Save PDF"},
-        "bn": {"badge": "A4 প্রিন্ট-রেডি HTML রিপোর্ট", "print": "🖨️ A4 প্রিন্ট / PDF সেভ"},
-        "hi": {"badge": "A4 प्रिंट-रेडी HTML रिपोर्ट", "print": "🖨️ A4 प्रिंट / PDF सेव"},
-        "en": {"badge": "A4 Print-Ready HTML Report", "print": "🖨️ Print A4 / Save PDF"},
-    }.get(lang, {"badge": "A4 Print-Ready HTML Report", "print": "🖨️ Print A4 / Save PDF"})
 
     planet_rows_html = []
     for pl in planets:
@@ -181,6 +160,100 @@ def build_expert_a4_html(report: Dict[str, Any], for_playwright_pdf: bool = Fals
             f"<td>{_esc(hs.get('significations'))}<br><small>{_esc(hs.get('effectNote'))}</small></td>"
             "</tr>"
         )
+
+    return f"""
+        <header class="royal-header">
+            <h1 class="royal-title">{_esc(report.get('reportTitle'))}</h1>
+            <p class="royal-sub">{_esc(p.get('name'))} • {_esc(p.get('genderDisplay'))} • {_esc(p.get('dob'))} {_esc(p.get('tob'))} • {_esc(p.get('place'))}</p>
+            <div class="birth-grid">
+                <div class="birth-pill"><small>Lagna</small>{_esc(p.get('lagnaRashi'))} ({_esc(p.get('lagnaDms'))})</div>
+                <div class="birth-pill"><small>Moon Sign / Nakshatra</small>{_esc(p.get('moonRashi'))} • {_esc(p.get('moonNakshatra'))}</div>
+                <div class="birth-pill"><small>Active Maha / Antar</small>{_esc(p.get('mahaLordName'))} → {_esc(p.get('antarLordName'))}</div>
+            </div>
+        </header>
+
+        <section class="panel-card">
+            <h3 class="panel-title">Planetary Snapshots</h3>
+            <table class="vedic-table">
+                <thead>
+                    <tr>
+                        <th>Planet</th><th>Sign</th><th>Degree</th><th>House</th><th>Nakshatra (Lord)</th><th>State</th>
+                    </tr>
+                </thead>
+                <tbody>{"".join(planet_rows_html)}</tbody>
+            </table>
+        </section>
+
+        {"".join(domains_html)}
+
+        <section class="desc-banner">
+            <h2>{_esc(desc.get('bannerTitle'))}</h2>
+            <p>{_esc(desc.get('bannerSub'))}</p>
+        </section>
+
+        <div class="sub-grid">
+            <div class="rule-card badge-paap">
+                <h4>{_esc(desc.get('generalTwoMaleficsHeading'))}</h4>
+                <p>{_esc(desc.get('generalTwoMalefics'))}</p>
+            </div>
+            <div class="rule-card badge-shubh">
+                <h4>{_esc(desc.get('generalTwoBeneficsHeading'))}</h4>
+                <p>{_esc(desc.get('generalTwoBenefics'))}</p>
+            </div>
+        </div>
+
+        {conj_section}
+        {kartari_section}
+        {surround_section}
+
+        <section class="panel-card">
+            <h3 class="panel-title">D. {_esc(tbl_hdrs.get('title', '12-House Summary'))}</h3>
+            <table class="vedic-table">
+                <thead>
+                    <tr>
+                        <th>{_esc(tbl_hdrs.get('colHouse', 'House'))}</th>
+                        <th>{_esc(tbl_hdrs.get('colLord', 'Lord'))}</th>
+                        <th>{_esc(tbl_hdrs.get('colPlanets', 'Planets & Aspects'))}</th>
+                        <th>{_esc(tbl_hdrs.get('colNature', 'Details & Status'))}</th>
+                    </tr>
+                </thead>
+                <tbody>{"".join(summary_rows)}</tbody>
+            </table>
+        </section>
+    """
+
+
+def build_expert_section_html(report: Dict[str, Any]) -> str:
+    """Build embeddable HTML fragment for the AI Life Report inside Custom PDF."""
+    return _render_expert_inner_markup(report)
+
+
+def build_expert_a4_html(report: Dict[str, Any], for_playwright_pdf: bool = False) -> str:
+    """Build complete self-contained A4-sized royal antique-gold HTML for the Expert Report."""
+    lang = (report.get("language") or "as").strip().lower()
+    p = report.get("profile") or {}
+    astro_credit = (report.get("astroCredit") or "").strip()
+
+    body_font_pt = "11.5pt" if lang == "hi" else ("10.2pt" if lang == "en" else "10.8pt")
+    screen_font_px = "18px" if lang == "hi" else ("15.5px" if lang == "en" else "16.5px")
+
+    local_fonts = _local_font_faces_css() if for_playwright_pdf else ""
+    google_fonts_link = (
+        ""
+        if for_playwright_pdf
+        else '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+        '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">'
+    )
+
+    toolbar_labels = {
+        "as": {"badge": "A4 Print-Ready HTML Report", "print": "🖨️ Print A4 / Save PDF"},
+        "bn": {"badge": "A4 প্রিন্ট-রেডি HTML রিপোর্ট", "print": "🖨️ A4 প্রিন্ট / PDF সেভ"},
+        "hi": {"badge": "A4 प्रिंट-रेडी HTML रिपोर्ट", "print": "🖨️ A4 प्रिंट / PDF सेव"},
+        "en": {"badge": "A4 Print-Ready HTML Report", "print": "🖨️ Print A4 / Save PDF"},
+    }.get(lang, {"badge": "A4 Print-Ready HTML Report", "print": "🖨️ Print A4 / Save PDF"})
+
+    inner_markup = _render_expert_inner_markup(report)
 
     credit_html = (
         f'<aside class="astro-credit-strip">{_esc(astro_credit)}</aside>'
@@ -567,64 +640,7 @@ def build_expert_a4_html(report: Dict[str, Any], for_playwright_pdf: bool = Fals
     {toolbar_html}
     {credit_html}
     <main class="a4-sheet">
-        <header class="royal-header">
-            <h1 class="royal-title">{_esc(report.get('reportTitle'))}</h1>
-            <p class="royal-sub">{_esc(p.get('name'))} • {_esc(p.get('genderDisplay'))} • {_esc(p.get('dob'))} {_esc(p.get('tob'))} • {_esc(p.get('place'))}</p>
-            <div class="birth-grid">
-                <div class="birth-pill"><small>Lagna</small>{_esc(p.get('lagnaRashi'))} ({_esc(p.get('lagnaDms'))})</div>
-                <div class="birth-pill"><small>Moon Sign / Nakshatra</small>{_esc(p.get('moonRashi'))} • {_esc(p.get('moonNakshatra'))}</div>
-                <div class="birth-pill"><small>Active Maha / Antar</small>{_esc(p.get('mahaLordName'))} → {_esc(p.get('antarLordName'))}</div>
-            </div>
-        </header>
-
-        <section class="panel-card">
-            <h3 class="panel-title">Planetary Snapshots</h3>
-            <table class="vedic-table">
-                <thead>
-                    <tr>
-                        <th>Planet</th><th>Sign</th><th>Degree</th><th>House</th><th>Nakshatra (Lord)</th><th>State</th>
-                    </tr>
-                </thead>
-                <tbody>{"".join(planet_rows_html)}</tbody>
-            </table>
-        </section>
-
-        {"".join(domains_html)}
-
-        <section class="desc-banner">
-            <h2>{_esc(desc.get('bannerTitle'))}</h2>
-            <p>{_esc(desc.get('bannerSub'))}</p>
-        </section>
-
-        <div class="sub-grid">
-            <div class="rule-card badge-paap">
-                <h4>{_esc(desc.get('generalTwoMaleficsHeading'))}</h4>
-                <p>{_esc(desc.get('generalTwoMalefics'))}</p>
-            </div>
-            <div class="rule-card badge-shubh">
-                <h4>{_esc(desc.get('generalTwoBeneficsHeading'))}</h4>
-                <p>{_esc(desc.get('generalTwoBenefics'))}</p>
-            </div>
-        </div>
-
-        {conj_section}
-        {kartari_section}
-        {surround_section}
-
-        <section class="panel-card">
-            <h3 class="panel-title">D. {_esc(tbl_hdrs.get('title', '12-House Summary'))}</h3>
-            <table class="vedic-table">
-                <thead>
-                    <tr>
-                        <th>{_esc(tbl_hdrs.get('colHouse', 'House'))}</th>
-                        <th>{_esc(tbl_hdrs.get('colLord', 'Lord'))}</th>
-                        <th>{_esc(tbl_hdrs.get('colPlanets', 'Planets & Aspects'))}</th>
-                        <th>{_esc(tbl_hdrs.get('colNature', 'Details & Status'))}</th>
-                    </tr>
-                </thead>
-                <tbody>{"".join(summary_rows)}</tbody>
-            </table>
-        </section>
+        {inner_markup}
     </main>
     {protection_script}
 </body>

@@ -65,7 +65,7 @@ prediction_i18n.YOGA_LABELS = YOGA_LABELS
 
 from panchanga import get_full_panchanga, get_rashi_lord
 from expert_engine import generate_expert_report, normalize_lang
-from expert_a4_html import build_expert_a4_html
+from expert_a4_html import build_expert_a4_html, build_expert_section_html
 from panchanga_data import get_panchanga_with_times, get_all_planet_positions
 from dosha_engine import get_complete_dosha_analysis
 from yoga_engine import get_complete_yoga_analysis
@@ -3962,6 +3962,34 @@ def custom_pdf():
         if 'dwadash_bhab_phala' in selected_sections:
             dwadash_html = get_dwadash_html_i18n(planet_houses=planet_houses, asc_rasi_idx=asc_rasi_idx, lang=lang)
 
+        # AI Life Report (Custom PDF only, placed right after Dwadash Bhab Phala)
+        ai_life_report_html = ""
+        if 'ai_life_report' in selected_sections:
+            uid = session.get('user_id')
+            if uid and not check_feature_access(uid, "pdf_report"):
+                return jsonify({
+                    "success": False,
+                    "upgrade_needed": True,
+                    "message": "AI Life Report PDF ডাউনলোড কৰিবলৈ প্ৰ' (Pro/Basic/Premium) ভাৰ্চনলৈ আপগ্ৰেড কৰক।",
+                }), 403
+            raw_dasa_hierarchy = get_full_dasa_hierarchy(p_sidereal_longitudes["চন্দ্ৰ"], ist_time)
+            expert_report = generate_expert_report(
+                name=name,
+                gender=gender,
+                dob=dob,
+                tob=tob,
+                place=place,
+                lat=lat,
+                lon=lon,
+                timezone=tz_offset,
+                language=normalize_lang(lang),
+                maha_lord=None,
+                antar_lord=None,
+                dasa_hierarchy=raw_dasa_hierarchy,
+                astro_credit=_format_astrologer_credit(uid or 0),
+            )
+            ai_life_report_html = build_expert_section_html(expert_report)
+
         # Vimsottari Dasha Summary for PDF
         vimsottari_summary = ""
         if 'dasha_summary' in selected_sections:
@@ -4028,7 +4056,8 @@ def custom_pdf():
             lat=lat,
             lon=lon,
             tz_offset=tz_offset,
-            chart_style=chart_style
+            chart_style=chart_style,
+            ai_life_report_html=ai_life_report_html
         )
 
         return send_file(
