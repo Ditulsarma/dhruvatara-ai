@@ -4606,13 +4606,42 @@ def admin_panel():
 
     # All users
     all_users = conn.execute('''
-        SELECT u.*, s.name_asm as subscription_name
+        SELECT u.*, s.name_asm as subscription_name, s.name as subscription_code, s.price as subscription_price
         FROM users u LEFT JOIN subscriptions s ON u.subscription_id = s.id
         ORDER BY u.created_at DESC
     ''').fetchall()
 
     # Subscriptions
     subscriptions = conn.execute("SELECT * FROM subscriptions WHERE is_active = 1 ORDER BY id").fetchall()
+
+    # Group users separately by Subscription Tier (Free, Basic, Premium, Pro)
+    today_iso = datetime.now().strftime("%Y-%m-%d")
+    sub_groups_map = {}
+    sub_order = []
+    for sub in subscriptions:
+        s_dict = dict(sub)
+        sub_order.append(s_dict['id'])
+        sub_groups_map[s_dict['id']] = {
+            "sub": s_dict,
+            "users": [],
+            "count": 0,
+        }
+
+    default_free_id = sub_order[0] if sub_order else 1
+    all_users_list = []
+    for row in all_users:
+        u_dict = dict(row)
+        exp_val = (u_dict.get('subscription_expiry') or '').strip()
+        u_dict['is_sub_expired'] = bool(exp_val and exp_val[:10] < today_iso)
+        all_users_list.append(u_dict)
+        target_sid = u_dict.get('subscription_id')
+        if target_sid not in sub_groups_map:
+            target_sid = default_free_id
+        if target_sid in sub_groups_map:
+            sub_groups_map[target_sid]['users'].append(u_dict)
+            sub_groups_map[target_sid]['count'] += 1
+
+    subscription_user_groups = [sub_groups_map[sid] for sid in sub_order]
 
     # Feature counts per subscription
     sub_feature_counts = {}
@@ -4638,8 +4667,9 @@ def admin_panel():
                            total_users=total_users, active_users=active_users,
                            pending_users=pending_users, total_subs=total_subs,
                            recent_users=[dict(u) for u in recent_users],
-                           all_users=[dict(u) for u in all_users],
+                           all_users=all_users_list,
                            subscriptions=[dict(s) for s in subscriptions],
+                           subscription_user_groups=subscription_user_groups,
                            sub_feature_counts=sub_feature_counts,
                            feature_defs=[dict(f) for f in feature_defs],
                            user_auto_activate=user_auto_activate)
@@ -4690,17 +4720,38 @@ def admin_api_toggle_active(user_id):
 @app.route("/admin/api/user/<int:user_id>/subscription", methods=["POST"])
 @admin_required
 def admin_api_set_subscription(user_id):
-    """API: Set user subscription. Auto-manages feature overrides."""
-    data = request.get_json()
-    sub_id = data.get("subscription_id", 1)
+    """API: Set user subscription (plan, optional custom duration/expiry, and optional active status)."""
+    data = request.get_json(silent=True) or {}
+    sub_id = int(data.get("subscription_id", 1) or 1)
+    custom_expiry = (data.get("custom_expiry") or "").strip() or None
+    custom_duration = data.get("duration_days")
+
+    if custom_expiry:
+        try:
+            datetime.strptime(custom_expiry, "%Y-%m-%d")
+        except ValueError:
+            return jsonify({"success": False, "message": "অবৈধ তাৰিখ ফৰ্মেট (YYYY-MM-DD হ'ব লাগে)।"}), 400
 
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     sub = conn.execute("SELECT duration_days FROM subscriptions WHERE id = ?", (sub_id,)).fetchone()
     conn.close()
 
-    duration = sub['duration_days'] if sub else None
-    success, message = admin_set_user_subscription(user_id, sub_id, duration)
+    if custom_duration not in (None, ""):
+        try:
+            duration = max(1, int(custom_duration))
+        except (ValueError, TypeError):
+            duration = sub['duration_days'] if sub else None
+    else:
+        duration = sub['duration_days'] if sub else None
+
+    success, message = admin_set_user_subscription(user_id, sub_id, duration, custom_expiry=custom_expiry)
+
+    if success and "is_active" in data and data["is_active"] is not None:
+        try:
+            admin_toggle_user_active(user_id, 1 if int(data["is_active"]) else 0)
+        except Exception:
+            pass
 
     if success:
         # Auto-manage feature overrides based on new subscription
@@ -4710,7 +4761,7 @@ def admin_api_set_subscription(user_id):
             for feat in ['pdf_report', 'custom_pdf', 'patrika_pdf', 'pratyantar_dasha_pdf']:
                 admin_remove_user_feature_override(user_id, feat)
         else:
-            # Pro user: remove ALL overrides so they get full subscription features
+            # Paid user: remove ALL overrides so they get full subscription features
             conn2 = sqlite3.connect(DB_PATH)
             try:
                 conn2.execute(

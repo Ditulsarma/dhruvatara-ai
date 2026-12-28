@@ -175,6 +175,48 @@
         }
         .form-group input:focus, .form-group select:focus { border-color: var(--orange); background: #FFF; }
 
+        /* Subscription Tier Grouping UI */
+        .sub-tier-filters {
+            display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+        }
+        .sub-tier-pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 9px 14px; border-radius: 10px; border: 2px solid var(--border);
+            background: #fff; font-family: inherit; font-size: 0.86rem; font-weight: 700;
+            color: var(--deep-blue); cursor: pointer; transition: var(--transition);
+        }
+        .sub-tier-pill:hover { border-color: var(--orange); background: #FFF8F0; }
+        .sub-tier-pill.active {
+            background: linear-gradient(135deg, #FF7A00, #E65100);
+            color: #fff; border-color: #E65100;
+            box-shadow: 0 4px 12px rgba(230, 81, 0, 0.25);
+        }
+        .sub-tier-count {
+            background: rgba(0,0,0,0.08); padding: 2px 8px; border-radius: 999px; font-size: 0.78rem;
+        }
+        .sub-tier-pill.active .sub-tier-count { background: rgba(255,255,255,0.25); color: #fff; }
+
+        .sub-tier-card {
+            border: 1.5px solid var(--border); border-radius: var(--radius);
+            background: #fff; margin-bottom: 18px; overflow: hidden;
+            box-shadow: 0 3px 12px rgba(26, 47, 108, 0.05);
+        }
+        .sub-tier-header {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, #FFFDF8, #FFF4E5);
+        }
+        .sub-tier-header.tier-free { border-left: 5px solid #64748b; }
+        .sub-tier-header.tier-basic { border-left: 5px solid #0284c7; }
+        .sub-tier-header.tier-premium { border-left: 5px solid #9333ea; }
+        .sub-tier-header.tier-pro { border-left: 5px solid #ea580c; }
+        .sub-tier-title { font-size: 1rem; font-weight: 800; color: var(--deep-blue); display: flex; align-items: center; gap: 8px; }
+        .sub-tier-meta { font-size: 0.8rem; color: var(--text-light); font-weight: 600; }
+        .sub-table-wrap { width: 100%; overflow-x: auto; }
+        .exp-badge-ok { background: #DCFCE7; color: #166534; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; display: inline-block; }
+        .exp-badge-over { background: #FEE2E2; color: #991B1B; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; display: inline-block; }
+        .action-btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
         @media (max-width: 768px) {
             .layout { flex-direction: column; }
             .sidebar { width: 100%; padding: 12px; }
@@ -404,25 +446,121 @@
         <div id="section-subscriptions" class="section">
             <div class="card">
                 <h3>💳 চাবস্ক্ৰিপশ্যন প্লেনসমূহ</h3>
-                <table>
-                    <thead>
-                        <tr><th>নাম</th><th>মূল্য (₹)</th><th>ম্যাদ (দিন)</th><th>বিৱৰণ</th><th>ফিচাৰ সংখ্যা</th><th>একচন</th></tr>
-                    </thead>
-                    <tbody>
-                        {% for sub in subscriptions %}
-                        <tr>
-                            <td><strong>{{ sub.name_asm }}</strong> ({{ sub.name }})</td>
-                            <td>₹{{ sub.price }}</td>
-                            <td>{{ sub.duration_days }}</td>
-                            <td>{{ sub.description }}</td>
-                            <td>{{ sub_feature_counts[sub.id] }}</td>
-                            <td>
-                                <button class="btn btn-sm btn-primary" onclick="openSubModal({{ sub.id }})">✏️ সম্পাদনা</button>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                <div class="sub-table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>নাম</th><th>মূল্য (₹)</th><th>ম্যাদ (দিন)</th><th>বিৱৰণ</th><th>ফিচাৰ সংখ্যা</th><th>ব্যৱহাৰকাৰী</th><th>একচন</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for grp in subscription_user_groups %}
+                            {% set sub = grp.sub %}
+                            <tr>
+                                <td><strong>{{ sub.name_asm }}</strong> ({{ sub.name }})</td>
+                                <td>₹{{ sub.price }}</td>
+                                <td>{{ sub.duration_days }}</td>
+                                <td>{{ sub.description }}</td>
+                                <td>{{ sub_feature_counts[sub.id] }}</td>
+                                <td><strong>{{ grp.count }}</strong> জন</td>
+                                <td>
+                                    <button class="btn btn-sm btn-primary" onclick="openSubModal({{ sub.id }})">✏️ প্লেন সম্পাদনা</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <h3>👥 চাবস্ক্ৰিপশ্যন অনুসৰি ব্যৱহাৰকাৰীৰ বিৱৰণ (Free / Basic / Premium / Pro)</h3>
+                <p style="font-size:0.84rem;color:var(--text-light);margin-bottom:14px;">
+                    প্ৰতিটো চাবস্ক্ৰিপশ্যন ভাগৰ ব্যৱহাৰকাৰীসকলক তলত পৃথকে দেখুওৱা হৈছে। যিকোনো ব্যৱহাৰকাৰীৰ চাবস্ক্ৰিপশ্যন বা ম্যাদ পোনপটীয়াকৈ ইয়াতে সম্পাদনা কৰিব পাৰে।
+                </p>
+
+                <div class="sub-tier-filters" id="subTierFilterBar">
+                    <button type="button" class="sub-tier-pill active" data-tier="all" onclick="filterSubTier('all', this)">
+                        🌐 সকলো ভাগ <span class="sub-tier-count">{{ all_users|length }}</span>
+                    </button>
+                    {% for grp in subscription_user_groups %}
+                    <button type="button" class="sub-tier-pill" data-tier="{{ grp.sub.id }}" onclick="filterSubTier('{{ grp.sub.id }}', this)">
+                        {% if grp.sub.name|lower == 'free' %}🆓{% elif grp.sub.name|lower == 'basic' %}🌱{% elif grp.sub.name|lower == 'premium' %}💎{% else %}👑{% endif %}
+                        {{ grp.sub.name_asm }} ({{ grp.sub.name }})
+                        <span class="sub-tier-count">{{ grp.count }}</span>
+                    </button>
+                    {% endfor %}
+                </div>
+
+                <input type="text" class="search-box" id="subTierUserSearch" placeholder="🔍 নাম, ইমেইল বা মোবাইলেৰে চাবস্ক্ৰিপশ্যন ব্যৱহাৰকাৰী বিচাৰক..." oninput="filterSubTierUsers()">
+
+                {% for grp in subscription_user_groups %}
+                {% set sub = grp.sub %}
+                {% set tier_slug = sub.name|lower %}
+                <div class="sub-tier-card" data-tier-card="{{ sub.id }}">
+                    <div class="sub-tier-header tier-{{ tier_slug if tier_slug in ['free', 'basic', 'premium', 'pro'] else 'free' }}">
+                        <div class="sub-tier-title">
+                            {% if tier_slug == 'free' %}🆓{% elif tier_slug == 'basic' %}🌱{% elif tier_slug == 'premium' %}💎{% else %}👑{% endif %}
+                            <span>{{ sub.name_asm }} ({{ sub.name }})</span>
+                        </div>
+                        <div class="sub-tier-meta">
+                            মূল্য: ₹{{ sub.price }} • ম্যাদ: {{ sub.duration_days }} দিন • মুঠ: <strong>{{ grp.count }}</strong> জন ব্যৱহাৰকাৰী
+                        </div>
+                    </div>
+                    <div class="sub-table-wrap">
+                        <table class="sub-tier-user-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th><th>নাম</th><th>ইমেইল</th><th>মোবাইল</th>
+                                    <th>স্থিতি</th><th>ম্যাদ (Expiry)</th><th>পঞ্জীয়ন</th><th>একচন</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if grp.users %}
+                                    {% for u in grp.users %}
+                                    <tr class="sub-tier-user-row" data-search="{{ u.name }} {{ u.email }} {{ u.mobile or '' }} {{ sub.name_asm }} {{ sub.name }}">
+                                        <td>{{ u.id }}</td>
+                                        <td><strong>{{ u.name }}</strong></td>
+                                        <td>{{ u.email }}</td>
+                                        <td>{{ u.mobile or '-' }}</td>
+                                        <td>
+                                            {% if u.is_active %}
+                                            <span class="status-badge status-active">সক্ৰিয়</span>
+                                            {% else %}
+                                            <span class="status-badge status-pending">অপেক্ষাৰত</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if u.subscription_expiry %}
+                                                <span>{{ u.subscription_expiry[:10] }}</span>
+                                                {% if u.is_sub_expired %}
+                                                <br><span class="exp-badge-over">ম্যাদ উকলিছে</span>
+                                                {% else %}
+                                                <br><span class="exp-badge-ok">বৈধ</span>
+                                                {% endif %}
+                                            {% else %}
+                                                <span style="color:var(--text-light);">—</span>
+                                            {% endif %}
+                                        </td>
+                                        <td style="font-size:0.78rem;color:var(--text-light);">{{ (u.created_at or '')[:10] }}</td>
+                                        <td>
+                                            <div class="action-btn-group">
+                                                <button type="button" class="btn btn-sm btn-primary" onclick="openSubUserEditModal({{ u.id }})">✏️ চাবস্ক্ৰিপশ্যন সম্পাদনা</button>
+                                                <button type="button" class="btn btn-sm btn-outline" onclick="openUserModal({{ u.id }})">⚙️ ফিচাৰ</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="8" style="text-align:center;padding:16px;color:var(--text-light);">
+                                            এই চাবস্ক্ৰিপশ্যন প্লেনত বৰ্তমান কোনো ব্যৱহাৰকাৰী নাই।
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endfor %}
             </div>
         </div>
 
@@ -973,14 +1111,31 @@
     </div>
 </div>
 
+<!-- User Subscription Direct Edit Modal (inside Subscriptions Tab) -->
+<div class="modal-overlay" id="subUserEditModal">
+    <div class="modal">
+        <button class="close-btn" onclick="closeSubUserEditModal()">✕</button>
+        <h3>✏️ ব্যৱহাৰকাৰীৰ চাবস্ক্ৰিপশ্যন সম্পাদনা</h3>
+        <div id="subUserEditContent">লোড হৈ আছে...</div>
+    </div>
+</div>
+
 <script>
+    window.ADMIN_USERS_BY_ID = {
+        {% for u in all_users %}
+        {{ u.id }}: {{ u | tojson | safe }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    };
+    window.ADMIN_SUBS_LIST = {{ subscriptions | tojson | safe }};
+
     function showSection(name) {
         document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
         document.getElementById('section-' + name).classList.add('active');
         document.querySelector(`[onclick="showSection('${name}')"]`).classList.add('active');
-        const titles = {dashboard:'📊 ডেশ্ববৰ্ড', users:'👥 ব্যৱহাৰকাৰীসকল', subscriptions:'💳 চাবস্ক্ৰিপশ্যন', features:'⚙️ ফিচাৰ ব্যৱস্থাপনা', images:'🖼️ ফটো ব্যৱস্থাপনা', astrologer:'🔮 জ্যোতিষীৰ বিৱৰণ', numerology:'🔢 অংক জ্যোতিষ', analytics:'📈 এনালাইটিক্স'};
+        const titles = {dashboard:'📊 ডেশ্ববৰ্ড', users:'👥 ব্যৱহাৰকাৰীসকল', subscriptions:'💳 চাবস্ক্ৰিপশ্যন', features:'⚙️ ফিচাৰ ব্যৱস্থাপনা', images:'🖼️ ফটো ব্যৱস্থাপনা', astrologer:'🔮 জ্যোতিষীৰ বিৱৰণ', numerology:'🔢 অংক জ্যোতিষ', analytics:'📈 এনালাইটিক্স', blog:'📝 ব্লগ (Dhrubatara Ai Blog)'};
         document.getElementById('pageTitle').textContent = titles[name] || '';
+        try { sessionStorage.setItem('adminActiveSection', name); } catch (_) {}
         if (name === 'analytics') loadAnalytics();
     }
 
@@ -1242,6 +1397,140 @@
     // Close sub modal on overlay click
     document.getElementById('subModal').addEventListener('click', function(e) {
         if (e.target === this) closeSubModal();
+    });
+
+    // ─── Subscription-Grouped User Filtering & Direct Edit Modal ───
+    let activeSubTierFilter = 'all';
+
+    function filterSubTier(tierId, btnEl) {
+        activeSubTierFilter = String(tierId);
+        document.querySelectorAll('#subTierFilterBar .sub-tier-pill').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        document.querySelectorAll('.sub-tier-card').forEach(card => {
+            const cid = String(card.dataset.tierCard || '');
+            card.style.display = (activeSubTierFilter === 'all' || cid === activeSubTierFilter) ? '' : 'none';
+        });
+    }
+
+    function filterSubTierUsers() {
+        const q = (document.getElementById('subTierUserSearch').value || '').trim().toLowerCase();
+        document.querySelectorAll('.sub-tier-user-row').forEach(row => {
+            const hay = (row.dataset.search || '').toLowerCase();
+            row.style.display = (!q || hay.includes(q)) ? '' : 'none';
+        });
+    }
+
+    function escAdminHtml(val) {
+        return String(val === null || val === undefined ? '' : val)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function openSubUserEditModal(userId) {
+        const u = window.ADMIN_USERS_BY_ID[userId];
+        if (!u) {
+            openUserModal(userId);
+            return;
+        }
+        const subs = window.ADMIN_SUBS_LIST || [];
+        const currentSubId = u.subscription_id || 1;
+        const matchedSub = subs.find(s => Number(s.id) === Number(currentSubId)) || subs[0] || { duration_days: 30 };
+        const expDate = (u.subscription_expiry || '').slice(0, 10);
+
+        const optionsHtml = subs.map(s =>
+            `<option value="${s.id}" data-days="${s.duration_days}" ${Number(s.id) === Number(currentSubId) ? 'selected' : ''}>${escAdminHtml(s.name_asm)} (${escAdminHtml(s.name)}) — ₹${s.price} / ${s.duration_days} দিন</option>`
+        ).join('');
+
+        document.getElementById('subUserEditContent').innerHTML = `
+            <div style="background:#FFF8F0;border:1px solid #F0D797;border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:0.88rem;">
+                <div><strong>ব্যৱহাৰকাৰী:</strong> ${escAdminHtml(u.name || '-')} (ID: ${u.id})</div>
+                <div><strong>ইমেইল:</strong> ${escAdminHtml(u.email || '-')}</div>
+                <div><strong>মোবাইল:</strong> ${escAdminHtml(u.mobile || 'নাই')}</div>
+                <div><strong>বৰ্তমান প্লেন:</strong> ${escAdminHtml(u.subscription_name || 'বিনামূলীয়া')} ${expDate ? '(ম্যাদ: ' + escAdminHtml(expDate) + ')' : ''}</div>
+            </div>
+            <div class="form-group">
+                <label for="editUserPlanSelect">💳 নতুন চাবস্ক্ৰিপশ্যন প্লেন বাছনি কৰক</label>
+                <select id="editUserPlanSelect" onchange="onSubUserPlanChange()">${optionsHtml}</select>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group">
+                    <label for="editUserDaysInput">⏳ ম্যাদৰ দিন (Duration Days)</label>
+                    <input type="number" id="editUserDaysInput" min="1" value="${matchedSub.duration_days || 30}" oninput="onSubUserDaysChange()">
+                </div>
+                <div class="form-group">
+                    <label for="editUserExpiryInput">📅 ম্যাদ শেষ তাৰিখ (Expiry Date)</label>
+                    <input type="date" id="editUserExpiryInput" value="${expDate}">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="editUserActiveSelect">🔐 একাউণ্ট স্থিতি (Status)</label>
+                <select id="editUserActiveSelect">
+                    <option value="1" ${u.is_active ? 'selected' : ''}>✅ সক্ৰিয় (Active)</option>
+                    <option value="0" ${!u.is_active ? 'selected' : ''}>🔒 নিষ্ক্ৰিয় (Inactive)</option>
+                </select>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:16px;">
+                <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveSubUserEdit(${u.id})">💾 চাবস্ক্ৰিপশ্যন আপডেট কৰক</button>
+                <button type="button" class="btn btn-outline" onclick="closeSubUserEditModal()">বাতিল</button>
+            </div>
+        `;
+        document.getElementById('subUserEditModal').classList.add('show');
+    }
+
+    function onSubUserPlanChange() {
+        const sel = document.getElementById('editUserPlanSelect');
+        const opt = sel.options[sel.selectedIndex];
+        const days = parseInt((opt && opt.getAttribute('data-days')) || '30', 10);
+        document.getElementById('editUserDaysInput').value = days;
+        onSubUserDaysChange();
+    }
+
+    function onSubUserDaysChange() {
+        const days = parseInt(document.getElementById('editUserDaysInput').value || '0', 10);
+        if (days > 0) {
+            const dt = new Date();
+            dt.setDate(dt.getDate() + days);
+            const iso = dt.toISOString().slice(0, 10);
+            document.getElementById('editUserExpiryInput').value = iso;
+        }
+    }
+
+    function closeSubUserEditModal() {
+        document.getElementById('subUserEditModal').classList.remove('show');
+    }
+
+    function saveSubUserEdit(userId) {
+        const subId = parseInt(document.getElementById('editUserPlanSelect').value, 10);
+        const daysVal = document.getElementById('editUserDaysInput').value;
+        const expiryVal = (document.getElementById('editUserExpiryInput').value || '').trim();
+        const isActiveVal = parseInt(document.getElementById('editUserActiveSelect').value, 10);
+        try { sessionStorage.setItem('adminActiveSection', 'subscriptions'); } catch (_) {}
+
+        fetch('/admin/api/user/' + userId + '/subscription', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                subscription_id: subId,
+                duration_days: daysVal ? parseInt(daysVal, 10) : null,
+                custom_expiry: expiryVal || null,
+                is_active: isActiveVal
+            })
+        })
+        .then(r => r.json())
+        .then(data => {
+            alert(data.message || 'আপডেট সম্পন্ন হ\'ল');
+            if (data.success) {
+                closeSubUserEditModal();
+                location.reload();
+            }
+        })
+        .catch(err => alert('ত্ৰুটি: ' + err));
+    }
+
+    document.getElementById('subUserEditModal').addEventListener('click', function(e) {
+        if (e.target === this) closeSubUserEditModal();
     });
 
     // ─── User Access Mode Setting ───
@@ -2341,11 +2630,15 @@
             };
         }
         const params = new URLSearchParams(window.location.search);
-        if (params.get('section') === 'blog') {
+        const urlSection = params.get('section');
+        let savedSection = null;
+        try { savedSection = sessionStorage.getItem('adminActiveSection'); } catch (_) {}
+        const targetSection = urlSection || savedSection;
+        if (targetSection && document.getElementById('section-' + targetSection)) {
             setTimeout(async () => {
-                if (typeof window.showSection === 'function') window.showSection('blog');
+                if (typeof window.showSection === 'function') window.showSection(targetSection);
                 const editId = params.get('edit');
-                if (editId) await editBlogPostById(parseInt(editId, 10));
+                if (targetSection === 'blog' && editId) await editBlogPostById(parseInt(editId, 10));
             }, 120);
         }
     });

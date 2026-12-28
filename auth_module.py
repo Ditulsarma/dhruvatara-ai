@@ -584,12 +584,17 @@ def admin_toggle_user_active(user_id, is_active):
         conn.close()
 
 
-def admin_set_user_subscription(user_id, subscription_id, duration_days=None):
-    """Admin: Set user's subscription plan."""
+def admin_set_user_subscription(user_id, subscription_id, duration_days=None, custom_expiry=None):
+    """Admin: Set user's subscription plan with optional custom duration or expiry date."""
     conn = get_db()
     try:
-        if duration_days:
-            expiry = (datetime.now() + timedelta(days=duration_days)).strftime("%Y-%m-%d")
+        expiry = None
+        if custom_expiry:
+            expiry = str(custom_expiry).strip()[:10]
+        elif duration_days is not None:
+            expiry = (datetime.now() + timedelta(days=int(duration_days))).strftime("%Y-%m-%d")
+
+        if expiry:
             conn.execute(
                 "UPDATE users SET subscription_id = ?, subscription_expiry = ? WHERE id = ?",
                 (subscription_id, expiry, user_id)
@@ -600,7 +605,7 @@ def admin_set_user_subscription(user_id, subscription_id, duration_days=None):
                 (subscription_id, user_id)
             )
         conn.commit()
-        return True, "চাবস্ক্ৰিপশ্যন সলনি কৰা হ'ল।"
+        return True, "চাবস্ক্ৰিপশ্যন সফলভাৱে আপডেট কৰা হ'ল।"
     except Exception as e:
         return False, f"ত্ৰুটি: {str(e)}"
     finally:
