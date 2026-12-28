@@ -895,7 +895,7 @@
                     <div class="plan-card {% if sub.id == user_subscription_id %}current{% endif %}">
                         <div class="plan-name">{{ sub.name_asm }}</div>
                         <div class="plan-price">₹{{ sub.price }}</div>
-                        <div class="plan-duration">{% if sub.id == 1 %}বিনামূলীয়া (সীমিত){% else %}{{ sub.duration_days }} দিনৰ বাবে{% endif %}</div>
+                        <div class="plan-duration">{% if sub.id == 1 %}বিনামূলীয়া (সীমিত){% elif sub.duration_days == 1 %}১ দিন (সেইদিনা ৰাতি ১২:০০ বজালৈ){% else %}{{ sub.duration_days }} দিনৰ বাবে{% endif %}</div>
                         <div class="plan-desc">{{ sub.description }}</div>
                         {% if sub.id == user_subscription_id %}
                         <span class="plan-current-badge">✅ বৰ্তমানৰ প্লেন</span>

@@ -1824,10 +1824,10 @@ TRANSLATIONS = {
         "en": "1-Day Plan"
     },
     "welcome_plan_day_desc": {
-        "as": "এদিনৰ বাবে",
-        "bn": "১ দিনের জন্য",
-        "hi": "1 दिन के लिए",
-        "en": "For 1 Day"
+        "as": "আজি ৰাতি ১২ বজালৈ",
+        "bn": "আজ রাত ১২টা পর্যন্ত",
+        "hi": "आज रात 12 बजे तक",
+        "en": "Valid till 12:00 AM tonight"
     },
     "welcome_plan_monthly_name": {
         "as": "Monthly",

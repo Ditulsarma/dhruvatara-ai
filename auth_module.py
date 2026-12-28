@@ -287,10 +287,11 @@ def _record_login_log(conn, user_id, is_admin, ip_address, success):
 
 def sync_expired_subscriptions(conn=None, user_id=None) -> int:
     """
-    Automatically downgrade any paid subscription whose expiry date has arrived
-    at 12:00 AM IST back to the Free plan (subscription_id = 1) and clear restricted overrides.
-    For example, a 30-day plan added on Dec 28 sets expiry='2027-01-27'; at 00:00 IST on
-    2027-01-27 (`today_iso >= expiry`), it automatically converts back to Free.
+    Automatically downgrade any paid subscription whose inclusive last valid date
+    (`subscription_expiry`, `YYYY-MM-DD`) has passed after 12:00 AM midnight IST.
+    For example, a 1-day plan added on 2026-12-28 sets expiry='2026-12-28'
+    (valid up to 12:00 AM midnight ending 2026-12-28, NOT 24 hours); the moment
+    IST midnight strikes 2026-12-29 (`expiry < today_iso`), it auto-converts to Free.
     """
     own_conn = conn is None
     if own_conn:
@@ -305,7 +306,7 @@ def sync_expired_subscriptions(conn=None, user_id=None) -> int:
                 WHERE id = ? AND subscription_id > 1
                   AND subscription_expiry IS NOT NULL
                   AND TRIM(subscription_expiry) != ''
-                  AND substr(TRIM(subscription_expiry), 1, 10) <= ?
+                  AND substr(TRIM(subscription_expiry), 1, 10) < ?
                 """,
                 (user_id, today_iso),
             ).fetchall()
@@ -316,7 +317,7 @@ def sync_expired_subscriptions(conn=None, user_id=None) -> int:
                 WHERE subscription_id > 1
                   AND subscription_expiry IS NOT NULL
                   AND TRIM(subscription_expiry) != ''
-                  AND substr(TRIM(subscription_expiry), 1, 10) <= ?
+                  AND substr(TRIM(subscription_expiry), 1, 10) < ?
                 """,
                 (today_iso,),
             ).fetchall()
@@ -676,7 +677,8 @@ def admin_set_user_subscription(user_id, subscription_id, duration_days=None, cu
             if custom_expiry:
                 expiry = str(custom_expiry).strip()[:10]
             elif duration_days is not None:
-                expiry = (ist_today() + timedelta(days=int(duration_days))).strftime("%Y-%m-%d")
+                d_count = max(1, int(duration_days))
+                expiry = (ist_today() + timedelta(days=d_count - 1)).strftime("%Y-%m-%d")
 
             if expiry:
                 conn.execute(

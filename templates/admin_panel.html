@@ -1197,7 +1197,8 @@
     function getIstDatePlusDays(days) {
         const nowIstStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
         const parts = nowIstStr.split('-').map(Number);
-        const utcMs = Date.UTC(parts[0], parts[1] - 1, parts[2] + Number(days || 0));
+        const offsetDays = Math.max(0, Number(days || 1) - 1);
+        const utcMs = Date.UTC(parts[0], parts[1] - 1, parts[2] + offsetDays);
         return new Date(utcMs).toISOString().slice(0, 10);
     }
 
@@ -1549,7 +1550,7 @@
             <div id="editUserExpiryHelp" style="font-size:0.78rem;color:#78350F;background:#FEF3C7;border-radius:6px;padding:7px 10px;margin-bottom:10px;">
                 ${isFreePlan
                     ? 'ℹ️ বিনামূলীয়া (Free) প্লেনত কোনো ম্যাদ শেষ তাৰিখ নাথাকে।'
-                    : '🕛 পেইড চাবস্ক্ৰিপশ্যন নিৰ্বাচিত তাৰিখৰ ৰাতি ১২:০০ বজাত (12:00 AM IST) স্বয়ংক্ৰিয়ভাৱে Free প্লেনলৈ পৰিৱৰ্তন হ\'ব।'}
+                    : '🕛 পেইড চাবস্ক্ৰিপশ্যন নিৰ্বাচিত তাৰিখৰ ৰাতি ১২:০০ বজাত (12:00 AM IST, উক্ত দিনটো শেষ হ\'লে) স্বয়ংক্ৰিয়ভাৱে Free প্লেনলৈ পৰিৱৰ্তন হ\'ব (১ দিনৰ প্লেন আজিৰ ৰাতি ১২:০০ বজালৈ বৈধ)।'}
             </div>
             <div class="form-group">
                 <label for="editUserActiveSelect">🔐 একাউণ্ট স্থিতি (Status)</label>
@@ -1592,7 +1593,7 @@
         expEl.disabled = false;
         daysEl.value = days;
         if (helpEl) {
-            helpEl.textContent = '🕛 পেইড চাবস্ক্ৰিপশ্যন নিৰ্বাচিত তাৰিখৰ ৰাতি ১২:০০ বজাত (12:00 AM IST) স্বয়ংক্ৰিয়ভাৱে Free প্লেনলৈ পৰিৱৰ্তন হ\'ব।';
+            helpEl.textContent = '🕛 পেইড চাবস্ক্ৰিপশ্যন নিৰ্বাচিত তাৰিখৰ ৰাতি ১২:০০ বজাত (12:00 AM IST, উক্ত দিনটো শেষ হ\'লে) স্বয়ংক্ৰিয়ভাৱে Free প্লেনলৈ পৰিৱৰ্তন হ\'ব (১ দিনৰ প্লেন আজিৰ ৰাতি ১২:০০ বজালৈ বৈধ)।';
         }
         onSubUserDaysChange();
     }

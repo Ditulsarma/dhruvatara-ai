@@ -187,14 +187,26 @@
             <span class="plan-badge">💳 {{ plan_label }} {{ _('dashboard_plan_word') }}</span>
             {% if user_sub_info and user_sub_info.is_pro and user_sub_info.expiry_display %}
             <div style="margin-top:8px;font-size:0.88rem;font-weight:700;color:#FFF8E7;">
-                {% if lang == 'en' %}
-                    ⏳ Ends on: {{ user_sub_info.expiry_display }} at 12:00 AM (IST) • {{ user_sub_info.days_left }} day(s) remaining (Auto-converts to Free plan)
-                {% elif lang == 'hi' %}
-                    ⏳ समाप्ति: {{ user_sub_info.expiry_display }} (रात्रि 12:00 बजे) • {{ user_sub_info.days_left }} दिन शेष (समाप्ति पर स्वतः Free प्लान में बदलेगा)
-                {% elif lang == 'bn' %}
-                    ⏳ মেয়াদ শেষ: {{ user_sub_info.expiry_display }} (রাত ১২:০০ টায়) • {{ user_sub_info.days_left }} দিন বাকি (শেষে স্বয়ংক্রিয়ভাবে Free প্ল্যানে যাবে)
+                {% if user_sub_info.get('ends_tonight') %}
+                    {% if lang == 'en' %}
+                        ⏳ Valid up to: {{ user_sub_info.expiry_display }} 12:00 AM (Ends tonight IST, auto-converts to Free plan)
+                    {% elif lang == 'hi' %}
+                        ⏳ वैधता: {{ user_sub_info.expiry_display }} रात्रि 12:00 बजे तक (आज रात समाप्त होकर स्वतः Free प्लान में बदलेगा)
+                    {% elif lang == 'bn' %}
+                        ⏳ মেয়াদ: {{ user_sub_info.expiry_display }} রাত ১২:০০ টা পর্যন্ত (আজ রাতে শেষ হয়ে স্বয়ংক্রিয়ভাবে Free প্ল্যানে যাবে)
+                    {% else %}
+                        ⏳ বৈধতা: {{ user_sub_info.expiry_display }} ৰাতি ১২:০০ বজালৈ (আজি ৰাতি শেষ হৈ স্বয়ংক্ৰিয়ভাৱে Free হ'ব)
+                    {% endif %}
                 {% else %}
-                    ⏳ ম্যাদ শেষ হ'ব: {{ user_sub_info.expiry_display }} (ৰাতি ১২:০০ বজাত) • {{ user_sub_info.days_left }} দিন বাকী (ম্যাদ শেষ হ'লে স্বয়ংক্ৰিয়ভাৱে Free হ'ব)
+                    {% if lang == 'en' %}
+                        ⏳ Ends on: {{ user_sub_info.expiry_display }} at 12:00 AM (IST) • {{ user_sub_info.days_left }} day(s) remaining (Auto-converts to Free plan)
+                    {% elif lang == 'hi' %}
+                        ⏳ समाप्ति: {{ user_sub_info.expiry_display }} (रात्रि 12:00 बजे) • {{ user_sub_info.days_left }} दिन शेष (समाप्ति पर स्वतः Free प्लान में बदलेगा)
+                    {% elif lang == 'bn' %}
+                        ⏳ মেয়াদ শেষ: {{ user_sub_info.expiry_display }} (রাত ১২:০০ টায়) • {{ user_sub_info.days_left }} দিন বাকি (শেষে স্বয়ংক্রিয়ভাবে Free প্ল্যানে যাবে)
+                    {% else %}
+                        ⏳ ম্যাদ শেষ হ'ব: {{ user_sub_info.expiry_display }} (ৰাতি ১২:০০ বজাত) • {{ user_sub_info.days_left }} দিন বাকী (ম্যাদ শেষ হ'লে স্বয়ংক্ৰিয়ভাৱে Free হ'ব)
+                    {% endif %}
                 {% endif %}
             </div>
             {% elif user.subscription_expiry %}

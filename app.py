@@ -178,6 +178,7 @@ def get_user_sub_info(user_id=None):
             'expiry_date': None,
             'expiry_display': None,
             'days_left': None,
+            'ends_tonight': False,
         }
     conn = sqlite3.connect(DB_PATH, timeout=15.0)
     conn.row_factory = sqlite3.Row
@@ -196,11 +197,14 @@ def get_user_sub_info(user_id=None):
             expiry_date = raw_exp if (is_pro and raw_exp) else None
             expiry_display = None
             days_left = None
+            ends_tonight = False
             if expiry_date:
                 try:
+                    today_ist = ist_today()
                     exp_dt = datetime.strptime(expiry_date, "%Y-%m-%d").date()
                     expiry_display = exp_dt.strftime("%d-%m-%Y")
-                    days_left = max(0, (exp_dt - ist_today()).days)
+                    ends_tonight = (exp_dt == today_ist)
+                    days_left = max(1, (exp_dt - today_ist).days + 1) if exp_dt >= today_ist else 0
                 except ValueError:
                     pass
             try:
@@ -217,6 +221,7 @@ def get_user_sub_info(user_id=None):
                 'expiry_date': expiry_date,
                 'expiry_display': expiry_display,
                 'days_left': days_left,
+                'ends_tonight': ends_tonight,
             }
         return {
             'name_asm': 'বিনামূলীয়া',
@@ -226,6 +231,7 @@ def get_user_sub_info(user_id=None):
             'expiry_date': None,
             'expiry_display': None,
             'days_left': None,
+            'ends_tonight': False,
         }
     finally:
         conn.close()
@@ -4796,7 +4802,7 @@ def admin_panel():
         u_dict = dict(row)
         exp_val = (u_dict.get('subscription_expiry') or '').strip()
         is_paid_tier = (u_dict.get('subscription_id') or 1) > 1
-        u_dict['is_sub_expired'] = bool(is_paid_tier and exp_val and exp_val[:10] <= today_iso)
+        u_dict['is_sub_expired'] = bool(is_paid_tier and exp_val and exp_val[:10] < today_iso)
         all_users_list.append(u_dict)
         target_sid = u_dict.get('subscription_id')
         if target_sid not in sub_groups_map:
