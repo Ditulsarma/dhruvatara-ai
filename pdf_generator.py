@@ -162,212 +162,17 @@ def _svg_chart(chart_data: dict, size: int = 400, title: str = "", show_rasi_nam
 
 # ─── HTML Template ──────────────────────────────────────────────
 
-def get_shani_sare_sati_data(moon_rasi: str, planets_data: list, user_dob: str = "", max_age: float = 100.0, lang: str = "as") -> list:
-    """
-    Compute Saturn Sare Sati / Dhaiya periods from birth to max_age.
-    Returns a list of dicts with keys: age_start, age_end, year_start, year_end, rasi, phase
-    
-    Uses the full birth date for accurate year calculations.
-    Saturn takes approximately 2.5 years per rashi transit.
-    lang: language code for phase names
-    """
-    from prediction_i18n import get_panchanga_names_i18n
-    from translations import get_text
-    pnames = get_panchanga_names_i18n(lang)
-    rasi_names = pnames['RASHI_NAMES']
-    # Normalize to NFC for consistent matching
-    rasi_names_n = [unicodedata.normalize('NFC', r) for r in rasi_names]
-    moon_rasi_n = unicodedata.normalize('NFC', moon_rasi) if moon_rasi else ''
-
-    if not moon_rasi_n or moon_rasi_n not in rasi_names_n:
-        return []
-
-    moon_idx = rasi_names_n.index(moon_rasi_n)
-    shani_planet = next((p for p in planets_data if p.get('name_asm') == 'শনি'), None)
-    if not shani_planet:
-        return []
-
-    shani_rasi = shani_planet.get('rasi', '')
-    shani_rasi_n = unicodedata.normalize('NFC', shani_rasi) if shani_rasi else ''
-    if shani_rasi_n not in rasi_names_n:
-        return []
-
-    # Parse full birth date from user_dob (format: YYYY-MM-DD)
-    birth_date = None
-    if user_dob:
-        try:
-            birth_date = datetime.strptime(user_dob.strip(), "%Y-%m-%d")
-        except (ValueError, IndexError):
-            pass
-
-    sat_idx = rasi_names_n.index(shani_rasi_n)
-    step_years = 2.5  # Saturn takes ~2.5 years per rashi
-    step_days = step_years * 365.25  # approximate days per step
-    events = []
-    total_steps = int(max_age / step_years)
-
-    for step in range(total_steps):
-        age_start = step * step_years
-        age_end = age_start + step_years
-        rasi_idx = (sat_idx + step) % 12
-        relation = (rasi_idx - moon_idx) % 12
-
-        if relation == 11:
-            phase = get_text('pdf_sare_sati_phase1', lang)
-        elif relation == 0:
-            phase = get_text('pdf_sare_sati_phase2', lang)
-        elif relation == 1:
-            phase = get_text('pdf_sare_sati_phase3', lang)
-        elif relation == 3:
-            phase = get_text('pdf_dhaiya_4', lang)
-        elif relation == 7:
-            phase = get_text('pdf_dhaiya_8', lang)
-        else:
-            continue
-
-        # Accurate year calculation using full birth date
-        year_start = None
-        year_end = None
-        if birth_date is not None:
-            # Calculate exact start and end dates
-            start_date = birth_date + timedelta(days=int(step * step_days))
-            end_date = birth_date + timedelta(days=int((step + 1) * step_days))
-            
-            year_start = start_date.year
-            year_end = end_date.year
-
-        events.append({
-            "age_start": round(age_start, 1),
-            "age_end": round(age_end, 1),
-            "year_start": year_start,
-            "year_end": year_end,
-            "rasi": rasi_names[rasi_idx],
-            "phase": phase
-        })
-
-    return events
+def get_shani_sare_sati_data(moon_rasi: str, planets_data: list = None, user_dob: str = "", max_age: float = 100.0, lang: str = "as") -> list:
+    """Return exact Saturn Sade Sati / Dhaiya periods strictly from `sade_sati.json`."""
+    from sade_sati_engine import get_sade_sati_events
+    return get_sade_sati_events(moon_rasi=moon_rasi, user_dob=user_dob, lang=lang)
 
 
-def _render_shani_sare_sati_html(moon_rasi: str, planets_data: list, user_dob: str = "", max_age: float = 100.0, lang: str = "as") -> str:
-    """Render the Sade Sati section in the user's selected language.
-
-    Uses language-specific templates from shani_sare_sati_pdf_templates.
-    """
-    from translations import get_text
-    t = lambda k: get_text(k, lang)
-    events = get_shani_sare_sati_data(moon_rasi, planets_data, user_dob, max_age, lang)
-
-    if not events:
-        return f'<div class="empty-msg">{t("pdf_sare_sati_empty")}</div>'
-
-    rows = ""
-    for e in events:
-        year_col = ""
-        if e["year_start"] is not None and e["year_end"] is not None:
-            year_col = "<td>{}-{}</td>".format(e["year_start"], e["year_end"])
-        else:
-            year_col = "<td>\xe2\x80\x94</td>"
-        rows += """
-            <tr>
-                <td>{:.1f} - {:.1f}</td>
-                {year_col}
-                <td>{rasi}</td>
-                <td>{phase}</td>
-            </tr>""".format(
-                e["age_start"],
-                e["age_end"],
-                year_col=year_col,
-                rasi=e["rasi"],
-                phase=e["phase"],
-            )
-
-    # Use language-specific templates
-    from shani_sare_sati_pdf_templates import get_sare_sati_template
-    template = get_sare_sati_template(lang)
-
-    # Build Sade Sati phase cards (3 phases)
-    phase_cards_list = []
-    for phase in template["phases"]:
-        bullets_html = ""
-        for bold, text in phase["main_effects"]:
-            bullets_html += "<li><b>{}</b> {}</li>".format(bold, text)
-        phase_card = (
-            '<div class="ss-phase-card">'
-            '<div class="ss-phase-title">{title}</div>'
-            '<div class="ss-phase-body">'
-            '<p>{intro}</p>'
-            '<p class="ss-sub-heading">{main_label}</p>'
-            '<ul>{bullets}</ul>'
-            '<p class="ss-sub-heading">{precautions_label}</p>'
-            '<p>{precautions}</p>'
-            '</div>'
-            '</div>'
-        ).format(
-            title=phase["title"],
-            intro=phase["intro"],
-            main_label=t("pdf_ss_main_effects"),
-            bullets=bullets_html,
-            precautions_label=t("pdf_ss_precautions"),
-            precautions=phase["precautions_text"],
-        )
-        phase_cards_list.append(phase_card)
-    phase_cards = "".join(phase_cards_list)
-
-    # Build Dhaiya phase cards (2 phases)
-    dhaiya_cards_list = []
-    for dphase in template["dhaiya_phases"]:
-        bullets_html = ""
-        for bold, text in dphase["bullets"]:
-            bullets_html += "<li><b>{}</b> {}</li>".format(bold, text)
-        dhaiya_card = (
-            '<div class="ss-phase-card">'
-            '<div class="ss-phase-title">{title}</div>'
-            '<div class="ss-phase-body">'
-            '<p>{intro}</p>'
-            '<ul>{bullets}</ul>'
-            '</div>'
-            '</div>'
-        ).format(
-            title=dphase["title"],
-            intro=dphase["intro"],
-            bullets=bullets_html,
-        )
-        dhaiya_cards_list.append(dhaiya_card)
-    dhaiya_cards = "".join(dhaiya_cards_list)
-
-    return (
-        '<div class="sare-sati-box">'
-        '<p class="sare-sati-note">{note}</p>'
-        '<table class="sare-sati-table">'
-        '<thead><tr><th>{age_col}</th><th>{year_col}</th><th>{rashi_col}</th><th>{phase_col}</th></tr></thead>'
-        '<tbody>{tbody}</tbody>'
-        '</table>'
-        '</div>'
-        '<div class="sare-sati-analysis">'
-        '<h3 class="ss-analysis-heading">{analysis_heading}</h3>'
-        '<p class="ss-analysis-intro">{analysis_intro}</p>'
-        '{phase_cards}'
-        '<div class="ss-note-box">'
-        '<b>{special_note_label}:</b> {special_note}'
-        '</div>'
-        '<h3 class="ss-analysis-heading">{dhaiya_heading}</h3>'
-        '{dhaiya_cards}'
-        '</div>'
-    ).format(
-        note=t("pdf_sare_sati_note"),
-        age_col=t("pdf_sare_sati_age_col"),
-        year_col=t("pdf_sare_sati_year_col"),
-        rashi_col=t("pdf_sare_sati_rashi_col"),
-        phase_col=t("pdf_sare_sati_phase_col"),
-        tbody=rows,
-        analysis_heading=t("pdf_ss_analysis_heading"),
-        analysis_intro=t("pdf_ss_analysis_intro"),
-        phase_cards=phase_cards,
-        special_note_label=t("pdf_ss_special_note"),
-        special_note=template["special_note"],
-        dhaiya_heading=t("pdf_ss_dhaiya_heading"),
-        dhaiya_cards=dhaiya_cards,
-    )
+def _render_shani_sare_sati_html(moon_rasi: str, planets_data: list = None, user_dob: str = "", max_age: float = 100.0, lang: str = "as") -> str:
+    """Render stylish, accurate table-wise Sade Sati & Dhaiya HTML from `sade_sati.json`."""
+    from sade_sati_engine import get_sade_sati_report, render_sade_sati_html
+    report = get_sade_sati_report(moon_rasi=moon_rasi, user_dob=user_dob, lang=lang)
+    return render_sade_sati_html(report, mode="pdf")
 
 
 
@@ -2405,6 +2210,208 @@ def _build_html(
     .ai-life-pdf-wrap .badge-shubh {{ border-left: 5px solid #14532D !important; }}
     .ai-life-pdf-wrap .badge-paap {{ border-left: 5px solid #991B1B !important; }}
     .ai-life-pdf-wrap .badge-mixed {{ border-left: 5px solid #B45309 !important; }}
+
+    /* ── Stylish Table-Wise Shani Sade Sati & Dhaiya (sade_sati.json) ── */
+    .ss-v2-wrap {{
+        color: {INK_BLACK};
+        font-family: 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Nirmala UI', 'Vrinda', sans-serif;
+    }}
+    .ss-v2-empty {{
+        text-align: center; padding: 18px; font-size: 11pt; font-weight: 700; color: {SLATE_INK};
+        background: #FFF9F1; border: 1.5px solid #DFC6A6; border-radius: 8px;
+    }}
+    .ss-v2-hero {{
+        background: linear-gradient(135deg, #0F1B66 0%, #1E295E 55%, #2D1B4E 100%) !important;
+        border: 2px solid #D4A644 !important;
+        border-radius: 11px;
+        padding: 13px 16px;
+        margin-bottom: 10px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }}
+    .ss-v2-hero-title {{
+        font-size: 13.8pt !important; font-weight: 900 !important;
+        color: #FDE68A !important; margin-bottom: 2px;
+    }}
+    .ss-v2-hero-sub {{
+        font-size: 9.2pt !important; font-weight: 700 !important;
+        color: #E2E8F0 !important; margin-bottom: 10px;
+    }}
+    .ss-v2-stats {{
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }}
+    .ss-v2-stat {{
+        background: rgba(255, 255, 255, 0.96) !important;
+        border: 1.5px solid #E5C97B;
+        border-radius: 8px;
+        padding: 7px 9px;
+        text-align: center;
+    }}
+    .ss-v2-stat-lbl {{
+        display: block; font-size: 7.8pt !important; font-weight: 800 !important;
+        color: #5D4037 !important; text-transform: uppercase; letter-spacing: 0.2px;
+        margin-bottom: 2px;
+    }}
+    .ss-v2-stat-val {{
+        display: block; font-size: 9.6pt !important; font-weight: 900 !important;
+        color: {HEADER_NAVY} !important; line-height: 1.3;
+    }}
+    .ss-v2-stat.ss-stat-active {{
+        background: #FEF2F2 !important; border-color: #DC2626 !important;
+    }}
+    .ss-v2-stat.ss-stat-active .ss-v2-stat-val {{
+        color: #991B1B !important;
+    }}
+    .ss-v2-stat.ss-stat-safe {{
+        background: #ECFDF5 !important; border-color: #16A34A !important;
+    }}
+    .ss-v2-stat.ss-stat-safe .ss-v2-stat-val {{
+        color: #14532D !important;
+    }}
+    .ss-v2-cov {{
+        font-size: 9pt !important; font-weight: 700 !important; color: #78350F !important;
+        background: #FFFBEB; border: 1.2px solid #F59E0B; border-left: 4px solid #D97706;
+        border-radius: 6px; padding: 6px 10px; margin-bottom: 9px; line-height: 1.45;
+    }}
+    .ss-v2-table, .ss-v2-guide-table {{
+        width: 100%; border-collapse: collapse; margin-bottom: 12px;
+        border: 1.8px solid #0F1B66;
+    }}
+    .ss-v2-table thead, .ss-v2-guide-table thead {{
+        display: table-header-group;
+    }}
+    .ss-v2-table tr, .ss-v2-guide-table tr {{
+        page-break-inside: avoid; break-inside: avoid;
+    }}
+    .ss-v2-table th {{
+        background: linear-gradient(135deg, #0F1B66, #1E3A8A) !important;
+        color: #FFFFFF !important; font-size: 8.6pt !important; font-weight: 800 !important;
+        padding: 6.5px 5px !important; border: 1px solid #1E295E !important;
+        text-align: center !important;
+    }}
+    .ss-v2-table td {{
+        padding: 5.5px 5px !important; border: 1px solid #CBD5E1 !important;
+        font-size: 8.7pt !important; font-weight: 700 !important;
+        color: {INK_BLACK} !important; text-align: center !important;
+        vertical-align: middle; line-height: 1.32;
+    }}
+    .ss-v2-table tbody tr:nth-child(even) td {{
+        background: #F8FAFC;
+    }}
+    .ss-v2-table tr.ss-row-active td {{
+        background: #FEF3C7 !important;
+        border-top: 2px solid #D97706 !important;
+        border-bottom: 2px solid #D97706 !important;
+        color: #451A03 !important;
+        font-weight: 800 !important;
+    }}
+    .ss-v2-table tr.ss-row-peak td {{
+        background: #FFF1F2 !important;
+    }}
+    .ss-v2-table tr.ss-row-dhaiya td {{
+        background: #F0FDFA !important;
+    }}
+    .ss-v2-table tr.ss-row-past td {{
+        background: #F1F5F9 !important;
+        color: #334155 !important;
+    }}
+    .ss-v2-table td.ss-rashi {{
+        font-weight: 900 !important; color: {HEADER_NAVY} !important;
+    }}
+    .ss-v2-table td.ss-phase {{
+        text-align: left !important; padding-left: 7px !important;
+    }}
+    .ss-phase-main {{
+        font-weight: 800 !important; color: {INK_BLACK} !important; font-size: 8.7pt !important;
+    }}
+    .ss-phase-sub {{
+        font-size: 7.6pt !important; font-weight: 700 !important; color: #475569 !important;
+    }}
+    .ss-v2-table td.ss-date {{
+        white-space: nowrap; font-weight: 800 !important; font-size: 8.5pt !important;
+    }}
+    .ss-v2-table td.ss-dur {{
+        white-space: nowrap; font-size: 8.4pt !important; font-weight: 700 !important;
+    }}
+    .ss-badge {{
+        display: inline-block; padding: 2px 7px; border-radius: 999px;
+        font-size: 7.8pt !important; font-weight: 800 !important; white-space: nowrap;
+    }}
+    .ss-badge-ss {{
+        background: #9A1B0C !important; color: #FFFFFF !important;
+    }}
+    .ss-badge-dh {{
+        background: #0F766E !important; color: #FFFFFF !important;
+    }}
+    .ss-st {{
+        display: inline-block; padding: 2px 7px; border-radius: 999px;
+        font-size: 7.6pt !important; font-weight: 800 !important; white-space: nowrap;
+    }}
+    .ss-st-active {{
+        background: #DC2626 !important; color: #FFFFFF !important;
+    }}
+    .ss-st-past {{
+        background: #CBD5E1 !important; color: #0F172A !important;
+    }}
+    .ss-st-upcoming {{
+        background: #DBEAFE !important; color: #0F1B66 !important;
+    }}
+    .ss-v2-guide-head {{
+        font-size: 12.2pt !important; font-weight: 900 !important;
+        color: {HEADER_NAVY} !important;
+        background: linear-gradient(90deg, #FFEAD2 0%, #FFF9F0 100%) !important;
+        border-left: 5px solid {ORANGE} !important;
+        border-bottom: 1.8px solid #E69A50 !important;
+        border-radius: 5px;
+        padding: 6px 12px;
+        margin: 6px 0 8px;
+        page-break-before: always;
+        break-before: page;
+        page-break-after: avoid;
+        break-after: avoid;
+    }}
+    .ss-v2-guide-table th {{
+        background: linear-gradient(135deg, #9A1B0C, #C2410C) !important;
+        color: #FFFFFF !important; font-size: 9.8pt !important; font-weight: 800 !important;
+        padding: 7px 9px !important; border: 1px solid #7C2D12 !important;
+        text-align: left !important;
+    }}
+    .ss-v2-guide-table td {{
+        padding: 8px 10px !important; border: 1.2px solid #D6BFA0 !important;
+        text-align: left !important; vertical-align: top;
+        font-size: 10.1pt !important; font-weight: 700 !important;
+        color: {INK_BLACK} !important; line-height: 1.56 !important;
+    }}
+    .ss-v2-guide-table td.ss-g-phase {{
+        width: 24%; background: #FFF8EE !important;
+    }}
+    .ss-v2-guide-table tr.ss-guide-peak td.ss-g-phase {{
+        background: #FEE2E2 !important;
+    }}
+    .ss-v2-guide-table tr.ss-guide-dhaiya td.ss-g-phase {{
+        background: #CCFBF1 !important;
+    }}
+    .ss-g-title {{
+        font-size: 10.3pt !important; font-weight: 900 !important; color: {HEADER_NAVY} !important;
+        margin-bottom: 2px;
+    }}
+    .ss-g-sub {{
+        font-size: 8.6pt !important; font-weight: 700 !important; color: #5D4037 !important;
+    }}
+    .ss-v2-guide-table td.ss-g-rem {{
+        color: #0F4A23 !important;
+    }}
+    .ss-v2-note {{
+        background: #FFF3E0 !important; border: 1.8px solid #D97706 !important;
+        border-left: 5px solid {ORANGE} !important;
+        border-radius: 7px; padding: 9px 13px; margin-top: 8px;
+        font-size: 10pt !important; font-weight: 700 !important;
+        color: {INK_BLACK} !important; line-height: 1.6 !important;
+        page-break-inside: avoid; break-inside: avoid;
+    }}
+    .ss-v2-note strong {{
+        color: {ACCENT_CRIMSON} !important; font-weight: 900 !important;
+    }}
 
     .footer {{
         margin-top: 10px; padding-top: 6px; border-top: 2px solid {ORANGE};

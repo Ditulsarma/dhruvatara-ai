@@ -57,6 +57,7 @@ from prediction_i18n import (
     get_shani_sare_sati_labels, translate_shani_sare_sati_data,
 )
 from shani_sare_sati_i18n import get_shani_sare_sati_analysis_html
+from sade_sati_engine import get_sade_sati_report, render_sade_sati_html
 from dasha_i18n import localize_dasha_hierarchy
 from yoga_labels_data import YOGA_LABELS
 # Inject YOGA_LABELS into prediction_i18n module namespace
@@ -2049,9 +2050,10 @@ def calculate():
         all_subscriptions = [dict(s) for s in subs]
         conn.close()
 
-    # Saturn Sare Sati / Dhaiya data for result page
-    shani_sare_sati_data = get_shani_sare_sati_data(moon_rasi=get_rashi_name_i18n(moon_rasi_idx, lang), planets_data=planets_data, user_dob=dob, lang=lang)
-    shani_sare_sati_data = translate_shani_sare_sati_data(shani_sare_sati_data, lang)
+    # Saturn Sade Sati / Dhaiya data strictly from sade_sati.json (accurate transit dates)
+    ss_report = get_sade_sati_report(moon_rasi=moon_rasi_idx, user_dob=dob, lang=lang)
+    shani_sare_sati_data = ss_report["events"]
+    shani_sare_sati_table_html = render_sade_sati_html(ss_report, mode="web")
 
     # Dwadash Bhab Phala - 12 House Results (only actual placements) (i18n)
     dwadash_html = get_dwadash_html_i18n(planet_houses=planet_houses, asc_rasi_idx=asc_rasi_idx, lang=lang)
@@ -2082,6 +2084,7 @@ def calculate():
                            graha_bichar_data=graha_bichar_data,
                            graha_bichar_html=graha_bichar_html,
                            shani_sare_sati_data=shani_sare_sati_data,
+                           shani_sare_sati_table_html=shani_sare_sati_table_html,
                            dwadash_html=dwadash_html,
                            dwadash_json_data=dwadash_json_data,
                            planet_houses=planet_houses,

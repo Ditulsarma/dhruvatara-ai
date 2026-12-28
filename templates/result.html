@@ -2634,6 +2634,129 @@
             .position-phala { text-align: justify; line-height: 2; }
         }
 
+        /* ── Stylish Table-Wise Sade Sati & Dhaiya (sade_sati.json) ── */
+        .ss-v2-wrap { color: #0F172A; }
+        .ss-v2-empty {
+            text-align: center; padding: 24px; color: var(--text-light);
+            background: #FFF9F1; border: 1px solid #E5D5BA; border-radius: 10px;
+        }
+        .ss-v2-hero {
+            background: linear-gradient(135deg, #0F1B66 0%, #1E295E 55%, #2D1B4E 100%);
+            border: 2px solid #D4A644; border-radius: 14px;
+            padding: 16px 18px; margin-bottom: 14px;
+            box-shadow: 0 6px 20px rgba(15, 27, 102, 0.16);
+        }
+        .ss-v2-hero-title {
+            font-size: clamp(1.05rem, 0.96rem + 0.4vw, 1.32rem);
+            font-weight: 800; color: #FDE68A; margin-bottom: 4px;
+        }
+        .ss-v2-hero-sub {
+            font-size: 0.88rem; font-weight: 600; color: #E2E8F0; margin-bottom: 14px;
+        }
+        .ss-v2-stats {
+            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+        }
+        @media (max-width: 768px) {
+            .ss-v2-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 440px) {
+            .ss-v2-stats { grid-template-columns: 1fr; }
+        }
+        .ss-v2-stat {
+            background: rgba(255, 255, 255, 0.97);
+            border: 1.5px solid #E5C97B; border-radius: 10px;
+            padding: 10px 12px; text-align: center;
+        }
+        .ss-v2-stat-lbl {
+            display: block; font-size: 0.72rem; font-weight: 800;
+            color: #5D4037; text-transform: uppercase; margin-bottom: 3px;
+        }
+        .ss-v2-stat-val {
+            display: block; font-size: 0.92rem; font-weight: 800; color: #0F1B66; line-height: 1.35;
+        }
+        .ss-v2-stat.ss-stat-active { background: #FEF2F2; border-color: #DC2626; }
+        .ss-v2-stat.ss-stat-active .ss-v2-stat-val { color: #991B1B; }
+        .ss-v2-stat.ss-stat-safe { background: #ECFDF5; border-color: #16A34A; }
+        .ss-v2-stat.ss-stat-safe .ss-v2-stat-val { color: #14532D; }
+        .ss-v2-cov {
+            font-size: 0.85rem; font-weight: 600; color: #78350F;
+            background: #FFFBEB; border: 1px solid #F59E0B; border-left: 4px solid #D97706;
+            border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; line-height: 1.5;
+        }
+        .ss-v2-scroll {
+            width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+            border-radius: 10px; border: 1.5px solid #CBD5E1; margin-bottom: 16px;
+        }
+        .ss-v2-table, .ss-v2-guide-table {
+            width: 100%; border-collapse: collapse; min-width: 680px;
+        }
+        .ss-v2-table th {
+            background: linear-gradient(135deg, #0F1B66, #1E3A8A);
+            color: #FFFFFF; font-size: 0.82rem; font-weight: 700;
+            padding: 10px 8px; text-align: center; border-bottom: 2px solid #D4A644;
+            white-space: nowrap;
+        }
+        .ss-v2-table td {
+            padding: 9px 8px; border-bottom: 1px solid #E2E8F0;
+            font-size: 0.85rem; font-weight: 600; color: #0F172A; text-align: center;
+            vertical-align: middle;
+        }
+        .ss-v2-table tbody tr:nth-child(even) td { background: #F8FAFC; }
+        .ss-v2-table tr.ss-row-active td {
+            background: #FEF3C7; border-top: 2px solid #D97706; border-bottom: 2px solid #D97706;
+            font-weight: 800; color: #451A03;
+        }
+        .ss-v2-table tr.ss-row-peak td { background: #FFF1F2; }
+        .ss-v2-table tr.ss-row-dhaiya td { background: #F0FDFA; }
+        .ss-v2-table tr.ss-row-past td { background: #F1F5F9; color: #475569; }
+        .ss-v2-table td.ss-rashi { font-weight: 800; color: #0F1B66; }
+        .ss-v2-table td.ss-phase { text-align: left; }
+        .ss-phase-main { font-weight: 700; color: #0F172A; }
+        .ss-phase-sub { font-size: 0.74rem; color: #475569; font-weight: 600; }
+        .ss-v2-table td.ss-date, .ss-v2-table td.ss-dur { white-space: nowrap; font-weight: 700; }
+        .ss-badge {
+            display: inline-block; padding: 3px 9px; border-radius: 999px;
+            font-size: 0.74rem; font-weight: 800; white-space: nowrap;
+        }
+        .ss-badge-ss { background: #9A1B0C; color: #FFFFFF; }
+        .ss-badge-dh { background: #0F766E; color: #FFFFFF; }
+        .ss-st {
+            display: inline-block; padding: 3px 9px; border-radius: 999px;
+            font-size: 0.73rem; font-weight: 800; white-space: nowrap;
+        }
+        .ss-st-active { background: #DC2626; color: #FFFFFF; }
+        .ss-st-past { background: #CBD5E1; color: #0F172A; }
+        .ss-st-upcoming { background: #DBEAFE; color: #0F1B66; }
+        .ss-v2-guide-head {
+            font-size: clamp(1rem, 0.94rem + 0.3vw, 1.16rem);
+            font-weight: 800; color: #0F1B66;
+            background: linear-gradient(90deg, #FFEAD2 0%, #FFF9F0 100%);
+            border-left: 5px solid var(--orange); border-bottom: 2px solid #E69A50;
+            border-radius: 6px; padding: 9px 14px; margin: 16px 0 10px;
+        }
+        .ss-v2-guide-table th {
+            background: linear-gradient(135deg, #9A1B0C, #C2410C);
+            color: #FFFFFF; font-size: 0.85rem; font-weight: 700;
+            padding: 10px 12px; text-align: left;
+        }
+        .ss-v2-guide-table td {
+            padding: 11px 12px; border-bottom: 1px solid #E2D2BC;
+            font-size: 0.88rem; font-weight: 600; color: #0F172A;
+            line-height: 1.65; vertical-align: top; text-align: left;
+        }
+        .ss-v2-guide-table td.ss-g-phase { width: 24%; background: #FFF8EE; }
+        .ss-v2-guide-table tr.ss-guide-peak td.ss-g-phase { background: #FEE2E2; }
+        .ss-v2-guide-table tr.ss-guide-dhaiya td.ss-g-phase { background: #CCFBF1; }
+        .ss-g-title { font-weight: 800; color: #0F1B66; margin-bottom: 2px; }
+        .ss-g-sub { font-size: 0.78rem; color: #5D4037; font-weight: 600; }
+        .ss-v2-guide-table td.ss-g-rem { color: #0F4A23; font-weight: 700; }
+        .ss-v2-note {
+            background: #FFF3E0; border: 1.5px solid #D97706; border-left: 5px solid var(--orange);
+            border-radius: 10px; padding: 12px 15px; margin-top: 10px;
+            font-size: 0.88rem; font-weight: 600; color: #0F172A; line-height: 1.7;
+        }
+        .ss-v2-note strong { color: #9A1B0C; }
+
         /* ── Sare Sati Web Analysis ── */
         .ss-analysis-web { margin-top: 0; padding: 0; }
         .ss-analysis-heading-web {
@@ -3509,33 +3632,10 @@
 
     <div id="tab-shani_sare_sati" class="tab-content">
         <div class="section"><div class="section-body">
-            <h3 class="section-heading" style="color:var(--deep-blue);margin-bottom:10px;">{{ shani_sare_sati_labels.title }}</h3>
-            {% if shani_sare_sati_data %}
-            <div style="background:#fff8f0;border:1px solid #ffd8b2;border-radius:10px;padding:12px 14px;margin-bottom:12px;">
-                <p style="font-size:0.86rem;color:#5d4037;margin-bottom:10px;line-height:1.55;">{{ shani_sare_sati_labels.intro }}</p>
-                <div class="table-scroll-wrap">
-                <table class="responsive-cards-table" style="width:100%;border-collapse:collapse;">
-                    <thead><tr style="background:#ffe0b2;color:#5d4037;font-weight:700;"><th>{{ shani_sare_sati_labels.age_col }}</th><th>{{ shani_sare_sati_labels.year_col }}</th><th>{{ shani_sare_sati_labels.shani_rasi_col }}</th><th>{{ shani_sare_sati_labels.phase_col }}</th></tr></thead>
-                    <tbody>
-                        {% for e in shani_sare_sati_data %}
-                        <tr>
-                            <td data-label="{{ shani_sare_sati_labels.age_col }}">{{ "%.1f"|format(e.age_start) }} - {{ "%.1f"|format(e.age_end) }}</td>
-                            <td data-label="{{ shani_sare_sati_labels.year_col }}">{% if e.year_start is not none %}{{ e.year_start }} - {{ e.year_end }}{% else %}—{% endif %}</td>
-                            <td data-label="{{ shani_sare_sati_labels.shani_rasi_col }}">{{ e.rasi }}</td>
-                            <td data-label="{{ shani_sare_sati_labels.phase_col }}">{{ e.phase }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-                </div>
-            </div>
-
-            <!-- Sare Sati Detailed Analysis (i18n) -->
-            <div class="ss-analysis-web">
-                {{ shani_sare_sati_analysis_html | safe }}
-            </div>
+            {% if shani_sare_sati_table_html %}
+                {{ shani_sare_sati_table_html | safe }}
             {% else %}
-            <div style="text-align:center;padding:30px;color:var(--text-light);"><span style="font-size:2rem;">🌑</span><p>{{ shani_sare_sati_labels.no_data }}</p></div>
+                <div style="text-align:center;padding:30px;color:var(--text-light);"><span style="font-size:2rem;">🌑</span><p>{{ shani_sare_sati_labels.no_data }}</p></div>
             {% endif %}
         </div></div>
     </div>
