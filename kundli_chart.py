@@ -298,15 +298,15 @@ def _load_fonts(scale=1.0, lang: str = "as"):
         }
 
     return {
-        "rasi": _spec(font_path, _fs(24), False),
-        "rasi_sm": _spec(font_path, _fs(19), False),
-        "planet": _spec(bold_path, _fs(26), True),
-        "planet_sm": _spec(bold_path, _fs(21), True),
-        "planet_xs": _spec(bold_path, _fs(17), True),
+        "rasi": _spec(font_path, _fs(26), False),
+        "rasi_sm": _spec(font_path, _fs(21), False),
+        "planet": _spec(bold_path, _fs(30), True),
+        "planet_sm": _spec(bold_path, _fs(25), True),
+        "planet_xs": _spec(bold_path, _fs(20), True),
         "title": _spec(bold_path, _fs(28), True),
         "title_sm": _spec(bold_path, _fs(22), True),
-        "number": _spec(bold_path, _fs(23), True),
-        "number_sm": _spec(bold_path, _fs(18), True),
+        "number": _spec(bold_path, _fs(26), True),
+        "number_sm": _spec(bold_path, _fs(21), True),
         "legend": _spec(font_path, _fs(18), False),
     }
 
@@ -362,11 +362,11 @@ def _draw_text_left(target_img, draw, xy, text, font_spec, fill):
     draw.text((x, cy - th // 2), text, font=font_spec["pil"], fill=fill)
 
 
-def _draw_text_centered_multi(target_img, draw, cx, cy, lines, font_spec, fill, line_spacing=4, two_col_from=3, col_gap_px=12):
-    """Draw multiple lines centered at (cx, cy), switching to 2 columns above threshold."""
+def _draw_text_grid_centered(target_img, draw, cx, cy, lines, font_spec, fill, cols=1, line_spacing=4, col_gap_px=12):
+    """Draw shaped text lines centered at (cx, cy) arranged evenly across `cols` columns."""
     if not lines:
         return
-    n = len(lines)
+    cols = max(1, min(cols, len(lines)))
     bmps = [
         (_rasterize_shaped_text(line, font_spec["size"], font_spec["bold"], font_spec["lang"], fill), line)
         for line in lines
@@ -380,8 +380,8 @@ def _draw_text_centered_multi(target_img, draw, cx, cy, lines, font_spec, fill, 
 
     dims = [_dims(bmp, line) for bmp, line in bmps]
 
-    if n < two_col_from:
-        total_h = sum(h for _, h in dims) + line_spacing * max(0, n - 1)
+    if cols == 1:
+        total_h = sum(h for _, h in dims) + line_spacing * max(0, len(lines) - 1)
         y = cy - total_h / 2.0
         for (bmp, line), (w, h) in zip(bmps, dims):
             if bmp is not None:
@@ -391,35 +391,47 @@ def _draw_text_centered_multi(target_img, draw, cx, cy, lines, font_spec, fill, 
             y += h + line_spacing
         return
 
-    mid = (n + 1) // 2
-    left = list(zip(bmps[:mid], dims[:mid]))
-    right = list(zip(bmps[mid:], dims[mid:]))
+    # Distribute items column-wise or balanced per column
+    per_col = (len(lines) + cols - 1) // cols
+    col_buckets = []
+    for c_idx in range(cols):
+        start = c_idx * per_col
+        end = min(len(lines), start + per_col)
+        if start < end:
+            col_buckets.append(list(zip(bmps[start:end], dims[start:end])))
 
-    left_h = sum(h for _, (_, h) in left) + line_spacing * max(0, len(left) - 1)
-    right_h = sum(h for _, (_, h) in right) + line_spacing * max(0, len(right) - 1)
-    total_h = max(left_h, right_h)
+    col_widths = [max(w for _, (w, _) in bucket) for bucket in col_buckets]
+    col_heights = [
+        sum(h for _, (_, h) in bucket) + line_spacing * max(0, len(bucket) - 1)
+        for bucket in col_buckets
+    ]
+    total_w = sum(col_widths) + col_gap_px * max(0, len(col_buckets) - 1)
 
-    max_lw = max(w for _, (w, _) in left)
-    max_rw = max(w for _, (w, _) in right) if right else 0
-    block_w = max_lw + col_gap_px + max_rw
-    left_cx = cx - block_w / 2.0 + max_lw / 2.0
-    right_cx = cx - block_w / 2.0 + max_lw + col_gap_px + max_rw / 2.0
+    cur_x = cx - total_w / 2.0
+    for bucket, cw, ch in zip(col_buckets, col_widths, col_heights):
+        col_cx = cur_x + cw / 2.0
+        y = cy - ch / 2.0
+        for (bmp, line), (w, h) in bucket:
+            if bmp is not None:
+                target_img.paste(bmp, (int(round(col_cx - w / 2.0)), int(round(y))), bmp)
+            else:
+                draw.text((col_cx - w // 2, y), line, font=font_spec["pil"], fill=fill)
+            y += h + line_spacing
+        cur_x += cw + col_gap_px
 
-    ly = cy - left_h / 2.0
-    for (bmp, line), (w, h) in left:
-        if bmp is not None:
-            target_img.paste(bmp, (int(round(left_cx - w / 2.0)), int(round(ly))), bmp)
-        else:
-            draw.text((left_cx - w // 2, ly), line, font=font_spec["pil"], fill=fill)
-        ly += h + line_spacing
 
-    ry = cy - right_h / 2.0
-    for (bmp, line), (w, h) in right:
-        if bmp is not None:
-            target_img.paste(bmp, (int(round(right_cx - w / 2.0)), int(round(ry))), bmp)
-        else:
-            draw.text((right_cx - w // 2, ry), line, font=font_spec["pil"], fill=fill)
-        ry += h + line_spacing
+def _draw_text_centered_multi(target_img, draw, cx, cy, lines, font_spec, fill, line_spacing=4, two_col_from=3, col_gap_px=12, max_cols=2):
+    """Draw multiple lines centered at (cx, cy), switching to 2+ columns above threshold."""
+    if not lines:
+        return
+    n = len(lines)
+    if n < two_col_from:
+        cols = 1
+    elif max_cols >= 3 and n >= 5:
+        cols = min(max_cols, 4 if n >= 7 else 3)
+    else:
+        cols = 2
+    _draw_text_grid_centered(target_img, draw, cx, cy, lines, font_spec, fill, cols=cols, line_spacing=line_spacing, col_gap_px=col_gap_px)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -477,19 +489,22 @@ def _draw_bengali_chart(chart_img, draw, W, H, ascendant_index, planet_data, fon
                     chart_img, draw, cx, cy, p_lines, f_spec, PLANET_COLOR,
                     line_spacing=max(2, int(3 * scale)),
                     two_col_from=2,
-                    col_gap_px=max(8, int(10 * scale)),
+                    col_gap_px=max(7, int(9 * scale)),
+                    max_cols=3,
                 )
             else:
+                f_spec = fonts["planet_sm"] if len(p_lines) >= 6 else fonts["planet"]
                 _draw_text_centered_multi(
-                    chart_img, draw, cx, cy, p_lines, fonts["planet"], PLANET_COLOR,
+                    chart_img, draw, cx, cy, p_lines, f_spec, PLANET_COLOR,
                     line_spacing=max(3, int(4 * scale)),
                     two_col_from=4,
                     col_gap_px=max(10, int(14 * scale)),
+                    max_cols=3,
                 )
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# NORTH INDIAN CHART — 12 Houses with Clean Separation Between Rashi No & Planets
+# NORTH INDIAN DIAMOND CHART — Fixed Houses (1..12), Rotated Rashi Numbers
 # ═══════════════════════════════════════════════════════════════════════════════
 
 def _draw_north_indian_chart(chart_img, draw, W, H, ascendant_index, planet_data, fonts, scale=1.0, rasi_numbers=None, planet_short=None):
@@ -498,13 +513,31 @@ def _draw_north_indian_chart(chart_img, draw, W, H, ascendant_index, planet_data
     if planet_short is None:
         planet_short = PLANET_SHORT_DISPLAY
 
-    M = int(28 * scale)
+    M = int(26 * scale)
     S = min(W, H) - 2 * M
     X0 = M + (W - min(W, H)) // 2
     Y0 = M + (H - min(W, H)) // 2
-    lw = max(2, int(round(2.5 * scale)))
+    lw = max(2, int(round(2.6 * scale)))
 
+    # Outer square + subtle warm tint inside House 1 (Lagna Top Diamond)
     draw.rectangle([X0, Y0, X0 + S, Y0 + S], fill=CARD_BG, outline=LINE_COLOR, width=lw)
+    lagna_poly = [
+        (X0 + 0.50 * S, Y0),
+        (X0 + 0.75 * S, Y0 + 0.25 * S),
+        (X0 + 0.50 * S, Y0 + 0.50 * S),
+        (X0 + 0.25 * S, Y0 + 0.25 * S),
+    ]
+    draw.polygon(lagna_poly, fill="#FFF4E0")
+
+    # Gold outer accent border just outside chart lines for refined finish
+    trim_pad = max(4, int(round(5 * scale)))
+    draw.rectangle(
+        [X0 - trim_pad, Y0 - trim_pad, X0 + S + trim_pad, Y0 + S + trim_pad],
+        outline="#D4A017", width=max(1, int(round(1.5 * scale)))
+    )
+
+    # Re-stroke outer frame & North Indian diagonals + inscribed diamond
+    draw.rectangle([X0, Y0, X0 + S, Y0 + S], outline=LINE_COLOR, width=lw)
     draw.line([(X0, Y0 + S), (X0 + S, Y0)], fill=LINE_COLOR, width=lw)
     draw.line([(X0, Y0), (X0 + S, Y0 + S)], fill=LINE_COLOR, width=lw)
     draw.line([(X0 + S / 2, Y0), (X0 + S, Y0 + S / 2)], fill=LINE_COLOR, width=lw)
@@ -512,45 +545,62 @@ def _draw_north_indian_chart(chart_img, draw, W, H, ascendant_index, planet_data
     draw.line([(X0 + S / 2, Y0 + S), (X0, Y0 + S / 2)], fill=LINE_COLOR, width=lw)
     draw.line([(X0, Y0 + S / 2), (X0 + S / 2, Y0)], fill=LINE_COLOR, width=lw)
 
-    # Dedicated (num_pos, planet_pos, is_compact_triangle) for each house (0=H1 .. 11=H12)
-    # Rashi numbers sit safely toward inner vertices while planets sit in the wider central area.
+    # Dedicated (num_xy, planet_xy, shape_kind) for H1..H12 counter-clockwise:
+    # shape_kind: 'diamond', 'h_tri' (wide top/bottom triangle), 'v_tri' (tall side triangle)
     house_layout = [
-        ((X0 + 0.50 * S, Y0 + 0.41 * S), (X0 + 0.50 * S, Y0 + 0.23 * S), False),  # H1 top diamond
-        ((X0 + 0.25 * S, Y0 + 0.19 * S), (X0 + 0.25 * S, Y0 + 0.08 * S), True),   # H2 top-left triangle
-        ((X0 + 0.18 * S, Y0 + 0.25 * S), (X0 + 0.08 * S, Y0 + 0.25 * S), True),   # H3 left-top triangle
-        ((X0 + 0.41 * S, Y0 + 0.50 * S), (X0 + 0.23 * S, Y0 + 0.50 * S), False),  # H4 left diamond
-        ((X0 + 0.18 * S, Y0 + 0.75 * S), (X0 + 0.08 * S, Y0 + 0.75 * S), True),   # H5 left-bottom triangle
-        ((X0 + 0.25 * S, Y0 + 0.81 * S), (X0 + 0.25 * S, Y0 + 0.92 * S), True),   # H6 bottom-left triangle
-        ((X0 + 0.50 * S, Y0 + 0.59 * S), (X0 + 0.50 * S, Y0 + 0.77 * S), False),  # H7 bottom diamond
-        ((X0 + 0.75 * S, Y0 + 0.81 * S), (X0 + 0.75 * S, Y0 + 0.92 * S), True),   # H8 bottom-right triangle
-        ((X0 + 0.82 * S, Y0 + 0.75 * S), (X0 + 0.92 * S, Y0 + 0.75 * S), True),   # H9 right-bottom triangle
-        ((X0 + 0.59 * S, Y0 + 0.50 * S), (X0 + 0.77 * S, Y0 + 0.50 * S), False),  # H10 right diamond
-        ((X0 + 0.82 * S, Y0 + 0.25 * S), (X0 + 0.92 * S, Y0 + 0.25 * S), True),   # H11 right-top triangle
-        ((X0 + 0.75 * S, Y0 + 0.19 * S), (X0 + 0.75 * S, Y0 + 0.08 * S), True),   # H12 top-right triangle
+        ((X0 + 0.50 * S, Y0 + 0.425 * S), (X0 + 0.50 * S, Y0 + 0.220 * S), "diamond"),  # H1 top diamond (Lagna)
+        ((X0 + 0.25 * S, Y0 + 0.185 * S), (X0 + 0.25 * S, Y0 + 0.082 * S), "h_tri"),    # H2 top-left triangle
+        ((X0 + 0.195 * S, Y0 + 0.25 * S), (X0 + 0.085 * S, Y0 + 0.25 * S), "v_tri"),    # H3 left-top triangle
+        ((X0 + 0.425 * S, Y0 + 0.50 * S), (X0 + 0.220 * S, Y0 + 0.50 * S), "diamond"),  # H4 left diamond
+        ((X0 + 0.195 * S, Y0 + 0.75 * S), (X0 + 0.085 * S, Y0 + 0.75 * S), "v_tri"),    # H5 left-bottom triangle
+        ((X0 + 0.25 * S, Y0 + 0.815 * S), (X0 + 0.25 * S, Y0 + 0.918 * S), "h_tri"),    # H6 bottom-left triangle
+        ((X0 + 0.50 * S, Y0 + 0.575 * S), (X0 + 0.50 * S, Y0 + 0.780 * S), "diamond"),  # H7 bottom diamond
+        ((X0 + 0.75 * S, Y0 + 0.815 * S), (X0 + 0.75 * S, Y0 + 0.918 * S), "h_tri"),    # H8 bottom-right triangle
+        ((X0 + 0.805 * S, Y0 + 0.75 * S), (X0 + 0.915 * S, Y0 + 0.75 * S), "v_tri"),    # H9 right-bottom triangle
+        ((X0 + 0.575 * S, Y0 + 0.50 * S), (X0 + 0.780 * S, Y0 + 0.50 * S), "diamond"),  # H10 right diamond
+        ((X0 + 0.805 * S, Y0 + 0.25 * S), (X0 + 0.915 * S, Y0 + 0.25 * S), "v_tri"),    # H11 right-top triangle
+        ((X0 + 0.75 * S, Y0 + 0.185 * S), (X0 + 0.75 * S, Y0 + 0.082 * S), "h_tri"),    # H12 top-right triangle
     ]
 
-    for i, (num_xy, pl_xy, is_tri) in enumerate(house_layout):
+    for i, (num_xy, pl_xy, kind) in enumerate(house_layout):
         rasi_idx = (ascendant_index + i) % 12
         _draw_text_centered(
             chart_img, draw, num_xy, rasi_numbers[rasi_idx],
-            fonts["number_sm"] if is_tri else fonts["number"], RASI_COLOR,
+            fonts["number"] if kind == "diamond" else fonts["number_sm"],
+            ASC_HIGHLIGHT if i == 0 else RASI_COLOR,
         )
         if rasi_idx in planet_data and planet_data[rasi_idx]:
             p_lines = [planet_short.get(p, p) for p in planet_data[rasi_idx]]
-            if is_tri:
-                f_spec = fonts["planet_xs"] if len(p_lines) >= 2 else fonts["planet_sm"]
+            n = len(p_lines)
+            if kind == "h_tri":
+                # Top/Bottom triangles are wide horizontally & short vertically (important for D2 Hora)
+                f_spec = fonts["planet_xs"] if n >= 2 else fonts["planet_sm"]
                 _draw_text_centered_multi(
                     chart_img, draw, pl_xy[0], pl_xy[1], p_lines, f_spec, PLANET_COLOR,
                     line_spacing=max(2, int(2 * scale)),
                     two_col_from=2,
-                    col_gap_px=max(6, int(8 * scale)),
+                    col_gap_px=max(5, int(7 * scale)),
+                    max_cols=4 if n >= 7 else 3,
+                )
+            elif kind == "v_tri":
+                # Side triangles are tall vertically & narrow horizontally: stack 1-3 vertically first
+                f_spec = fonts["planet_xs"] if n >= 3 else fonts["planet_sm"]
+                _draw_text_centered_multi(
+                    chart_img, draw, pl_xy[0], pl_xy[1], p_lines, f_spec, PLANET_COLOR,
+                    line_spacing=max(2, int(2.5 * scale)),
+                    two_col_from=4,
+                    col_gap_px=max(4, int(5 * scale)),
+                    max_cols=2,
                 )
             else:
+                # Center Diamonds (H1, H4, H7, H10)
+                f_spec = fonts["planet_xs"] if n >= 6 else (fonts["planet_sm"] if n >= 4 else fonts["planet"])
                 _draw_text_centered_multi(
-                    chart_img, draw, pl_xy[0], pl_xy[1], p_lines, fonts["planet_sm"], PLANET_COLOR,
+                    chart_img, draw, pl_xy[0], pl_xy[1], p_lines, f_spec, PLANET_COLOR,
                     line_spacing=max(2, int(3 * scale)),
                     two_col_from=4,
-                    col_gap_px=max(10, int(12 * scale)),
+                    col_gap_px=max(8, int(11 * scale)),
+                    max_cols=3,
                 )
 
 

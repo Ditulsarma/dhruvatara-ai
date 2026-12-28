@@ -95,6 +95,12 @@ from lagna_phala import get_lagna_phala, get_lagna_phala_html
 from rashi_phala import get_rashi_phala, get_rashi_phala_html
 from graha_bichar import get_all_graha_bichar, get_graha_bichar_html
 from kundli_chart import draw_kundli_chart, draw_all_styles
+
+
+def _normalize_pdf_chart_style(raw_style: str) -> str:
+    """Return 'north' for North Indian diamond style, defaulting to 'bengali'."""
+    val = str(raw_style or "").strip().lower()
+    return "north" if val in ("north", "north_indian", "north_traditional", "diamond") else "bengali"
 from patrika import generate_patrika_text
 from kartari_dosha import generate_kartari_report
 from ashtakavarga_engine import get_complete_ashtakavarga, generate_ashtakavarga_html, generate_ashtakavarga_pdf_html
@@ -2254,6 +2260,7 @@ def download_pdf():
         # Ratna (Gemstones) for PDF
         ratna_html = build_ratna_html(asc_rasi_idx, lang)
 
+        chart_style = _normalize_pdf_chart_style(request.form.get("chart_style", "bengali"))
         pdf_bytes = generate_pdf_report(
             name, dob, tob, place, planets_data, panchanga,
             dosha_results, yoga_results, dasa_hierarchy, ai_interpretation,
@@ -2279,7 +2286,8 @@ def download_pdf():
             lang=lang,
             lat=lat,
             lon=lon,
-            tz_offset=tz_offset
+            tz_offset=tz_offset,
+            chart_style=chart_style
         )
 
         return send_file(
@@ -2751,6 +2759,7 @@ def download_patrika_pdf():
             'ratna'
         ]
         
+        chart_style = _normalize_pdf_chart_style(request.form.get("chart_style", "bengali"))
         pdf_bytes = generate_pdf_report(
             name, dob, tob, place, planets_data, panchanga,
             dosha_results, yoga_results, dasa_hierarchy, ai_interpretation,
@@ -2776,7 +2785,8 @@ def download_patrika_pdf():
             lang=lang,
             lat=lat,
             lon=lon,
-            tz_offset=tz_offset
+            tz_offset=tz_offset,
+            chart_style=chart_style
         )
         
         return send_file(
@@ -3024,6 +3034,7 @@ def download_pratyantar_pdf():
         # Ratna (Gemstones) for PDF
         ratna_html = build_ratna_html(asc_rasi_idx, lang)
 
+        chart_style = _normalize_pdf_chart_style(request.form.get("chart_style", "bengali"))
         pdf_bytes = generate_pdf_report(
             name, dob, tob, place, planets_data, panchanga,
             dosha_results, yoga_results, dasa_hierarchy, ai_interpretation,
@@ -3049,7 +3060,8 @@ def download_pratyantar_pdf():
             lang=lang,
             lat=lat,
             lon=lon,
-            tz_offset=tz_offset
+            tz_offset=tz_offset,
+            chart_style=chart_style
         )
 
         return send_file(
@@ -3467,6 +3479,7 @@ def api_pratyantar_print():
         astrologer_profile = get_astrologer_profile(user_id)
 
         # ─── Generate FULL PDF (all sections, same as download-pratyantar-pdf) ───
+        chart_style = _normalize_pdf_chart_style(data.get("chart_style", "bengali"))
         pdf_bytes = generate_pdf_report(
             name, dob, tob, place, planets_data, panchanga,
             dosha_results, yoga_results, dasa_hierarchy, "",
@@ -3490,7 +3503,8 @@ def api_pratyantar_print():
             lang=lang,
             lat=lat,
             lon=lon,
-            tz_offset=tz_offset
+            tz_offset=tz_offset,
+            chart_style=chart_style
         )
 
         import base64
@@ -3905,6 +3919,7 @@ def custom_pdf():
         if 'ratna' in selected_sections:
             ratna_html = build_ratna_html(asc_rasi_idx, lang)
 
+        chart_style = _normalize_pdf_chart_style(request.form.get("chart_style", "bengali"))
         pdf_bytes = generate_pdf_report(
             name, dob, tob, place, planets_data, panchanga,
             dosha_results, yoga_results, dasa_hierarchy, ai_interpretation,
@@ -3931,7 +3946,8 @@ def custom_pdf():
             lang=lang,
             lat=lat,
             lon=lon,
-            tz_offset=tz_offset
+            tz_offset=tz_offset,
+            chart_style=chart_style
         )
 
         return send_file(
@@ -6512,10 +6528,9 @@ def api_chart_image():
             cusps, ascmc = swe.houses(jd, lat, lon, b'P')
             asc_sidereal = (ascmc[0] - ayanamsa) % 360
             p_sidereal_longitudes["লগ্ন"] = asc_sidereal
-            ascendant_index = int(asc_sidereal / 30) % 12
-            
-            # Calculate varga
+            # Calculate divisional varga & its own divisional Lagna index
             varga_num = int(varga_code[1:]) if varga_code.startswith("D") else 1
+            ascendant_index = calculate_varga(asc_sidereal, varga_num)
             for p_key, p_lon in p_sidereal_longitudes.items():
                 v_idx = calculate_varga(p_lon, varga_num)
                 if v_idx not in planet_data:

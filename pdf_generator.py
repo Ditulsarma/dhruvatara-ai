@@ -48,100 +48,109 @@ def _get_ganesh_base64():
             return _GANESH_BASE64
     return None
 
-# ─── SVG Kundli Chart Generator (Bengali Style) ─────────────────
+# ─── SVG Kundli Chart Generator (Bengali Default / North Indian Diamond) ───
 
-def _svg_chart(chart_data: dict, size: int = 400, title: str = "", show_rasi_names: bool = True, lang: str = "as") -> str:
-    """Generate an SVG kundli chart in Bengali (fixed rasi) style.
-    Uses a 4x4 grid layout with proper cell-based positioning to prevent
-    planet overlap. Each house gets its own rectangular cell with centered content.
-    chart_data: dict mapping rasi_index (0-11) -> list of planet short codes
-    lang: language code for rasi names
-    """
-    from prediction_i18n import get_panchanga_names_i18n
+def _get_chart_ascendant_idx(chart_dict: dict, fallback_idx: int = 0) -> int:
+    """Resolve a chart's own Lagna rashi index (0-11) from its 'লং' entry."""
+    if isinstance(chart_dict, dict):
+        for r_idx, p_list in chart_dict.items():
+            if isinstance(p_list, (list, tuple)) and "লং" in p_list:
+                try:
+                    return int(r_idx) % 12
+                except (ValueError, TypeError):
+                    pass
+    return fallback_idx
+
+
+def _svg_chart(chart_data: dict, size: int = 400, title: str = "", show_rasi_names: bool = True, lang: str = "as", style: str = "bengali", asc_idx: int = 0) -> str:
+    """Generate a fallback SVG kundli chart in Bengali (East Indian) or North Indian Diamond style."""
+    from prediction_i18n import (
+        get_panchanga_names_i18n, get_kundli_planet_short_i18n, get_kundli_rashi_number_i18n
+    )
     pnames = get_panchanga_names_i18n(lang)
     rasi_names = pnames['RASHI_NAMES']
+    norm_style = "north" if str(style or "").strip().lower() in ("north", "north_indian", "north_traditional", "diamond") else "bengali"
+    chart_asc = _get_chart_ascendant_idx(chart_data, asc_idx)
 
-    # Pick a font-family list appropriate to the language so that the
-    # browser / PDF rasterizer uses a font that has the required glyphs.
-    # Devanagari (Hindi) and Bengali live in different Unicode blocks, so
-    # the same primary font cannot render both.
     if lang == 'hi':
         font_family = "Nirmala UI, Mangal, Noto Sans Devanagari, Lohit Devanagari, sans-serif"
     elif lang == 'bn':
         font_family = "Noto Sans Bengali, SiyamRupali, Kalpurush, sans-serif"
     elif lang == 'en':
         font_family = "Noto Sans, Arial, Helvetica, sans-serif"
-    else:  # 'as' and any other default
+    else:
         font_family = "Noto Sans Bengali, Kalpurush, Nirmala UI, sans-serif"
 
+    def _loc_planet(p):
+        return get_kundli_planet_short_i18n(p, lang)
+
     S = size
-    # Use a 4x4 grid. Each cell is S/4 x S/4.
-    # Grid positions (row, col) for each rasi:
-    grid_pos = {
-        0:  (0, 1),   # মেষ - top center
-        1:  (0, 0),   # বৃষ - top left
-        2:  (1, 0),   # মিথুন - left row 1
-        3:  (2, 0),   # কৰ্কট - left row 2
-        4:  (3, 0),   # সিংহ - bottom left
-        5:  (3, 1),   # কন্যা - bottom center-left
-        6:  (3, 2),   # তুলা - bottom center-right
-        7:  (3, 3),   # বৃশ্চিক - bottom right
-        8:  (2, 3),   # ধনু - right row 2
-        9:  (1, 3),   # মকৰ - right row 1
-        10: (0, 3),   # কুম্ভ - top right
-        11: (0, 2),   # মীন - top center-right
-    }
-
-    C = S / 4  # cell size
-
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {S} {S}" width="{S}" height="{S}">'
-    # Background
-    svg += f'<rect x="0" y="0" width="{S}" height="{S}" fill="#FFFDF9" stroke="#0F172A" stroke-width="2.4"/>'
 
-    # Draw the diamond lines (Bengali kundli style)
-    # Outer square border already drawn above
-    # Diagonal lines from corners to midpoints
-    svg += f'<line x1="0" y1="0" x2="{S}" y2="{S}" stroke="#1E293B" stroke-width="1.8"/>'
-    svg += f'<line x1="{S}" y1="0" x2="0" y2="{S}" stroke="#1E293B" stroke-width="1.8"/>'
-    # Diamond midlines
-    svg += f'<line x1="{S/2}" y1="0" x2="{S}" y2="{S/2}" stroke="#1E293B" stroke-width="1.8"/>'
-    svg += f'<line x1="{S}" y1="{S/2}" x2="{S/2}" y2="{S}" stroke="#1E293B" stroke-width="1.8"/>'
-    svg += f'<line x1="{S/2}" y1="{S}" x2="0" y2="{S/2}" stroke="#1E293B" stroke-width="1.8"/>'
-    svg += f'<line x1="0" y1="{S/2}" x2="{S/2}" y2="0" stroke="#1E293B" stroke-width="1.8"/>'
-
-    # Draw rasi names and planets using foreignObject for proper text wrapping
-    for ri in range(12):
-        row, col = grid_pos[ri]
-        planets = chart_data.get(ri, [])
-        # Cell position
-        cx = col * C
-        cy = row * C
-        
-        # Rasi name at top of cell
-        rasi_fs = S * 0.029
-        rasi_y = cy + rasi_fs + 2
-        if show_rasi_names:
-            svg += f'<text x="{cx + C/2}" y="{rasi_y}" text-anchor="middle" font-size="{rasi_fs}" fill="#1E293B" font-weight="700" font-family="{font_family}">{rasi_names[ri]}</text>'
-
-        # Planets - use foreignObject for proper multi-line centering
-        if planets:
-            n = len(planets)
-            p_fs = S * 0.056  # planet font size
-            p_line_h = p_fs * 1.4  # line height
-            total_h = n * p_line_h
-            # Available space: from below rasi name to bottom of cell
-            avail_top = rasi_y + 2
-            avail_bottom = cy + C - 4
-            avail_h = avail_bottom - avail_top
-            
-            # Center the planet block in available space
-            block_start_y = avail_top + (avail_h - total_h) / 2
-            if block_start_y < avail_top:
-                block_start_y = avail_top
-            
-            for pi, p in enumerate(planets):
-                py = block_start_y + pi * p_line_h + p_fs * 0.75
-                svg += f'<text x="{cx + C/2}" y="{py}" text-anchor="middle" font-size="{p_fs}" fill="#0F1B66" font-weight="800" font-family="{font_family}">{p}</text>'
+    if norm_style == "north":
+        M = S * 0.04
+        W = S - 2 * M
+        svg += f'<rect x="{M}" y="{M}" width="{W}" height="{W}" fill="#FFFDF9" stroke="#1E293B" stroke-width="2.4"/>'
+        svg += f'<polygon points="{M+0.5*W},{M} {M+0.75*W},{M+0.25*W} {M+0.5*W},{M+0.5*W} {M+0.25*W},{M+0.25*W}" fill="#FFF4E0"/>'
+        svg += f'<line x1="{M}" y1="{M}" x2="{M+W}" y2="{M+W}" stroke="#1E293B" stroke-width="2"/>'
+        svg += f'<line x1="{M+W}" y1="{M}" x2="{M}" y2="{M+W}" stroke="#1E293B" stroke-width="2"/>'
+        svg += f'<line x1="{M+0.5*W}" y1="{M}" x2="{M+W}" y2="{M+0.5*W}" stroke="#1E293B" stroke-width="2"/>'
+        svg += f'<line x1="{M+W}" y1="{M+0.5*W}" x2="{M+0.5*W}" y2="{M+W}" stroke="#1E293B" stroke-width="2"/>'
+        svg += f'<line x1="{M+0.5*W}" y1="{M+W}" x2="{M}" y2="{M+0.5*W}" stroke="#1E293B" stroke-width="2"/>'
+        svg += f'<line x1="{M}" y1="{M+0.5*W}" x2="{M+0.5*W}" y2="{M}" stroke="#1E293B" stroke-width="2"/>'
+        house_layout = [
+            ((0.50, 0.42), (0.50, 0.22), False),
+            ((0.25, 0.18), (0.25, 0.08), True),
+            ((0.19, 0.25), (0.085, 0.25), True),
+            ((0.42, 0.50), (0.22, 0.50), False),
+            ((0.19, 0.75), (0.085, 0.75), True),
+            ((0.25, 0.82), (0.25, 0.92), True),
+            ((0.50, 0.58), (0.50, 0.78), False),
+            ((0.75, 0.82), (0.75, 0.92), True),
+            ((0.81, 0.75), (0.915, 0.75), True),
+            ((0.58, 0.50), (0.78, 0.50), False),
+            ((0.81, 0.25), (0.915, 0.25), True),
+            ((0.75, 0.18), (0.75, 0.08), True),
+        ]
+        for hi, ((nx, ny), (px, py), is_tri) in enumerate(house_layout):
+            ri = (chart_asc + hi) % 12
+            rnum = get_kundli_rashi_number_i18n(ri, lang)
+            r_col = "#FF6600" if hi == 0 else "#C62828"
+            n_fs = S * (0.036 if not is_tri else 0.030)
+            svg += f'<text x="{M + nx*W}" y="{M + ny*W + n_fs*0.35}" text-anchor="middle" font-size="{n_fs}" fill="{r_col}" font-weight="800" font-family="{font_family}">{rnum}</text>'
+            pls = [_loc_planet(p) for p in chart_data.get(ri, [])]
+            if pls:
+                txt = " ".join(pls) if is_tri and len(pls) <= 3 else "  ".join(pls)
+                p_fs = S * (0.042 if not is_tri else 0.034)
+                if len(pls) > 3:
+                    mid = (len(pls) + 1) // 2
+                    svg += f'<text x="{M + px*W}" y="{M + py*W - p_fs*0.2}" text-anchor="middle" font-size="{p_fs}" fill="#0F1B66" font-weight="800" font-family="{font_family}">{" ".join(pls[:mid])}</text>'
+                    svg += f'<text x="{M + px*W}" y="{M + py*W + p_fs*0.95}" text-anchor="middle" font-size="{p_fs}" fill="#0F1B66" font-weight="800" font-family="{font_family}">{" ".join(pls[mid:])}</text>'
+                else:
+                    svg += f'<text x="{M + px*W}" y="{M + py*W + p_fs*0.35}" text-anchor="middle" font-size="{p_fs}" fill="#0F1B66" font-weight="800" font-family="{font_family}">{txt}</text>'
+    else:
+        M = S * 0.04
+        W = S - 2 * M
+        cell = W / 3.0
+        svg += f'<rect x="{M}" y="{M}" width="{W}" height="{W}" fill="#FFFDF9" stroke="#1E293B" stroke-width="2.4"/>'
+        for k in (1, 2):
+            svg += f'<line x1="{M + k*cell}" y1="{M}" x2="{M + k*cell}" y2="{M + W}" stroke="#1E293B" stroke-width="1.8"/>'
+            svg += f'<line x1="{M}" y1="{M + k*cell}" x2="{M + W}" y2="{M + k*cell}" stroke="#1E293B" stroke-width="1.8"/>'
+        svg += f'<line x1="{M}" y1="{M}" x2="{M + cell}" y2="{M + cell}" stroke="#1E293B" stroke-width="1.8"/>'
+        svg += f'<line x1="{M + W}" y1="{M}" x2="{M + 2*cell}" y2="{M + cell}" stroke="#1E293B" stroke-width="1.8"/>'
+        svg += f'<line x1="{M}" y1="{M + W}" x2="{M + cell}" y2="{M + 2*cell}" stroke="#1E293B" stroke-width="1.8"/>'
+        svg += f'<line x1="{M + W}" y1="{M + W}" x2="{M + 2*cell}" y2="{M + 2*cell}" stroke="#1E293B" stroke-width="1.8"/>'
+        houses = [
+            (1.50, 0.50), (0.67, 0.30), (0.30, 0.67),
+            (0.50, 1.50), (0.30, 2.33), (0.67, 2.70),
+            (1.50, 2.50), (2.33, 2.70), (2.70, 2.33),
+            (2.50, 1.50), (2.70, 0.67), (2.33, 0.30),
+        ]
+        for ri, (hx, hy) in enumerate(houses):
+            pls = [_loc_planet(p) for p in chart_data.get(ri, [])]
+            if pls:
+                p_fs = S * 0.044
+                svg += f'<text x="{M + hx*cell}" y="{M + hy*cell + p_fs*0.35}" text-anchor="middle" font-size="{p_fs}" fill="#0F1B66" font-weight="800" font-family="{font_family}">{" ".join(pls)}</text>'
 
     if title:
         svg += f'<text x="{S/2}" y="{S - 4}" text-anchor="middle" font-size="{S*0.031}" fill="#C84700" font-weight="800" font-family="{font_family}">{title}</text>'
@@ -396,12 +405,15 @@ def _build_html(
     lang: str = "as",
     lat: float = None,
     lon: float = None,
-    tz_offset: float = 5.5
+    tz_offset: float = 5.5,
+    chart_style: str = "bengali"
 ) -> str:
     """Build complete HTML for the PDF report.
     selected_sections: list of section keys to include. If None, include all.
     lang: language code ('as', 'bn', 'hi', 'en')
+    chart_style: 'bengali' (default) or 'north' (North Indian Diamond)
     """
+    chart_style = "north" if str(chart_style or "").strip().lower() in ("north", "north_indian", "north_traditional", "diamond") else "bengali"
     from prediction_i18n import get_panchanga_labels_i18n, get_panchanga_names_i18n
     from translations import get_text
 
@@ -648,69 +660,99 @@ def _build_html(
                 <div class="dp-body">{pred_text}</div>
             </div>"""
 
-    # ── Divisional Charts (prefer server-rendered PNGs to ensure font shaping)
-    # Large D1 chart (embed PNG generated by kundli_chart.py if available)
+    # ── Divisional Charts (D1 large + D2-D60 rendered large at 4 per A4 page)
     d1_svg = ""
-    # Normalize rashi names and ascendant for NFC-consistent matching
     rasi_names_n = [unicodedata.normalize('NFC', r) for r in rasi_names]
     asc_rasi_n = unicodedata.normalize('NFC', asc_rasi) if asc_rasi else ''
+    d1_fallback_asc = rasi_names_n.index(asc_rasi_n) if asc_rasi_n in rasi_names_n else 0
+
     try:
         from kundli_chart import draw_kundli_chart
 
-        def _embed_chart_png(chart_dict, asc_rasi_str=asc_rasi, w=450, h=450, style='bengali'):
-            # determine ascendant index from string if possible
-            try:
-                asc_str_n = unicodedata.normalize('NFC', asc_rasi_str) if asc_rasi_str else ''
-                asc_index = rasi_names_n.index(asc_str_n) if asc_str_n in rasi_names_n else 0
-            except Exception:
-                asc_index = 0
-            buf = draw_kundli_chart(style=style, ascendant_index=asc_index, planet_data=chart_dict, width=w, height=h, lang=lang)
+        def _embed_chart_png(chart_dict, fallback_asc=d1_fallback_asc, w=620, h=620, style=chart_style):
+            chart_asc = _get_chart_ascendant_idx(chart_dict, fallback_asc)
+            buf = draw_kundli_chart(style=style, ascendant_index=chart_asc, planet_data=chart_dict, width=w, height=h, lang=lang)
             img_bytes = buf.getvalue() if hasattr(buf, 'getvalue') else buf.read()
             b64 = base64.b64encode(img_bytes).decode('ascii')
-            return f'<img src="data:image/png;base64,{b64}" alt="kundli" style="width:100%;height:auto;border-radius:8px;"/>'
-        # embed D1 using the PIL renderer if available
-        if all_vargas and "D1" in all_vargas:
-            d1_svg = _embed_chart_png(all_vargas["D1"], w=420, h=420, style='bengali')
-    except Exception:
-        # Fallback to SVG generator if PIL/kundli_chart isn't available
-        if all_vargas and "D1" in all_vargas:
-            d1_svg = _svg_chart(all_vargas["D1"], size=450, title=t('pdf_d1_title'), show_rasi_names=True, lang=lang)
+            return f'<img src="data:image/png;base64,{b64}" alt="kundli" class="varga-chart-img"/>'
 
-    # Small divisional charts (D2-D60)
-    small_charts_html = ""
+        if all_vargas and "D1" in all_vargas:
+            d1_svg = _embed_chart_png(all_vargas["D1"], fallback_asc=d1_fallback_asc, w=620, h=620, style=chart_style)
+    except Exception:
+        if all_vargas and "D1" in all_vargas:
+            d1_svg = _svg_chart(all_vargas["D1"], size=520, title="", show_rasi_names=(chart_style != "north"), lang=lang, style=chart_style, asc_idx=d1_fallback_asc)
+
+    # Large divisional charts (D2-D60): 4 large charts (2x2 grid) per full A4 page
+    varga_pages_html = ""
+    varga_codes = ["D2", "D3", "D4", "D7", "D9", "D10", "D12", "D16", "D20", "D24", "D27", "D30", "D40", "D45", "D60"]
     if all_vargas:
+        varga_cards = []
+        draw_fn = None
         try:
-            from kundli_chart import draw_kundli_chart
-            for v_code in ["D2", "D3", "D4", "D7", "D9", "D10", "D12", "D16", "D20", "D24", "D27", "D30", "D40", "D45", "D60"]:
-                if v_code not in all_vargas:
-                    continue
-                vname = varga_names.get(v_code, v_code)
-                # render small png for divisional chart (with lang parameter for i18n)
+            from kundli_chart import draw_kundli_chart as _dkc
+            draw_fn = _dkc
+        except Exception:
+            draw_fn = None
+
+        for v_code in varga_codes:
+            if v_code not in all_vargas:
+                continue
+            vname = varga_names.get(v_code, v_code)
+            v_dict = all_vargas[v_code]
+            v_asc_idx = _get_chart_ascendant_idx(v_dict, d1_fallback_asc)
+            if draw_fn is not None:
                 try:
-                    buf = draw_kundli_chart(style='bengali', ascendant_index=(rasi_names_n.index(asc_rasi_n) if asc_rasi_n in rasi_names_n else 0), planet_data=all_vargas[v_code], width=260, height=260, lang=lang)
+                    buf = draw_fn(style=chart_style, ascendant_index=v_asc_idx, planet_data=v_dict, width=640, height=640, lang=lang)
                     img_bytes = buf.getvalue() if hasattr(buf, 'getvalue') else buf.read()
                     b64 = base64.b64encode(img_bytes).decode('ascii')
-                    img_tag = f'<img src="data:image/png;base64,{b64}" alt="{v_code}" style="width:100%;height:auto;border:1px solid #e0e0e0;border-radius:4px;"/>'
+                    chart_visual = f'<img src="data:image/png;base64,{b64}" alt="{v_code}" class="varga-chart-img"/>'
                 except Exception:
-                    img_tag = _svg_chart(all_vargas[v_code], size=140, title=f"{v_code}", show_rasi_names=False, lang=lang)
+                    chart_visual = _svg_chart(v_dict, size=500, title="", show_rasi_names=False, lang=lang, style=chart_style, asc_idx=v_asc_idx)
+            else:
+                chart_visual = _svg_chart(v_dict, size=500, title="", show_rasi_names=False, lang=lang, style=chart_style, asc_idx=v_asc_idx)
 
-                small_charts_html += f"""
+            varga_cards.append((v_code, f"""
                 <div class="small-chart-card">
-                    {img_tag}
-                    <div class="small-chart-label">{v_code}<br>{vname}</div>
-                </div>"""
-        except Exception:
-            # Fallback to SVG generation
-            for v_code in ["D2", "D3", "D4", "D7", "D9", "D10", "D12", "D16", "D20", "D24", "D27", "D30", "D40", "D45", "D60"]:
-                if v_code not in all_vargas:
-                    continue
-                vname = varga_names.get(v_code, v_code)
-                svg = _svg_chart(all_vargas[v_code], size=140, title=f"{v_code}", show_rasi_names=False, lang=lang)
-                small_charts_html += f"""
-                <div class="small-chart-card">
-                    {svg}
-                    <div class="small-chart-label">{v_code}<br>{vname}</div>
-                </div>"""
+                    <div class="small-chart-title-bar">
+                        <span class="sct-code">{v_code}</span>
+                        <span class="sct-name">{vname}</span>
+                    </div>
+                    <div class="small-chart-img-wrap">
+                        {chart_visual}
+                    </div>
+                </div>"""))
+
+        style_badge_lbl = {
+            "north": {
+                "as": "উত্তৰ ভাৰতীয় ডায়মণ্ড",
+                "bn": "উত্তর ভারতীয় ডায়মন্ড",
+                "hi": "उत्तर भारतीय डायमंड",
+                "en": "North Indian Diamond",
+            },
+            "bengali": {
+                "as": "বঙালী আৰ্হি",
+                "bn": "বাংলা শৈলী",
+                "hi": "बंगाली शैली",
+                "en": "Bengali Style",
+            },
+        }.get(chart_style, {}).get(lang, "")
+
+        # Chunk into strictly 4 charts per A4 page
+        for idx in range(0, len(varga_cards), 4):
+            chunk = varga_cards[idx:idx + 4]
+            c_start = chunk[0][0]
+            c_end = chunk[-1][0]
+            cards_inner = "".join(card_html for _, card_html in chunk)
+            varga_pages_html += f"""
+            <div class="varga-a4-page" style="page-break-before: always;">
+                <h2 class="section-heading varga-page-heading">
+                    <span>📊 {t('pdf_varga_section')} ({c_start} – {c_end})</span>
+                    <span class="varga-style-pill">{style_badge_lbl}</span>
+                </h2>
+                <div class="charts-grid">
+                    {cards_inner}
+                </div>
+            </div>"""
 
     # ── Tripap Rista ──
     tripap_html = ""
@@ -1238,29 +1280,105 @@ def _build_html(
         background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 6px;
     }}
     .chart-large-page3 {{
-        text-align: center; margin: 14px auto; padding: 18px;
+        text-align: center; margin: 8px auto 10px; padding: 13px;
         background: linear-gradient(135deg, #FFFBEB 0%, #FFF3E0 35%, #FCE7F3 75%, #F5F3FF 100%);
         border: 2.5px solid {ORANGE}; border-radius: 12px;
         box-shadow: 0 4px 20px rgba(216,67,21,0.14);
-        max-width: 480px;
+        max-width: 425px;
     }}
     .chart-large-page3 img {{
         max-width: 100%; height: auto;
         border-radius: 8px;
     }}
     .chart-large svg {{ max-width: 100%; height: auto; }}
+    .varga-a4-page {{
+        page-break-inside: avoid;
+        break-inside: avoid;
+        width: 100%;
+    }}
+    .varga-page-heading {{
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 0 !important;
+        margin-bottom: 10px !important;
+    }}
+    .varga-style-pill {{
+        font-size: 8.5pt;
+        font-weight: 800;
+        background: {DEEP_BLUE};
+        color: #FFFFFF;
+        padding: 2px 10px;
+        border-radius: 999px;
+        letter-spacing: 0.2px;
+    }}
     .charts-grid {{
-        display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-        margin: 8px 0;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px 16px;
+        width: 100%;
+        margin: 0;
     }}
     .small-chart-card {{
-        text-align: center; padding: 6px; background: #FFFDF9;
-        border: 1.5px solid #CBD5E1; border-radius: 5px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 10px 10px;
+        background: linear-gradient(160deg, #FFFDF9 0%, #FFF8EE 100%);
+        border: 2px solid #D97706;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(217, 119, 6, 0.10);
+        page-break-inside: avoid;
+        break-inside: avoid;
+        height: 108mm;
     }}
-    .small-chart-card img {{ width: 100%; height: auto; }}
-    .small-chart-label {{
-        font-size: 7.5pt; font-weight: 800; color: {ORANGE}; margin-top: 3px;
-        line-height: 1.25;
+    .small-chart-title-bar {{
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 5px 10px;
+        margin-bottom: 6px;
+        background: linear-gradient(135deg, {DEEP_BLUE}, #1E3A8A);
+        border-radius: 7px;
+        color: #FFFFFF;
+    }}
+    .sct-code {{
+        font-size: 10pt;
+        font-weight: 900;
+        color: #FDE68A;
+        letter-spacing: 0.4px;
+    }}
+    .sct-name {{
+        font-size: 9.8pt;
+        font-weight: 800;
+        color: #FFFFFF;
+    }}
+    .small-chart-img-wrap {{
+        flex: 1;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+    }}
+    .varga-chart-img, .small-chart-img-wrap svg {{
+        width: 82mm;
+        height: 82mm;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        display: block;
+        border-radius: 6px;
+        border: 1px solid #E5D5BA;
+        background: #FFF8F0;
+    }}
+    .chart-large-page3 .varga-chart-img {{
+        width: 100%;
+        height: auto;
+        border: none;
     }}
 
     /* Tripap Rista */
@@ -1992,12 +2110,11 @@ def _build_html(
         # Patrika text below D1 chart
         if patrika_text:
             patrika_html = patrika_text.replace('\n', '<br>')
-            html += '<div style="margin:12px 0;padding:14px 18px;background:linear-gradient(135deg,#FFFBEB,#FFF3E0);border:2px solid #D97706;border-radius:8px;font-size:9.5pt;font-weight:700;color:#0F172A;line-height:2.1;text-align:justify;font-family:\'Noto Sans Bengali\',\'Noto Sans Devanagari\',\'Nirmala UI\',sans-serif;">' + patrika_html + '</div>'
+            html += '<div style="margin:10px 0;padding:11px 15px;background:linear-gradient(135deg,#FFFBEB,#FFF3E0);border:2px solid #D97706;border-radius:8px;font-size:9.1pt;font-weight:700;color:#0F172A;line-height:1.82;text-align:justify;font-family:\'Noto Sans Bengali\',\'Noto Sans Devanagari\',\'Nirmala UI\',sans-serif;">' + patrika_html + '</div>'
 
-    # ═══════════════ PAGE BREAK → ৫ম পৃষ্ঠা (বিভাগীয় কুণ্ডলী) ═══════════════
-    if _include('varga_charts'):
-        html += '<div style="page-break-before: always;"></div>'
-        html += '<h2 class="section-heading">📊 ' + t('pdf_varga_section') + '</h2><div class="charts-grid">' + small_charts_html + '</div>'
+    # ═══════════════ PAGE BREAK → ৫ম পৃষ্ঠা (বিভাগীয় কুণ্ডলী — ৪টা প্ৰতি পৃষ্ঠা A4) ═══════════════
+    if _include('varga_charts') and varga_pages_html:
+        html += varga_pages_html
 
     shani_sare_sati_html = _render_shani_sare_sati_html(moon_rasi, planets_data, user_dob, lang=lang)
     if _include('shani_sare_sati'):
@@ -2148,13 +2265,15 @@ def generate_pdf_report(
     lang: str = "as",
     lat: float = None,
     lon: float = None,
-    tz_offset: float = 5.5
+    tz_offset: float = 5.5,
+    chart_style: str = "bengali"
 ) -> bytes:
     """
     Generate a complete professional PDF astrology report.
     Uses Playwright (Chromium) via subprocess for perfect text rendering.
     Returns PDF as bytes.
     lang: language code ('as', 'bn', 'hi', 'en')
+    chart_style: 'bengali' (default) or 'north' (North Indian Diamond)
     """
     html_content, astro_footer_html = _build_html(
         user_name, user_dob, user_tob, user_place,
@@ -2185,7 +2304,8 @@ def generate_pdf_report(
         lang=lang,
         lat=lat,
         lon=lon,
-        tz_offset=tz_offset
+        tz_offset=tz_offset,
+        chart_style=chart_style
     )
 
     # Write HTML to temp file, call pdf_worker.py in subprocess, read PDF back
