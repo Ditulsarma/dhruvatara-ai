@@ -192,6 +192,9 @@
         {% endif %}
         <a href="/" class="btn-sm btn-outline">🏠 {{ _('home') }}</a>
         <a href="/dashboard" class="btn-sm btn-outline">📊 {{ _('nav_dashboard') }}</a>
+        {% if session.get('user_id') %}
+        <a href="/logout" class="btn-sm btn-outline">🚪 {{ _('nav_logout') }}</a>
+        {% endif %}
     </div>
 </nav>
 

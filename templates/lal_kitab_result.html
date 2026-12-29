@@ -721,6 +721,9 @@
             <a href="/blog" class="btn-blog-cta">{{ _('nav_blog') }}</a>
             <a href="/lal-kitab" class="btn btn-outline">🔄 {{ _('lk_birth_details') }}</a>
             <a href="/dashboard" class="btn btn-outline">{{ _('lk_back_to_dashboard') }}</a>
+            {% if session.get('user_id') %}
+            <a href="/logout" class="btn btn-outline">🚪 {{ _('nav_logout') }}</a>
+            {% endif %}
         </div>
     </nav>
 

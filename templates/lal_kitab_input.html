@@ -162,6 +162,7 @@
             <a href="/blog" class="btn-blog-cta">{{ _('nav_blog') }}</a>
             {% if session.get('user_id') %}
             <a href="/dashboard" class="btn btn-outline">{{ _('lk_back_to_dashboard') }}</a>
+            <a href="/logout" class="btn btn-outline">🚪 {{ _('nav_logout') }}</a>
             {% else %}
             <a href="/" class="btn btn-outline">🏠 {{ _('nav_home', 'মূল পৃষ্ঠা') }}</a>
             <a href="/login" class="btn btn-outline">🔐 {{ _('login_btn', 'লগইন') }}</a>

@@ -191,6 +191,9 @@
             {% include 'lang_selector.html' %}
             <a href="/blog" class="legal-back-btn" style="background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;border:none;">{{ _('nav_blog') }}</a>
             <a href="/" class="legal-back-btn">🏠 {{ _('legal_back_home') }}</a>
+            {% if session.get('user_id') %}
+            <a href="/logout" class="legal-back-btn">🚪 {{ _('nav_logout') }}</a>
+            {% endif %}
         </div>
     </div>
 </nav>

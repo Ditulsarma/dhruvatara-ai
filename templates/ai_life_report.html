@@ -806,6 +806,9 @@
                 <button type="button" id="saveHtmlBtn" class="ai-btn"{% if not can_export_ai_report %} data-pro-locked="1"{% endif %} title="Save standalone A4 HTML file">💾 Save A4 HTML</button>
                 <button type="button" id="savePdfBtn" class="ai-btn"{% if not can_export_ai_report %} data-pro-locked="1"{% endif %} title="Download A4 PDF file">📥 Save A4 PDF</button>
                 <button type="button" id="backToCalcBtn" class="ai-btn ai-btn-dark" title="Back to Calculation Page">← Back to Calculation Page</button>
+                {% if session.get('user_id') %}
+                <a href="/logout" class="ai-btn ai-btn-dark" style="text-decoration:none;">🚪 {{ _('nav_logout') }}</a>
+                {% endif %}
             </div>
         </div>
     </header>

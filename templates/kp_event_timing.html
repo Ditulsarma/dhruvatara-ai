@@ -227,6 +227,9 @@
             <option value="hi" {% if lang == 'hi' %}selected{% endif %}>हिन्दी</option>
             <option value="en" {% if lang == 'en' %}selected{% endif %}>English</option>
         </select>
+        {% if session.get('user_id') %}
+        <a href="/logout" class="btn-sm btn-outline">🚪 {{ _('nav_logout') }}</a>
+        {% endif %}
     </div>
 </nav>
 

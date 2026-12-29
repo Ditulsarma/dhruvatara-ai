@@ -144,8 +144,11 @@
         </div>
         {% endif %}
 
-        <div class="links" style="margin-top:20px;">
+        <div class="links" style="margin-top:20px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap;">
             <a href="/dashboard">← {{ _('back_to_dashboard') }}</a>
+            {% if session.get('user_id') %}
+            <a href="/logout">🚪 {{ _('nav_logout') }}</a>
+            {% endif %}
         </div>
     </div>
 </div>

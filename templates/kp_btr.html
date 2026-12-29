@@ -215,6 +215,9 @@
         <a href="/kp-event-timing" class="btn-sm btn-outline">⏰ <span class="hide-sm">Event Timing</span></a>
         <a href="/" class="btn-sm btn-outline">🏠 <span class="hide-sm">Home</span></a>
         <button class="btn-sm btn-fill" onclick="openKundliViewer()" style="background:#6A1B9A;">🪐 কুণ্ডলী চাৰ্ট</button>
+        {% if session.get('user_id') %}
+        <a href="/logout" class="btn-sm btn-outline">🚪 {{ _('nav_logout') }}</a>
+        {% endif %}
     </div>
 </nav>
 

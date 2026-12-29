@@ -57,6 +57,9 @@
     <div>
         <a href="/dashboard" class="btn btn-primary">← {{ _('back_to_dashboard') }}</a>
         <a href="/kundli" class="btn btn-outline">{{ _('btn_generate_kundli') }}</a>
+        {% if session.get('user_id') %}
+        <a href="/logout" class="btn btn-outline">🚪 {{ _('nav_logout') }}</a>
+        {% endif %}
     </div>
 </div>
 </div>

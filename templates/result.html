@@ -3138,6 +3138,9 @@
                 {% endif %}
                 <button type="button" class="btn-sm btn-fill" onclick="openChatFromResult()" style="background:var(--purple);">{{ _('btn_ai_chat') }}</button>
                 <button type="button" class="btn-sm btn-fill" onclick="openAiLifeReport()" style="background:linear-gradient(135deg,#b8860b,#5d0b03);color:#fff8dc;font-weight:800;border:1px solid #f1d48a;">✨ Ai Life Report</button>
+                {% if session.get('user_id') %}
+                <a href="/logout" class="btn-sm btn-outline">🚪 {{ _('nav_logout') }}</a>
+                {% endif %}
             </nav>
 
             <!-- Mobile/Tablet Hamburger Toggle (< 1024px) -->
@@ -3204,6 +3207,9 @@
                 <button type="button" class="drawer-item" onclick="closeNavDrawer(); openAshtakavargaModal();">{{ _('btn_ashtakavarga') }}</button>
                 <button type="button" class="drawer-item" onclick="closeNavDrawer(); openGrahaMaitri();">🤝 {{ _('graha_maitri_title') }}</button>
                 <button type="button" class="drawer-item" onclick="closeNavDrawer(); openRatna();">{{ _('btn_ratna') }}</button>
+                {% if session.get('user_id') %}
+                <a href="/logout" class="drawer-item" onclick="closeNavDrawer();">🚪 {{ _('nav_logout') }}</a>
+                {% endif %}
             </div>
         </div>
     </div>

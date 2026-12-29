@@ -169,6 +169,9 @@
         <a href="/kundli-view?chart_type={{ chart_type }}&style={{ style }}&lang={{ lang }}&name={{ user_name }}&dob={{ user_dob }}&tob={{ user_tob }}&place={{ user_place }}&lat={{ lat }}&lon={{ lon }}&tz={{ tz }}" class="btn-sm btn-outline">🔄 Refresh</a>
         <button class="btn-sm btn-outline" onclick="window.print()">🖨 Print</button>
         <a href="/" class="btn-sm btn-outline">🏠 Home</a>
+        {% if session.get('user_id') %}
+        <a href="/logout" class="btn-sm btn-outline">🚪 {{ _('nav_logout') }}</a>
+        {% endif %}
     </div>
 </nav>
 

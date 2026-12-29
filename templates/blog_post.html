@@ -383,6 +383,7 @@
                 <a href="/blog" class="nav-pill active-blog">{{ _('nav_blog') }}</a>
                 {% if session.get('user_id') %}
                 <a href="/dashboard" class="nav-pill btn-dashboard">📋 Dashboard</a>
+                <a href="/logout" class="nav-pill">🚪 {{ _('nav_logout') }}</a>
                 {% else %}
                 <a href="/login" class="nav-pill btn-dashboard">🔐 Login</a>
                 {% endif %}
@@ -409,6 +410,7 @@
         <a href="/numerology" class="drawer-link">🔢 Lo Shu Numerology</a>
         {% if session.get('user_id') %}
         <a href="/dashboard" class="drawer-link">📋 Dashboard</a>
+        <a href="/logout" class="drawer-link">🚪 {{ _('nav_logout') }}</a>
         {% else %}
         <a href="/login" class="drawer-link">🔐 Login / Sign Up</a>
         {% endif %}

@@ -423,6 +423,9 @@
                 </button>
             </div>
         </div>
+        {% if session.get('user_id') %}
+        <a href="/logout" class="btn-sm btn-outline">🚪 {{ _('nav_logout') }}</a>
+        {% endif %}
     </div>
 </nav>
 

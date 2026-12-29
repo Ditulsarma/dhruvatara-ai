@@ -187,6 +187,7 @@
         <a href="/numerology" class="btn-sm btn-outline">🔢 অংক জ্যোতিষ</a>
         {% if session.get('user_id') %}
         <a href="/dashboard" class="btn-sm btn-outline">📊 ডেশ্ববৰ্ড</a>
+        <a href="/logout" class="btn-sm btn-outline">🚪 {{ _('nav_logout') }}</a>
         {% else %}
         <a href="/" class="btn-sm btn-outline">🏠 মূল পৃষ্ঠা</a>
         <a href="/login" class="btn-sm btn-outline">🔐 লগইন</a>
