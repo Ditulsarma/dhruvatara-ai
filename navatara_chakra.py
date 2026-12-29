@@ -98,8 +98,10 @@ def generate_navatara_html(nakshatra_number: int, lang: str = 'as') -> str:
         return f'<p style="color:#c62828;">{invalid_label}</p>'
 
     # Build table
+    no_prefix_map = {'as': 'নং', 'bn': 'নং', 'hi': 'क्र.', 'en': 'No.'}
+    no_prefix = no_prefix_map.get(lang, 'নং')
     html = '<div class="navatara-section">'
-    html += f'<h4 style="text-align:center;color:#1a237e;margin-bottom:8px;">🌀 {title_label} — {data["nakshatra_name"]} (নং {data["nakshatra_number"]})</h4>'
+    html += f'<h4 class="navatara-subtitle" style="text-align:center;color:#091147;margin-bottom:6px;">🌀 {title_label} — {data["nakshatra_name"]} ({no_prefix} {data["nakshatra_number"]})</h4>'
 
     html += '<div style="overflow-x:auto;">'
     html += '<table class="navatara-table">'
@@ -108,8 +110,8 @@ def generate_navatara_html(nakshatra_number: int, lang: str = 'as') -> str:
     html += '<thead><tr>'
     for col_idx, h in enumerate(data["headers"]):
         is_red = col_idx in RED_COLUMNS
-        style = 'style="color:#C62828;"' if is_red else ''
-        html += f'<th {style}>{h}</th>'
+        cls = ' class="nt-col-red"' if is_red else ' class="nt-col-blue"'
+        html += f'<th{cls}>{h}</th>'
     html += '</tr></thead>'
 
     # Data rows

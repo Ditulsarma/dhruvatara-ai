@@ -563,40 +563,71 @@ def _build_html(
                 </div>
             </div>"""
 
-    # ── Tripap Rista ──
+    # ── Tripap Rista (Stylish Bold Shortcut Table) ──
+    _TRIPAP_SHORT_I18N = {
+        'as': {'ৰ': 'ৰ', 'চ': 'চ', 'ম': 'ম', 'বু': 'বু', 'বৃ': 'বৃ', 'শু': 'শু', 'শ': 'শ', 'ৰা': 'ৰা', 'কে': 'কে'},
+        'bn': {'ৰ': 'র', 'চ': 'চ', 'ম': 'ম', 'বু': 'বু', 'বৃ': 'বৃ', 'শু': 'শু', 'শ': 'শ', 'ৰা': 'রা', 'কে': 'কে'},
+        'hi': {'ৰ': 'र', 'চ': 'च', 'ম': 'म', 'বু': 'बु', 'বৃ': 'बृ', 'শু': 'शु', 'শ': 'श', 'ৰা': 'रा', 'কে': 'के'},
+        'en': {'ৰ': 'R', 'চ': 'C', 'ম': 'M', 'বু': 'Bu', 'বৃ': 'Bri', 'শু': 'Su', 'শ': 'Sa', 'ৰা': 'Ra', 'কে': 'Ke'},
+    }
+    _TRIPAP_COLOR_CLASS = {
+        'ৰ': 'tp-sun', 'চ': 'tp-moon', 'ম': 'tp-mars', 'বু': 'tp-merc',
+        'বৃ': 'tp-jup', 'শু': 'tp-ven', 'শ': 'tp-sat', 'ৰা': 'tp-rahu', 'কে': 'tp-ketu',
+    }
     tripap_html = ""
     if tripap_data:
-        # Use localized "No." prefix based on language
         no_prefix_map = {'as': 'নং', 'bn': 'নং', 'hi': 'क्र.', 'en': 'No.'}
         no_prefix = no_prefix_map.get(lang, 'নং')
+        short_map = _TRIPAP_SHORT_I18N.get(lang, _TRIPAP_SHORT_I18N['as'])
+        full_map = tripap_data.get('planet_map', {})
         tripap_html += f"""
+        <div class="tripap-wrap">
         <div class="tripap-header">
-            <b>🌙 {t('pdf_tripap_moon_nak')}:</b> {tripap_data.get('nakshatra', '—')} ({no_prefix} {tripap_data.get('nakshatra_index', '—')})
+            <span>🌙 <b>{t('pdf_tripap_moon_nak')}:</b> {tripap_data.get('nakshatra', '—')} ({no_prefix} {tripap_data.get('nakshatra_index', '—')})</span>
         </div>
-        <table class="small-table tripap-table">
+        <table class="tripap-table">
             <thead><tr>"""
         for h in range(1, 13):
             tripap_html += f"<th>{tripap_data.get('row_labels', {}).get('col_house', 'House {}').format(h)}</th>"
         tripap_html += "</tr></thead><tbody>"
         for rk in ['r1','r2','r3','r4','r5','r6','r7','r8','r9','r10','r11','r12','r13','r14','r15']:
-            tripap_html += "<tr>"
+            cat = tripap_data.get('row_categories', {}).get(rk, '')
+            row_cls_list = []
+            if cat == 'house':
+                row_cls_list.append('tp-house-row')
+            else:
+                row_cls_list.append('tp-planet-row')
+            if rk in ('r6', 'r11'):
+                row_cls_list.append('tp-band-start')
+            tripap_html += f"<tr class='{' '.join(row_cls_list)}'>"
             for val in tripap_data.get('rows', {}).get(rk, []):
-                cat = tripap_data.get('row_categories', {}).get(rk, '')
-                if cat == 'planet' and val in tripap_data.get('planet_map', {}):
-                    tripap_html += f"<td class='planet-cell'>{tripap_data['planet_map'][val]}</td>"
+                if cat == 'planet':
+                    abbr = short_map.get(val, val)
+                    pcls = _TRIPAP_COLOR_CLASS.get(val, '')
+                    tripap_html += f"<td class='planet-cell {pcls}'>{abbr}</td>"
                 else:
-                    tripap_html += f"<td>{val}</td>"
+                    tripap_html += f"<td class='tp-num-cell'>{val}</td>"
             tripap_html += "</tr>"
         tripap_html += "</tbody></table>"
 
+        # Compact stylish shortcut legend in selected language
+        legend_order = ['ৰ', 'চ', 'ম', 'বু', 'বৃ', 'শু', 'শ', 'ৰা', 'কে']
+        legend_items = []
+        for k_asm in legend_order:
+            abbr = short_map.get(k_asm, k_asm)
+            full_name = full_map.get(k_asm, k_asm)
+            pcls = _TRIPAP_COLOR_CLASS.get(k_asm, '')
+            legend_items.append(f'<span class="tp-leg-item"><b class="{pcls}">{abbr}</b> = {full_name}</span>')
+        tripap_html += f'<div class="tripap-legend">{"".join(legend_items)}</div>'
+
         if tripap_ages:
-            ages_str = ', '.join(str(a) for a in tripap_ages)
+            age_pills = ''.join(f'<span class="tp-age-pill">{a}</span>' for a in tripap_ages)
             tripap_html += f"""
             <div class="tripap-ages">
-                <b>⏳ {t('pdf_tripap_ages_note')} ({tripap_data.get('nakshatra', '')}):</b><br>
-                {ages_str}
-                <br><span class="small-note">{t('pdf_tripap_total_ages').format(n=len(tripap_ages))}</span>
+                <div class="tp-ages-head">⏳ <b>{t('pdf_tripap_ages_note')} ({tripap_data.get('nakshatra', '')})</b> <span class="small-note">({t('pdf_tripap_total_ages').format(n=len(tripap_ages))})</span></div>
+                <div class="tp-ages-grid">{age_pills}</div>
             </div>"""
+        tripap_html += "</div>"
 
     # ── Graha Maitri (Planetary Friendship) ──
     if graha_maitri_html:
@@ -1190,23 +1221,127 @@ def _build_html(
         border: none;
     }}
 
-    /* Tripap Rista */
+    /* ── Combined One-Page Stylish Navatara + Tripap Rista Page ── */
+    .navatara-tripap-page {{
+        page-break-before: always;
+        break-before: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        width: 100%;
+    }}
+    .nt-page-heading {{
+        font-size: 11.4pt !important;
+        font-weight: 900 !important;
+        color: {HEADER_NAVY} !important;
+        margin: 0 0 5px !important;
+        padding: 4.5px 11px !important;
+        background: linear-gradient(90deg, #FFEAD2 0%, #FFF8EC 100%) !important;
+        border-left: 5px solid {ORANGE} !important;
+        border-bottom: 1.8px solid #D97706 !important;
+        border-radius: 5px !important;
+        page-break-after: avoid;
+        break-after: avoid;
+    }}
+    .nt-tripap-gap {{
+        height: 7px;
+        border-bottom: 1.5px dashed #CBD5E1;
+        margin-bottom: 8px;
+    }}
+
+    /* Tripap Rista (Stylish, Bold, Dark, Big Planet Shortcuts) */
+    .tripap-wrap {{
+        background: #FFFDF9;
+        border: 1.8px solid #C69A3C;
+        border-radius: 9px;
+        padding: 7px 9px 8px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }}
     .tripap-header {{
-        font-size: 9.5pt; font-weight: 700; color: {DARK_GREY};
-        padding: 8px 12px; background: #FFF3E0;
-        border-radius: 5px; margin-bottom: 8px; border: 1.5px solid #F59E0B;
+        font-size: 9.8pt; font-weight: 800; color: {HEADER_NAVY};
+        padding: 4.5px 11px;
+        background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+        border-radius: 6px; margin-bottom: 6px;
+        border: 1.5px solid #D97706;
+        text-align: center;
     }}
-    .tripap-table {{ font-size: 7pt; }}
-    .tripap-table th {{ font-size: 7pt; font-weight: 800; padding: 3px 3px; text-align: center; }}
-    .tripap-table td {{ font-size: 7pt; font-weight: 700; color: {DARK_GREY}; padding: 2.5px 3px; text-align: center; }}
-    .planet-cell {{ color: {RED} !important; font-weight: 800 !important; }}
+    .tripap-header b {{ color: {ACCENT_CRIMSON}; font-weight: 900; }}
+    .tripap-table {{
+        width: 100%; border-collapse: collapse; margin-bottom: 6px;
+        border: 1.8px solid {HEADER_NAVY}; table-layout: fixed;
+    }}
+    .tripap-table th {{
+        background: linear-gradient(135deg, #0F1B66, #1E3A8A) !important;
+        color: #FFFFFF !important;
+        font-size: 7.5pt !important; font-weight: 900 !important;
+        padding: 4px 2px !important; text-align: center !important;
+        border: 1px solid #1E295E !important;
+        line-height: 1.15;
+    }}
+    .tripap-table td {{
+        padding: 2.2px 2px !important; text-align: center !important;
+        border: 1px solid #CBD5E1 !important;
+        vertical-align: middle !important;
+    }}
+    .tripap-table tr.tp-house-row td.tp-num-cell {{
+        background: #FEF9E7 !important;
+        color: {HEADER_NAVY} !important;
+        font-size: 8.6pt !important;
+        font-weight: 900 !important;
+        padding: 2.5px 1px !important;
+        line-height: 1.18;
+    }}
+    .tripap-table tr.tp-band-start td {{
+        border-top: 2px solid {HEADER_NAVY} !important;
+    }}
+    .tripap-table tr.tp-planet-row td.planet-cell {{
+        background: #FFFFFF !important;
+        font-size: 12.6pt !important;
+        font-weight: 900 !important;
+        padding: 2.8px 1px !important;
+        line-height: 1.12;
+        letter-spacing: 0.2px;
+    }}
+    .tripap-table tr.tp-planet-row:nth-child(even) td.planet-cell {{
+        background: #FFF9F2 !important;
+    }}
+    .tp-sun {{ color: #B45309 !important; }}
+    .tp-moon {{ color: #0F172A !important; }}
+    .tp-mars {{ color: #B91C1C !important; }}
+    .tp-merc {{ color: #14532D !important; }}
+    .tp-jup {{ color: #9A3412 !important; }}
+    .tp-ven {{ color: #831843 !important; }}
+    .tp-sat {{ color: #1E3A8A !important; }}
+    .tp-rahu {{ color: #4C1D95 !important; }}
+    .tp-ketu {{ color: #451A03 !important; }}
+
+    .tripap-legend {{
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 10px;
+        background: #F1F5F9; border: 1.2px solid #94A3B8;
+        border-radius: 5px; padding: 4px 8px; margin-bottom: 6px;
+        font-size: 7.7pt; font-weight: 800; color: {INK_BLACK};
+        line-height: 1.3;
+    }}
+    .tp-leg-item {{ white-space: nowrap; }}
+    .tp-leg-item b {{ font-size: 8.8pt; font-weight: 900; }}
+
     .tripap-ages {{
-        margin-top: 10px; padding: 10px 14px;
-        background: linear-gradient(135deg, #FCE4EC, #F3E5F5);
-        border-radius: 6px; border: 2px solid #C2185B;
-        font-size: 8.5pt; font-weight: 700; color: {DARK_GREY}; line-height: 1.65;
+        margin-top: 2px; padding: 6px 10px;
+        background: linear-gradient(135deg, #FFF1F2, #FDF4FF);
+        border-radius: 6px; border: 1.8px solid #9D174D;
+        color: {INK_BLACK};
     }}
-    .small-note {{ font-size: 7pt; color: {SLATE_INK}; font-weight: 700; }}
+    .tp-ages-head {{
+        font-size: 8.8pt; font-weight: 800; color: #831843; margin-bottom: 4px;
+    }}
+    .tp-ages-grid {{
+        display: flex; flex-wrap: wrap; gap: 4px;
+    }}
+    .tp-age-pill {{
+        background: #FFFFFF; border: 1.2px solid #BE185D; border-radius: 999px;
+        padding: 1px 7px; font-size: 8.2pt; font-weight: 900; color: {INK_BLACK};
+    }}
+    .small-note {{ font-size: 7.6pt; color: {SLATE_INK}; font-weight: 800; }}
 
     /* Graha Maitri (Planetary Friendship) */
     .maitri-pdf-section {{
@@ -1276,36 +1411,78 @@ def _build_html(
         padding: 4px 8px; font-size: 8.5pt; font-weight: 700; color: {DARK_GREY};
     }}
 
-    /* Navatara Chakra */
+    /* Navatara Chakra (Stylish Bold & Dark — Fits One Page with Tripap) */
     .navatara-section {{
-        margin-bottom: 10px; page-break-inside: avoid;
+        margin-bottom: 4px;
+        background: #FFFDF9;
+        border: 1.8px solid #C69A3C;
+        border-radius: 9px;
+        padding: 6px 9px 7px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }}
+    .navatara-subtitle {{
+        font-size: 9.4pt !important;
+        font-weight: 900 !important;
+        color: {HEADER_NAVY} !important;
+        margin: 0 0 5px !important;
+        padding: 3px 10px;
+        background: linear-gradient(135deg, #EEF2FF, #E0E7FF);
+        border: 1.2px solid #93C5FD;
+        border-radius: 6px;
     }}
     .navatara-table {{
-        font-size: 7.5pt; border-collapse: collapse; margin: 0 auto;
-        width: 100%;
+        border-collapse: collapse; margin: 0 auto;
+        width: 100%; border: 1.8px solid {HEADER_NAVY}; table-layout: fixed;
     }}
     .navatara-table th {{
-        background: {DEEP_BLUE}; color: white; padding: 4px;
-        font-size: 7.5pt; font-weight: 800; text-align: center; border: 1px solid #94A3B8;
+        background: linear-gradient(135deg, #0F1B66, #1E3A8A) !important;
+        color: #FFFFFF !important; padding: 4px 2px !important;
+        font-size: 7.7pt !important; font-weight: 900 !important;
+        text-align: center !important; border: 1px solid #1E295E !important;
+        line-height: 1.2;
+    }}
+    .navatara-table th.nt-col-red {{
+        background: linear-gradient(135deg, #991B1B, #B91C1C) !important;
+        color: #FFFFFF !important;
     }}
     .navatara-table td {{
-        padding: 3px 4px; text-align: center; border: 1px solid #CBD5E1;
-        font-size: 7.5pt; font-weight: 600; color: {DARK_GREY}; line-height: 1.35;
+        padding: 3.5px 2px !important; text-align: center !important;
+        border: 1px solid #94A3B8 !important;
+        font-size: 10.5pt !important; font-weight: 900 !important;
+        line-height: 1.18 !important; vertical-align: middle !important;
     }}
-    .navatara-red {{
-        color: {RED}; font-weight: 800;
+    .navatara-table td.navatara-red {{
+        background: #FEF2F2 !important;
+        color: #991B1B !important;
+        font-weight: 900 !important;
     }}
-    .navatara-blue {{
-        color: {DEEP_BLUE}; font-weight: 800;
+    .navatara-table td.navatara-blue {{
+        background: #F8FAFF !important;
+        color: {HEADER_NAVY} !important;
+        font-weight: 900 !important;
     }}
     .navatara-name {{
-        font-size: 6.5pt; font-weight: 700; color: {SLATE_INK};
+        display: block;
+        margin-top: 1px;
+        font-size: 6.9pt !important;
+        font-weight: 800 !important;
+        color: {INK_BLACK} !important;
+        line-height: 1.18 !important;
+        word-break: break-word;
+    }}
+    .navatara-table td.navatara-red .navatara-name {{
+        color: #7F1D1D !important;
     }}
     .navatara-note {{
-        margin-top: 8px; padding: 8px 12px;
-        background: #FFF3E0; border-left: 4px solid {ORANGE};
-        border-radius: 4px; font-size: 8pt; font-weight: 700; color: {DARK_GREY};
-        line-height: 1.6;
+        margin-top: 5px; padding: 4.5px 9px;
+        background: #FFF3E0; border: 1.2px solid #F59E0B;
+        border-left: 4px solid {ORANGE};
+        border-radius: 5px; font-size: 7.4pt; font-weight: 700;
+        color: {INK_BLACK}; line-height: 1.38;
+    }}
+    .navatara-note p {{
+        margin: 0 !important; color: {INK_BLACK} !important; font-weight: 700 !important;
     }}
 
     /* Nakshatra / Lagna Phala */
@@ -2604,12 +2781,15 @@ def _build_html(
     if _include('sannari'):
         html += '<h2 class="section-heading">🌀 ' + t('pdf_sannari_section') + '</h2>' + sannari_html
 
-    if _include('navatara'):
-        html += '<h2 class="section-heading">🌀 ' + t('pdf_navatara_section') + '</h2>' + navatara_html
-
-    if _include('tripap'):
-        html += '<div style="page-break-before: always;"></div>'
-        html += '<h2 class="section-heading">☠️ ' + t('pdf_tripap_section') + '</h2>' + tripap_html
+    if _include('navatara') or _include('tripap'):
+        html += '<div class="navatara-tripap-page">'
+        if _include('navatara'):
+            html += '<h2 class="section-heading nt-page-heading">🌀 ' + t('pdf_navatara_section') + '</h2>' + navatara_html
+        if _include('navatara') and _include('tripap'):
+            html += '<div class="nt-tripap-gap"></div>'
+        if _include('tripap'):
+            html += '<h2 class="section-heading nt-page-heading">☠️ ' + t('pdf_tripap_section') + '</h2>' + tripap_html
+        html += '</div>'
 
     if _include('graha_maitri'):
         html += '<div style="page-break-before: always;"></div>'
