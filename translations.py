@@ -1280,10 +1280,10 @@ TRANSLATIONS = {
         "en": "Your Features"
     },
     "dashboard_kundli": {
-        "as": "কুণ্ডলী প্ৰস্তুত কৰক",
-        "bn": "কুণ্ডলী প্রস্তুত করুন",
-        "hi": "कुंडली तैयार करें",
-        "en": "Generate Kundli"
+        "as": "বৈদিক জ্যোতিষ বিশ্লেষণ",
+        "bn": "বৈদিক জ্যোতিষ বিশ্লেষণ",
+        "hi": "वैदिक ज्योतिष विश्लेषण",
+        "en": "Vedic Astrology Analysis"
     },
     "dashboard_rashifal": {
         "as": "ৰাশিফল",
