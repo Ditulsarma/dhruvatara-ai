@@ -5132,9 +5132,9 @@
         ctx.font = "bold 14px 'Noto Sans Bengali', Arial"; ctx.lineWidth = 2; ctx.strokeStyle = "#2c3e50";
 
         if (style === "south_indian") {
-            drawSouthIndianChart(ctx, chartData, S);
+            drawSouthIndianChart(ctx, chartData, S, vargaAscIdx);
         } else if (style === "bengali_fixed") {
-            drawBengaliChart(ctx, chartData, S);
+            drawBengaliChart(ctx, chartData, S, vargaAscIdx);
         } else {
             // North Indian diamond chart (beautiful Lagna tint + rotated varga signs)
             ctx.fillStyle = "#FFFDF9";
@@ -5190,7 +5190,8 @@
     }
 
     // ─── Bengali (East Indian) Chart: 3x3 grid + diagonal corners ───
-    function drawBengaliChart(ctx, chartData, S) {
+    function drawBengaliChart(ctx, chartData, S, vargaAscIdx) {
+        const ascIdx = (typeof vargaAscIdx === 'number') ? vargaAscIdx : getVargaAscIndex(chartData, ascRasiIndex);
         const M = 30; // margin
         const cell = (S - 2*M) / 3;
         const X0 = M, Y0 = M;
@@ -5231,26 +5232,32 @@
             let h = bengaliHouses[i];
             // Bengali: Aries ALWAYS at top-middle (position 0), counter-clockwise
             let rasiIdx = i;
-            // Rasi SYMBOL in red
-            ctx.fillStyle = "#e74c3c"; ctx.font = "bold 16px 'Noto Sans Bengali', Arial";
+            // Rasi SYMBOL in red (bright orange highlight on divisional Lagna)
+            ctx.fillStyle = (rasiIdx === ascIdx) ? "#FF6600" : "#e74c3c";
+            ctx.font = "bold 16px 'Noto Sans Bengali', Arial";
             ctx.fillText(rasiSymbols[rasiIdx], h.cx, h.cy - 6);
-            // Mark ascendant with "লং" no
-            if (rasiIdx === ascRasiIndex) {
-                ctx.fillStyle = "#FF6600"; ctx.font = "bold 11px 'Noto Sans Bengali', Arial";
-                ctx.fillText("", h.cx, h.cy + 8);
-            }
-            let planets = chartData[rasiIdx].map(locCanvasPlanet);
+            let planets = (chartData[rasiIdx] || []).map(locCanvasPlanet);
             if (planets.length) {
-                ctx.fillStyle = "#1a237e"; ctx.font = "bold 16px 'Noto Sans Bengali', Arial";
-                let startY = h.cy + 20;
-                let spacing = Math.min(15, Math.floor(cell * 0.6 / Math.max(planets.length, 1)));
-                planets.forEach((p, pIdx) => { ctx.fillText(p, h.cx, startY + (pIdx * spacing)); });
+                ctx.fillStyle = "#1a237e"; ctx.font = "bold 15px 'Noto Sans Bengali', Arial";
+                const n = planets.length;
+                if (n <= 3) {
+                    let startY = h.cy + 16;
+                    let spacing = Math.min(16, Math.floor(cell * 0.55 / Math.max(n, 1)));
+                    planets.forEach((p, pIdx) => { ctx.fillText(p, h.cx, startY + (pIdx * spacing)); });
+                } else {
+                    const rowCap = Math.min(3, Math.ceil(n / Math.ceil(n / 3)));
+                    for (let r = 0; r < n; r += rowCap) {
+                        const line = planets.slice(r, r + rowCap).join(" ");
+                        ctx.fillText(line, h.cx, h.cy + 14 + Math.floor(r / rowCap) * 16);
+                    }
+                }
             }
         }
     }
 
     // ─── South Indian Chart (4x4 grid, empty center, clockwise from 2nd top box) ───
-    function drawSouthIndianChart(ctx, chartData, S) {
+    function drawSouthIndianChart(ctx, chartData, S, vargaAscIdx) {
+        const ascIdx = (typeof vargaAscIdx === 'number') ? vargaAscIdx : getVargaAscIndex(chartData, ascRasiIndex);
         const M = 40; // margin
         const cell = (S - 2*M) / 4; // cell size
         // Draw outer square
@@ -5298,19 +5305,19 @@
             let h = southHouses[i];
             let rasiIdx = i; // Aries fixed at position 0
             // Rasi name
-            ctx.fillStyle = (rasiIdx === ascRasiIndex) ? "#e74c3c" : "#7f8c8d";
+            ctx.fillStyle = (rasiIdx === ascIdx) ? "#e74c3c" : "#7f8c8d";
             ctx.font = "bold 12px 'Noto Sans Bengali', Arial";
             ctx.fillText(rasiNames[rasiIdx], h.cx, h.cy - 8);
-            // Highlight ascendant
-            if (rasiIdx === ascRasiIndex) {
-                ctx.strokeStyle = "#FF6600"; ctx.lineWidth = 2;
+            // Highlight divisional chart ascendant
+            if (rasiIdx === ascIdx) {
+                ctx.strokeStyle = "#FF6600"; ctx.lineWidth = 2.5;
                 ctx.strokeRect(h.cx - cell/2 + 2, h.cy - cell/2 + 2, cell - 4, cell - 4);
                 ctx.strokeStyle = "#2c3e50"; ctx.lineWidth = 2;
             }
-            // Planets
-            if (chartData[rasiIdx]) {
+            // Planets (localized, safe on empty boxes)
+            if (chartData[rasiIdx] && chartData[rasiIdx].length) {
                 ctx.fillStyle = "#1a237e"; ctx.font = "bold 14px 'Noto Sans Bengali', Arial";
-                let planets = chartData[rasiIdx];
+                let planets = chartData[rasiIdx].map(locCanvasPlanet);
                 let startY = h.cy + 8;
                 let spacing = Math.min(16, Math.floor(cell * 0.7 / Math.max(planets.length, 1)));
                 planets.forEach((p, pIdx) => { ctx.fillText(p, h.cx, startY + (pIdx * spacing)); });

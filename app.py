@@ -1364,124 +1364,119 @@ def get_nakshatra_details(longitude, lang=None):
 # --- ১/ সম্পূৰ্ণ ষোড়শবৰ্গ কুণ্ডলী গণনা ইঞ্জিন (Shodashvarga - All 16 Varga Charts) ---
 def calculate_varga(p_sidereal_lon, varga_number):
     """
-    Proper Vedic Shodashvarga calculations per Parasara.
-    Returns 0-indexed rasi (0=Mesha...11=Meena)
+    Proper Vedic Shodashvarga calculations per Brihat Parashara Hora Shastra (BPHS Ch. 6).
+    Returns 0-indexed rasi (0=Mesha/Aries ... 11=Meena/Pisces).
     """
-    total_deg = p_sidereal_lon % 360
-    rasi_orig = int(total_deg / 30) % 12
-    deg_in_rasi = total_deg % 30
-    is_odd_sign = (rasi_orig % 2 == 0)
+    total_deg = p_sidereal_lon % 360.0
+    rasi_orig = int(total_deg / 30.0 + 1e-12) % 12
+    deg_in_rasi = total_deg - (int(total_deg / 30.0 + 1e-12) * 30.0)
+    if deg_in_rasi < 0.0:
+        deg_in_rasi = 0.0
+    elif deg_in_rasi >= 30.0:
+        deg_in_rasi = 30.0 - 1e-12
+    is_odd_sign = (rasi_orig % 2 == 0)  # 0=Aries(odd), 1=Taurus(even), ...
+
+    def _part(n):
+        return min(n - 1, max(0, int((deg_in_rasi * n) / 30.0 + 1e-12)))
 
     if varga_number == 1:  # D1 Rashi
         return rasi_orig
 
-    elif varga_number == 2:  # D2 Hora
+    elif varga_number == 2:  # D2 Hora (Parashara: Sun=Leo(4), Moon=Cancer(3))
         if is_odd_sign:
-            return 4 if deg_in_rasi < 15 else 3
+            return 4 if deg_in_rasi < 15.0 else 3
         else:
-            return 3 if deg_in_rasi < 15 else 4
+            return 3 if deg_in_rasi < 15.0 else 4
 
-    elif varga_number == 3:  # D3 Drekkana
-        part = int(deg_in_rasi / 10)
-        if rasi_orig in [0, 3, 6, 9]:
-            offsets = [0, 4, 8]
-        elif rasi_orig in [1, 4, 7, 10]:
-            offsets = [4, 8, 0]
-        else:
-            offsets = [8, 0, 4]
-        return (rasi_orig + offsets[part]) % 12
+    elif varga_number == 3:  # D3 Drekkana (1st, 5th, 9th from sign itself)
+        part = _part(3)
+        return (rasi_orig + part * 4) % 12
 
-    elif varga_number == 4:  # D4 Chaturthamsha
-        part = int(deg_in_rasi / 7.5)
-        if rasi_orig in [0, 3, 6, 9]:
-            start = rasi_orig
-        elif rasi_orig in [1, 4, 7, 10]:
-            start = (rasi_orig + 3) % 12
-        else:
-            start = (rasi_orig + 6) % 12
-        return (start + part) % 12
+    elif varga_number == 4:  # D4 Chaturthamsha (1st, 4th, 7th, 10th Kendras from sign itself)
+        part = _part(4)
+        return (rasi_orig + part * 3) % 12
 
-    elif varga_number == 7:  # D7 Saptamsha
-        part = int(deg_in_rasi / (30.0/7))
+    elif varga_number == 7:  # D7 Saptamsha (Odd: from self, Even: from 7th)
+        part = _part(7)
         start = rasi_orig if is_odd_sign else (rasi_orig + 6) % 12
         return (start + part) % 12
 
-    elif varga_number == 9:  # D9 Navamsha
-        part = int(deg_in_rasi / (30.0/9))
-        element_start = [0, 9, 6, 3, 0, 9, 6, 3, 0, 9, 6, 3]
+    elif varga_number == 9:  # D9 Navamsha (Fire->Ar, Earth->Cp, Air->Li, Water->Cn)
+        part = _part(9)
+        element_start = (0, 9, 6, 3, 0, 9, 6, 3, 0, 9, 6, 3)
         return (element_start[rasi_orig] + part) % 12
 
-    elif varga_number == 10:  # D10 Dashamsha
-        part = int(deg_in_rasi / 3.0)
+    elif varga_number == 10:  # D10 Dashamsha (Odd: from self, Even: from 9th)
+        part = _part(10)
         start = rasi_orig if is_odd_sign else (rasi_orig + 8) % 12
         return (start + part) % 12
 
-    elif varga_number == 12:  # D12 Dwadasamsha
-        part = int(deg_in_rasi / 2.5)
+    elif varga_number == 12:  # D12 Dwadasamsha (from sign itself)
+        part = _part(12)
         return (rasi_orig + part) % 12
 
-    elif varga_number == 16:  # D16 Shodashamsha
-        part = int(deg_in_rasi / (30.0/16))
-        if rasi_orig in [0, 3, 6, 9]:
+    elif varga_number == 16:  # D16 Shodashamsha (Movable->Ar, Fixed->Le, Dual->Sg)
+        part = _part(16)
+        if rasi_orig in (0, 3, 6, 9):
             start = 0
-        elif rasi_orig in [1, 4, 7, 10]:
+        elif rasi_orig in (1, 4, 7, 10):
             start = 4
         else:
             start = 8
         return (start + part) % 12
 
-    elif varga_number == 20:  # D20 Vimshamsha
-        part = int(deg_in_rasi / 1.5)
-        if rasi_orig in [0, 3, 6, 9]:
+    elif varga_number == 20:  # D20 Vimshamsha (Movable->Ar, Fixed->Sg, Dual->Le)
+        part = _part(20)
+        if rasi_orig in (0, 3, 6, 9):
             start = 0
-        elif rasi_orig in [1, 4, 7, 10]:
+        elif rasi_orig in (1, 4, 7, 10):
             start = 8
         else:
             start = 4
         return (start + part) % 12
 
-    elif varga_number == 24:  # D24 Chaturvimshamsha
-        part = int(deg_in_rasi / (30.0/24))
+    elif varga_number == 24:  # D24 Chaturvimshamsha / Siddhamsha (Odd->Le, Even->Cn)
+        part = _part(24)
         start = 4 if is_odd_sign else 3
         return (start + part) % 12
 
-    elif varga_number == 27:  # D27 Saptavimshamsha (Bhamsha)
-        part = int(deg_in_rasi / (30.0/27))
-        element_start = [0, 9, 6, 3, 0, 9, 6, 3, 0, 9, 6, 3]
+    elif varga_number == 27:  # D27 Saptavimshamsha / Bhamsha (Fire->Ar, Earth->Cn, Air->Li, Water->Cp)
+        part = _part(27)
+        element_start = (0, 3, 6, 9, 0, 3, 6, 9, 0, 3, 6, 9)
         return (element_start[rasi_orig] + part) % 12
 
-    elif varga_number == 30:  # D30 Trimshamsha
+    elif varga_number == 30:  # D30 Trimshamsha (BPHS Ch. 6 v. 22-23)
         if is_odd_sign:
-            if deg_in_rasi < 5: return 0
-            elif deg_in_rasi < 10: return 10
-            elif deg_in_rasi < 18: return 8
-            elif deg_in_rasi < 25: return 2
-            else: return 6
+            if deg_in_rasi < 5.0: return 0    # Mars (Aries)
+            elif deg_in_rasi < 10.0: return 10  # Saturn (Aquarius)
+            elif deg_in_rasi < 18.0: return 8   # Jupiter (Sagittarius)
+            elif deg_in_rasi < 25.0: return 2   # Mercury (Gemini)
+            else: return 6                      # Venus (Libra)
         else:
-            if deg_in_rasi < 5: return 1
-            elif deg_in_rasi < 12: return 5
-            elif deg_in_rasi < 20: return 11
-            elif deg_in_rasi < 25: return 7
-            else: return 9
+            if deg_in_rasi < 5.0: return 1    # Venus (Taurus)
+            elif deg_in_rasi < 12.0: return 5   # Mercury (Virgo)
+            elif deg_in_rasi < 20.0: return 11  # Jupiter (Pisces)
+            elif deg_in_rasi < 25.0: return 9   # Saturn (Capricorn)
+            else: return 7                      # Mars (Scorpio)
 
-    elif varga_number == 40:  # D40 Khavedamsha
-        part = int(deg_in_rasi / (30.0/40))
+    elif varga_number == 40:  # D40 Khavedamsha (Odd->Ar, Even->Li)
+        part = _part(40)
         start = 0 if is_odd_sign else 6
         return (start + part) % 12
 
-    elif varga_number == 45:  # D45 Akshavedamsha
-        part = int(deg_in_rasi / (30.0/45))
-        if rasi_orig in [0, 3, 6, 9]:
+    elif varga_number == 45:  # D45 Akshavedamsha (Movable->Ar, Fixed->Le, Dual->Sg)
+        part = _part(45)
+        if rasi_orig in (0, 3, 6, 9):
             start = 0
-        elif rasi_orig in [1, 4, 7, 10]:
+        elif rasi_orig in (1, 4, 7, 10):
             start = 4
         else:
             start = 8
         return (start + part) % 12
 
-    elif varga_number == 60:  # D60 Shashtiamsha
-        part = int(deg_in_rasi / 0.5)
-        return part % 12
+    elif varga_number == 60:  # D60 Shashtiamsha (count from sign itself per BPHS)
+        part = _part(60)
+        return (rasi_orig + part) % 12
 
     return rasi_orig
 
@@ -4311,6 +4306,9 @@ def get_sample_kundali_pdfs():
             category = "ai_life"
             suffix = " ".join(parts[1:]) if len(parts) > 1 else stem
             label = f"Ai Life Report — {suffix}"
+        elif len(parts) >= 3 and parts[0].lower() == "sample" and parts[1].lower() == "kundali":
+            category = "patrika"
+            label = f"Sample Kundali — {' '.join(parts[2:])}"
         else:
             category = "patrika"
             sub_parts = parts[1:] if len(parts) > 1 else [stem]
