@@ -1902,23 +1902,42 @@ def _build_html(
         border-top: 1.5px solid #E5C9A8 !important;
         border-right: 1.5px solid #E5C9A8 !important;
         border-bottom: 1.5px solid #E5C9A8 !important;
-        padding: 14px 16px !important;
-        margin: 12px 0 !important;
-        page-break-inside: avoid;
-        break-inside: avoid;
+        border-radius: 8px !important;
+        padding: 8px 12px !important;
+        margin: 6px 0 !important;
+        box-shadow: none !important;
+        page-break-inside: auto !important;
+        break-inside: auto !important;
     }}
     .pdf-graha-section .graha-card h3 {{
-        font-size: 12.8pt !important;
+        font-size: 12.2pt !important;
         font-weight: 900 !important;
         color: {HEADER_NAVY} !important;
-        margin: 0 0 10px 0 !important;
+        margin: 0 0 5px 0 !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+    }}
+    .pdf-graha-section .graha-card > div:first-of-type {{
+        padding: 5px 9px !important;
+        margin-bottom: 5px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+    }}
+    .pdf-graha-section .graha-card > div:last-of-type > strong {{
+        display: inline-block;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
     }}
     .pdf-graha-section .graha-card div,
     .pdf-graha-section .graha-card p {{
-        font-size: 11.3pt !important;
+        font-size: 10.8pt !important;
         font-weight: 700 !important;
         color: {INK_BLACK} !important;
-        line-height: 1.76 !important;
+        line-height: 1.48 !important;
+        margin-top: 1px !important;
+        margin-bottom: 0 !important;
     }}
     .pdf-graha-section .graha-card strong {{
         font-weight: 900 !important;

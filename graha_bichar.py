@@ -139,7 +139,7 @@ def get_graha_bichar_html_from_data(data: dict, planet_houses: dict, lang: str =
     _PHALA_LABEL_I18N = {
         'as': "ফলাফল:",
         'bn': "ফলাফল:",
-        'hi': "फलাফल:",
+        'hi': "फलाफल:",
         'en': "Result:",
     }
     _KARAKATWA_I18N = {
