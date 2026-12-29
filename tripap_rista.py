@@ -532,6 +532,57 @@ NAKSHATRA_NAMES_TRIPAP = [
 ]
 
 
+_INDIC_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯०१२३४५६७८९", "01234567890123456789")
+_TRIPAP_BANDS = (
+    ("r1", "r2", ("r1", "r2", "r3", "r4", "r5")),
+    ("r6", "r7", ("r6", "r7", "r8", "r9", "r10")),
+    ("r11", "r12", ("r11", "r12", "r13", "r14", "r15")),
+)
+
+
+def get_tripap_active_cols(tripap_data: dict, tripap_ages=None) -> dict:
+    """Return {row_key: set_of_active_col_indices} where that column's age is in tripap_ages.
+
+    Handles Assamese/Bengali, Devanagari, and ASCII digits identically.
+    Each band has 2 age rows (e.g. r1/r2) and 3 planet rows (e.g. r3/r4/r5) sharing columns 0..11.
+    """
+    if not tripap_data:
+        return {}
+    rows = tripap_data.get("rows") or {}
+    if tripap_ages is None:
+        nk = tripap_data.get("nakshatra_index")
+        tripap_ages = TRIPAP_AGES.get(nk, [])
+    active_age_set = set()
+    for a in tripap_ages or []:
+        try:
+            active_age_set.add(int(str(a).strip().translate(_INDIC_DIGITS)))
+        except (ValueError, TypeError):
+            continue
+
+    result = {}
+    for age_r1, age_r2, band_rows in _TRIPAP_BANDS:
+        vals1 = rows.get(age_r1) or []
+        vals2 = rows.get(age_r2) or []
+        max_cols = max(len(vals1), len(vals2))
+        active_cols = set()
+        for col in range(max_cols):
+            matched = False
+            for vals in (vals1, vals2):
+                if col < len(vals):
+                    try:
+                        age_num = int(str(vals[col]).strip().translate(_INDIC_DIGITS))
+                        if age_num in active_age_set:
+                            matched = True
+                            break
+                    except (ValueError, TypeError):
+                        continue
+            if matched:
+                active_cols.add(col)
+        for rk in band_rows:
+            result[rk] = active_cols
+    return result
+
+
 def get_tripap_rista(nak_index: int, lang: str = 'as') -> dict:
     """
     Get Tripap Rista data for a given nakshatra index (1-27).
@@ -562,7 +613,7 @@ def get_tripap_rista(nak_index: int, lang: str = 'as') -> dict:
         planet_map = PLANET_MAP
         nakshatra_name = NAKSHATRA_NAMES_TRIPAP[nak_index]
 
-    return {
+    out = {
         "nakshatra": nakshatra_name,
         "nakshatra_index": nak_index,
         "rows": data,
@@ -570,6 +621,8 @@ def get_tripap_rista(nak_index: int, lang: str = 'as') -> dict:
         "row_categories": ROW_CATEGORY,
         "planet_map": planet_map
     }
+    out["active_cols_by_row"] = get_tripap_active_cols(out, TRIPAP_AGES.get(nak_index, []))
+    return out
 
 
 def get_tripap_for_house(nak_index: int, house_index: int) -> dict:

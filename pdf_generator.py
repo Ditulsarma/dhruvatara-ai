@@ -563,23 +563,27 @@ def _build_html(
                 </div>
             </div>"""
 
-    # ── Tripap Rista (Stylish Bold Shortcut Table) ──
+    # ── Tripap Rista (Stylish Bold Shortcut Table — Active Ages Dark Red, Others Dark Black) ──
     _TRIPAP_SHORT_I18N = {
         'as': {'ৰ': 'ৰ', 'চ': 'চ', 'ম': 'ম', 'বু': 'বু', 'বৃ': 'বৃ', 'শু': 'শু', 'শ': 'শ', 'ৰা': 'ৰা', 'কে': 'কে'},
         'bn': {'ৰ': 'র', 'চ': 'চ', 'ম': 'ম', 'বু': 'বু', 'বৃ': 'বৃ', 'শু': 'শু', 'শ': 'শ', 'ৰা': 'রা', 'কে': 'কে'},
         'hi': {'ৰ': 'र', 'চ': 'च', 'ম': 'म', 'বু': 'बु', 'বৃ': 'बृ', 'শু': 'शु', 'শ': 'श', 'ৰা': 'रा', 'কে': 'के'},
         'en': {'ৰ': 'R', 'চ': 'C', 'ম': 'M', 'বু': 'Bu', 'বৃ': 'Bri', 'শু': 'Su', 'শ': 'Sa', 'ৰা': 'Ra', 'কে': 'Ke'},
     }
-    _TRIPAP_COLOR_CLASS = {
-        'ৰ': 'tp-sun', 'চ': 'tp-moon', 'ম': 'tp-mars', 'বু': 'tp-merc',
-        'বৃ': 'tp-jup', 'শু': 'tp-ven', 'শ': 'tp-sat', 'ৰা': 'tp-rahu', 'কে': 'tp-ketu',
+    _TRIPAP_KEY_I18N = {
+        'as': ("গাঢ় ৰঙা = ত্ৰিপাপ ঋষ্ট থকা বয়স", "গাঢ় ক'লা = ত্ৰিপাপ ঋষ্ট নথকা বয়স"),
+        'bn': ("গাঢ় লাল = ত্রিপাপ রিষ্ট থাকা বয়স", "গাঢ় কালো = ত্রিপাপ রিষ্ট না থাকা বয়স"),
+        'hi': ("गहरा लाल = त्रिपाप रिष्ट आयु", "गहरा काला = सामान्य आयु (रिष्ट नहीं)"),
+        'en': ("Dark Red = Active Tripap Rista Age", "Dark Black = No Tripap Rista"),
     }
     tripap_html = ""
     if tripap_data:
+        from tripap_rista import get_tripap_active_cols
         no_prefix_map = {'as': 'নং', 'bn': 'নং', 'hi': 'क्र.', 'en': 'No.'}
         no_prefix = no_prefix_map.get(lang, 'নং')
         short_map = _TRIPAP_SHORT_I18N.get(lang, _TRIPAP_SHORT_I18N['as'])
         full_map = tripap_data.get('planet_map', {})
+        active_cols_map = get_tripap_active_cols(tripap_data, tripap_ages if tripap_ages else None)
         tripap_html += f"""
         <div class="tripap-wrap">
         <div class="tripap-header">
@@ -592,33 +596,38 @@ def _build_html(
         tripap_html += "</tr></thead><tbody>"
         for rk in ['r1','r2','r3','r4','r5','r6','r7','r8','r9','r10','r11','r12','r13','r14','r15']:
             cat = tripap_data.get('row_categories', {}).get(rk, '')
-            row_cls_list = []
-            if cat == 'house':
-                row_cls_list.append('tp-house-row')
-            else:
-                row_cls_list.append('tp-planet-row')
+            active_cols = active_cols_map.get(rk, set())
+            row_cls_list = ['tp-house-row' if cat == 'house' else 'tp-planet-row']
             if rk in ('r6', 'r11'):
                 row_cls_list.append('tp-band-start')
             tripap_html += f"<tr class='{' '.join(row_cls_list)}'>"
-            for val in tripap_data.get('rows', {}).get(rk, []):
+            for col_idx, val in enumerate(tripap_data.get('rows', {}).get(rk, [])):
+                is_active = col_idx in active_cols
                 if cat == 'planet':
                     abbr = short_map.get(val, val)
-                    pcls = _TRIPAP_COLOR_CLASS.get(val, '')
+                    pcls = 'tp-active-planet' if is_active else 'tp-normal-planet'
                     tripap_html += f"<td class='planet-cell {pcls}'>{abbr}</td>"
                 else:
-                    tripap_html += f"<td class='tp-num-cell'>{val}</td>"
+                    acls = ' tp-active-age' if is_active else ''
+                    tripap_html += f"<td class='tp-num-cell{acls}'>{val}</td>"
             tripap_html += "</tr>"
         tripap_html += "</tbody></table>"
 
-        # Compact stylish shortcut legend in selected language
+        # Compact stylish shortcut legend + Dark Red / Dark Black key in selected language
         legend_order = ['ৰ', 'চ', 'ম', 'বু', 'বৃ', 'শু', 'শ', 'ৰা', 'কে']
         legend_items = []
         for k_asm in legend_order:
             abbr = short_map.get(k_asm, k_asm)
             full_name = full_map.get(k_asm, k_asm)
-            pcls = _TRIPAP_COLOR_CLASS.get(k_asm, '')
-            legend_items.append(f'<span class="tp-leg-item"><b class="{pcls}">{abbr}</b> = {full_name}</span>')
-        tripap_html += f'<div class="tripap-legend">{"".join(legend_items)}</div>'
+            legend_items.append(f'<span class="tp-leg-item"><b>{abbr}</b> = {full_name}</span>')
+        red_key_txt, blk_key_txt = _TRIPAP_KEY_I18N.get(lang, _TRIPAP_KEY_I18N['as'])
+        color_key_html = (
+            '<div class="tp-color-key">'
+            f'<span class="tp-key-chip tp-key-red">■ {red_key_txt}</span>'
+            f'<span class="tp-key-chip tp-key-blk">■ {blk_key_txt}</span>'
+            '</div>'
+        )
+        tripap_html += f'<div class="tripap-legend">{"".join(legend_items)}{color_key_html}</div>'
 
         if tripap_ages:
             age_pills = ''.join(f'<span class="tp-age-pill">{a}</span>' for a in tripap_ages)
@@ -1285,45 +1294,60 @@ def _build_html(
     }}
     .tripap-table tr.tp-house-row td.tp-num-cell {{
         background: #FEF9E7 !important;
-        color: {HEADER_NAVY} !important;
+        color: {INK_BLACK} !important;
         font-size: 8.6pt !important;
         font-weight: 900 !important;
         padding: 2.5px 1px !important;
         line-height: 1.18;
     }}
+    .tripap-table tr.tp-house-row td.tp-num-cell.tp-active-age {{
+        background: #FEE2E2 !important;
+        color: #8B0000 !important;
+        font-weight: 900 !important;
+        border-color: #DC2626 !important;
+    }}
     .tripap-table tr.tp-band-start td {{
         border-top: 2px solid {HEADER_NAVY} !important;
     }}
     .tripap-table tr.tp-planet-row td.planet-cell {{
-        background: #FFFFFF !important;
         font-size: 12.6pt !important;
         font-weight: 900 !important;
         padding: 2.8px 1px !important;
         line-height: 1.12;
         letter-spacing: 0.2px;
     }}
-    .tripap-table tr.tp-planet-row:nth-child(even) td.planet-cell {{
-        background: #FFF9F2 !important;
+    .tripap-table tr.tp-planet-row td.tp-active-planet {{
+        background: #FEF2F2 !important;
+        color: #8B0000 !important;
+        font-size: 12.8pt !important;
+        font-weight: 900 !important;
+        border-color: #F87171 !important;
     }}
-    .tp-sun {{ color: #B45309 !important; }}
-    .tp-moon {{ color: #0F172A !important; }}
-    .tp-mars {{ color: #B91C1C !important; }}
-    .tp-merc {{ color: #14532D !important; }}
-    .tp-jup {{ color: #9A3412 !important; }}
-    .tp-ven {{ color: #831843 !important; }}
-    .tp-sat {{ color: #1E3A8A !important; }}
-    .tp-rahu {{ color: #4C1D95 !important; }}
-    .tp-ketu {{ color: #451A03 !important; }}
+    .tripap-table tr.tp-planet-row td.tp-normal-planet {{
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-weight: 900 !important;
+    }}
+    .tripap-table tr.tp-planet-row:nth-child(even) td.tp-normal-planet {{
+        background: #F8FAFC !important;
+    }}
 
     .tripap-legend {{
         display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 10px;
         background: #F1F5F9; border: 1.2px solid #94A3B8;
-        border-radius: 5px; padding: 4px 8px; margin-bottom: 6px;
-        font-size: 7.7pt; font-weight: 800; color: {INK_BLACK};
+        border-radius: 5px; padding: 4px 8px; margin-bottom: 5px;
+        font-size: 7.5pt; font-weight: 800; color: {INK_BLACK};
         line-height: 1.3;
     }}
     .tp-leg-item {{ white-space: nowrap; }}
-    .tp-leg-item b {{ font-size: 8.8pt; font-weight: 900; }}
+    .tp-leg-item b {{ font-size: 8.6pt; font-weight: 900; color: {INK_BLACK}; }}
+    .tp-color-key {{
+        width: 100%; display: flex; justify-content: center; gap: 14px;
+        margin-top: 2px; padding-top: 2px; border-top: 1px dashed #CBD5E1;
+    }}
+    .tp-key-chip {{ font-size: 7.5pt; font-weight: 900; }}
+    .tp-key-red {{ color: #8B0000 !important; }}
+    .tp-key-blk {{ color: #000000 !important; }}
 
     .tripap-ages {{
         margin-top: 2px; padding: 6px 10px;

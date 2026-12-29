@@ -3839,9 +3839,11 @@
                     </thead>
                     <tbody>
                         {% for rk in ['r1','r2','r3','r4','r5','r6','r7','r8','r9','r10','r11','r12','r13','r14','r15'] %}
+                        {% set active_cols = tripap_data.get('active_cols_by_row', {}).get(rk, []) %}
                         <tr>
                             {% for val in tripap_data.rows[rk] %}
-                            <td style="text-align:center;{% if tripap_data.row_categories[rk] == 'planet' %}color:#c62828;font-weight:600;{% endif %}">
+                            {% set is_active = loop.index0 in active_cols %}
+                            <td style="text-align:center;{% if tripap_data.row_categories[rk] == 'planet' %}{% if is_active %}color:#8B0000;background:#FEF2F2;font-weight:900;font-size:0.95rem;{% else %}color:#000000;font-weight:800;font-size:0.9rem;{% endif %}{% elif is_active %}color:#8B0000;background:#FEE2E2;font-weight:900;{% endif %}">
                                 {% if tripap_data.row_categories[rk] == 'planet' and val in tripap_data.planet_map %}
                                     {{ tripap_data.planet_map[val] }}
                                 {% else %}
