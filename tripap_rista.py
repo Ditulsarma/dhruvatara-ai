@@ -1,5 +1,5 @@
 """
-ধ্ৰুৱতৰা AI - ত্ৰিপাপ ঋষ্ট ইঞ্জিন
+ধ্ৰুৱতৰা AI - ত্ৰিপাপ ৰিষ্ট ইঞ্জিন
 Tripap Rista Engine: Traditional Assamese Nakshatra-based lookup system.
 15 rows (r1-r15) per nakshatra, each with 12 house/sign values.
 Used for three-fold affliction (Tripap) analysis in Assamese astrology.
