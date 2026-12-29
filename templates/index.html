@@ -85,18 +85,93 @@
             padding: 0 20px;
         }
 
-        /* ─── Two-Column Layout for Kundli + Panchanga ─── */
+        html, body { overflow-x: hidden; max-width: 100%; }
+
+        /* ─── Three-Column Layout: Sidebar + Kundli Form + Panchanga ─── */
         .kundli-layout {
-            display: flex; gap: 30px; align-items: flex-start;
-            justify-content: center; padding: 0 20px 40px;
+            display: flex; gap: 22px; align-items: flex-start;
+            justify-content: center; padding: 0 18px 40px;
+            max-width: 1320px; margin: 0 auto;
             position: relative; z-index: 1;
         }
+        .kundli-sidebar-col {
+            flex: 0 0 228px; width: 228px;
+            position: sticky; top: 72px;
+        }
+        .kundli-sidebar {
+            background: #FFFFFF;
+            border: 1.5px solid #e2d5c3;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px 14px;
+        }
+        .kundli-sidebar-title {
+            font-size: 0.92rem; font-weight: 800; color: var(--deep-blue);
+            padding-bottom: 10px; margin-bottom: 10px;
+            border-bottom: 2px solid var(--orange);
+            display: flex; align-items: center; gap: 7px;
+        }
+        .sidebar-nav-list {
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .sidebar-nav-link {
+            display: flex; align-items: center; gap: 10px;
+            min-height: 46px; padding: 10px 12px;
+            border-radius: 10px; text-decoration: none;
+            font-size: 0.92rem; font-weight: 700;
+            color: #1e293b; background: #FFFBF5;
+            border: 1.5px solid #ecdcc8;
+            transition: var(--transition);
+        }
+        .sidebar-nav-link:hover {
+            transform: translateX(3px);
+            border-color: var(--orange);
+            box-shadow: 0 4px 12px rgba(255,102,0,0.14);
+        }
+        .sidebar-nav-link.sn-num {
+            background: linear-gradient(135deg, #F3E8FF, #EDE9FE);
+            border-color: #C4B5FD; color: #4C1D95;
+        }
+        .sidebar-nav-link.sn-match {
+            background: linear-gradient(135deg, #FCE7F3, #FFE4E6);
+            border-color: #F9A8D4; color: #9D174D;
+        }
+        .sidebar-nav-link.sn-rashi {
+            background: linear-gradient(135deg, #FEF3C7, #FFEDD5);
+            border-color: #FDBA74; color: #9A3412;
+        }
+        .sidebar-nav-link .sn-icon { font-size: 1.15rem; flex-shrink: 0; }
+        .sidebar-divider {
+            height: 1px; background: #e8e0d5; margin: 12px 0;
+        }
+        .sidebar-nav-link.sn-sub {
+            min-height: 40px; padding: 8px 12px; font-size: 0.84rem;
+            background: #F8FAFC; border-color: #E2E8F0; color: #334155;
+        }
+        .mobile-quick-tools {
+            display: none;
+            gap: 8px; margin-bottom: 14px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .mobile-quick-tools a {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 3px; min-height: 54px; padding: 8px 6px;
+            border-radius: 12px; text-decoration: none;
+            font-size: 0.78rem; font-weight: 800; text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .mobile-quick-tools a:active { transform: scale(0.96); }
+        .mobile-quick-tools a.mq-num { background: #F3E8FF; border: 1.5px solid #C4B5FD; color: #4C1D95; }
+        .mobile-quick-tools a.mq-match { background: #FCE7F3; border: 1.5px solid #F9A8D4; color: #9D174D; }
+        .mobile-quick-tools a.mq-rashi { background: #FEF3C7; border: 1.5px solid #FDBA74; color: #9A3412; }
+        .mobile-quick-tools .mq-icon { font-size: 1.15rem; }
         .kundli-form-col {
-            flex: 0 0 560px; max-width: 560px;
+            flex: 1 1 520px; max-width: 560px; min-width: 0;
         }
         .kundli-panchanga-col {
-            flex: 0 0 420px; max-width: 420px;
-            position: sticky; top: 20px;
+            flex: 0 0 380px; max-width: 380px;
+            position: sticky; top: 72px;
         }
 
         /* Panchanga toggle for mobile */
@@ -137,28 +212,32 @@
             margin-bottom: 18px;
         }
         .form-group label {
-            display: block; font-weight: 600; font-size: 0.9rem;
-            color: var(--text); margin-bottom: 6px;
-            display: flex; align-items: center; gap: 6px;
+            display: flex; align-items: center; gap: 7px;
+            font-weight: 700; font-size: 0.96rem;
+            color: var(--deep-blue); margin-bottom: 7px;
         }
-        .form-group label .icon { font-size: 1.1rem; }
+        .form-group label .icon { font-size: 1.12rem; }
         .form-group input,
         .form-group select {
-            width: 100%; padding: 12px 16px;
-            border: 2px solid var(--border);
-            border-radius: var(--radius-sm);
-            font-size: 0.95rem; font-family: inherit;
-            color: var(--text); background: #FAFAFA;
+            width: 100%; min-width: 0;
+            min-height: 50px; padding: 13px 15px;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 16px; font-weight: 600; font-family: inherit;
+            color: #0f172a; background: #FFFFFF;
+            color-scheme: light;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
             transition: var(--transition);
             outline: none;
         }
         .form-group input:focus,
         .form-group select:focus {
             border-color: var(--orange);
-            background: #FFF;
-            box-shadow: 0 0 0 4px rgba(255,102,0,0.08);
+            background: #FFFDF9;
+            box-shadow: 0 0 0 4px rgba(255,102,0,0.14);
         }
-        .form-group input::placeholder { color: #bbb; }
+        .form-group input::placeholder { color: #64748b; font-weight: 500; }
+        .lat-lon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
         .place-search-group {
             position: relative;
@@ -315,45 +394,69 @@
         .footer span { color: var(--orange); font-weight: 600; }
 
         @media (max-width: 768px) {
-            .header { padding: 24px 16px 12px; }
-            .header h1 { font-size: 2rem; }
-            .header .logo-icon { font-size: 40px; }
-            .header .tagline { font-size: 0.85rem; }
+            .header { padding: 18px 14px 10px; }
+            .header h1 { font-size: 1.85rem; }
+            .header .logo-icon { font-size: 38px; margin-bottom: 4px; }
+            .header .tagline { font-size: 0.88rem; }
             .main-container { padding: 0 12px; }
-            .card { padding: 20px 16px; }
+            .kundli-layout { padding: 0 12px 32px; }
+            .card { padding: 20px 16px; border-radius: 16px; }
+            .card-header { margin-bottom: 20px; }
+            .card-header h2 { font-size: 1.25rem; }
             .features { grid-template-columns: 1fr 1fr; gap: 8px; }
             .feature-item { padding: 10px 8px; }
-            .feature-item .f-text { font-size: 0.7rem; }
+            .feature-item .f-text { font-size: 0.72rem; }
             .top-nav { padding: 8px 12px; }
             .top-nav .brand { font-size: 0.95rem; }
-            .btn-sm { padding: 6px 12px; font-size: 0.72rem; }
-            .form-group input, .form-group select { font-size: 0.85rem; padding: 10px 12px; }
-            .place-dropdown { max-height: 180px; }
-            .place-dropdown .place-option { padding: 8px 12px; font-size: 0.8rem; }
+            .btn-sm { padding: 6px 12px; font-size: 0.74rem; }
+            .form-group { margin-bottom: 16px; }
+            .form-group label { font-size: 0.98rem; font-weight: 700; color: #1a237e; margin-bottom: 7px; }
+            .form-group input, .form-group select {
+                font-size: 16px !important;
+                min-height: 52px;
+                padding: 13px 15px;
+                border: 2px solid #94a3b8;
+                border-radius: 12px;
+                background: #FFFFFF;
+                color: #0f172a;
+                font-weight: 600;
+            }
+            .form-group input[type="date"],
+            .form-group input[type="time"] {
+                display: block;
+                width: 100%;
+                max-width: 100%;
+                line-height: 1.3;
+            }
+            .place-dropdown { max-height: 220px; }
+            .place-dropdown .place-option { padding: 10px 12px; font-size: 0.9rem; }
         }
 
         @media (max-width: 480px) {
-            .header h1 { font-size: 1.6rem; }
-            .card { padding: 16px 12px; }
+            .header h1 { font-size: 1.55rem; }
+            .card { padding: 18px 14px; }
+            .lat-lon-grid { grid-template-columns: 1fr; gap: 0; }
             .features { grid-template-columns: 1fr 1fr; gap: 6px; }
             .feature-item { padding: 8px 6px; }
-            .feature-item .f-text { font-size: 0.65rem; }
+            .feature-item .f-text { font-size: 0.68rem; }
             .feature-item .f-icon { font-size: 1.2rem; }
-            .btn-submit { font-size: 0.9rem; padding: 12px; }
+            .btn { font-size: 1rem; min-height: 52px; padding: 14px; }
         }
 
-        /* ─── Kundli + Panchanga Layout Responsive ─── */
-        @media (max-width: 1100px) {
-            .kundli-layout { gap: 20px; }
-            .kundli-form-col { flex: 0 0 480px; max-width: 480px; }
-            .kundli-panchanga-col { flex: 0 0 380px; max-width: 380px; }
+        /* ─── Kundli Sidebar + Form + Panchanga Responsive ─── */
+        @media (max-width: 1200px) {
+            .kundli-layout { gap: 16px; padding: 0 14px 36px; }
+            .kundli-sidebar-col { flex: 0 0 200px; width: 200px; }
+            .kundli-panchanga-col { flex: 0 0 330px; max-width: 330px; }
         }
-        @media (max-width: 920px) {
+        @media (max-width: 1020px) {
             .kundli-layout {
                 flex-direction: column;
                 align-items: center;
                 gap: 16px;
             }
+            .kundli-sidebar-col { display: none; }
+            .mobile-quick-tools { display: grid; }
             .kundli-form-col { flex: 1 1 auto; max-width: 560px; width: 100%; }
             .kundli-panchanga-col {
                 flex: 1 1 auto; max-width: 560px; width: 100%;
@@ -364,7 +467,7 @@
             .pw-toggle-btn-k { display: block; }
             .main-container { display: none; } /* Hide old single-col container */
         }
-        @media (min-width: 921px) {
+        @media (min-width: 1021px) {
             .main-container { display: none; } /* Hide old single-col on desktop */
             .pw-toggle-btn-k { display: none; }
         }
@@ -374,6 +477,13 @@
 
 <div class="bg-pattern"></div>
 
+{% set sb_ui = {
+    'as': {'title': 'দ্ৰুত সূচী', 'num': 'সংখ্যা বিজ্ঞান', 'match': 'যোটক মিলন', 'rashi': 'ৰাশিফল', 'lk': 'লাল কিতাব', 'kp': 'KP জ্যোতিষ', 'dash': 'ডেছব’ৰ্ড', 'blog': 'Dhrubatara Ai Blog'},
+    'bn': {'title': 'দ্রুত মেনু', 'num': 'সংখ্যা বিজ্ঞান', 'match': 'যোটক মিলন', 'rashi': 'রাশিফল', 'lk': 'লাল কিতাব', 'kp': 'KP জ্যোতিষ', 'dash': 'ড্যাশবোর্ড', 'blog': 'Dhrubatara Ai Blog'},
+    'hi': {'title': 'त्वरित मेनू', 'num': 'अंक ज्योतिष', 'match': 'कुंडली मिलान', 'rashi': 'राशिफल', 'lk': 'लाल किताब', 'kp': 'KP ज्योतिष', 'dash': 'डैशबोर्ड', 'blog': 'Dhrubatara Ai Blog'},
+    'en': {'title': 'Quick Tools', 'num': 'Numerology', 'match': 'Matching', 'rashi': 'Rashifal', 'lk': 'Lal Kitab', 'kp': 'KP Astrology', 'dash': 'Dashboard', 'blog': 'Dhrubatara Ai Blog'}
+}.get(lang if lang in ('as','bn','hi','en') else 'as') %}
+
 {% include '_mobile_toggle_support.html' %}
 <nav class="top-nav has-mobile-toggle">
     <div class="brand">🌟 {{ _('app_name') }}</div>
@@ -381,8 +491,9 @@
     <div class="nav-actions">
         {% include 'lang_selector.html' %}
         <a href="/blog" class="btn-blog-cta">{{ _('nav_blog') }}</a>
-        <a href="/rashifal" class="btn-sm btn-outline-sm">⭐ {{ _('rashifal_daily', 'Rashifal') }}</a>
-        <a href="/jotok-milan" class="btn-sm btn-outline-sm">💍 {{ _('nav_jotok_milan', 'Match Making') }}</a>
+        <a href="/numerology" class="btn-sm btn-outline-sm">🔢 {{ sb_ui.num }}</a>
+        <a href="/rashifal" class="btn-sm btn-outline-sm">⭐ {{ sb_ui.rashi }}</a>
+        <a href="/jotok-milan" class="btn-sm btn-outline-sm">💍 {{ sb_ui.match }}</a>
         {% if session.get('user_id') %}
         {% if user_sub_info %}
         <span class="user-plan-badge {% if user_sub_info.is_pro %}pro{% else %}free{% endif %}">
@@ -403,10 +514,35 @@
     <p class="tagline"><span>{{ _('vedic_astrology_platform') }}</span></p>
 </header>
 
-<!-- Two-Column Layout: Kundli Form + Panchanga -->
+<!-- Three-Column Layout: Sidebar + Kundli Form + Panchanga -->
 <div class="kundli-layout">
-    <!-- Left: Kundli Form -->
+    <!-- Left Sidebar (Desktop) -->
+    <aside class="kundli-sidebar-col" aria-label="{{ sb_ui.title }}">
+        <div class="kundli-sidebar">
+            <div class="kundli-sidebar-title">🧭 {{ sb_ui.title }}</div>
+            <nav class="sidebar-nav-list">
+                <a href="/numerology" class="sidebar-nav-link sn-num"><span class="sn-icon">🔢</span><span>{{ sb_ui.num }}</span></a>
+                <a href="/jotok-milan" class="sidebar-nav-link sn-match"><span class="sn-icon">💍</span><span>{{ sb_ui.match }}</span></a>
+                <a href="/rashifal" class="sidebar-nav-link sn-rashi"><span class="sn-icon">⭐</span><span>{{ sb_ui.rashi }}</span></a>
+                <div class="sidebar-divider"></div>
+                <a href="/lal-kitab" class="sidebar-nav-link sn-sub"><span class="sn-icon">📕</span><span>{{ sb_ui.lk }}</span></a>
+                <a href="/kp-astrology" class="sidebar-nav-link sn-sub"><span class="sn-icon">🔮</span><span>{{ sb_ui.kp }}</span></a>
+                {% if session.get('user_id') %}
+                <a href="/dashboard" class="sidebar-nav-link sn-sub"><span class="sn-icon">📊</span><span>{{ sb_ui.dash }}</span></a>
+                {% endif %}
+                <a href="/blog" class="sidebar-nav-link sn-sub"><span class="sn-icon">📰</span><span>{{ sb_ui.blog }}</span></a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Center: Kundli Form -->
     <div class="kundli-form-col">
+    <!-- Mobile Quick Tools Strip -->
+    <div class="mobile-quick-tools" aria-label="{{ sb_ui.title }}">
+        <a href="/numerology" class="mq-num"><span class="mq-icon">🔢</span><span>{{ sb_ui.num }}</span></a>
+        <a href="/jotok-milan" class="mq-match"><span class="mq-icon">💍</span><span>{{ sb_ui.match }}</span></a>
+        <a href="/rashifal" class="mq-rashi"><span class="mq-icon">⭐</span><span>{{ sb_ui.rashi }}</span></a>
+    </div>
     <div class="card">
         <div class="card-header">
             <h2>🔮 {{ _('kundli_title') }}</h2>
@@ -457,7 +593,7 @@
                 </label>
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="lat-lon-grid">
                 <div class="form-group">
                     <label for="latInput"><span class="icon">🌐</span> Latitude</label>
                     <input type="number" step="any" id="latInput" name="lat" value="26.1445" required placeholder="যেনে: 26.1445">

@@ -1728,9 +1728,9 @@ def should_show_filter(image, page_name):
 
 @app.route("/")
 def home():
-    """Default landing page - serves public homepage for crawlers/guests, dashboard for signed-in users."""
+    """Default landing page - serves public homepage for crawlers/guests, /kundli for signed-in users."""
     if 'user_id' in session:
-        return redirect(url_for('user_dashboard'))
+        return redirect(url_for('kundli_page'))
     return login_page()
 
 
@@ -4331,7 +4331,7 @@ def get_sample_kundali_pdfs():
 def login_page():
     """User login/register page."""
     if 'user_id' in session:
-        return redirect(url_for('user_dashboard'))
+        return redirect(url_for('kundli_page'))
     # Compute today's panchanga for Dispur, Guwahati, Assam (default)
     from panchanga_data import get_panchanga_with_times
     lang = get_current_language()
@@ -4389,7 +4389,7 @@ def _complete_user_login_session(user_data, success_msg, visit_title, visit_path
     start_user_session(user_data['id'])
     log_page_visit(user_data['id'], 'login', visit_title, visit_path, ip)
     flash(success_msg, 'success')
-    return redirect(url_for('user_dashboard'))
+    return redirect(url_for('kundli_page'))
 
 
 def _get_google_oauth_settings():

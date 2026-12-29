@@ -60,10 +60,10 @@ TRANSLATIONS = {
 
     # ─── Kundli Form ───
     "kundli_title": {
-        "as": "কুণ্ডলী প্ৰস্তুত কৰক",
-        "bn": "কুণ্ডলী প্রস্তুত করুন",
-        "hi": "कुंडली तैयार करें",
-        "en": "Generate Kundli"
+        "as": "বৈদিক জ্যোতিষ বিশ্লেষণ",
+        "bn": "বৈদিক জ্যোতিষ বিশ্লেষণ",
+        "hi": "वैदिक ज्योतिष विश्लेषण",
+        "en": "Vedic Astrology Analysis"
     },
     "search_saved_kundli": {
         "as": "সংৰক্ষিত কুণ্ডলী সন্ধান কৰক",
@@ -144,10 +144,10 @@ TRANSLATIONS = {
         "en": "Time Zone (UTC Offset)"
     },
     "btn_generate_kundli": {
-        "as": "✨ কুণ্ডলী প্ৰস্তুত কৰক",
-        "bn": "✨ কুণ্ডলী প্রস্তুত করুন",
-        "hi": "✨ कुंडली तैयार करें",
-        "en": "✨ Generate Kundli"
+        "as": "✨ বৈদিক জ্যোতিষ বিশ্লেষণ",
+        "bn": "✨ বৈদিক জ্যোতিষ বিশ্লেষণ",
+        "hi": "✨ वैदिक ज्योतिष विश्लेषण",
+        "en": "✨ Vedic Astrology Analysis"
     },
     "btn_jotok_milan": {
         "as": "💍 যোটক মিলন (বিবাহ মিলন বিচাৰ)",
